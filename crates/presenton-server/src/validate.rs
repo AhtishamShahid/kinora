@@ -1,0 +1,346 @@
+//! Request-body validation that reports errors exactly as FastAPI + pydantic v2
+//! did (`loc`, `msg`, `type`), so clients and goldens see the same 422 bodies.
+//!
+//! Usage: parse the body with [`JsonBody`], then pull typed fields with
+//! [`Fields`]; every rule failure is collected and returned together.
+
+use axum::body::Bytes;
+use axum::extract::{FromRequest, Request};
+use axum::http::header::CONTENT_TYPE;
+use regex::Regex;
+use serde_json::{Map, Value, json};
+
+use crate::error::{ApiError, FieldError};
+
+/// A JSON object request body (FastAPI body model).
+pub struct JsonBody(pub Map<String, Value>);
+
+/// Any JSON request body (FastAPI `Body(...)` of `dict`/`list`).
+pub struct JsonValue(pub Value);
+
+fn decode(content_type: Option<&str>, bytes: &Bytes) -> Result<Value, ApiError> {
+    if bytes.is_empty() {
+        return Err(ApiError::Validation(vec![err(vec![json!("body")], "Field required", "missing")]));
+    }
+    let is_json = content_type
+        .map(|c| c.split(';').next().unwrap_or("").trim().to_ascii_lowercase())
+        .is_none_or(|c| c == "application/json" || c.ends_with("+json"));
+    if !is_json {
+        return Err(ApiError::Validation(vec![err(
+            vec![json!("body")],
+            "Input should be a valid dictionary or object to extract fields from",
+            "model_attributes_type",
+        )]));
+    }
+    serde_json::from_slice(bytes).map_err(|e| {
+        let text = String::from_utf8_lossy(bytes);
+        let pos = char_offset(&text, e.line(), e.column());
+        ApiError::Validation(vec![err(vec![json!("body"), json!(pos)], "JSON decode error", "json_invalid")])
+    })
+}
+
+/// Python's `JSONDecodeError.pos` from serde's 1-based line/column.
+fn char_offset(text: &str, line: usize, column: usize) -> usize {
+    let mut offset = 0;
+    for (i, l) in text.split('\n').enumerate() {
+        if i + 1 == line {
+            return offset + column.saturating_sub(1);
+        }
+        offset += l.chars().count() + 1;
+    }
+    offset
+}
+
+fn content_type(req: &Request) -> Option<String> {
+    req.headers().get(CONTENT_TYPE).and_then(|v| v.to_str().ok()).map(str::to_owned)
+}
+
+impl<S: Send + Sync> FromRequest<S> for JsonBody {
+    type Rejection = ApiError;
+
+    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let ct = content_type(&req);
+        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        match decode(ct.as_deref(), &bytes)? {
+            Value::Object(m) => Ok(Self(m)),
+            _ => Err(ApiError::Validation(vec![err(
+                vec![json!("body")],
+                "Input should be a valid dictionary or object to extract fields from",
+                "model_attributes_type",
+            )])),
+        }
+    }
+}
+
+impl<S: Send + Sync> FromRequest<S> for JsonValue {
+    type Rejection = ApiError;
+
+    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let ct = content_type(&req);
+        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        decode(ct.as_deref(), &bytes).map(Self)
+    }
+}
+
+fn err(loc: Vec<Value>, msg: &str, kind: &str) -> FieldError {
+    FieldError { loc, msg: msg.to_owned(), kind: kind.to_owned() }
+}
+
+fn plural(n: usize, word: &str) -> String {
+    if n == 1 { format!("{n} {word}") } else { format!("{n} {word}s") }
+}
+
+/// Typed field access over a JSON object, collecting pydantic-style errors.
+pub struct Fields<'a> {
+    obj: &'a Map<String, Value>,
+    loc: Vec<Value>,
+    errors: Vec<FieldError>,
+}
+
+impl<'a> Fields<'a> {
+    #[must_use]
+    pub fn new(obj: &'a Map<String, Value>) -> Self {
+        Self { obj, loc: vec![json!("body")], errors: Vec::new() }
+    }
+
+    fn at(&self, name: &str) -> Vec<Value> {
+        let mut l = self.loc.clone();
+        l.push(json!(name));
+        l
+    }
+
+    pub fn push(&mut self, name: &str, msg: &str, kind: &str) {
+        let loc = self.at(name);
+        self.errors.push(err(loc, msg, kind));
+    }
+
+    /// A model-level `value_error` (loc is the body itself).
+    pub fn model_error(&mut self, msg: &str) {
+        self.errors.push(err(self.loc.clone(), &format!("Value error, {msg}"), "value_error"));
+    }
+
+    /// Present and not null.
+    fn present(&self, name: &str) -> Option<&'a Value> {
+        self.obj.get(name).filter(|v| !v.is_null())
+    }
+
+    fn missing(&mut self, name: &str) {
+        self.push(name, "Field required", "missing");
+    }
+
+    #[must_use]
+    pub fn string(&mut self, name: &'static str) -> StrRule<'_, 'a> {
+        StrRule { f: self, name, required: true, min: None, max: None, pattern: None }
+    }
+
+    #[must_use]
+    pub fn int(&mut self, name: &'static str) -> IntRule<'_, 'a> {
+        IntRule { f: self, name, default: None, ge: None, le: None }
+    }
+
+    /// A required UUID field.
+    pub fn uuid(&mut self, name: &'static str) -> Option<uuid::Uuid> {
+        match self.obj.get(name) {
+            None => {
+                self.missing(name);
+                None
+            }
+            Some(Value::String(s)) => match parse_uuid(s) {
+                Ok(u) => Some(u),
+                Err(e) => {
+                    self.push(name, &format!("Input should be a valid UUID, {e}"), "uuid_parsing");
+                    None
+                }
+            },
+            Some(_) => {
+                self.push(name, "UUID input should be a string, bytes or UUID object", "uuid_type");
+                None
+            }
+        }
+    }
+
+    /// Fail with every collected error, or succeed.
+    pub fn finish(self) -> Result<(), ApiError> {
+        if self.errors.is_empty() { Ok(()) } else { Err(ApiError::Validation(self.errors)) }
+    }
+}
+
+/// pydantic's UUID parsing messages (from the `uuid` crate it wraps).
+pub fn parse_uuid(s: &str) -> Result<uuid::Uuid, String> {
+    uuid::Uuid::parse_str(s).map_err(|_| {
+        let allowed = |c: char| c.is_ascii_hexdigit() || c == '-';
+        if let Some((i, c)) = s.chars().enumerate().find(|(_, c)| !allowed(*c)) {
+            format!("invalid character: found `{c}` at {}", i + 1)
+        } else {
+            let n = s.chars().filter(|c| *c != '-').count();
+            if s.contains('-') {
+                "invalid group count: expected 5, found 1".to_owned()
+            } else {
+                format!("invalid length: expected length 32 for simple format, found {n}")
+            }
+        }
+    })
+}
+
+pub struct StrRule<'f, 'a> {
+    f: &'f mut Fields<'a>,
+    name: &'static str,
+    required: bool,
+    min: Option<usize>,
+    max: Option<usize>,
+    pattern: Option<&'static str>,
+}
+
+impl StrRule<'_, '_> {
+    #[must_use]
+    pub fn optional(mut self) -> Self {
+        self.required = false;
+        self
+    }
+    #[must_use]
+    pub fn min(mut self, n: usize) -> Self {
+        self.min = Some(n);
+        self
+    }
+    #[must_use]
+    pub fn max(mut self, n: usize) -> Self {
+        self.max = Some(n);
+        self
+    }
+    #[must_use]
+    pub fn pattern(mut self, p: &'static str) -> Self {
+        self.pattern = Some(p);
+        self
+    }
+
+    /// The validated value (`None` when absent-and-optional or invalid).
+    #[must_use]
+    pub fn get(self) -> Option<String> {
+        let name = self.name;
+        let Some(v) = self.f.obj.get(name) else {
+            if self.required {
+                self.f.missing(name);
+            }
+            return None;
+        };
+        let Value::String(s) = v else {
+            if v.is_null() && !self.required {
+                return None;
+            }
+            self.f.push(name, "Input should be a valid string", "string_type");
+            return None;
+        };
+        let len = s.chars().count();
+        if let Some(min) = self.min.filter(|m| len < *m) {
+            self.f.push(name, &format!("String should have at least {}", plural(min, "character")), "string_too_short");
+            return None;
+        }
+        if let Some(max) = self.max.filter(|m| len > *m) {
+            self.f.push(name, &format!("String should have at most {}", plural(max, "character")), "string_too_long");
+            return None;
+        }
+        if let Some(p) = self.pattern
+            && !Regex::new(p).is_ok_and(|re| re.is_match(s))
+        {
+            self.f.push(name, &format!("String should match pattern '{p}'"), "string_pattern_mismatch");
+            return None;
+        }
+        Some(s.clone())
+    }
+}
+
+pub struct IntRule<'f, 'a> {
+    f: &'f mut Fields<'a>,
+    name: &'static str,
+    default: Option<i64>,
+    ge: Option<i64>,
+    le: Option<i64>,
+}
+
+impl IntRule<'_, '_> {
+    #[must_use]
+    pub fn default(mut self, d: i64) -> Self {
+        self.default = Some(d);
+        self
+    }
+    #[must_use]
+    pub fn ge(mut self, n: i64) -> Self {
+        self.ge = Some(n);
+        self
+    }
+    #[must_use]
+    pub fn le(mut self, n: i64) -> Self {
+        self.le = Some(n);
+        self
+    }
+
+    #[must_use]
+    pub fn get(self) -> Option<i64> {
+        let name = self.name;
+        let v = match self.f.present(name) {
+            None if self.f.obj.contains_key(name) => {
+                self.f.push(name, "Input should be a valid integer", "int_type");
+                return None;
+            }
+            None => {
+                if self.default.is_none() {
+                    self.f.missing(name);
+                }
+                return self.default;
+            }
+            Some(v) => v,
+        };
+        let n = match v {
+            Value::Number(n) if n.is_i64() => n.as_i64(),
+            #[allow(clippy::cast_possible_truncation)]
+            Value::Number(n) => n.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i64),
+            Value::String(s) => {
+                let Ok(n) = s.trim().parse::<i64>() else {
+                    self.f.push(name, "Input should be a valid integer, unable to parse string as an integer", "int_parsing");
+                    return None;
+                };
+                Some(n)
+            }
+            Value::Bool(b) => Some(i64::from(*b)),
+            _ => None,
+        };
+        let Some(n) = n else {
+            self.f.push(name, "Input should be a valid integer", "int_type");
+            return None;
+        };
+        if let Some(ge) = self.ge.filter(|g| n < *g) {
+            self.f.push(name, &format!("Input should be greater than or equal to {ge}"), "greater_than_equal");
+            return None;
+        }
+        if let Some(le) = self.le.filter(|l| n > *l) {
+            self.f.push(name, &format!("Input should be less than or equal to {le}"), "less_than_equal");
+            return None;
+        }
+        Some(n)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reports_like_pydantic() {
+        let body = json!({"username": "ad", "password": "short", "n": "x"});
+        let obj = body.as_object().expect("object");
+        let mut f = Fields::new(obj);
+        let _ = f.string("username").min(3).max(128).pattern(r"^\S+$").get();
+        let _ = f.string("password").min(8).get();
+        let _ = f.int("n").get();
+        let _ = f.string("label").get();
+        let Err(ApiError::Validation(errs)) = f.finish() else { panic!("expected errors") };
+        let kinds: Vec<_> = errs.iter().map(|e| e.kind.as_str()).collect();
+        assert_eq!(kinds, ["string_too_short", "string_too_short", "int_parsing", "missing"]);
+        assert_eq!(errs[0].msg, "String should have at least 3 characters");
+    }
+
+    #[test]
+    fn uuid_errors() {
+        assert_eq!(parse_uuid("${alice}").expect_err("invalid"), "invalid character: found `$` at 1");
+    }
+}

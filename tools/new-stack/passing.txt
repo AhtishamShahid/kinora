@@ -1,0 +1,7 @@
+# Scenarios the Rust server passes (compared byte-for-byte with goldens/contract).
+00-setup
+10-provider-settings
+20-admin-users
+30-api-keys
+48-auth-admin-extras
+90-logout
