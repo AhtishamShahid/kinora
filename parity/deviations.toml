@@ -36,6 +36,7 @@ status = "proposed"
 [[deviation]]
 id = "update-svg-remote-sources"
 area = "templates"
+old = "/api/update-svg rejects non-/static/icons URLs (HTTP 400); 9 S3-hosted template SVG icons render blank"
+new = "template SVGs are stored locally at install and recoloured, so the icons appear"
+goldens = ["goldens/templates/manifest.json#upstream_errors"]
 status = "proposed"
-upstream = "/api/update-svg returns 400 for non-/static/icons URLs; 9 template icons (S3-hosted SVGs) render blank."
-proposal = "Rust recolours template-local SVGs (copied into app_data at template install) so these icons appear. Goldens keep the upstream-blank version; parity diff whitelists these 9 URLs."
