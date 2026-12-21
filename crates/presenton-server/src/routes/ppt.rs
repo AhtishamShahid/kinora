@@ -20,9 +20,6 @@ const TONES: &[&str] = &["default", "casual", "professional", "funny", "educatio
 const VERBOSITIES: &[&str] = &["concise", "standard", "text-heavy"];
 const VERSIONS: &[&str] = &["v1-standard", "v2-standard"];
 const MAX_COMMUNITY_REFERENCES: usize = 3;
-/// Upstream answers every `PATCH /presentation/update` that carries slides
-/// with a 500 (see `update`). `true` keeps that; `false` saves the slides.
-const REPRODUCE_UPDATE_SLIDES_500: bool = true;
 
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()
@@ -208,29 +205,93 @@ async fn resolve_template(state: &AppState, owner: Owner, name: &str) -> ApiResu
     crate::templates::get(&state.db, owner, id).await?.ok_or_else(not_found)
 }
 
-/// One `SlideModel` from an update body (table models are not validated
-/// upstream, so this only checks what the database needs).
-fn slide_from_json(v: &Value, owner: Owner) -> ApiResult<Slide> {
-    let bad = || ApiError::Internal(anyhow::anyhow!("invalid slide in update body"));
-    let o = v.as_object().ok_or_else(bad)?;
-    let id = match o.get("id").and_then(Value::as_str) {
-        Some(s) => parse_uuid(s).map_err(|_| bad())?,
-        None => uuid::Uuid::new_v4(),
+/// One `SlideModel` from an update body, validated like pydantic would
+/// (errors at `body/slides/<i>/<field>`). The slide is always attached to
+/// `presentation`, whatever the item says (see deviation
+/// `presentation-update-slides`).
+fn slide_from_json(f: &mut Fields<'_>, idx: usize, item: &Value, owner: Owner, presentation: uuid::Uuid) -> Option<Slide> {
+    let at = |k: &str| [json!("slides"), json!(idx), json!(k)];
+    let Some(obj) = item.as_object() else {
+        f.push_path(&[json!("slides"), json!(idx)], "Input should be a valid dictionary or object to extract fields from", "model_attributes_type");
+        return None;
     };
-    let presentation = o.get("presentation").and_then(Value::as_str).ok_or_else(bad).and_then(|s| parse_uuid(s).map_err(|_| bad()))?;
-    let text = |k: &str| o.get(k).and_then(Value::as_str).map(str::to_owned);
-    Ok(Slide {
-        id,
+    let mut ok = true;
+    let id = match obj.get("id") {
+        None | Some(Value::Null) => uuid::Uuid::new_v4(),
+        Some(Value::String(s)) => parse_uuid(s).unwrap_or_else(|e| {
+            f.push_path(&at("id"), &format!("Input should be a valid UUID, {e}"), "uuid_parsing");
+            ok = false;
+            uuid::Uuid::nil()
+        }),
+        Some(_) => {
+            f.push_path(&at("id"), "UUID input should be a string, bytes or UUID object", "uuid_type");
+            ok = false;
+            uuid::Uuid::nil()
+        }
+    };
+    let mut req_str = |f: &mut Fields<'_>, k: &str| match obj.get(k) {
+        Some(Value::String(s)) => Some(s.clone()),
+        None => {
+            f.push_path(&at(k), "Field required", "missing");
+            ok = false;
+            None
+        }
+        Some(_) => {
+            f.push_path(&at(k), "Input should be a valid string", "string_type");
+            ok = false;
+            None
+        }
+    };
+    let layout_group = req_str(f, "layout_group");
+    let layout = req_str(f, "layout");
+    let index = match obj.get("index") {
+        Some(Value::Number(n)) if n.is_i64() => n.as_i64(),
+        None => {
+            f.push_path(&at("index"), "Field required", "missing");
+            None
+        }
+        Some(_) => {
+            f.push_path(&at("index"), "Input should be a valid integer", "int_type");
+            None
+        }
+    };
+    let opt_str = |f: &mut Fields<'_>, k: &str| match obj.get(k) {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(_) => {
+            f.push_path(&at(k), "Input should be a valid string", "string_type");
+            None
+        }
+    };
+    let html_content = opt_str(f, "html_content");
+    let speaker_note = opt_str(f, "speaker_note");
+    let dict = |f: &mut Fields<'_>, k: &str, required: bool| match obj.get(k) {
+        Some(v @ Value::Object(_)) => Some(v.clone()),
+        None | Some(Value::Null) if !required => Some(Value::Null),
+        None => {
+            f.push_path(&at(k), "Field required", "missing");
+            None
+        }
+        Some(_) => {
+            f.push_path(&at(k), "Input should be a valid dictionary", "dict_type");
+            None
+        }
+    };
+    let content = dict(f, "content", true);
+    let properties = dict(f, "properties", false);
+    let ui = dict(f, "ui", false);
+    Some(Slide {
+        id: ok.then_some(id)?,
         owner_id: owner.0,
         presentation,
-        layout_group: text("layout_group").ok_or_else(bad)?,
-        layout: text("layout").ok_or_else(bad)?,
-        index: o.get("index").and_then(Value::as_i64).ok_or_else(bad)?,
-        content: o.get("content").cloned().unwrap_or(Value::Null),
-        html_content: text("html_content"),
-        speaker_note: text("speaker_note"),
-        properties: o.get("properties").cloned().unwrap_or(Value::Null),
-        ui: o.get("ui").cloned().unwrap_or(Value::Null),
+        layout_group: layout_group?,
+        layout: layout?,
+        index: index?,
+        content: content?,
+        html_content,
+        speaker_note,
+        properties: properties?,
+        ui: ui?,
     })
 }
 
@@ -240,10 +301,16 @@ async fn update(State(state): State<AppState>, owner: Owner, OptJsonBody(body): 
     let n_slides = f.int("n_slides").optional().get();
     let title = f.string("title").optional().get();
     let slides_raw = f.raw("slides").cloned();
-    if let Some(v) = &slides_raw
-        && !v.is_array()
-    {
-        f.push("slides", "Input should be a valid list", "list_type");
+    let mut parsed = Vec::new();
+    match &slides_raw {
+        Some(Value::Array(items)) => {
+            let target = id.unwrap_or_default();
+            for (i, v) in items.iter().enumerate() {
+                parsed.extend(slide_from_json(&mut f, i, v, owner, target));
+            }
+        }
+        Some(_) => f.push("slides", "Input should be a valid list", "list_type"),
+        None => {}
     }
     f.finish()?;
     let Some(id) = id else { return Err(ApiError::http(422, "invalid body")) };
@@ -264,23 +331,15 @@ async fn update(State(state): State<AppState>, owner: Owner, OptJsonBody(body): 
         dirty |= p.title.as_deref() != Some(t.as_str());
         p.title = Some(t);
     }
-    let items = slides_raw.as_ref().and_then(Value::as_array).filter(|a| !a.is_empty());
-    let slides = match items {
-        Some(items) => {
-            if i64::try_from(items.len()).unwrap_or(i64::MAX) > MAX_NUMBER_OF_SLIDES {
-                return Err(too_many());
-            }
-            let slides = items.iter().map(|v| slide_from_json(v, owner)).collect::<ApiResult<Vec<_>>>()?;
-            // Parity: upstream re-wraps the already-parsed ids with
-            // `uuid.UUID(...)`, which raises, so any request carrying slides
-            // fails with a 500 before anything is committed.
-            // See `presentation-update-slides` in parity/deviations.toml.
-            if REPRODUCE_UPDATE_SLIDES_500 {
-                return Err(ApiError::Internal(anyhow::anyhow!("AttributeError: 'UUID' object has no attribute 'replace'")));
-            }
-            Some(slides)
+    // Deviation `presentation-update-slides`: upstream fails every request
+    // that carries slides with a 500; here they replace the deck's slides.
+    let slides = if parsed.is_empty() {
+        None
+    } else {
+        if i64::try_from(parsed.len()).unwrap_or(i64::MAX) > MAX_NUMBER_OF_SLIDES {
+            return Err(too_many());
         }
-        None => None,
+        Some(parsed)
     };
     pres::update(&state.db, owner, &mut p, dirty, slides.as_deref()).await?;
     Ok(Json(p.with_slides(slides.as_deref().unwrap_or_default())))

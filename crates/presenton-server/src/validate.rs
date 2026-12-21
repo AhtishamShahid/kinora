@@ -137,6 +137,13 @@ impl<'a> Fields<'a> {
         self.errors.push(err(loc, msg, kind));
     }
 
+    /// An error at `body/<path...>` (for nested items such as list entries).
+    pub fn push_path(&mut self, path: &[Value], msg: &str, kind: &str) {
+        let mut loc = self.loc.clone();
+        loc.extend_from_slice(path);
+        self.errors.push(err(loc, msg, kind));
+    }
+
     /// A model-level `value_error` (loc is the body itself).
     pub fn model_error(&mut self, msg: &str) {
         self.errors.push(err(self.loc.clone(), &format!("Value error, {msg}"), "value_error"));

@@ -15,6 +15,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 PORT=${PORT:-5001}
+[ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
 WD=$(mktemp -d "${TMPDIR:-/tmp}/presenton-check.XXXXXX")
 names=("$@")
 [ ${#names[@]} -eq 0 ] && mapfile -t names < <(grep -v '^\s*#' tools/new-stack/passing.txt | grep -v '^\s*$')
@@ -25,9 +26,8 @@ mkdir -p "$WD/appdata" "$WD/tmp" "$WD/out" "$WD/expected" "$WD/rec"
 ./target/debug/parity-mock-llm --addr 127.0.0.1:11999 --record-dir "$WD/rec" \
   --script parity/mock/llm-script.json --ext parity/mock/ext-routes.json >"$WD/mock.log" 2>&1 &
 MOCK_PID=$!
-[ -n "${TEMPLATES_DIR:-}" ] || echo "warning: TEMPLATES_DIR unset; no default templates will be imported" >&2
 APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT" \
-  PRESENTON_TEMPLATES_DIR="${TEMPLATES_DIR:-$WD/no-templates}" \
+  PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" \
   ./target/debug/presenton >"$WD/server.log" 2>&1 &
 SERVER_PID=$!
 cleanup() {
@@ -44,7 +44,10 @@ for _ in $(seq 100); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/api/v1/aut
 files=()
 for n in "${names[@]}"; do
   files+=("parity/scenarios/$n.json")
-  cp "goldens/contract/$n.json" "$WD/expected/"
+  # An approved deviation can replace a golden with goldens/new-stack/<name>.json
+  # (listed as `override` in parity/deviations.toml).
+  if [ -f "goldens/new-stack/$n.json" ]; then cp "goldens/new-stack/$n.json" "$WD/expected/"
+  else cp "goldens/contract/$n.json" "$WD/expected/"; fi
 done
 status=0
 ./target/debug/parity-harness run --base "http://127.0.0.1:$PORT" --scenarios "${files[@]}" --out "$WD/out" \
