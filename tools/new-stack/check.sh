@@ -9,6 +9,8 @@
 #   SAVE_OUT=<dir> copies the recorded snapshots there.
 #   TEMPLATES_DIR: the upstream checkout's templates/ (bundled default
 #   templates); required by template scenarios.
+#   SINGLE_USER=1 runs the single-user (DISABLE_AUTH, desktop) suite instead:
+#   parity/scenarios-single-user against goldens/single-user.
 #   PORT defaults to 5001, the port the goldens were recorded on (it shows up
 #   in absolute URLs such as template preview links).
 set -euo pipefail
@@ -16,18 +18,33 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 PORT=${PORT:-5001}
 [ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
+UPSTREAM=$(cd "$TEMPLATES_DIR/.." && pwd)  # bundled static assets: $UPSTREAM/servers/fastapi/static
 WD=$(mktemp -d "${TMPDIR:-/tmp}/presenton-check.XXXXXX")
+SCENARIOS=parity/scenarios GOLDENS=goldens/contract PASSING=tools/new-stack/passing.txt
+if [ "${SINGLE_USER:-0}" = 1 ]; then
+  SCENARIOS=parity/scenarios-single-user GOLDENS=goldens/single-user PASSING=tools/new-stack/passing-single-user.txt
+  export DISABLE_AUTH=true
+fi
 names=("$@")
-[ ${#names[@]} -eq 0 ] && mapfile -t names < <(grep -v '^\s*#' tools/new-stack/passing.txt | grep -v '^\s*$')
+[ ${#names[@]} -eq 0 ] && mapfile -t names < <(grep -v '^\s*#' "$PASSING" | grep -v '^\s*$')
 
 cargo build -q -p presenton-server -p parity-harness -p parity-mock-llm
 mkdir -p "$WD/appdata" "$WD/tmp" "$WD/out" "$WD/expected" "$WD/rec"
+for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mkdir -p "$WD/appdata/$d"; done
 
 ./target/debug/parity-mock-llm --addr 127.0.0.1:11999 --record-dir "$WD/rec" \
   --script parity/mock/llm-script.json --ext parity/mock/ext-routes.json >"$WD/mock.log" 2>&1 &
 MOCK_PID=$!
+# Same environment as tools/old-stack/start-full.sh.
 APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT" \
-  PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" \
+  USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true \
+  PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community" \
+  NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" \
+  PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
+  PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
+  PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
+  PARITY_EXT_BASE="http://127.0.0.1:11999/_ext" \
+  PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com" \
   ./target/debug/presenton >"$WD/server.log" 2>&1 &
 SERVER_PID=$!
 cleanup() {
@@ -43,11 +60,11 @@ for _ in $(seq 100); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/api/v1/aut
 
 files=()
 for n in "${names[@]}"; do
-  files+=("parity/scenarios/$n.json")
+  files+=("$SCENARIOS/$n.json")
   # An approved deviation can replace a golden with goldens/new-stack/<name>.json
   # (listed as `override` in parity/deviations.toml).
   if [ -f "goldens/new-stack/$n.json" ]; then cp "goldens/new-stack/$n.json" "$WD/expected/"
-  else cp "goldens/contract/$n.json" "$WD/expected/"; fi
+  else cp "$GOLDENS/$n.json" "$WD/expected/"; fi
 done
 status=0
 ./target/debug/parity-harness run --base "http://127.0.0.1:$PORT" --scenarios "${files[@]}" --out "$WD/out" \

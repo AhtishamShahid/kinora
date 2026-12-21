@@ -191,11 +191,14 @@ pub fn extract_icon_type(settings: &Value) -> String {
     DEFAULT_ICON_TYPE.into()
 }
 
-const VISIBLE: &str = "(owner_id IS ? OR (owner_id IS NULL AND is_default = 1))";
+/// Visible templates; with no owner (`DISABLE_AUTH`) all of them. Bind the
+/// owner twice.
+const VISIBLE: &str = "(? IS NULL OR owner_id = ? OR (owner_id IS NULL AND is_default = 1))";
 
 pub async fn get(db: &Db, owner: Owner, id: &str) -> sqlx::Result<Option<Template>> {
     let row = sqlx::query(&format!("SELECT * FROM template_v2 WHERE id = ? AND {VISIBLE}"))
         .bind(id)
+        .bind(owner.db())
         .bind(owner.db())
         .fetch_optional(db)
         .await?;
@@ -208,6 +211,7 @@ pub async fn list(db: &Db, owner: Owner, default: Option<bool>) -> sqlx::Result<
         "SELECT * FROM template_v2 WHERE {VISIBLE} AND (? IS NULL OR is_default = ?) ORDER BY created_at DESC"
     ))
     .bind(owner.db())
+        .bind(owner.db())
     .bind(default)
     .bind(default)
     .fetch_all(db)
@@ -439,6 +443,20 @@ pub async fn import_defaults(db: &Db, root: &Path, app_data: &Path) -> Result<()
         .filter(|p| p.is_dir() && p.join("template.json").is_file())
         .collect();
     dirs.sort();
+    let fingerprint = source_fingerprint(root, &dirs);
+    if let Some(ids) = unchanged_import(db, &fingerprint).await? {
+        // Same bundle as last time: only make sure the static copies exist.
+        let mut defaults = list_defaults(db).await?;
+        defaults.sort();
+        let mut expected = ids.clone();
+        expected.sort();
+        if defaults == expected && ids.len() == dirs.len() {
+            for (dir, id) in dirs.iter().zip(&ids) {
+                sync_static(dir, app_data, id)?;
+            }
+            return Ok(());
+        }
+    }
     let mut imported = Vec::new();
     for dir in &dirs {
         let template_dir = dir.clone();
@@ -473,7 +491,50 @@ pub async fn import_defaults(db: &Db, root: &Path, app_data: &Path) -> Result<()
         let _ = std::fs::remove_dir_all(app_data.join("templates").join(&stale));
         tracing::info!("Removed stale default template: {stale}");
     }
+    record_import(db, &fingerprint, &imported).await?;
     Ok(())
+}
+
+/// Key of the import record in `keyvaluesqlmodel` (a row the old stack ignores).
+const IMPORT_KEY: &str = "presenton-rs:default-templates-import";
+
+/// Changes when any bundled file (path, size, mtime) or this build changes.
+fn source_fingerprint(root: &Path, dirs: &[PathBuf]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::new();
+    h.update(env!("CARGO_PKG_VERSION"));
+    for dir in dirs {
+        h.update(dir.strip_prefix(root).unwrap_or(dir).to_string_lossy().as_bytes());
+        for (rel, len, modified) in tree_fingerprint(dir) {
+            let nanos = modified.and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_nanos());
+            h.update(format!("\0{}\0{len}\0{nanos}", rel.display()).as_bytes());
+        }
+    }
+    crate::db::hex(&h.finalize())
+}
+
+/// The template ids of the last import, if it was of the same bundle.
+async fn unchanged_import(db: &Db, fingerprint: &str) -> sqlx::Result<Option<Vec<String>>> {
+    let value: Option<Option<String>> =
+        sqlx::query_scalar("SELECT value FROM keyvaluesqlmodel WHERE \"key\" = ?").bind(IMPORT_KEY).fetch_optional(db).await?;
+    let Some(Ok(v)) = value.flatten().map(|v| serde_json::from_str::<Value>(&v)) else { return Ok(None) };
+    if v.get("fingerprint").and_then(Value::as_str) != Some(fingerprint) {
+        return Ok(None);
+    }
+    Ok(v.get("ids").and_then(Value::as_array).map(|a| a.iter().filter_map(|i| i.as_str().map(str::to_owned)).collect()))
+}
+
+async fn record_import(db: &Db, fingerprint: &str, ids: &[String]) -> sqlx::Result<()> {
+    let value = json!({ "fingerprint": fingerprint, "ids": ids }).to_string();
+    let mut tx = db.begin().await?;
+    sqlx::query("DELETE FROM keyvaluesqlmodel WHERE \"key\" = ?").bind(IMPORT_KEY).execute(&mut *tx).await?;
+    sqlx::query("INSERT INTO keyvaluesqlmodel (id, \"key\", value) VALUES (?, ?, ?)")
+        .bind(crate::db::uuid_db(uuid::Uuid::new_v4()))
+        .bind(IMPORT_KEY)
+        .bind(value)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await
 }
 
 async fn list_defaults(db: &Db) -> sqlx::Result<Vec<String>> {
@@ -495,15 +556,7 @@ pub fn rewrite_prefix(v: &Value, from: &str, to: &str) -> Value {
     }
 }
 
-/// `_owned_directory`: `<app_data>/<root>[/users/<owner>]`, created on demand.
-pub fn owned_dir(app_data: &Path, root: &str, owner: Owner) -> std::io::Result<PathBuf> {
-    let mut d = app_data.join(root);
-    if let Some(id) = owner.0 {
-        d = d.join("users").join(id.hyphenated().to_string());
-    }
-    std::fs::create_dir_all(&d)?;
-    Ok(d)
-}
+pub use crate::app_data::owned_dir;
 
 #[cfg(test)]
 mod tests {

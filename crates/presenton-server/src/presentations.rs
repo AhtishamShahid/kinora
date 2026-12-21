@@ -287,11 +287,15 @@ impl Slide {
     }
 }
 
-const OWNER: &str = "owner_id IS ?";
+/// Owner scope of reads (and of deletes of a row read first): under
+/// `DISABLE_AUTH` (no owner) the old ORM hook applied no filter at all.
+/// Bind the owner twice.
+const OWNER: &str = "(? IS NULL OR owner_id = ?)";
 
 pub async fn get(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<Option<Presentation>> {
     let row = sqlx::query(&format!("SELECT * FROM presentations WHERE id = ? AND {OWNER}"))
         .bind(uuid_db(id))
+        .bind(owner.db())
         .bind(owner.db())
         .fetch_optional(db)
         .await?;
@@ -304,6 +308,7 @@ pub async fn list(db: &Db, owner: Owner, version: Option<&str>) -> sqlx::Result<
         "SELECT * FROM presentations WHERE {OWNER} AND (? IS NULL OR version = ?) ORDER BY created_at DESC"
     ))
     .bind(owner.db())
+        .bind(owner.db())
     .bind(version)
     .bind(version)
     .fetch_all(db)
@@ -315,6 +320,7 @@ pub async fn list(db: &Db, owner: Owner, version: Option<&str>) -> sqlx::Result<
 pub async fn list_with_first_slide(db: &Db, owner: Owner, version: Option<&str>) -> sqlx::Result<Vec<(Presentation, Slide)>> {
     let presentations = list(db, owner, version).await?;
     let rows = sqlx::query(&format!("SELECT * FROM slides WHERE \"index\" = 0 AND {OWNER}"))
+        .bind(owner.db())
         .bind(owner.db())
         .fetch_all(db)
         .await?;
@@ -332,6 +338,7 @@ pub async fn list_with_first_slide(db: &Db, owner: Owner, version: Option<&str>)
 pub async fn slides(db: &Db, owner: Owner, presentation: uuid::Uuid) -> sqlx::Result<Vec<Slide>> {
     let rows = sqlx::query(&format!("SELECT * FROM slides WHERE presentation = ? AND {OWNER} ORDER BY \"index\""))
         .bind(uuid_db(presentation))
+        .bind(owner.db())
         .bind(owner.db())
         .fetch_all(db)
         .await?;
@@ -421,7 +428,7 @@ pub async fn update(db: &Db, owner: Owner, p: &mut Presentation, dirty: bool, sl
             .await?;
     }
     if let Some(slides) = slides {
-        sqlx::query(&format!("DELETE FROM slides WHERE presentation = ? AND {OWNER}"))
+        sqlx::query("DELETE FROM slides WHERE presentation = ? AND owner_id IS ?")
             .bind(uuid_db(p.id))
             .bind(owner.db())
             .execute(&mut *tx)
@@ -436,6 +443,7 @@ pub async fn update(db: &Db, owner: Owner, p: &mut Presentation, dirty: bool, sl
 pub async fn delete(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<bool> {
     let r = sqlx::query(&format!("DELETE FROM presentations WHERE id = ? AND {OWNER}"))
         .bind(uuid_db(id))
+        .bind(owner.db())
         .bind(owner.db())
         .execute(db)
         .await?;

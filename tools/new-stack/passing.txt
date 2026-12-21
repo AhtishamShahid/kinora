@@ -4,7 +4,13 @@
 20-admin-users
 30-api-keys
 40-presentations
+42-fonts
 48-auth-admin-extras
 90-logout
 # 60-templates and 80-tasks-webhooks match except their first step, which lists
 # templates/tasks created by the generation scenarios (phase 2).
+# 59-next-static matches except the provider config left by scenarios 50-58
+# (Codex, image provider). 70-icons-fonts: icon search matches; the font
+# lists include fonts uploaded by 57 (phase 2); step 4 is deviation
+# static-404-body (proposed). 43-images: steps 0-7 match; search, provider
+# tests and generation come with the image providers (phase 2).

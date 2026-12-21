@@ -148,9 +148,10 @@ pub async fn fail_interrupted(db: &Db) -> sqlx::Result<u64> {
 }
 
 pub async fn get(db: &Db, owner: Owner, id: &str) -> sqlx::Result<Option<AsyncTask>> {
-    let row = sqlx::query("SELECT * FROM async_tasks WHERE id = ? AND owner_id IS ?")
+    let row = sqlx::query("SELECT * FROM async_tasks WHERE id = ? AND (? IS NULL OR owner_id = ?)")
         .bind(id)
         .bind(owner.db())
+            .bind(owner.db())
         .fetch_optional(db)
         .await?;
     Ok(row.as_ref().and_then(AsyncTask::from_row))
@@ -173,12 +174,13 @@ pub async fn list(db: &Db, owner: Owner, f: &Filter) -> sqlx::Result<Vec<AsyncTa
     let col = if f.order_by_updated { "updated_at" } else { "created_at" };
     let dir = if f.ascending { "ASC" } else { "DESC" };
     let sql = format!(
-        "SELECT * FROM async_tasks WHERE owner_id IS ? AND (? IS NULL OR type = ?) AND (? IS NULL OR status = ?) \
+        "SELECT * FROM async_tasks WHERE (? IS NULL OR owner_id = ?) AND (? IS NULL OR type = ?) AND (? IS NULL OR status = ?) \
          AND (? IS NULL OR created_at >= ?) AND (? IS NULL OR created_at <= ?) ORDER BY {col} {dir} LIMIT ? OFFSET ?"
     );
     let from = f.created_from.map(time::to_db);
     let to = f.created_to.map(time::to_db);
     let rows = sqlx::query(&sql)
+        .bind(owner.db())
         .bind(owner.db())
         .bind(&f.kind)
         .bind(&f.kind)
@@ -225,8 +227,9 @@ pub mod webhooks {
     }
 
     pub async fn unsubscribe(db: &Db, owner: Owner, id: &str) -> sqlx::Result<bool> {
-        let r = sqlx::query("DELETE FROM webhook_subscriptions WHERE id = ? AND owner_id IS ?")
+        let r = sqlx::query("DELETE FROM webhook_subscriptions WHERE id = ? AND (? IS NULL OR owner_id = ?)")
             .bind(id)
+            .bind(owner.db())
             .bind(owner.db())
             .execute(db)
             .await?;
@@ -235,8 +238,9 @@ pub mod webhooks {
 
     /// The owner's subscribers to `event`.
     pub async fn for_event(db: &Db, owner: Owner, event: &str) -> sqlx::Result<Vec<Subscription>> {
-        let rows = sqlx::query("SELECT id, url, secret, event FROM webhook_subscriptions WHERE event = ? AND owner_id IS ?")
+        let rows = sqlx::query("SELECT id, url, secret, event FROM webhook_subscriptions WHERE event = ? AND (? IS NULL OR owner_id = ?)")
             .bind(event)
+            .bind(owner.db())
             .bind(owner.db())
             .fetch_all(db)
             .await?;

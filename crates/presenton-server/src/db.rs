@@ -11,14 +11,13 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
-use sqlx::{Executor, SqlitePool};
+use sqlx::SqlitePool;
 
 pub type Db = SqlitePool;
 
 /// Alembic revision of the schema in `schema/sqlite.sql`.
 pub const ALEMBIC_HEAD: &str = "026c0ba8b35c";
 
-const SCHEMA: &str = include_str!("../schema/sqlite.sql");
 
 /// Open (creating if needed) and bring the database to the current schema.
 pub async fn connect(url: &str) -> Result<Db> {
@@ -36,39 +35,21 @@ pub async fn connect(url: &str) -> Result<Db> {
         .journal_mode(SqliteJournalMode::Wal)
         .busy_timeout(Duration::from_secs(5));
     let pool = SqlitePoolOptions::new().max_connections(8).connect_with(opts).await?;
-    migrate(&pool).await?;
+    migrate(&pool, std::path::Path::new(&path)).await?;
     Ok(pool)
 }
 
-async fn migrate(pool: &Db) -> Result<()> {
-    let has_version: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='alembic_version')",
-    )
-    .fetch_one(pool)
-    .await?;
-    if !has_version {
-        let tables: i64 = sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE type='table'")
-            .fetch_one(pool)
-            .await?;
-        if tables > 0 {
-            bail!("database has tables but no alembic_version; refusing to adopt it");
-        }
-        let mut tx = pool.begin().await?;
-        tx.execute(SCHEMA).await.context("creating schema")?;
-        tx.commit().await?;
-        tracing::info!(revision = ALEMBIC_HEAD, "created database schema");
-        return Ok(());
+/// Create the schema in an empty database, or upgrade an older one through
+/// the old stack's alembic chain (see [`crate::migrations`]).
+async fn migrate(pool: &Db, path: &std::path::Path) -> Result<()> {
+    let mut conn = pool.acquire().await?;
+    let outcome = crate::migrations::migrate(&mut conn, Some(path)).await;
+    if outcome.is_err() {
+        // The connection may have been left with foreign keys off; don't reuse it.
+        conn.close_on_drop();
     }
-    let version: Option<String> = sqlx::query_scalar("SELECT version_num FROM alembic_version")
-        .fetch_optional(pool)
-        .await?;
-    match version.as_deref() {
-        Some(ALEMBIC_HEAD) => Ok(()),
-        other => bail!(
-            "database is at alembic revision {other:?}, expected {ALEMBIC_HEAD}; \
-             older databases are not migrated yet (start the previous Presenton once to upgrade it)"
-        ),
-    }
+    outcome?;
+    Ok(())
 }
 
 /// `uuid.UUID` as SQLAlchemy stores it on SQLite.

@@ -60,7 +60,7 @@ impl<S: Send + Sync> FromRequest<S> for JsonBody {
 
     async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
         let ct = content_type(&req);
-        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        let bytes = body_bytes(req, state).await?;
         match decode(ct.as_deref(), &bytes)? {
             Value::Object(m) => Ok(Self(m)),
             _ => Err(ApiError::Validation(vec![err(
@@ -77,7 +77,7 @@ impl<S: Send + Sync> FromRequest<S> for JsonValue {
 
     async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
         let ct = content_type(&req);
-        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        let bytes = body_bytes(req, state).await?;
         decode(ct.as_deref(), &bytes).map(Self)
     }
 }
@@ -90,7 +90,7 @@ impl<S: Send + Sync> FromRequest<S> for OptJsonBody {
 
     async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
         let ct = content_type(&req);
-        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        let bytes = body_bytes(req, state).await?;
         if bytes.is_empty() {
             return Ok(Self(Map::new()));
         }
@@ -101,6 +101,91 @@ impl<S: Send + Sync> FromRequest<S> for OptJsonBody {
                 "Input should be a valid dictionary or object to extract fields from",
                 "model_attributes_type",
             )])),
+        }
+    }
+}
+
+/// Largest request body (nginx `client_max_body_size 110M` on `/api/v1`).
+pub const MAX_BODY_BYTES: usize = 110 * 1024 * 1024;
+
+/// nginx's `@request_entity_too_large` answer.
+#[must_use]
+pub fn too_large() -> ApiError {
+    ApiError::raw(413, json!({ "detail": "File size must be less than 100MB." }))
+}
+
+async fn body_bytes<S: Send + Sync>(req: Request, state: &S) -> Result<Bytes, ApiError> {
+    Bytes::from_request(req, state).await.map_err(|e| {
+        if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE { too_large() } else { ApiError::Internal(e.into()) }
+    })
+}
+
+/// One part of a `multipart/form-data` body.
+#[derive(Debug, Clone)]
+pub struct Part {
+    pub name: String,
+    /// Set for file parts (Starlette's `UploadFile`).
+    pub filename: Option<String>,
+    pub content_type: Option<String>,
+    pub data: Bytes,
+}
+
+/// A form body (FastAPI `File(...)`/`Form(...)` parameters), read whole.
+/// A body that isn't `multipart/form-data` reads as an empty form, so every
+/// required field is then reported missing, as FastAPI did.
+#[derive(Debug, Default)]
+pub struct Form {
+    pub parts: Vec<Part>,
+}
+
+impl<S: Send + Sync> FromRequest<S> for Form {
+    type Rejection = ApiError;
+
+    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let is_multipart = content_type(&req).is_some_and(|c| c.trim_start().to_ascii_lowercase().starts_with("multipart/form-data"));
+        if !is_multipart {
+            return Ok(Self::default());
+        }
+        let parse_error = || ApiError::http(400, "There was an error parsing the body");
+        let mut multipart = axum::extract::Multipart::from_request(req, state).await.map_err(|_| parse_error())?;
+        let mut parts = Vec::new();
+        loop {
+            let field = match multipart.next_field().await {
+                Ok(Some(f)) => f,
+                Ok(None) => break,
+                Err(e) if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE => return Err(too_large()),
+                Err(_) => return Err(parse_error()),
+            };
+            let name = field.name().unwrap_or_default().to_owned();
+            let filename = field.file_name().map(str::to_owned);
+            let content_type = field.content_type().map(str::to_owned);
+            let data = field.bytes().await.map_err(|e| {
+                if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE { too_large() } else { parse_error() }
+            })?;
+            parts.push(Part { name, filename, content_type, data });
+        }
+        Ok(Self { parts })
+    }
+}
+
+impl Form {
+    /// File parts named `name`.
+    pub fn files<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a Part> + 'a {
+        self.parts.iter().filter(move |p| p.name == name && p.filename.is_some())
+    }
+
+    /// The last text value named `name` (Starlette keeps the last).
+    #[must_use]
+    pub fn text(&self, name: &str) -> Option<String> {
+        self.parts.iter().rev().find(|p| p.name == name && p.filename.is_none()).map(|p| String::from_utf8_lossy(&p.data).into_owned())
+    }
+
+    /// A required single `UploadFile` parameter: missing → 422 at `body/<name>`.
+    pub fn required_file(&self, name: &str) -> Result<&Part, ApiError> {
+        match self.parts.iter().rev().find(|p| p.name == name) {
+            Some(p) if p.filename.is_some() => Ok(p),
+            Some(_) => Err(param_error("body", name, &format!("Expected UploadFile, received: {}", "<class 'str'>"), "value_error")),
+            None => Err(param_error("body", name, "Field required", "missing")),
         }
     }
 }

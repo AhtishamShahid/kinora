@@ -6,7 +6,8 @@ use crate::auth::principal::Owner;
 use crate::error::{ApiError, ApiResult};
 
 /// `os.path.abspath`: absolute and lexically normalised (no symlink lookup).
-fn abspath(p: &Path) -> PathBuf {
+#[must_use]
+pub fn abspath(p: &Path) -> PathBuf {
     let joined = if p.is_absolute() { p.to_path_buf() } else { std::env::current_dir().unwrap_or_default().join(p) };
     let mut out = PathBuf::from("/");
     for c in joined.components() {

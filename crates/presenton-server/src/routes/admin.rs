@@ -94,12 +94,17 @@ async fn revoke_key(State(state): State<AppState>, headers: HeaderMap, Path(id):
 
 async fn read_settings(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<Value>> {
     settings_admin(&state, &headers).await?;
+    settings_payload(&state).await.map(Json)
+}
+
+/// The admin view of provider settings (also behind Next's `/api/user-config`).
+pub async fn settings_payload(state: &AppState) -> ApiResult<Value> {
     let settings = provider_settings::get(&state.db, &state.user_config_path).await?;
     let (connected, email) = provider_settings::presenton_status(&state.db).await?;
     let mut out = provider_settings::public(&settings);
     out.insert("PRESENTON_CONNECTED".into(), json!(connected));
     out.insert("PRESENTON_EMAIL".into(), json!(email));
-    Ok(Json(Value::Object(out)))
+    Ok(Value::Object(out))
 }
 
 async fn update_settings(State(state): State<AppState>, headers: HeaderMap, JsonValue(body): JsonValue) -> ApiResult<Json<Value>> {
@@ -111,8 +116,12 @@ async fn update_settings(State(state): State<AppState>, headers: HeaderMap, Json
             kind: "dict_type".into(),
         }]));
     };
-    let saved = provider_settings::save(&state.db, &state.user_config_path, &incoming).await?;
-    Ok(Json(Value::Object(provider_settings::public(&saved))))
+    save_settings(&state, &incoming).await.map(Json)
+}
+
+pub async fn save_settings(state: &AppState, incoming: &serde_json::Map<String, Value>) -> ApiResult<Value> {
+    let saved = provider_settings::save(&state.db, &state.user_config_path, incoming).await?;
+    Ok(Value::Object(provider_settings::public(&saved)))
 }
 
 async fn list_users(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<Value>> {

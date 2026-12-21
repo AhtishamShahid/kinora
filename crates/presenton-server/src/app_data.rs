@@ -116,6 +116,16 @@ pub fn is_public_font(parts: &[String]) -> bool {
     }
 }
 
+/// `_owned_directory`: `<app_data>/<root>[/users/<owner>]`, created on demand.
+pub fn owned_dir(app_data: &Path, root: &str, owner: crate::auth::principal::Owner) -> std::io::Result<std::path::PathBuf> {
+    let mut d = app_data.join(root);
+    if let Some(id) = owner.0 {
+        d = d.join("users").join(id.hyphenated().to_string());
+    }
+    std::fs::create_dir_all(&d)?;
+    Ok(d)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

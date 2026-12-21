@@ -39,6 +39,15 @@ pub struct Config {
     /// Bundled static assets served at `/static`.
     #[arg(long, env = "PRESENTON_STATIC_DIR", default_value = "static")]
     pub static_dir: PathBuf,
+
+    /// Icon search vector store (`data/icons/icons-vectorstore.bin`).
+    #[arg(long, env = "PRESENTON_ICON_STORE", default_value = "data/icons/icons-vectorstore.bin")]
+    pub icon_store: PathBuf,
+
+    /// The icon search model (all-MiniLM-L6-v2): its directory or a
+    /// fastembed cache holding it. Loaded on the first search.
+    #[arg(long, env = "PRESENTON_FASTEMBED_ICON_CACHE_DIR", default_value = "fastembed_cache")]
+    pub icon_model_dir: PathBuf,
 }
 
 /// The old stack's `_is_truthy`: true/1/yes/on, case-insensitive.

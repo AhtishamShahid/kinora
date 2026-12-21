@@ -74,3 +74,19 @@ new = "the slides replace the presentation's slides (always attached to the pres
 goldens = ["goldens/contract/05-fresh-state.json"]
 override = "goldens/new-stack/05-fresh-state.json"
 status = "approved"
+
+[[deviation]]
+id = "desktop-auth-token"
+area = "desktop"
+old = "Electron desktop: a per-launch PRESENTON_DESKTOP_TOKEN cookie/header plus PRESENTON_DESKTOP_ORIGINS host checks guard the local servers (503 'Desktop session unavailable', 403 'Forbidden desktop origin')"
+new = "the Tauri app talks to the server in-process or over a private loopback channel it owns; the Electron token/origin checks are not reproduced (single-user mode itself, DISABLE_AUTH, is identical: goldens/single-user)"
+goldens = []
+status = "proposed"
+
+[[deviation]]
+id = "static-404-body"
+area = "static"
+old = "a missing /static or /app_data file gets nginx's HTML error page ('404 Not Found ... nginx/1.24.0 (Ubuntu)')"
+new = "same status (404, or 401/403 for protected app_data), empty body; there is no nginx any more"
+goldens = ["goldens/contract/70-icons-fonts.json#step4"]
+status = "proposed"

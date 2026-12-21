@@ -1,0 +1,125 @@
+{"schema": [
+["table", "alembic_version", "alembic_version", "CREATE TABLE alembic_version (\n\tversion_num VARCHAR(32) NOT NULL, \n\tCONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)\n)"],
+["table", "api_keys", "api_keys", "CREATE TABLE api_keys (\n\tid VARCHAR(64) NOT NULL, \n\tsecret_hash VARCHAR(512) NOT NULL, \n\ttoken_encrypted VARCHAR(1024), \n\tuser_id CHAR(32) NOT NULL, \n\tcreated_by_id CHAR(32) NOT NULL, \n\tlabel VARCHAR(120) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\texpires_at DATETIME NOT NULL, \n\tlast_used_at DATETIME, \n\trevoked_at DATETIME, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(created_by_id) REFERENCES user (id) ON DELETE CASCADE, \n\tFOREIGN KEY(user_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "async_presentation_generation_tasks", "async_presentation_generation_tasks", "CREATE TABLE \"async_presentation_generation_tasks\" (\n\tid VARCHAR NOT NULL, \n\tstatus VARCHAR NOT NULL, \n\tmessage VARCHAR, \n\terror JSON, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tdata JSON, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_async_presentation_generation_tasks_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "async_tasks", "async_tasks", "CREATE TABLE \"async_tasks\" (\n\tid VARCHAR NOT NULL, \n\ttype VARCHAR NOT NULL, \n\tstatus VARCHAR NOT NULL, \n\tmessage VARCHAR, \n\terror JSON, \n\tdata JSON, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\towner_id CHAR(32), payload JSON, \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_async_tasks_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "chat_history_messages", "chat_history_messages", "CREATE TABLE \"chat_history_messages\" (\n\tid CHAR(32) NOT NULL, \n\tpresentation_id CHAR(32), \n\tconversation_id CHAR(32) NOT NULL, \n\tposition INTEGER NOT NULL, \n\trole VARCHAR NOT NULL, \n\tcontent TEXT NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\ttool_calls JSON, \n\ttemplate_v2_id VARCHAR, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_chat_history_messages_template_v2_id_template_v2 FOREIGN KEY(template_v2_id) REFERENCES template_v2 (id) ON DELETE CASCADE, \n\tCONSTRAINT fk_chat_history_messages_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE, \n\tFOREIGN KEY(presentation_id) REFERENCES presentations (id) ON DELETE CASCADE\n)"],
+["table", "font_uploads", "font_uploads", "CREATE TABLE font_uploads (\n\tid CHAR(32) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tfilename VARCHAR NOT NULL, \n\tpath VARCHAR NOT NULL, \n\tnormalized_family_name VARCHAR NOT NULL, \n\tfamily_name VARCHAR, \n\tsubfamily_name VARCHAR, \n\tfull_name VARCHAR, \n\tpostscript_name VARCHAR, \n\tweight_class INTEGER, \n\twidth_class INTEGER, \n\tformat VARCHAR, \n\tsize_bytes INTEGER NOT NULL, \n\textras JSON, \n\tPRIMARY KEY (id)\n)"],
+["table", "imageasset", "imageasset", "CREATE TABLE \"imageasset\" (\n\tid CHAR(32) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tis_uploaded BOOLEAN NOT NULL, \n\tpath VARCHAR NOT NULL, \n\textras JSON, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_imageasset_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["index", "ix_api_keys_created_by_id", "api_keys", "CREATE INDEX ix_api_keys_created_by_id ON api_keys (created_by_id)"],
+["index", "ix_api_keys_expires_at", "api_keys", "CREATE INDEX ix_api_keys_expires_at ON api_keys (expires_at)"],
+["index", "ix_api_keys_revoked_at", "api_keys", "CREATE INDEX ix_api_keys_revoked_at ON api_keys (revoked_at)"],
+["index", "ix_api_keys_user_id", "api_keys", "CREATE INDEX ix_api_keys_user_id ON api_keys (user_id)"],
+["index", "ix_async_presentation_generation_tasks_owner_id", "async_presentation_generation_tasks", "CREATE INDEX ix_async_presentation_generation_tasks_owner_id ON async_presentation_generation_tasks (owner_id)"],
+["index", "ix_async_tasks_owner_id", "async_tasks", "CREATE INDEX ix_async_tasks_owner_id ON async_tasks (owner_id)"],
+["index", "ix_async_tasks_status", "async_tasks", "CREATE INDEX ix_async_tasks_status ON async_tasks (status)"],
+["index", "ix_async_tasks_type", "async_tasks", "CREATE INDEX ix_async_tasks_type ON async_tasks (type)"],
+["index", "ix_chat_history_messages_conversation_id", "chat_history_messages", "CREATE INDEX ix_chat_history_messages_conversation_id ON chat_history_messages (conversation_id)"],
+["index", "ix_chat_history_messages_owner_id", "chat_history_messages", "CREATE INDEX ix_chat_history_messages_owner_id ON chat_history_messages (owner_id)"],
+["index", "ix_chat_history_messages_position", "chat_history_messages", "CREATE INDEX ix_chat_history_messages_position ON chat_history_messages (position)"],
+["index", "ix_chat_history_messages_presentation_id", "chat_history_messages", "CREATE INDEX ix_chat_history_messages_presentation_id ON chat_history_messages (presentation_id)"],
+["index", "ix_chat_history_messages_template_v2_id", "chat_history_messages", "CREATE INDEX ix_chat_history_messages_template_v2_id ON chat_history_messages (template_v2_id)"],
+["index", "ix_font_uploads_normalized_family_name", "font_uploads", "CREATE INDEX ix_font_uploads_normalized_family_name ON font_uploads (normalized_family_name)"],
+["index", "ix_imageasset_owner_id", "imageasset", "CREATE INDEX ix_imageasset_owner_id ON imageasset (owner_id)"],
+["index", "ix_keyvaluesqlmodel_key", "keyvaluesqlmodel", "CREATE INDEX ix_keyvaluesqlmodel_key ON keyvaluesqlmodel (\"key\")"],
+["index", "ix_presentation_layout_codes_owner_id", "presentation_layout_codes", "CREATE INDEX ix_presentation_layout_codes_owner_id ON presentation_layout_codes (owner_id)"],
+["index", "ix_presentation_layout_codes_presentation", "presentation_layout_codes", "CREATE INDEX ix_presentation_layout_codes_presentation ON presentation_layout_codes (presentation)"],
+["index", "ix_presentations_owner_id", "presentations", "CREATE INDEX ix_presentations_owner_id ON presentations (owner_id)"],
+["index", "ix_slides_owner_id", "slides", "CREATE INDEX ix_slides_owner_id ON slides (owner_id)"],
+["index", "ix_slides_presentation", "slides", "CREATE INDEX ix_slides_presentation ON slides (presentation)"],
+["index", "ix_template_create_infos_owner_id", "template_create_infos", "CREATE INDEX ix_template_create_infos_owner_id ON template_create_infos (owner_id)"],
+["index", "ix_template_v2_owner_id", "template_v2", "CREATE INDEX ix_template_v2_owner_id ON template_v2 (owner_id)"],
+["index", "ix_templates_owner_id", "templates", "CREATE INDEX ix_templates_owner_id ON templates (owner_id)"],
+["index", "ix_user_username", "user", "CREATE UNIQUE INDEX ix_user_username ON user (username)"],
+["index", "ix_webhook_subscriptions_event", "webhook_subscriptions", "CREATE INDEX ix_webhook_subscriptions_event ON webhook_subscriptions (event)"],
+["index", "ix_webhook_subscriptions_owner_id", "webhook_subscriptions", "CREATE INDEX ix_webhook_subscriptions_owner_id ON webhook_subscriptions (owner_id)"],
+["table", "keyvaluesqlmodel", "keyvaluesqlmodel", "CREATE TABLE keyvaluesqlmodel (\n\tid CHAR(32) NOT NULL, \n\t\"key\" VARCHAR NOT NULL, \n\tvalue JSON, \n\tPRIMARY KEY (id)\n)"],
+["table", "ollamapullstatus", "ollamapullstatus", "CREATE TABLE ollamapullstatus (\n\tid VARCHAR NOT NULL, \n\tlast_updated DATETIME, \n\tstatus JSON, \n\tPRIMARY KEY (id)\n)"],
+["table", "presentation_layout_codes", "presentation_layout_codes", "CREATE TABLE \"presentation_layout_codes\" (\n\tid INTEGER NOT NULL, \n\tpresentation CHAR(32) NOT NULL, \n\tlayout_id VARCHAR NOT NULL, \n\tlayout_name VARCHAR NOT NULL, \n\tlayout_code TEXT, \n\tfonts JSON, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_presentation_layout_codes_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "presentations", "presentations", "CREATE TABLE \"presentations\" (\n\tid CHAR(32) NOT NULL, \n\tcontent VARCHAR NOT NULL, \n\tn_slides INTEGER NOT NULL, \n\tlanguage VARCHAR NOT NULL, \n\ttitle VARCHAR, \n\tfile_paths JSON, \n\toutlines JSON, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tlayout JSON, \n\tstructure JSON, \n\tinstructions VARCHAR, \n\ttone VARCHAR, \n\tverbosity VARCHAR, \n\tinclude_table_of_contents BOOLEAN, \n\tinclude_title_slide BOOLEAN, \n\tweb_search BOOLEAN, \n\ttheme JSON, \n\tversion VARCHAR(11) NOT NULL, \n\tfonts JSON, \n\towner_id CHAR(32), generation_mode VARCHAR DEFAULT 'standard' NOT NULL, community_design_ids JSON, \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_presentations_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "presenton_cloud_provider", "presenton_cloud_provider", "CREATE TABLE presenton_cloud_provider (\n\tid INTEGER NOT NULL, \n\tissuer VARCHAR(512) NOT NULL, \n\tsubject VARCHAR(255) NOT NULL, \n\temail VARCHAR(320) NOT NULL, \n\taccess_token_encrypted TEXT, \n\ttoken_expires_at DATETIME, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)"],
+["table", "provider_settings", "provider_settings", "CREATE TABLE provider_settings (\n\tid INTEGER NOT NULL, \n\tconfig JSON NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)"],
+["table", "slides", "slides", "CREATE TABLE \"slides\" (\n\tid CHAR(32) NOT NULL, \n\tpresentation CHAR(32), \n\tlayout_group VARCHAR NOT NULL, \n\tlayout VARCHAR NOT NULL, \n\t\"index\" INTEGER NOT NULL, \n\tcontent JSON, \n\thtml_content VARCHAR, \n\tspeaker_note VARCHAR, \n\tproperties JSON, \n\tui JSON, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_slides_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE, \n\tFOREIGN KEY(presentation) REFERENCES presentations (id) ON DELETE CASCADE\n)"],
+["index", "sqlite_autoindex_alembic_version_1", "alembic_version", null],
+["index", "sqlite_autoindex_api_keys_1", "api_keys", null],
+["index", "sqlite_autoindex_async_presentation_generation_tasks_1", "async_presentation_generation_tasks", null],
+["index", "sqlite_autoindex_async_tasks_1", "async_tasks", null],
+["index", "sqlite_autoindex_chat_history_messages_1", "chat_history_messages", null],
+["index", "sqlite_autoindex_font_uploads_1", "font_uploads", null],
+["index", "sqlite_autoindex_imageasset_1", "imageasset", null],
+["index", "sqlite_autoindex_keyvaluesqlmodel_1", "keyvaluesqlmodel", null],
+["index", "sqlite_autoindex_ollamapullstatus_1", "ollamapullstatus", null],
+["index", "sqlite_autoindex_presentations_1", "presentations", null],
+["index", "sqlite_autoindex_slides_1", "slides", null],
+["index", "sqlite_autoindex_template_create_infos_1", "template_create_infos", null],
+["index", "sqlite_autoindex_template_v2_1", "template_v2", null],
+["index", "sqlite_autoindex_templates_1", "templates", null],
+["index", "sqlite_autoindex_user_1", "user", null],
+["index", "sqlite_autoindex_webhook_subscriptions_1", "webhook_subscriptions", null],
+["table", "template_create_infos", "template_create_infos", "CREATE TABLE \"template_create_infos\" (\n\tid CHAR(32) NOT NULL, \n\tfonts JSON, \n\tpptx_url VARCHAR, \n\tslide_htmls JSON NOT NULL, \n\tslide_image_urls JSON NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_template_create_infos_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "template_v2", "template_v2", "CREATE TABLE \"template_v2\" (\n\tid VARCHAR NOT NULL, \n\tname VARCHAR NOT NULL, \n\tdescription VARCHAR, \n\traw_layouts JSON, \n\tcomponents JSON, \n\tlayouts JSON, \n\tassets JSON, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tmerged_components JSON, \n\tis_default BOOLEAN DEFAULT 0 NOT NULL, \n\towner_id CHAR(32), theme JSON, \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_template_v2_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["table", "templates", "templates", "CREATE TABLE \"templates\" (\n\tid CHAR(32) NOT NULL, \n\tname VARCHAR NOT NULL, \n\tdescription VARCHAR, \n\tcreated_at DATETIME NOT NULL, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_templates_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"],
+["index", "uq_user_admin_slot", "user", "CREATE UNIQUE INDEX uq_user_admin_slot ON user (admin_slot)"],
+["table", "user", "user", "CREATE TABLE user (\n\tusername VARCHAR(128) NOT NULL, \n\tcreated_at DATETIME, \n\tauth_version INTEGER DEFAULT 1 NOT NULL, \n\tid CHAR(32) NOT NULL, \n\thashed_password VARCHAR(1024) NOT NULL, \n\tis_active BOOLEAN NOT NULL, \n\tis_superuser BOOLEAN NOT NULL, \n\tis_verified BOOLEAN NOT NULL, admin_slot VARCHAR(32), \n\tPRIMARY KEY (id)\n)"],
+["table", "webhook_subscriptions", "webhook_subscriptions", "CREATE TABLE \"webhook_subscriptions\" (\n\tid VARCHAR NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\turl VARCHAR NOT NULL, \n\tsecret VARCHAR, \n\tevent VARCHAR NOT NULL, \n\towner_id CHAR(32), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_webhook_subscriptions_owner_id_user FOREIGN KEY(owner_id) REFERENCES user (id) ON DELETE CASCADE\n)"]
+],
+"tables": {
+"alembic_version": {"columns": ["version_num"], "rows": [
+["'026c0ba8b35c'"]]},
+"api_keys": {"columns": ["id", "secret_hash", "token_encrypted", "user_id", "created_by_id", "label", "created_at", "expires_at", "last_used_at", "revoked_at"], "rows": [
+]},
+"async_presentation_generation_tasks": {"columns": ["id", "status", "message", "error", "created_at", "updated_at", "data", "owner_id"], "rows": [
+["'task-a'", "'processing'", "NULL", "NULL", "'2026-03-01 10:00:00.000000'", "'2026-03-02 11:30:00.123456'", "'null'", "NULL"],
+["'task-b'", "'completed'", "'done'", "'{\"x\": 1}'", "'2026-03-01 10:00:00.000000'", "'2026-03-02 11:30:00.123456'", "'{\"presentation_id\": \"p\"}'", "NULL"]]},
+"async_tasks": {"columns": ["id", "type", "status", "message", "error", "data", "created_at", "updated_at", "owner_id", "payload"], "rows": [
+]},
+"chat_history_messages": {"columns": ["id", "presentation_id", "conversation_id", "position", "role", "content", "created_at", "tool_calls", "template_v2_id", "owner_id"], "rows": [
+]},
+"font_uploads": {"columns": ["id", "created_at", "filename", "path", "normalized_family_name", "family_name", "subfamily_name", "full_name", "postscript_name", "weight_class", "width_class", "format", "size_bytes", "extras"], "rows": [
+]},
+"imageasset": {"columns": ["id", "created_at", "is_uploaded", "path", "extras", "owner_id"], "rows": [
+["'00000000000000000000000000000191'", "'2026-03-01 10:00:00.000000'", "1", "'/app/images/a.png'", "X'00FF'", "NULL"],
+["'00000000000000000000000000000192'", "'2026-03-02 11:30:00.123456'", "0", "'/app/images/b.png'", "NULL", "NULL"]]},
+"keyvaluesqlmodel": {"columns": ["id", "key", "value"], "rows": [
+["'0000000000000000000000000000012d'", "'json-null'", "'null'"],
+["'0000000000000000000000000000012e'", "'sql-null'", "NULL"],
+["'0000000000000000000000000000012f'", "'real'", "1.5"],
+["'00000000000000000000000000000130'", "'object'", "'{\"a\": [1, 2, {\"b\": null}]}'"],
+["'00000000000000000000000000000131'", "'int'", "42"],
+["'00000000000000000000000000000132'", "'unicode'", "'\"héllo ☃\"'"]]},
+"ollamapullstatus": {"columns": ["id", "last_updated", "status"], "rows": [
+["'llama3'", "NULL", "'{\"status\": \"pulling\"}'"]]},
+"presentation_layout_codes": {"columns": ["id", "presentation", "layout_id", "layout_name", "layout_code", "fonts", "created_at", "updated_at", "owner_id"], "rows": [
+["1", "'00000000000000000000000000000001'", "'l1'", "'Layout 1'", "'<div/>'", "'[\"Inter\"]'", "'2026-03-01 10:00:00.000000'", "'2026-03-02 11:30:00.123456'", "NULL"],
+["7", "'00000000000000000000000000000002'", "'l2'", "'Layout 2'", "NULL", "NULL", "'2026-03-01 10:00:00.000000'", "'2026-03-01 10:00:00.000000'", "NULL"]]},
+"presentations": {"columns": ["id", "content", "n_slides", "language", "title", "file_paths", "outlines", "created_at", "updated_at", "layout", "structure", "instructions", "tone", "verbosity", "include_table_of_contents", "include_title_slide", "web_search", "theme", "version", "fonts", "owner_id", "generation_mode", "community_design_ids"], "rows": [
+["'00000000-0000-0000-0000-000000000006'", "'deck six'", "1", "'English'", "NULL", "NULL", "NULL", "'2026-03-01 10:00:00.000000'", "'2026-03-01 10:00:00.000000'", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "'v1-standard'", "NULL", "NULL", "'standard'", "NULL"],
+["'00000000000000000000000000000001'", "'deck one'", "3", "'English'", "NULL", "'null'", "NULL", "'2026-03-01 10:00:00.000000'", "'2026-03-02 11:30:00.123456'", "'{\"name\": \"general\"}'", "NULL", "'be brief'", "'casual'", "NULL", "1", "0", "NULL", "'null'", "'v1-standard'", "NULL", "NULL", "'standard'", "NULL"],
+["'00000000000000000000000000000002'", "'deck two'", "2", "'French'", "'Deux'", "NULL", "'{\"slides\": []}'", "'2026-03-01 10:00:00.000000'", "'2026-03-01 10:00:00.000000'", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "'v1-standard'", "NULL", "NULL", "'smart'", "NULL"],
+["'00000000000000000000000000000003'", "'deck three'", "1", "'English'", "NULL", "NULL", "NULL", "'2026-03-02 11:30:00.123456'", "'2026-03-02 11:30:00.123456'", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "'v1-standard'", "NULL", "NULL", "'standard'", "NULL"],
+["'00000000000000000000000000000004'", "'deck four'", "0", "'German'", "NULL", "NULL", "NULL", "'2026-03-02 11:30:00.123456'", "'2026-03-02 11:30:00.123456'", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "'v1-standard'", "NULL", "NULL", "'standard'", "NULL"],
+["'00000000000000000000000000000005'", "'deck five'", "4", "'English'", "NULL", "NULL", "NULL", "'2026-03-01 10:00:00.000000'", "'2026-03-02 11:30:00.123456'", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "NULL", "'v1-standard'", "NULL", "NULL", "'smart'", "NULL"]]},
+"presenton_cloud_provider": {"columns": ["id", "issuer", "subject", "email", "access_token_encrypted", "token_expires_at", "created_at", "updated_at"], "rows": [
+]},
+"provider_settings": {"columns": ["id", "config", "updated_at"], "rows": [
+]},
+"slides": {"columns": ["id", "presentation", "layout_group", "layout", "index", "content", "html_content", "speaker_note", "properties", "ui", "owner_id"], "rows": [
+["'00000000000000000000000000000065'", "'00000000000000000000000000000002'", "'general'", "'general:title'", "0", "'{\"title\": \"x\"}'", "'<div>x</div>'", "NULL", "'null'", "NULL", "NULL"],
+["'00000000000000000000000000000066'", "'00000000000000000000000000000003'", "'general'", "'general:bullets'", "0", "NULL", "'   '", "'note'", "NULL", "NULL", "NULL"],
+["'00000000000000000000000000000067'", "'00000000000000000000000000000003'", "'general'", "'general:bullets'", "1", "'null'", "NULL", "NULL", "NULL", "NULL", "NULL"],
+["'00000000000000000000000000000068'", "'00000000000000000000000000000005'", "'general'", "'general:x'", "0", "NULL", "''", "NULL", "NULL", "NULL", "NULL"],
+["'00000000000000000000000000000069'", "'00000000000000000000000000000005'", "'general'", "'general:x'", "1", "NULL", "'\n<p>hi</p>\n'", "NULL", "NULL", "NULL", "NULL"],
+["'0000000000000000000000000000006a'", "'00000000000000000000000000000006'", "'general'", "'general:x'", "0", "NULL", "'<p>orphan</p>'", "NULL", "NULL", "NULL", "NULL"],
+["'0000000000000000000000000000006b'", "NULL", "'general'", "'general:x'", "0", "NULL", "'<p>none</p>'", "NULL", "NULL", "NULL", "NULL"]]},
+"template_create_infos": {"columns": ["id", "fonts", "pptx_url", "slide_htmls", "slide_image_urls", "created_at", "owner_id"], "rows": [
+]},
+"template_v2": {"columns": ["id", "name", "description", "raw_layouts", "components", "layouts", "assets", "created_at", "updated_at", "merged_components", "is_default", "owner_id", "theme"], "rows": [
+]},
+"templates": {"columns": ["id", "name", "description", "created_at", "owner_id"], "rows": [
+["'000000000000000000000000000000c9'", "'Old template'", "NULL", "'2026-03-01 10:00:00.000000'", "NULL"],
+["'000000000000000000000000000000ca'", "'Other'", "'desc'", "'2026-03-02 11:30:00.123456'", "NULL"]]},
+"user": {"columns": ["username", "created_at", "auth_version", "id", "hashed_password", "is_active", "is_superuser", "is_verified", "admin_slot"], "rows": [
+]},
+"webhook_subscriptions": {"columns": ["id", "created_at", "url", "secret", "event", "owner_id"], "rows": [
+["'wh1'", "'2026-03-01 10:00:00.000000'", "'https://example.invalid/hook'", "NULL", "'presentation.generation.completed'", "NULL"]]}
+}}

@@ -15,6 +15,10 @@ pub struct Inner {
     /// `AUTH_SECRET_KEY`: signs sessions and keys the API-key cipher.
     pub auth_secret: String,
     pub user_config_path: PathBuf,
+    /// Outbound HTTP (provider APIs, GitHub); one connection pool.
+    pub http: reqwest::Client,
+    /// Semantic icon search (model loaded on demand).
+    pub icons: crate::icons::IconFinder,
 }
 
 impl std::ops::Deref for AppState {

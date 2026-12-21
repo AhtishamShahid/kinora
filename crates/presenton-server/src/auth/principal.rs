@@ -112,14 +112,10 @@ fn required_capability(method: &Method, path: &str) -> Option<Capability> {
 const PUBLIC_AUTH_PATHS: &[&str] =
     &["/api/v1/auth/status", "/api/v1/auth/verify", "/api/v1/auth/setup", "/api/v1/auth/login", "/api/v1/auth/logout"];
 
+/// Paths behind the old FastAPI auth middleware. (`/app_data` was served by
+/// nginx with its own `auth_request` rules; see `routes::files`.)
 fn requires_auth(path: &str) -> bool {
-    if path.starts_with("/api/") {
-        return true;
-    }
-    if path.starts_with("/app_data/fonts/") || path.starts_with("/app_data/templates/") {
-        return false;
-    }
-    path.starts_with("/app_data/") || matches!(path, "/docs" | "/openapi.json" | "/redoc")
+    path.starts_with("/api/v1/") || path.starts_with("/api/v2/") || path.starts_with("/docs") || path == "/openapi.json"
 }
 
 /// The gate: setup-required (428), authentication (401), capability (403),

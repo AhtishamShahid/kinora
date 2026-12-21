@@ -347,5 +347,13 @@
   "json": {
    "ok": true
   }
+ },
+ {
+  "method": "GET",
+  "path": "^/api.github.com/repos/presenton/presenton$",
+  "json": {
+   "full_name": "presenton/presenton",
+   "stargazers_count": 4242
+  }
  }
 ]
