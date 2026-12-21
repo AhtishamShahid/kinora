@@ -15,11 +15,18 @@ static RULES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
         (r"task-[0-9a-f]{16,}", "task-<id>"),
         (r"\b[0-9a-f]{32}\b", "<hex32>"),
         (r"^[0-9a-f]{16}$", "<hex16>"),
+        // Uploaded fonts get a random 8-hex suffix before the extension.
+        (r"_[0-9a-f]{8}(\.(?:ttf|otf|woff2?|eot|ttc|fntdata))\b", "_<hex8>$1"),
+        // Template layout ids from PPTX import carry a random 4-digit suffix.
+        (r"\bslide_(\d+)_\d{4}\b", "slide_${1}_<n>"),
     ]
     .into_iter()
     .map(|(re, rep)| (Regex::new(re).expect("static regex"), rep))
     .collect()
 });
+
+/// Timing measurements, which differ on every run.
+const METRIC_KEYS: &[&str] = &["duration_seconds", "tokens_per_second"];
 
 #[must_use]
 pub fn mask_str(s: &str) -> String {
@@ -37,7 +44,13 @@ pub fn mask(v: &Value) -> Value {
         Value::Array(a) => Value::Array(a.iter().map(mask).collect()),
         Value::Object(o) => {
             // Key order is not semantically meaningful in JSON; sort for stable snapshots.
-            let mut entries: Vec<(String, Value)> = o.iter().map(|(k, x)| (mask_str(k), mask(x))).collect();
+            let mut entries: Vec<(String, Value)> = o
+                .iter()
+                .map(|(k, x)| {
+                    let v = if METRIC_KEYS.contains(&k.as_str()) { Value::String("<metric>".into()) } else { mask(x) };
+                    (mask_str(k), v)
+                })
+                .collect();
             entries.sort_by(|a, b| a.0.cmp(&b.0));
             Value::Object(entries.into_iter().collect())
         }

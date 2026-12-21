@@ -1520,7 +1520,7 @@
         "type": "slide_html"
       },
       {
-        "duration_seconds": 0.014,
+        "duration_seconds": "<metric>",
         "estimated": false,
         "input_tokens": 10,
         "model": "mock-model",
@@ -1528,7 +1528,7 @@
         "supports_thinking": false,
         "thinking_tokens": null,
         "thinking_tokens_estimated": false,
-        "tokens_per_second": 1381.47,
+        "tokens_per_second": "<metric>",
         "total_tokens": 30,
         "type": "generation_metrics"
       },

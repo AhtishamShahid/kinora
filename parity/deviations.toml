@@ -1,5 +1,6 @@
 # Intentional differences from the old stack. Each needs a reason and the golden(s) it affects.
 # Goldens record old behaviour; tests consult this file to accept these differences.
+# status: "proposed" (awaiting review) or "approved" (the rewrite implements `new`).
 
 [[deviation]]
 id = "pptx-rounded-rect"
@@ -7,7 +8,7 @@ area = "export"
 old = "autoshape border_radius ignored (prstGeom rect) in export-core open-source edition"
 new = "prstGeom roundRect with adj from border_radius"
 goldens = ["goldens/pptx/probes/shape-rounded.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "pptx-cover-focus"
@@ -15,7 +16,7 @@ area = "export"
 old = "object_fit focus ignored; cover crop always centred"
 new = "srcRect honours focus_x/focus_y"
 goldens = ["goldens/pptx/probes/picture-focus.json", "goldens/pptx/probes/picture-focus-top.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "pptx-native-picture-effects"
@@ -23,7 +24,7 @@ area = "export"
 old = "pictures with radius/opacity/stroke/shadow rasterised at 2x box size"
 new = "native OOXML effects where expressible; raster only for clip-path"
 goldens = ["goldens/pptx/probes/picture-radius.json", "goldens/pptx/probes/picture-opacity.json", "goldens/pptx/probes/picture-stroke-shadow.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "pptx-ea-cs-typefaces"
@@ -31,7 +32,7 @@ area = "export"
 old = "only a:latin typeface emitted"
 new = "a:ea / a:cs typefaces from the font catalogue for CJK and complex scripts"
 goldens = ["goldens/pptx/probes/text-unicode.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "update-svg-remote-sources"
@@ -39,7 +40,7 @@ area = "templates"
 old = "/api/update-svg rejects non-/static/icons URLs (HTTP 400); 9 S3-hosted template SVG icons render blank"
 new = "template SVGs are stored locally at install and recoloured, so the icons appear"
 goldens = ["goldens/templates/manifest.json#upstream_errors"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "image-delete-missing-500"
@@ -47,7 +48,7 @@ area = "api"
 old = "DELETE /api/v1/ppt/images/{id} for an already-deleted image returns 500 (the 404 is swallowed by a broad except)"
 new = "404 Image not found"
 goldens = ["goldens/contract/43-images.json#step7"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "ocr-offline-tessdata"
@@ -55,7 +56,7 @@ area = "documents"
 old = "Docker installs tesseract-ocr-eng but does not point tesseract.js at it, so OCR fetches language data from a CDN at runtime (hangs offline)"
 new = "OCR uses local tessdata (on-demand download into the data dir if missing); goldens were recorded with TESSDATA_PREFIX set"
 goldens = ["goldens/contract/41-files-documents.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "smart-unknown-community-500"
@@ -63,4 +64,4 @@ area = "api-v2"
 old = "POST /api/v2/ppt/presentation/generate/smart with an unknown community_design_id returns 500 (upstream 404 is wrapped)"
 new = "404 community_presentation_not_found, as GET /community/presentations/{id} already returns"
 goldens = ["goldens/contract/54-generate-smart.json"]
-status = "proposed"
+status = "approved"

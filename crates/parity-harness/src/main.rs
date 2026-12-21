@@ -76,6 +76,8 @@ enum Cmd {
     },
     /// Diff two snapshot directories.
     Diff { a: PathBuf, b: PathBuf },
+    /// Re-apply the current masks to existing snapshot files in place.
+    Remask { files: Vec<PathBuf> },
 }
 
 #[derive(Deserialize)]
@@ -144,6 +146,18 @@ async fn main() -> Result<()> {
     match Cli::parse().cmd {
         Cmd::Run { base, scenarios, out, vars, redact } => run(&base, &scenarios, &out, &vars, &redact).await,
         Cmd::Diff { a, b } => diff(&a, &b),
+        Cmd::Remask { files } => {
+            for f in files {
+                let mut steps: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(&f)?)?;
+                for step in &mut steps {
+                    if let Some(body) = step.get_mut("body") {
+                        *body = mask::mask(body);
+                    }
+                }
+                std::fs::write(&f, serde_json::to_string_pretty(&steps)? + "\n")?;
+            }
+            Ok(())
+        }
     }
 }
 

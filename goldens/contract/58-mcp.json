@@ -1271,7 +1271,7 @@
         "result": {
           "content": [
             {
-              "text": "{\"pptx_url\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx\",\"slide_image_urls\":[\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_2.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_3.png\"],\"fonts\":{\"Liberation Serif\":\"/app_data/fonts/ParityDisplay-Regular_582de794.ttf\",\"Calibri\":\"/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf\"}}",
+              "text": "{\"pptx_url\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx\",\"slide_image_urls\":[\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_2.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_3.png\"],\"fonts\":{\"Liberation Serif\":\"/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf\",\"Calibri\":\"/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf\"}}",
               "type": "text"
             }
           ],
@@ -1279,7 +1279,7 @@
           "structuredContent": {
             "fonts": {
               "Calibri": "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf",
-              "Liberation Serif": "/app_data/fonts/ParityDisplay-Regular_582de794.ttf"
+              "Liberation Serif": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf"
             },
             "pptx_url": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx",
             "slide_image_urls": [

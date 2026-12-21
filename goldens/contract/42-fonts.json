@@ -6,8 +6,8 @@
     "status": 200,
     "body": {
       "font_name": "Liberation Serif",
-      "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_adac740b.ttf",
-      "font_url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf",
+      "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_<hex8>.ttf",
+      "font_url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf",
       "message": "Font 'Liberation Serif' uploaded successfully",
       "success": true
     }
@@ -22,7 +22,7 @@
         {
           "id": "<uuid>",
           "name": "Liberation Serif",
-          "url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf"
+          "url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf"
         }
       ]
     }
@@ -37,11 +37,11 @@
         {
           "family_name": "Liberation Serif",
           "file_size": 393692,
-          "filename": "ParityDisplay-Regular_adac740b.ttf",
+          "filename": "ParityDisplay-Regular_<hex8>.ttf",
           "font_name": "Liberation Serif",
-          "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_adac740b.ttf",
+          "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_<hex8>.ttf",
           "font_type": "font/ttf",
-          "font_url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf",
+          "font_url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf",
           "format": "TrueType",
           "full_name": "Liberation Serif",
           "id": "<uuid>",
@@ -142,7 +142,7 @@
     "path": "/api/v1/ppt/fonts/delete/${font_file}",
     "status": 200,
     "body": {
-      "message": "Font 'ParityDisplay-Regular_adac740b.ttf' deleted successfully",
+      "message": "Font 'ParityDisplay-Regular_<hex8>.ttf' deleted successfully",
       "success": true
     }
   },
