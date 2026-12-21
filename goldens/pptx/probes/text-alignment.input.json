@@ -1,0 +1,81 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "align left",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "alignment": 1
+      },
+      {
+       "text_runs": [
+        {
+         "text": "align center",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "alignment": 2
+      },
+      {
+       "text_runs": [
+        {
+         "text": "align right",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "alignment": 3
+      },
+      {
+       "text_runs": [
+        {
+         "text": "align justify",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "alignment": 4
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "table",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 600,
+      "height": 160
+     },
+     "rows": 2,
+     "cols": 3,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "A",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "row": 0,
+       "col": 1,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "B",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "row": 0,
+       "col": 2,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "C",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "row": 1,
+       "col": 0,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "1",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "row": 1,
+       "col": 1,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "2",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "3",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

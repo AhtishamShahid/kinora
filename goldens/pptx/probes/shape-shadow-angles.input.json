@@ -1,0 +1,93 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 40,
+      "top": 200,
+      "width": 200,
+      "height": 150
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 12,
+      "offset": 6,
+      "color": "#000000",
+      "opacity": 0.3,
+      "angle": 0
+     }
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 340,
+      "top": 200,
+      "width": 200,
+      "height": 150
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 12,
+      "offset": 6,
+      "color": "#000000",
+      "opacity": 0.3,
+      "angle": 90
+     }
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 640,
+      "top": 200,
+      "width": 200,
+      "height": 150
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 12,
+      "offset": 6,
+      "color": "#000000",
+      "opacity": 0.3,
+      "angle": 180
+     }
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 940,
+      "top": 200,
+      "width": 200,
+      "height": 150
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 12,
+      "offset": 6,
+      "color": "#000000",
+      "opacity": 0.3,
+      "angle": 270
+     }
+    }
+   ]
+  }
+ ]
+}

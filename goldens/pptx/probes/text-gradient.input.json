@@ -1,0 +1,48 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "Gradient",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827",
+          "gradient": {
+           "angle": 90,
+           "stops": [
+            {
+             "position": 0,
+             "color": "#3B82F6"
+            },
+            {
+             "position": 100,
+             "color": "#A855F7"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

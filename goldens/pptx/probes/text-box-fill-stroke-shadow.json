@@ -1,0 +1,86 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Presenton Shadow Shape 1",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "F3F4F6"
+            }
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "outerShdw",
+              "blurRad": 8.0,
+              "dist": 4.0,
+              "dir": 2700000.0,
+              "rotWithShape": 0.0,
+              "color": {
+                "srgbClr": "000000",
+                "alpha": 25000.0
+              }
+            }
+          ],
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "boxed",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

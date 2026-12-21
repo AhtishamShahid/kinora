@@ -1,0 +1,32 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "gradient": {
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": {
+                "srgbClr": "3B82F6"
+              }
+            },
+            {
+              "pos": 100000.0,
+              "color": {
+                "srgbClr": "111827"
+              }
+            }
+          ],
+          "lin_ang": 8100000.0
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": []
+    }
+  ],
+  "embedded_fonts": []
+}

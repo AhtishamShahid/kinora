@@ -1,0 +1,35 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     },
+     "stroke": {
+      "color": "#111827",
+      "thickness": 2,
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 10,
+      "offset": 5,
+      "color": "#000000",
+      "opacity": 0.3,
+      "angle": 90
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "graphicFrame",
+          "name": "Table 1026",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 600.0,
+            "h": 160.0
+          },
+          "table": {
+            "cols": [
+              300.0,
+              300.0
+            ],
+            "rows": [
+              {
+                "h": 0.0,
+                "cells": [
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {
+                          "algn": "l",
+                          "bullet": "none",
+                          "runs": [
+                            {
+                              "t": "merged across",
+                              "props": {
+                                "sz": 18.0,
+                                "b": "0",
+                                "i": "0",
+                                "latin": "Poppins",
+                                "fill": {
+                                  "solid": {
+                                    "srgbClr": "111827"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "gridSpan": "2",
+                    "anchor": "t"
+                  },
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {}
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "hMerge": "1"
+                  }
+                ]
+              },
+              {
+                "h": 0.0,
+                "cells": [
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {
+                          "algn": "l",
+                          "bullet": "none",
+                          "runs": [
+                            {
+                              "t": "a",
+                              "props": {
+                                "sz": 18.0,
+                                "b": "0",
+                                "i": "0",
+                                "latin": "Poppins",
+                                "fill": {
+                                  "solid": {
+                                    "srgbClr": "111827"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "anchor": "t"
+                  },
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {
+                          "algn": "l",
+                          "bullet": "none",
+                          "runs": [
+                            {
+                              "t": "b",
+                              "props": {
+                                "sz": 18.0,
+                                "b": "0",
+                                "i": "0",
+                                "latin": "Poppins",
+                                "fill": {
+                                  "solid": {
+                                    "srgbClr": "111827"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "anchor": "t"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

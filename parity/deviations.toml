@@ -1,0 +1,34 @@
+# Intentional differences from the old stack. Each needs a reason and the golden(s) it affects.
+# Goldens record old behaviour; tests consult this file to accept these differences.
+
+[[deviation]]
+id = "pptx-rounded-rect"
+area = "export"
+old = "autoshape border_radius ignored (prstGeom rect) in export-core open-source edition"
+new = "prstGeom roundRect with adj from border_radius"
+goldens = ["goldens/pptx/probes/shape-rounded.json"]
+status = "proposed"
+
+[[deviation]]
+id = "pptx-cover-focus"
+area = "export"
+old = "object_fit focus ignored; cover crop always centred"
+new = "srcRect honours focus_x/focus_y"
+goldens = ["goldens/pptx/probes/picture-focus.json", "goldens/pptx/probes/picture-focus-top.json"]
+status = "proposed"
+
+[[deviation]]
+id = "pptx-native-picture-effects"
+area = "export"
+old = "pictures with radius/opacity/stroke/shadow rasterised at 2x box size"
+new = "native OOXML effects where expressible; raster only for clip-path"
+goldens = ["goldens/pptx/probes/picture-radius.json", "goldens/pptx/probes/picture-opacity.json", "goldens/pptx/probes/picture-stroke-shadow.json"]
+status = "proposed"
+
+[[deviation]]
+id = "pptx-ea-cs-typefaces"
+area = "export"
+old = "only a:latin typeface emitted"
+new = "a:ea / a:cs typefaces from the font catalogue for CJK and complex scripts"
+goldens = ["goldens/pptx/probes/text-unicode.json"]
+status = "proposed"

@@ -1,0 +1,41 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#3B82F6",
+      "opacity": 1,
+      "gradient": {
+       "kind": "radial",
+       "center": [
+        50,
+        50
+       ],
+       "angle": 0,
+       "stops": [
+        {
+         "position": 0,
+         "color": "#FFFFFF"
+        },
+        {
+         "position": 100,
+         "color": "#111827"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

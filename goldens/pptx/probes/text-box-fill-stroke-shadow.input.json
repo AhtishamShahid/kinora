@@ -1,0 +1,51 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "boxed",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ],
+     "fill": {
+      "color": "#F3F4F6",
+      "opacity": 1
+     },
+     "stroke": {
+      "color": "#111827",
+      "thickness": 2,
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 8,
+      "offset": 4,
+      "color": "#000000",
+      "opacity": 0.25,
+      "angle": 45
+     }
+    }
+   ]
+  }
+ ]
+}

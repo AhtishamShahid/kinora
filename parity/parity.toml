@@ -68,15 +68,15 @@ tests = []
 id = "api:GET /api/v1/ppt/fonts/list"
 area = "api"
 desc = "GET /api/v1/ppt/fonts/list"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:70-icons-fonts"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/fonts/uploaded"
 area = "api"
 desc = "GET /api/v1/ppt/fonts/uploaded"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:70-icons-fonts"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/fonts/check"
@@ -96,8 +96,8 @@ tests = []
 id = "api:GET /api/v1/ppt/outlines/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/outlines/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:50-outline-stream"]
 
 [[item]]
 id = "api:PUT /api/v1/ppt/outlines/{id}"
@@ -110,8 +110,8 @@ tests = []
 id = "api:GET /api/v1/ppt/outlines/stream/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/outlines/stream/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:50-outline-stream"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/slide/edit"
@@ -180,8 +180,8 @@ tests = []
 id = "api:GET /api/v1/ppt/icons/search"
 area = "api"
 desc = "GET /api/v1/ppt/icons/search"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:70-icons-fonts"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/ollama/models/supported"
@@ -292,29 +292,29 @@ tests = []
 id = "api:GET /api/v1/ppt/presentation/all"
 area = "api"
 desc = "GET /api/v1/ppt/presentation/all"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup", "contract:30-api-keys", "contract:40-presentations", "contract:90-logout"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/presentation/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/presentation/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup", "contract:30-api-keys", "contract:40-presentations", "contract:90-logout"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/presentation/{id}"
 area = "api"
 desc = "DELETE /api/v1/ppt/presentation/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:40-presentations"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/{id}/duplicate"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/{id}/duplicate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:40-presentations"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/{id}/regenerate"
@@ -334,15 +334,15 @@ tests = []
 id = "api:POST /api/v1/ppt/presentation/create"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/create"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:40-presentations"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/create/blank"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/create/blank"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:40-presentations"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/prepare"
@@ -362,8 +362,8 @@ tests = []
 id = "api:PATCH /api/v1/ppt/presentation/update"
 area = "api"
 desc = "PATCH /api/v1/ppt/presentation/update"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:40-presentations"]
 
 [[item]]
 id = "api:PATCH /api/v1/ppt/presentation/slide_update"
@@ -446,8 +446,8 @@ tests = []
 id = "api:GET /api/v1/ppt/template/all"
 area = "api"
 desc = "GET /api/v1/ppt/template/all"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:60-templates"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/fonts-upload-and-slides-preview"
@@ -530,29 +530,29 @@ tests = []
 id = "api:GET /api/v1/ppt/template/{template_id}/theme"
 area = "api"
 desc = "GET /api/v1/ppt/template/{template_id}/theme"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:60-templates"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/template/{template_id}"
 area = "api"
 desc = "GET /api/v1/ppt/template/{template_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:60-templates"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/{template_id}/clone"
 area = "api"
 desc = "POST /api/v1/ppt/template/{template_id}/clone"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:60-templates"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/template/{template_id}"
 area = "api"
 desc = "DELETE /api/v1/ppt/template/{template_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:60-templates"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/community/presentations"
@@ -572,29 +572,29 @@ tests = []
 id = "api:POST /api/v1/webhook/subscribe"
 area = "api"
 desc = "POST /api/v1/webhook/subscribe"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
 id = "api:DELETE /api/v1/webhook/unsubscribe"
 area = "api"
 desc = "DELETE /api/v1/webhook/unsubscribe"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/mock/presentation-generation-completed"
 area = "api"
 desc = "GET /api/v1/mock/presentation-generation-completed"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/mock/presentation-generation-failed"
 area = "api"
 desc = "GET /api/v1/mock/presentation-generation-failed"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/auth/presenton/status"
@@ -628,8 +628,8 @@ tests = []
 id = "api:GET /api/v1/auth/status"
 area = "api"
 desc = "GET /api/v1/auth/status"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup", "contract:90-logout"]
 
 [[item]]
 id = "api:GET /api/v1/auth/verify"
@@ -642,36 +642,36 @@ tests = []
 id = "api:POST /api/v1/auth/setup"
 area = "api"
 desc = "POST /api/v1/auth/setup"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup"]
 
 [[item]]
 id = "api:POST /api/v1/auth/login"
 area = "api"
 desc = "POST /api/v1/auth/login"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup"]
 
 [[item]]
 id = "api:POST /api/v1/auth/logout"
 area = "api"
 desc = "POST /api/v1/auth/logout"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:90-logout"]
 
 [[item]]
 id = "api:GET /api/v1/admin/api-keys"
 area = "api"
 desc = "GET /api/v1/admin/api-keys"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:30-api-keys"]
 
 [[item]]
 id = "api:POST /api/v1/admin/api-keys"
 area = "api"
 desc = "POST /api/v1/admin/api-keys"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:30-api-keys"]
 
 [[item]]
 id = "api:GET /api/v1/admin/api-keys/{api_key_id}/token"
@@ -684,22 +684,22 @@ tests = []
 id = "api:POST /api/v1/admin/api-keys/{api_key_id}/revoke"
 area = "api"
 desc = "POST /api/v1/admin/api-keys/{api_key_id}/revoke"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:30-api-keys"]
 
 [[item]]
 id = "api:GET /api/v1/admin/provider-settings"
 area = "api"
 desc = "GET /api/v1/admin/provider-settings"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:10-provider-settings"]
 
 [[item]]
 id = "api:PUT /api/v1/admin/provider-settings"
 area = "api"
 desc = "PUT /api/v1/admin/provider-settings"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:10-provider-settings"]
 
 [[item]]
 id = "api:GET /api/v1/admin/codex/models"
@@ -712,22 +712,22 @@ tests = []
 id = "api:GET /api/v1/admin/users"
 area = "api"
 desc = "GET /api/v1/admin/users"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:20-admin-users", "contract:30-api-keys"]
 
 [[item]]
 id = "api:POST /api/v1/admin/users"
 area = "api"
 desc = "POST /api/v1/admin/users"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:20-admin-users"]
 
 [[item]]
 id = "api:PUT /api/v1/admin/users/{user_id}/password"
 area = "api"
 desc = "PUT /api/v1/admin/users/{user_id}/password"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:20-admin-users"]
 
 [[item]]
 id = "api:DELETE /api/v1/admin/users/{user_id}"
@@ -740,8 +740,8 @@ tests = []
 id = "api:GET /api/v1/async-tasks"
 area = "api"
 desc = "GET /api/v1/async-tasks"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/async-tasks/status/{id}"

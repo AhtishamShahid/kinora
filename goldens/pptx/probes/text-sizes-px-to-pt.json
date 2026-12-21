@@ -1,0 +1,161 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 4",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 8",
+                    "props": {
+                      "sz": 6.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 12",
+                    "props": {
+                      "sz": 9.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 16",
+                    "props": {
+                      "sz": 12.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 24",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 48",
+                    "props": {
+                      "sz": 36.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "size 96",
+                    "props": {
+                      "sz": 72.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

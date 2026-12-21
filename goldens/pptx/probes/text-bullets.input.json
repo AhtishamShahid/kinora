@@ -1,0 +1,110 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "bullet",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "bullet": {
+        "type": "default"
+       }
+      },
+      {
+       "text_runs": [
+        {
+         "text": "custom char",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "bullet": {
+        "type": "default",
+        "char": "–",
+        "color": "#EF4444"
+       }
+      },
+      {
+       "text_runs": [
+        {
+         "text": "numbered",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "bullet": {
+        "type": "number"
+       }
+      },
+      {
+       "text_runs": [
+        {
+         "text": "numbered fmt",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "bullet": {
+        "type": "number",
+        "format": "alphaLcParenR"
+       }
+      },
+      {
+       "text_runs": [
+        {
+         "text": "level 1",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ],
+       "level": 1,
+       "bullet": {
+        "type": "default"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

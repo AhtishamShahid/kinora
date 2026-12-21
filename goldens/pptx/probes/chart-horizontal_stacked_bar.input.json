@@ -1,0 +1,75 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "chart",
+     "type": "horizontalBar",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "bottom",
+     "stacked": true
+    }
+   ]
+  }
+ ]
+}

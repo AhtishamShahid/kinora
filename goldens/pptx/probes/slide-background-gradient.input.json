@@ -1,0 +1,25 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [],
+   "background": {
+    "color": "#000000",
+    "opacity": 1,
+    "gradient": {
+     "angle": 135,
+     "stops": [
+      {
+       "position": 0,
+       "color": "#3B82F6"
+      },
+      {
+       "position": 100,
+       "color": "#111827"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

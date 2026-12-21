@@ -1,0 +1,125 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 9",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "lnSpcPts": 1500.0,
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "lh 20px",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "lnSpcPts": 2100.0,
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "lh 28px",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "lnSpcPts": 2700.0,
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "lh 36px",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "algn": "l",
+                "lnSpcPts": 3600.0,
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "lh 48px",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

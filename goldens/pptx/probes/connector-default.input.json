@@ -1,0 +1,21 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 300,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1
+    }
+   ]
+  }
+ ]
+}
