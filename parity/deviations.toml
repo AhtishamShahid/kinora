@@ -32,3 +32,10 @@ old = "only a:latin typeface emitted"
 new = "a:ea / a:cs typefaces from the font catalogue for CJK and complex scripts"
 goldens = ["goldens/pptx/probes/text-unicode.json"]
 status = "proposed"
+
+[[deviation]]
+id = "update-svg-remote-sources"
+area = "templates"
+status = "proposed"
+upstream = "/api/update-svg returns 400 for non-/static/icons URLs; 9 template icons (S3-hosted SVGs) render blank."
+proposal = "Rust recolours template-local SVGs (copied into app_data at template install) so these icons appear. Goldens keep the upstream-blank version; parity diff whitelists these 9 URLs."

@@ -1,0 +1,2696 @@
+{
+ "layouts": [
+  {
+   "template": "civic",
+   "layout": "abstract_arch_background_with_title_and_metadata_footer_9851",
+   "index": 0,
+   "file": "civic/00-abstract_arch_background_with_title_and_metadata_footer_9851.png",
+   "sha256": "6f315a14f9c0a93d1d6b2188f291ee867eec13149ddc94ab6933dd19ad192c04"
+  },
+  {
+   "template": "civic",
+   "layout": "left_copy_with_right_image_mosaic_9942",
+   "index": 1,
+   "file": "civic/01-left_copy_with_right_image_mosaic_9942.png",
+   "sha256": "088ba0f24e1b34143fbd6fa501ce2fd9353fc800fa1fe45366cbb3d76186fb25"
+  },
+  {
+   "template": "civic",
+   "layout": "alternating_image_overview_sequence_2589",
+   "index": 2,
+   "file": "civic/02-alternating_image_overview_sequence_2589.png",
+   "sha256": "30fc570f4931eabef08e29e80303d52ad6484e5ff968baf64fdfe3618562f2c7"
+  },
+  {
+   "template": "civic",
+   "layout": "asymmetrical_photo_collage_with_right_copy_8684",
+   "index": 3,
+   "file": "civic/03-asymmetrical_photo_collage_with_right_copy_8684.png",
+   "sha256": "675a79e72d6f953a8ea6216f671c31d54013e0866c545f9068c7742ca45b4345"
+  },
+  {
+   "template": "civic",
+   "layout": "diagonal_image_text_cards_with_summary_6734",
+   "index": 4,
+   "file": "civic/04-diagonal_image_text_cards_with_summary_6734.png",
+   "sha256": "788f990b8a9b3c165413362ba4bce9b166f94228be2b4932e00edfb020401691"
+  },
+  {
+   "template": "civic",
+   "layout": "intro_copy_with_abstract_feature_cards_9715",
+   "index": 5,
+   "file": "civic/05-intro_copy_with_abstract_feature_cards_9715.png",
+   "sha256": "7c55b11309579f88c175e22246fb32150a6666548bc60c54b330d3a6fb5e0016"
+  },
+  {
+   "template": "civic",
+   "layout": "side_badges_with_comparison_rows_6038",
+   "index": 6,
+   "file": "civic/06-side_badges_with_comparison_rows_6038.png",
+   "sha256": "223e95c892d83920a1b9bd07ade7f753bd0877f1fb289ccafdaf982705011d86"
+  },
+  {
+   "template": "civic",
+   "layout": "hanging_numbered_nodes_with_summary_cards_6120",
+   "index": 7,
+   "file": "civic/07-hanging_numbered_nodes_with_summary_cards_6120.png",
+   "sha256": "3bfbfa59398f4902115db637ac1109e1d1ea7ff5813d5103af8e869dc16e76cd"
+  },
+  {
+   "template": "civic",
+   "layout": "hero_image_with_summary_title_and_gallery_6929",
+   "index": 8,
+   "file": "civic/08-hero_image_with_summary_title_and_gallery_6929.png",
+   "sha256": "b288db84b74a95f14d0a5fa5fc598eab41647c7a5b0637d2c04d1f17565d09f9"
+  },
+  {
+   "template": "civic",
+   "layout": "circular_topic_nodes_with_header_7603",
+   "index": 9,
+   "file": "civic/09-circular_topic_nodes_with_header_7603.png",
+   "sha256": "2ee8c0ab13b299a1b971fe72249091871fd5c1e88dac9be50ec2cc996af59de3"
+  },
+  {
+   "template": "civic",
+   "layout": "dated_title_with_comparison_cards_7389",
+   "index": 10,
+   "file": "civic/10-dated_title_with_comparison_cards_7389.png",
+   "sha256": "52fef0831e256e41f37bfdad871efe7870af9364fc06da25f6406de20a5703af"
+  },
+  {
+   "template": "civic",
+   "layout": "editorial_heading_with_image_mosaic_1405",
+   "index": 11,
+   "file": "civic/11-editorial_heading_with_image_mosaic_1405.png",
+   "sha256": "df2e8326ffb117bfb6b830c44a9e82e4325959560ab7873c48c9e2897bc6a91c"
+  },
+  {
+   "template": "civic",
+   "layout": "offset_title_summary_with_framed_image_7616",
+   "index": 12,
+   "file": "civic/12-offset_title_summary_with_framed_image_7616.png",
+   "sha256": "362a786447cb6646d4bb4b1a1c1d32f731e623f7b4367bc9bb4444a40f259c4b"
+  },
+  {
+   "template": "civic",
+   "layout": "centered_header_with_stepped_process_roadmap_6835",
+   "index": 13,
+   "file": "civic/13-centered_header_with_stepped_process_roadmap_6835.png",
+   "sha256": "c81fb3705f81a6e5ea2863fee0e8582b1b8740dd4f1356e5ad9f9d2ffe82e096"
+  },
+  {
+   "template": "civic",
+   "layout": "intro_copy_with_vertical_approach_cards_9074",
+   "index": 14,
+   "file": "civic/14-intro_copy_with_vertical_approach_cards_9074.png",
+   "sha256": "ccadb752515437a3ef24a174e745b3c6834fab5481ace92ab209c9087fb1e4ec"
+  },
+  {
+   "template": "civic",
+   "layout": "split_header_with_metric_cards_5884",
+   "index": 15,
+   "file": "civic/15-split_header_with_metric_cards_5884.png",
+   "sha256": "326b6f834c8dd8255818e8fe8aabd692d7ad549998ae06a3f13158051ec77ee6"
+  },
+  {
+   "template": "civic",
+   "layout": "split_hero_with_feature_list_and_summary_card_9506",
+   "index": 16,
+   "file": "civic/16-split_hero_with_feature_list_and_summary_card_9506.png",
+   "sha256": "0018082e22aabbc6fad754ed36e382a9db08e87f29a91234b97f627a30370d20"
+  },
+  {
+   "template": "civic",
+   "layout": "editorial_cover_with_capsule_image_and_summary_6927",
+   "index": 17,
+   "file": "civic/17-editorial_cover_with_capsule_image_and_summary_6927.png",
+   "sha256": "89a0dfc13a3c10819b6602c4982f7973b29e9466be4307c7439392aa958a7b82"
+  },
+  {
+   "template": "civic",
+   "layout": "title_summary_with_alternating_image_timeline_7905",
+   "index": 18,
+   "file": "civic/18-title_summary_with_alternating_image_timeline_7905.png",
+   "sha256": "eb6b0df20edaa55f2483fd25ad2ccd7850fb4fa8f628f0f90f7adf32c43afca2"
+  },
+  {
+   "template": "civic",
+   "layout": "asymmetric_photo_collage_with_metric_cards_9842",
+   "index": 19,
+   "file": "civic/19-asymmetric_photo_collage_with_metric_cards_9842.png",
+   "sha256": "909b8a673a1ca3135cc08f5e33307ee07d768aaa07c1e32cba4beb99811c68ef"
+  },
+  {
+   "template": "civic",
+   "layout": "dark_sidebar_with_intro_and_comparison_table_3150",
+   "index": 20,
+   "file": "civic/20-dark_sidebar_with_intro_and_comparison_table_3150.png",
+   "sha256": "a99e42c75345c33366229e0d8a67415abc590927fe31175b93a27b90488d8859"
+  },
+  {
+   "template": "civic",
+   "layout": "alternating_icon_cards_with_process_ribbon_4188",
+   "index": 21,
+   "file": "civic/21-alternating_icon_cards_with_process_ribbon_4188.png",
+   "sha256": "872b552b93f909eca09ac4749453b9327ee8cdd833da5bef9a733193dc235706"
+  },
+  {
+   "template": "civic",
+   "layout": "staggered_metric_cards_with_intro_4366",
+   "index": 22,
+   "file": "civic/22-staggered_metric_cards_with_intro_4366.png",
+   "sha256": "177a1e81f82ee497d8e95b8834bfe6e35aef444e4644441df67557062cddeda6"
+  },
+  {
+   "template": "civic",
+   "layout": "metric_cards_with_chart_and_summary_panel_5083",
+   "index": 23,
+   "file": "civic/23-metric_cards_with_chart_and_summary_panel_5083.png",
+   "sha256": "4f10972fc8c1dc81e0782c592bbc6c9b90f1c6b8172938ee7d6a6eb612ea8151"
+  },
+  {
+   "template": "civic",
+   "layout": "dated_title_with_staggered_image_cards_2285",
+   "index": 24,
+   "file": "civic/24-dated_title_with_staggered_image_cards_2285.png",
+   "sha256": "bf97cf904b2fcda72cb38f0974f0920c542bafcd82870ce243fa7e228863c4e0"
+  },
+  {
+   "template": "civic",
+   "layout": "dated_title_with_icon_led_comparison_table_9465",
+   "index": 25,
+   "file": "civic/25-dated_title_with_icon_led_comparison_table_9465.png",
+   "sha256": "1a7bf6f54daa761dd506985ae0a9644dc54d5c14b1da6d3b1523be552d50b617"
+  },
+  {
+   "template": "civic",
+   "layout": "header_with_chart_and_progress_metric_cards_1649",
+   "index": 26,
+   "file": "civic/26-header_with_chart_and_progress_metric_cards_1649.png",
+   "sha256": "5d64240a4a1019a283225b295eff596b7c866e22c3a0bdfe0523a9b04057abc0"
+  },
+  {
+   "template": "civic",
+   "layout": "framed_photos_with_centered_editorial_columns_9462",
+   "index": 27,
+   "file": "civic/27-framed_photos_with_centered_editorial_columns_9462.png",
+   "sha256": "d35da8eb71f41784521fb0c055ab2f86739f1639cf427244910124877b556c61"
+  },
+  {
+   "template": "civic",
+   "layout": "abstract_background_with_right_aligned_closing_message_8439",
+   "index": 28,
+   "file": "civic/28-abstract_background_with_right_aligned_closing_message_8439.png",
+   "sha256": "03c1ab784bf93825a5dc5382aed5d55fca1f1ad72dbe468287067fb0d77c8c78"
+  },
+  {
+   "template": "dynamic",
+   "layout": "cover_title_left_image_right_8271",
+   "index": 0,
+   "file": "dynamic/00-cover_title_left_image_right_8271.png",
+   "sha256": "8334478293a31b8f9eb6f9b35b78eaeb02febcbfdab08eb99d7e2b983641b112"
+  },
+  {
+   "template": "dynamic",
+   "layout": "content_column_overview_3481",
+   "index": 1,
+   "file": "dynamic/01-content_column_overview_3481.png",
+   "sha256": "6ee3d1af060526e3444e4d1a09ec9059660b99cb6ad7b7f1e407645e18818640"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_description_indicator_9624",
+   "index": 2,
+   "file": "dynamic/02-center_title_description_indicator_9624.png",
+   "sha256": "6073c0233fd7448419df9d68d9124187f5c7d50d45ef41e15dbc97144d8229f7"
+  },
+  {
+   "template": "dynamic",
+   "layout": "top_image_bottom_text_columns_7836",
+   "index": 3,
+   "file": "dynamic/03-top_image_bottom_text_columns_7836.png",
+   "sha256": "2b4903ac0c50994dfd4277b686c81f790b24c68f6e65b4733142f639a3a527ef"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_cards_bottom_5364",
+   "index": 4,
+   "file": "dynamic/04-title_cards_bottom_5364.png",
+   "sha256": "0ab3263736f199fb50447a672eb427d93b8377d795dedc8d46a02ab01b2460f1"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_text_center_image_right_text_2105",
+   "index": 5,
+   "file": "dynamic/05-left_text_center_image_right_text_2105.png",
+   "sha256": "0ad7806a316fc082338ca4bddba878d9eaad43a8fb9f438ab3525d42cf4b4668"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_right_card_grid_2044",
+   "index": 6,
+   "file": "dynamic/06-left_title_right_card_grid_2044.png",
+   "sha256": "da081167a8d12cc383f00a79abe7c00e622e43183e32bfb2d7d785da6bf98572"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_visual_callouts_5621",
+   "index": 7,
+   "file": "dynamic/07-center_visual_callouts_5621.png",
+   "sha256": "1fdb566bc8506de8fd876d78e1fad3fe3d9a09122190c02eadadc3c3db5b46fe"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_cards_2592",
+   "index": 8,
+   "file": "dynamic/08-center_title_cards_2592.png",
+   "sha256": "c0ad64b1228e200607878cf636a3c171814d1460fd2e55f8c333d0517c34dee8"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_image_right_callouts_4153",
+   "index": 9,
+   "file": "dynamic/09-title_image_right_callouts_4153.png",
+   "sha256": "5ef09558a226afab6ea8966a83d669861a2fe7c58e64aab59a59cc89abd4e50b"
+  },
+  {
+   "template": "dynamic",
+   "layout": "image_comparison_panels_4102",
+   "index": 10,
+   "file": "dynamic/10-image_comparison_panels_4102.png",
+   "sha256": "21b3c3f547636d9fbb6961dc6de0303dc3e9b14b3b46ba296dce206a429da86a"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_chart_right_info_panel_2580",
+   "index": 11,
+   "file": "dynamic/11-title_chart_right_info_panel_2580.png",
+   "sha256": "f13d47066a1d106e4476df0817a7ecac421df926f3e83315df23897b368400b3"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_stepped_cards_1046",
+   "index": 12,
+   "file": "dynamic/12-title_stepped_cards_1046.png",
+   "sha256": "a62006c0e57c4417b97c4965f79baf13fa9bb2fe673a8c3c65f13770fed858d0"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_right_chart_panel_1475",
+   "index": 13,
+   "file": "dynamic/13-left_title_right_chart_panel_1475.png",
+   "sha256": "ed621bb9204fcbd3245513e88cb8c6bd130e6f7d84b5ffa6f6106b970e66097c"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_chart_layout_4067",
+   "index": 14,
+   "file": "dynamic/14-title_chart_layout_4067.png",
+   "sha256": "11446abf7a2d19133f5d5e399bc832cce50ac68f792026ed033cb10c42219c9c"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_review_cards_1880",
+   "index": 15,
+   "file": "dynamic/15-center_title_review_cards_1880.png",
+   "sha256": "c1484be23a7b59ee9232579aa198bff24a6891e09e3449cecd34b88e7e4acaa3"
+  },
+  {
+   "template": "dynamic",
+   "layout": "large_title_bottom_image_3101",
+   "index": 16,
+   "file": "dynamic/16-large_title_bottom_image_3101.png",
+   "sha256": "ed0e5dd2345bf309bcfe5b4cd7c584f41264686b863c1a42a95421052151cd00"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_right_media_rows_6461",
+   "index": 17,
+   "file": "dynamic/17-left_title_right_media_rows_6461.png",
+   "sha256": "febd5827927ab100b69451206ce482171bd80c7797bbfb152312981a321d6783"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_image_columns_2104",
+   "index": 18,
+   "file": "dynamic/18-center_title_image_columns_2104.png",
+   "sha256": "79542ab1fb0a496f0526a5e3dd822dac38386570a8ce96cb592f21d28aed6eae"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_pyramid_callouts_6308",
+   "index": 19,
+   "file": "dynamic/19-center_pyramid_callouts_6308.png",
+   "sha256": "279b5bb4b3ff153c623d5d25fbdfddf6e627d83fb54b5b626ee868e034ad3ccd"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_cards_4771",
+   "index": 20,
+   "file": "dynamic/20-center_title_cards_4771.png",
+   "sha256": "92bc3d232b99dcbdc80c4c0420ee7fa18892ca774860ff241be8ad46a1e236bf"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_right_text_sections_3504",
+   "index": 21,
+   "file": "dynamic/21-left_title_right_text_sections_3504.png",
+   "sha256": "3880dc94c530605aff654299c7e698d3c4e9e77f8617033595b8e07081520596"
+  },
+  {
+   "template": "dynamic",
+   "layout": "closing_title_description_1992",
+   "index": 22,
+   "file": "dynamic/22-closing_title_description_1992.png",
+   "sha256": "e719e4bbf489918a10987eaf4f4b991b437a2b0e47b67028e331453cf366db18"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_staggered_cards_right_image_8296",
+   "index": 23,
+   "file": "dynamic/23-title_staggered_cards_right_image_8296.png",
+   "sha256": "9e55193429a44aa1a3a64717a3bd863ee45af10847a20e829ccebc948d84d43f"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_description_overlay_4828",
+   "index": 24,
+   "file": "dynamic/24-left_title_description_overlay_4828.png",
+   "sha256": "5b6f8befbdb8a5a5632a41637d5856402f2d1003b5093ff0f0f7587e6b9847d8"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_metric_callouts_2098",
+   "index": 25,
+   "file": "dynamic/25-title_metric_callouts_2098.png",
+   "sha256": "3fd25624ef197a8ca6c1c3998eb2b904e1c849e5ed520b992d535b1a79ab9d1d"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_staggered_cards_4818",
+   "index": 26,
+   "file": "dynamic/26-title_staggered_cards_4818.png",
+   "sha256": "7aa4a5f11d2fe7ec24b6e1934b8fbd5bbf6348d28f45964f2ceef921ec48a207"
+  },
+  {
+   "template": "dynamic",
+   "layout": "left_title_right_metric_rows_4802",
+   "index": 27,
+   "file": "dynamic/27-left_title_right_metric_rows_4802.png",
+   "sha256": "cee0d56b3568869a75fee80d253a75e31b7aa18daf1433b3fdacbac790d5d7ed"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_metric_cards_3569",
+   "index": 28,
+   "file": "dynamic/28-center_title_metric_cards_3569.png",
+   "sha256": "7b225ebb3afd1259a3eba9f275cd8b4b0fdcba5ad204f56ddd1b73a70e9a285d"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_donut_chart_right_table_1700",
+   "index": 29,
+   "file": "dynamic/29-title_donut_chart_right_table_1700.png",
+   "sha256": "e8aa27a5a1213152d5082d40873d7e845d2e16bf399cbacd36a46ba26446a230"
+  },
+  {
+   "template": "dynamic",
+   "layout": "center_title_chart_panels_3982",
+   "index": 30,
+   "file": "dynamic/30-center_title_chart_panels_3982.png",
+   "sha256": "21388ef8b86cd818a290a371f0b3fa250295f5736833bd7b6f7cc3732781bce9"
+  },
+  {
+   "template": "dynamic",
+   "layout": "title_left_chart_right_list_6203",
+   "index": 31,
+   "file": "dynamic/31-title_left_chart_right_list_6203.png",
+   "sha256": "b945af3a1908214489792951a099d79160761e2b9da50e75845719aa1f02dbd9"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_slide_with_image_collage_and_footer",
+   "index": 0,
+   "file": "editorial/00-title_slide_with_image_collage_and_footer.png",
+   "sha256": "c78dd5c135d140bae8af59a8cd74408b92bf2210bcdbd8f23e401b7b92b9b5ed"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_numbered_list_in_two_columns",
+   "index": 1,
+   "file": "editorial/01-title_with_numbered_list_in_two_columns.png",
+   "sha256": "e8d73f8f6e297053b30cb6cbec1ce7f7abb041e21fd9a105a0672f4346d634cb"
+  },
+  {
+   "template": "editorial",
+   "layout": "large_title_with_curved_side_image",
+   "index": 2,
+   "file": "editorial/02-large_title_with_curved_side_image.png",
+   "sha256": "e2bba76e43b3135ce2645a7b333ef219c7fef0c4c016502a1db06ee70aad7c6a"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_list_of_items_with_heading_description",
+   "index": 3,
+   "file": "editorial/03-title_description_list_of_items_with_heading_description.png",
+   "sha256": "19666634972de619da29626643c45b1f11176dce2ddf769a78425e6723fe43e2"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_four_callouts_around_center_graphic",
+   "index": 4,
+   "file": "editorial/04-title_with_four_callouts_around_center_graphic.png",
+   "sha256": "06db12236f45d1038bc2667b27cf4add1af32be42450a430c17b16523400e048"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_stacked_rows_and_side_graphic",
+   "index": 5,
+   "file": "editorial/05-title_with_stacked_rows_and_side_graphic.png",
+   "sha256": "ece29ebd5b526c7029c222eb5592e9e9c481a58eae917347cbf8daf7475080ce"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_five_items_on_vertical_branching_path",
+   "index": 6,
+   "file": "editorial/06-title_with_five_items_on_vertical_branching_path.png",
+   "sha256": "50f4e034734050105895adb6de2e9d21efacc5a81c82cbaf4eebaf757957834b"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_with_four_items_on_arch",
+   "index": 7,
+   "file": "editorial/07-title_description_with_four_items_on_arch.png",
+   "sha256": "3217a0943ca6dc80488de11118b4878206d5c52ae6c6371fe47b8955f3edd68b"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_side_image_and_bottom_callout_cards",
+   "index": 8,
+   "file": "editorial/08-title_with_side_image_and_bottom_callout_cards.png",
+   "sha256": "49e7750a54fee74e5d797867daac126ac9dee8c830377266ca170f1055ca3414"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_with_six_alternating_timeline_callouts",
+   "index": 9,
+   "file": "editorial/09-title_description_with_six_alternating_timeline_callouts.png",
+   "sha256": "a1e1a19c65bc65b442767b1fef468d9de6cfaf47164dd957ccce944645bcccf2"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_left_chart_right",
+   "index": 10,
+   "file": "editorial/10-title_description_left_chart_right.png",
+   "sha256": "519d6090b57b576e7c69d161d341304c772a27694c53a3747a38b49e833ac0d5"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_large_chart_metric_cards_and_callouts",
+   "index": 11,
+   "file": "editorial/11-title_with_large_chart_metric_cards_and_callouts.png",
+   "sha256": "3b76db1270ba2baa71f6aeb8ad701e9fc58ebbf01f82cb9433ef154f1b17b508"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_center_graphic_and_four_side_metric_callouts",
+   "index": 12,
+   "file": "editorial/12-title_with_center_graphic_and_four_side_metric_callouts.png",
+   "sha256": "17df436cb5223dce3cc21e4fda73b7cf6e39bd567a6745707e187c6d3e0729ec"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_four_callouts_on_wave_timeline",
+   "index": 13,
+   "file": "editorial/13-title_with_four_callouts_on_wave_timeline.png",
+   "sha256": "dcebed49a7b3757d3a0768ef8ff8d046b52031779f34c8db0c0ee509dda3129c"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_multi_panel_chart_and_metric_grid",
+   "index": 14,
+   "file": "editorial/14-title_with_multi_panel_chart_and_metric_grid.png",
+   "sha256": "1601120c46ec420adf681ff8d875ee6063569685c748d78508d79aa0d516ce42"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_three_chart_panels_and_three_gauge_cards",
+   "index": 15,
+   "file": "editorial/15-title_with_three_chart_panels_and_three_gauge_cards.png",
+   "sha256": "8e145593d1d6cfcf97ec91e42b92cdc9e22c24b1e5cb642084271d1c6b7d8f75"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_two_upper_charts_lower_description_and_metrics",
+   "index": 16,
+   "file": "editorial/16-title_with_two_upper_charts_lower_description_and_metrics.png",
+   "sha256": "f32ac7838a4707a571aca41f24789126a5338bcfde1a6f9b0b68c18e2a0782c1"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_concentric_circles_and_linked_side_cards",
+   "index": 17,
+   "file": "editorial/17-title_with_concentric_circles_and_linked_side_cards.png",
+   "sha256": "1a5b27f6ff084ac179f404b85bb63ff7775026db8969d0cefd2123ee77d8b789"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_with_row_of_gauge_cards",
+   "index": 18,
+   "file": "editorial/18-title_description_with_row_of_gauge_cards.png",
+   "sha256": "6c680b098afc54e965fd23885a6250c63281a469b5bea93a10029df02cdf98c0"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_above_full_width_line_chart",
+   "index": 19,
+   "file": "editorial/19-title_description_above_full_width_line_chart.png",
+   "sha256": "ec7cdb2fe5987746a9c8f12e6eb2b2c6a20fa5d4dd5d800903a786e300b3d446"
+  },
+  {
+   "template": "editorial",
+   "layout": "large_text_block_with_side_image",
+   "index": 20,
+   "file": "editorial/20-large_text_block_with_side_image.png",
+   "sha256": "a18b658401b1b68d896cef570ea500d43b2f471e0b91605cda8ca83d9e5321e3"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_with_metric_list_and_bottom_timeline",
+   "index": 21,
+   "file": "editorial/21-title_description_with_metric_list_and_bottom_timeline.png",
+   "sha256": "9a9c6e68d71b0863ff53e3431b8059d1618c60318c865e055807247dab4ec18c"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_with_row_of_image_heading_subheading_cards",
+   "index": 22,
+   "file": "editorial/22-title_with_row_of_image_heading_subheading_cards.png",
+   "sha256": "979afbda360bec61dd9d4baab41e1d6701570081ab01b18a40bec4bd270d30dd"
+  },
+  {
+   "template": "editorial",
+   "layout": "title_description_with_items_along_winding_path",
+   "index": 23,
+   "file": "editorial/23-title_description_with_items_along_winding_path.png",
+   "sha256": "eb942350c9ceab72ecf9377d7297ab9251d8e1967b6dd4e37fa152db4cf61a58"
+  },
+  {
+   "template": "executive",
+   "layout": "centered_title_metadata_6418",
+   "index": 0,
+   "file": "executive/00-centered_title_metadata_6418.png",
+   "sha256": "2b506ced71d7c30f4ff17d447a1be450f722b87588e49b741d1132654b2a2d3c"
+  },
+  {
+   "template": "executive",
+   "layout": "large_title_list_footer_2424",
+   "index": 1,
+   "file": "executive/01-large_title_list_footer_2424.png",
+   "sha256": "d5ed3bcbab8437cf0315697f576105436319a80c788951e89c32dec1a8291295"
+  },
+  {
+   "template": "executive",
+   "layout": "title_copy_right_image_footer_6858",
+   "index": 2,
+   "file": "executive/02-title_copy_right_image_footer_6858.png",
+   "sha256": "8dfa5f070109a9ffb2f67864dce53692bf57d90073e9e9f460a8b11d93782d49"
+  },
+  {
+   "template": "executive",
+   "layout": "title_text_right_image_footer_8576",
+   "index": 3,
+   "file": "executive/03-title_text_right_image_footer_8576.png",
+   "sha256": "0438b48ed77c99580b7fef4fd13146206970837adad105b3429202e50eae782e"
+  },
+  {
+   "template": "executive",
+   "layout": "title_with_card_grid_footer_1945",
+   "index": 4,
+   "file": "executive/04-title_with_card_grid_footer_1945.png",
+   "sha256": "6bdc7376fe679a2214dc9cddbe977bc79f62ef384cef741ec3d59a3cad8abfa9"
+  },
+  {
+   "template": "executive",
+   "layout": "title_with_stacked_cards_2967",
+   "index": 5,
+   "file": "executive/05-title_with_stacked_cards_2967.png",
+   "sha256": "661a392aa69ce14db1ac824898b308ce4fb54fe69017b7b401bca2714b2aeb71"
+  },
+  {
+   "template": "executive",
+   "layout": "header_curve_callouts_footer_7432",
+   "index": 6,
+   "file": "executive/06-header_curve_callouts_footer_7432.png",
+   "sha256": "1038a5def6fba2bd7c93bf91807a338d25cd4f34bcdc0d2930ffbc412fdae9f5"
+  },
+  {
+   "template": "executive",
+   "layout": "title_comparison_cards_footer_2257",
+   "index": 7,
+   "file": "executive/07-title_comparison_cards_footer_2257.png",
+   "sha256": "de091a8141fbb98522b168a97ece5178b3937902149680fa3f264e0fa912ec7d"
+  },
+  {
+   "template": "executive",
+   "layout": "title_cards_chart_footer_2861",
+   "index": 8,
+   "file": "executive/08-title_cards_chart_footer_2861.png",
+   "sha256": "8142bd177ae35562403422b7c85f97aa034c24b919cf1dab9a9d53b214060795"
+  },
+  {
+   "template": "executive",
+   "layout": "title_metrics_image_layout_9576",
+   "index": 9,
+   "file": "executive/09-title_metrics_image_layout_9576.png",
+   "sha256": "e6b0d99c7c963b17d7057428fdfbe1ac826b8fd0f3b2b28bae79c03b990a75f6"
+  },
+  {
+   "template": "executive",
+   "layout": "title_with_metric_bubbles_9090",
+   "index": 10,
+   "file": "executive/10-title_with_metric_bubbles_9090.png",
+   "sha256": "8154c5bd0880a0cc3a3b1256c9000102b392ec2e061ec555f6d1b2de1d288845"
+  },
+  {
+   "template": "executive",
+   "layout": "title_staggered_metric_cards_3768",
+   "index": 11,
+   "file": "executive/11-title_staggered_metric_cards_3768.png",
+   "sha256": "08bc38dc4b9856b3a8d058e489b15f3c2b420ef1ffa3e4a4b44943b556996843"
+  },
+  {
+   "template": "executive",
+   "layout": "title_cards_chart_panel_9233",
+   "index": 12,
+   "file": "executive/12-title_cards_chart_panel_9233.png",
+   "sha256": "d95124d0ec81e68f1ad885174130bb16d6da7bea176ddb8f1346c77d8421e450"
+  },
+  {
+   "template": "executive",
+   "layout": "title_cards_footer_layout_3220",
+   "index": 13,
+   "file": "executive/13-title_cards_footer_layout_3220.png",
+   "sha256": "db8683577413ce32e07465b82fb9215f988cec5a1b5b2c3145ff8c35df509f66"
+  },
+  {
+   "template": "executive",
+   "layout": "title_with_chart_cards_footer_7145",
+   "index": 14,
+   "file": "executive/14-title_with_chart_cards_footer_7145.png",
+   "sha256": "acb5d1e89fefe0cdde55baf775f85749f52b1e25b8891e11ae0b242c2f854ff3"
+  },
+  {
+   "template": "executive",
+   "layout": "title_chart_cards_footer_3693",
+   "index": 15,
+   "file": "executive/15-title_chart_cards_footer_3693.png",
+   "sha256": "0f89adced36b0017de761678fd93a9c655d4725557293fb934c1b982888e85ac"
+  },
+  {
+   "template": "executive",
+   "layout": "title_chart_side_cards_8164",
+   "index": 16,
+   "file": "executive/16-title_chart_side_cards_8164.png",
+   "sha256": "f51ec8eb15756350606dcd0c05010ed3e037a47d81527a7eeb0102cd32baacd4"
+  },
+  {
+   "template": "executive",
+   "layout": "title_chart_metrics_cards_8029",
+   "index": 17,
+   "file": "executive/17-title_chart_metrics_cards_8029.png",
+   "sha256": "a9919a17f87431e35ee08a2b6c107a3550f73a8d132ffd40b3948818de814a31"
+  },
+  {
+   "template": "executive",
+   "layout": "title_metrics_cards_footer_1626",
+   "index": 18,
+   "file": "executive/18-title_metrics_cards_footer_1626.png",
+   "sha256": "3ba2b200fc0213f74320b0eaca2d23c902ca86debb39e6b4fe895086eff8f09e"
+  },
+  {
+   "template": "executive",
+   "layout": "title_card_chart_footer_9567",
+   "index": 19,
+   "file": "executive/19-title_card_chart_footer_9567.png",
+   "sha256": "adc596a9d3cebf294a58ccfb71f7807643acb77a0a9161e18d84f73e94ba26ef"
+  },
+  {
+   "template": "executive",
+   "layout": "testimonial_card_image_footer_9315",
+   "index": 20,
+   "file": "executive/20-testimonial_card_image_footer_9315.png",
+   "sha256": "ce7da785285059b7560dd7d3f3628a320c1b9219f95a897a610481c0fcb996ef"
+  },
+  {
+   "template": "executive",
+   "layout": "title_text_with_right_image_8911",
+   "index": 21,
+   "file": "executive/21-title_text_with_right_image_8911.png",
+   "sha256": "b9d0997eb03c2661cd31e6f16632cbb8da0bfde93b0e38905d266d6e5b36b25d"
+  },
+  {
+   "template": "executive",
+   "layout": "title_team_cards_2650",
+   "index": 22,
+   "file": "executive/22-title_team_cards_2650.png",
+   "sha256": "9c6659e51cbd4f4e30c5382e5179fc0f84e50d51117174e20fcfde619b5e4502"
+  },
+  {
+   "template": "executive",
+   "layout": "title_timeline_sections_footer_6488",
+   "index": 23,
+   "file": "executive/23-title_timeline_sections_footer_6488.png",
+   "sha256": "1bbbe6689598f1e2b9848bd5688ca28c8f5cc16c6b3c366d75c645a3c2994084"
+  },
+  {
+   "template": "executive",
+   "layout": "intro_pricing_cards_grid_5022",
+   "index": 24,
+   "file": "executive/24-intro_pricing_cards_grid_5022.png",
+   "sha256": "d9bf46f95109b024388b12e6aba3af7997cc8e949913886400b7f24d20ccf369"
+  },
+  {
+   "template": "executive",
+   "layout": "title_with_phase_cards_1554",
+   "index": 25,
+   "file": "executive/25-title_with_phase_cards_1554.png",
+   "sha256": "0d9c7d33541fa17ad7de6c37438a08513eed19d3909c92f267d5d0a4c8dbf285"
+  },
+  {
+   "template": "executive",
+   "layout": "image_text_footer_layout_5494",
+   "index": 26,
+   "file": "executive/26-image_text_footer_layout_5494.png",
+   "sha256": "f6d93078a4206640349b4a8f9eeec0fa65b682d610a2067c963987e47c4f9b4b"
+  },
+  {
+   "template": "executive",
+   "layout": "title_summary_with_cards_4840",
+   "index": 27,
+   "file": "executive/27-title_summary_with_cards_4840.png",
+   "sha256": "42b8469d947f3c4bfee02df31d0bbdb7e70cdb3087ce4013e99fcc6fa0be5150"
+  },
+  {
+   "template": "executive",
+   "layout": "title_workflow_cards_footer_1837",
+   "index": 28,
+   "file": "executive/28-title_workflow_cards_footer_1837.png",
+   "sha256": "0dfcf4ead4dc88ba4690bc6913ac383e8027f1407f4c16911bb5b70c9cc6f965"
+  },
+  {
+   "template": "executive",
+   "layout": "title_risk_sections_map_7549",
+   "index": 29,
+   "file": "executive/29-title_risk_sections_map_7549.png",
+   "sha256": "c213becf8935280a3a50120b6b7c4464ce63ea8ea1f052748e54fd8cad6dcb8e"
+  },
+  {
+   "template": "executive",
+   "layout": "title_diagram_callouts_footer_9350",
+   "index": 30,
+   "file": "executive/30-title_diagram_callouts_footer_9350.png",
+   "sha256": "badb8d2edbb5c25bd48de2ce39f554cbce39353ea08bb8741c1e2ca7efa725f6"
+  },
+  {
+   "template": "executive",
+   "layout": "title_text_right_illustration_9898",
+   "index": 31,
+   "file": "executive/31-title_text_right_illustration_9898.png",
+   "sha256": "9076a68819f130eac275930471e88017b05182ea3de003938950420219f6592b"
+  },
+  {
+   "template": "general",
+   "layout": "title_intro",
+   "index": 0,
+   "file": "general/00-title_intro.png",
+   "sha256": "25431ce6bd9a1b753bd84f0eefcf9fc23ce6e668403a9dbd59e1d3b5e448fa6a"
+  },
+  {
+   "template": "general",
+   "layout": "title_description_image",
+   "index": 1,
+   "file": "general/01-title_description_image.png",
+   "sha256": "9475c49f3ede71e6860f36f317d13f6ca3b30b7f61b7c046d34295a7e425d128"
+  },
+  {
+   "template": "general",
+   "layout": "title_image_bullet_points_1",
+   "index": 2,
+   "file": "general/02-title_image_bullet_points_1.png",
+   "sha256": "67f00ee9e15aa47ab4916488a1492dbde38c8f28a8c3edf7ad66837a9d28df42"
+  },
+  {
+   "template": "general",
+   "layout": "title_description_bullet_points",
+   "index": 3,
+   "file": "general/03-title_description_bullet_points.png",
+   "sha256": "36f13858262c7a8fc801459eb01a4301757142aa6462a0e663d6411b52d8b986"
+  },
+  {
+   "template": "general",
+   "layout": "title_description_chart_cards",
+   "index": 4,
+   "file": "general/04-title_description_chart_cards.png",
+   "sha256": "ee7d98019c51d508b1ba20de4784c85f726316babd379c4eaaf19b8b2d833b0c"
+  },
+  {
+   "template": "general",
+   "layout": "title_metrics_description",
+   "index": 5,
+   "file": "general/05-title_metrics_description.png",
+   "sha256": "8500a3abe60c8e9324e248f5a432d4a237ce1c9b8538c6fad4c8a8e9fc84ebb0"
+  },
+  {
+   "template": "general",
+   "layout": "title_image_description_metrics",
+   "index": 6,
+   "file": "general/06-title_image_description_metrics.png",
+   "sha256": "e5e69d60023de40de4b20d485a18b858bb4287b81b12f6438519569d70c39a01"
+  },
+  {
+   "template": "general",
+   "layout": "title_image_bullet_points",
+   "index": 7,
+   "file": "general/07-title_image_bullet_points.png",
+   "sha256": "3a3433c9949e1b732114170ad1d45b680a20858c89de565b12189afb7c1014f8"
+  },
+  {
+   "template": "general",
+   "layout": "title_quote_image",
+   "index": 8,
+   "file": "general/08-title_quote_image.png",
+   "sha256": "5ff80e647ac4e90518098b04d6767dabc5f9b6b6f245d5fa091468f0c52f4e45"
+  },
+  {
+   "template": "general",
+   "layout": "title_table_description",
+   "index": 9,
+   "file": "general/09-title_table_description.png",
+   "sha256": "248cc47a94a96af5d1513e27592840b76735069db3cb6381b6ec5dbe71f66d96"
+  },
+  {
+   "template": "general",
+   "layout": "table_of_contents",
+   "index": 10,
+   "file": "general/10-table_of_contents.png",
+   "sha256": "2f4f7f0a8f4aaf33d273c7332af3bd1f1ee2a891b77330bea246aa0a845b9472"
+  },
+  {
+   "template": "general",
+   "layout": "title_description_team_cards",
+   "index": 11,
+   "file": "general/11-title_description_team_cards.png",
+   "sha256": "e0a60a858714cf8154ba4cad700e64f5297654e4dab0077d12b00fa4c6497727"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_cover_with_paired_images_and_metadata_6045",
+   "index": 0,
+   "file": "horizon/00-branded_cover_with_paired_images_and_metadata_6045.png",
+   "sha256": "e25bbc6d8fa273bb68df3fc9ea8b3a0206ff9ca37c3416649fb832a3a70676a3"
+  },
+  {
+   "template": "horizon",
+   "layout": "bold_title_with_rounded_photo_collage_and_details_panel_3434",
+   "index": 1,
+   "file": "horizon/01-bold_title_with_rounded_photo_collage_and_details_panel_3434.png",
+   "sha256": "ece8d6aebe838478f4edbb8a571f1979050e52e284a6939ccf8fa069c50978fd"
+  },
+  {
+   "template": "horizon",
+   "layout": "cover_with_offset_photos_and_metadata_9496",
+   "index": 2,
+   "file": "horizon/02-cover_with_offset_photos_and_metadata_9496.png",
+   "sha256": "8bfc240d534ad83254347d40969005f7d95eac46b9b9dd29bddbabae635fda1e"
+  },
+  {
+   "template": "horizon",
+   "layout": "staggered_image_cards_with_title_and_header_3102",
+   "index": 3,
+   "file": "horizon/03-staggered_image_cards_with_title_and_header_3102.png",
+   "sha256": "3055a4d4231da084ba58d63f8e004659867a8546f036253df17554cd74549939"
+  },
+  {
+   "template": "horizon",
+   "layout": "asymmetric_image_collage_with_title_and_item_grid_2587",
+   "index": 4,
+   "file": "horizon/04-asymmetric_image_collage_with_title_and_item_grid_2587.png",
+   "sha256": "3366b4f40b342e1ae6ba71e54cb5d2cdcf035ab88a7cb51683dd2324b32540b9"
+  },
+  {
+   "template": "horizon",
+   "layout": "split_image_collage_with_right_title_block_4465",
+   "index": 5,
+   "file": "horizon/05-split_image_collage_with_right_title_block_4465.png",
+   "sha256": "24c33e68df01e71fb8556b616abe70b7ae2f5d1afbb54123fd747850e1ba3431"
+  },
+  {
+   "template": "horizon",
+   "layout": "title_image_with_staggered_metric_cards_1440",
+   "index": 6,
+   "file": "horizon/06-title_image_with_staggered_metric_cards_1440.png",
+   "sha256": "132414570cb4e645c046de79552c6c62f6df71114caaf8461b9b524b01db323b"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_hero_with_metric_cards_1228",
+   "index": 7,
+   "file": "horizon/07-branded_hero_with_metric_cards_1228.png",
+   "sha256": "5abbf6fea4ce84da05ff7e1f9656db4b353d5f72305df86555400b634036acbb"
+  },
+  {
+   "template": "horizon",
+   "layout": "asymmetric_image_collage_with_header_and_copy_8143",
+   "index": 8,
+   "file": "horizon/08-asymmetric_image_collage_with_header_and_copy_8143.png",
+   "sha256": "167ad32d9c7369335dd82c46fe731132661bb362866755ed00161e8981137488"
+  },
+  {
+   "template": "horizon",
+   "layout": "asymmetric_image_galleries_with_title_and_summary_6774",
+   "index": 9,
+   "file": "horizon/09-asymmetric_image_galleries_with_title_and_summary_6774.png",
+   "sha256": "31a47b28c9c9a1b84fd0457d816f8282b3c88b8398995bbb173f7b1b6854ad98"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_header_title_with_staggered_icon_cards_8974",
+   "index": 10,
+   "file": "horizon/10-branded_header_title_with_staggered_icon_cards_8974.png",
+   "sha256": "4161b79102c8b3ad0b73e518d5b5a0079159508abc6d4ad438c3f3e288d813b0"
+  },
+  {
+   "template": "horizon",
+   "layout": "editorial_showcase_with_feature_image_and_highlight_card_9634",
+   "index": 11,
+   "file": "horizon/11-editorial_showcase_with_feature_image_and_highlight_card_9634.png",
+   "sha256": "b889608c6ac4f56096e4e08b6fdb9000132415050a419faee9ee8344f8b9bf0e"
+  },
+  {
+   "template": "horizon",
+   "layout": "tinted_hero_with_overlapping_detail_cards_3302",
+   "index": 12,
+   "file": "horizon/12-tinted_hero_with_overlapping_detail_cards_3302.png",
+   "sha256": "ebfaad9424ea3cfc276386fd104f33692ad19e3465fc702e180adb09705d6c89"
+  },
+  {
+   "template": "horizon",
+   "layout": "comparison_title_with_image_gallery_and_metric_cards_1440",
+   "index": 13,
+   "file": "horizon/13-comparison_title_with_image_gallery_and_metric_cards_1440.png",
+   "sha256": "85bf2419a629e21c3e2661b934a461e062c05cdbc9c516dee31fbb5976bfb5a1"
+  },
+  {
+   "template": "horizon",
+   "layout": "headered_overview_with_image_metrics_and_highlight_card_5965",
+   "index": 14,
+   "file": "horizon/14-headered_overview_with_image_metrics_and_highlight_card_5965.png",
+   "sha256": "2b1cd3264f9caa00fde4dba025d9d4ca4fea1e1c06617356174a76c3d04afbaa"
+  },
+  {
+   "template": "horizon",
+   "layout": "intro_with_photo_collage_and_proximity_list_5348",
+   "index": 15,
+   "file": "horizon/15-intro_with_photo_collage_and_proximity_list_5348.png",
+   "sha256": "6f6ac78a7b5e26e7b15556526d02680efd7e005a973b92565ef4d0b58029149a"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_header_with_intro_and_mosaic_feature_cards_5920",
+   "index": 16,
+   "file": "horizon/16-branded_header_with_intro_and_mosaic_feature_cards_5920.png",
+   "sha256": "69bb0370d4da6e2e84e55fdb5f383aaffba765a133f3809100ca1016a089b945"
+  },
+  {
+   "template": "horizon",
+   "layout": "split_hero_with_summary_and_metric_cards_9666",
+   "index": 17,
+   "file": "horizon/17-split_hero_with_summary_and_metric_cards_9666.png",
+   "sha256": "1155d940c2f894e74f4a329f173b4f7eee5ea4977a933dc072696fea03fd807c"
+  },
+  {
+   "template": "horizon",
+   "layout": "title_chart_with_metric_cards_and_trend_summary_2569",
+   "index": 18,
+   "file": "horizon/18-title_chart_with_metric_cards_and_trend_summary_2569.png",
+   "sha256": "6d2f640488f8e470c1680bfd9dc347a4b43966c0d4045f6262764f6de235764d"
+  },
+  {
+   "template": "horizon",
+   "layout": "split_intro_with_overlapping_image_cards_4724",
+   "index": 19,
+   "file": "horizon/19-split_intro_with_overlapping_image_cards_4724.png",
+   "sha256": "779068865737f295a9ddc18a6f0b3b23a56be31ba8f9906154798dc3364b3d79"
+  },
+  {
+   "template": "horizon",
+   "layout": "header_branding_title_with_rising_bar_chart_8644",
+   "index": 20,
+   "file": "horizon/20-header_branding_title_with_rising_bar_chart_8644.png",
+   "sha256": "67e6c84610b8d218c9df4e62d5fc66002739663880a020baab2e7ed1ca15500b"
+  },
+  {
+   "template": "horizon",
+   "layout": "header_brand_title_image_with_analytics_cards_7163",
+   "index": 21,
+   "file": "horizon/21-header_brand_title_image_with_analytics_cards_7163.png",
+   "sha256": "5cf626c0a3b88ea11fd2f3906d2997a1754dd974a009047c70782370effb0d6b"
+  },
+  {
+   "template": "horizon",
+   "layout": "split_photo_with_floating_metric_cards_1651",
+   "index": 22,
+   "file": "horizon/22-split_photo_with_floating_metric_cards_1651.png",
+   "sha256": "e9ed59266462f3d4bf940a87e636af8c29deff85080122b93b1e791f3ef44e63"
+  },
+  {
+   "template": "horizon",
+   "layout": "asymmetric_chart_cards_with_header_summary_6603",
+   "index": 23,
+   "file": "horizon/23-asymmetric_chart_cards_with_header_summary_6603.png",
+   "sha256": "52106814c91015f611ea5a99a6c465fb66c8ba6ae81f1583c151c317fdb4c750"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_title_with_projection_matrix_6160",
+   "index": 24,
+   "file": "horizon/24-branded_title_with_projection_matrix_6160.png",
+   "sha256": "e7a29ce872666d5bab993d10bb646c7fdae635fe46708910617978764e846438"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_title_above_connected_timeline_cards_9439",
+   "index": 25,
+   "file": "horizon/25-branded_title_above_connected_timeline_cards_9439.png",
+   "sha256": "ee3b4cf78c539282848b4e892aed65856c044a890c0af03421d39bbe1919ef39"
+  },
+  {
+   "template": "horizon",
+   "layout": "branded_zigzag_progress_timeline_4639",
+   "index": 26,
+   "file": "horizon/26-branded_zigzag_progress_timeline_4639.png",
+   "sha256": "51dac92eefa388fb3cd261256a322fc252724efda7e7ec2c55cb3f1094cec4d6"
+  },
+  {
+   "template": "horizon",
+   "layout": "split_process_list_with_photo_closing_panel_2372",
+   "index": 27,
+   "file": "horizon/27-split_process_list_with_photo_closing_panel_2372.png",
+   "sha256": "2b278df3f70a692da32c728e769f569e395c4963731a11992d68e179ab20fcad"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_cover_with_hero_image_and_detail_list_2877",
+   "index": 0,
+   "file": "landmark/00-branded_cover_with_hero_image_and_detail_list_2877.png",
+   "sha256": "c44785bd725d228d9987b116dee065e5f24c4c5cd572536c2b2adf89122f5c51"
+  },
+  {
+   "template": "landmark",
+   "layout": "header_title_and_numbered_card_grid_9312",
+   "index": 1,
+   "file": "landmark/01-header_title_and_numbered_card_grid_9312.png",
+   "sha256": "8d98a52e940191f734621a7fd0cf15cf3da01eb10db2f76493dd35a95677a4da"
+  },
+  {
+   "template": "landmark",
+   "layout": "asymmetric_profile_with_photo_collage_and_detail_list_7228",
+   "index": 2,
+   "file": "landmark/02-asymmetric_profile_with_photo_collage_and_detail_list_7228.png",
+   "sha256": "748407b577e116ef2cfba1740debb98973ab4127eb2f68049b03a5077a45336f"
+  },
+  {
+   "template": "landmark",
+   "layout": "stacked_image_card_with_right_aligned_project_summary_2717",
+   "index": 3,
+   "file": "landmark/03-stacked_image_card_with_right_aligned_project_summary_2717.png",
+   "sha256": "5eafb74e1f4f5dade7526fe4a334f41445d711e014b3787cb0f4384ea6265455"
+  },
+  {
+   "template": "landmark",
+   "layout": "photo_backdrop_with_intro_and_staggered_cards_1941",
+   "index": 4,
+   "file": "landmark/04-photo_backdrop_with_intro_and_staggered_cards_1941.png",
+   "sha256": "d790ac2caf025a0232047f09b249595c3f62bd4a2d275aa234f4a5acc406d171"
+  },
+  {
+   "template": "landmark",
+   "layout": "hero_overview_with_metric_cards_8416",
+   "index": 5,
+   "file": "landmark/05-hero_overview_with_metric_cards_8416.png",
+   "sha256": "f7c90326de72f1e537f91a22f98d5ed82a46cdeed77ed3158c392f1f6bc0947e"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_summary_with_photo_strip_and_metric_cards_7322",
+   "index": 6,
+   "file": "landmark/06-branded_summary_with_photo_strip_and_metric_cards_7322.png",
+   "sha256": "6389b79d91e446a1a116c493f500c7a8197f8c35f4dc5a6980c8c1483fa966bb"
+  },
+  {
+   "template": "landmark",
+   "layout": "header_branding_title_with_captioned_image_grid_6677",
+   "index": 7,
+   "file": "landmark/07-header_branding_title_with_captioned_image_grid_6677.png",
+   "sha256": "2f9f29a4e8de6d02042504640ffb06b823fc426ceae81137a96cf0f64976b789"
+  },
+  {
+   "template": "landmark",
+   "layout": "split_comparison_gallery_with_header_and_summary_callout_4606",
+   "index": 8,
+   "file": "landmark/08-split_comparison_gallery_with_header_and_summary_callout_4606.png",
+   "sha256": "b9b7ec51581601dbce0e1a3ec7edced9f09135c05c5800d24f80ef23b5a9d37c"
+  },
+  {
+   "template": "landmark",
+   "layout": "headered_intro_with_staggered_feature_cards_8787",
+   "index": 9,
+   "file": "landmark/09-headered_intro_with_staggered_feature_cards_8787.png",
+   "sha256": "f2b1ac41839020309033cd2fb7d1667bfa6187e411947477d6cbe856dce832a5"
+  },
+  {
+   "template": "landmark",
+   "layout": "paired_image_feature_cards_with_right_summary_1761",
+   "index": 10,
+   "file": "landmark/10-paired_image_feature_cards_with_right_summary_1761.png",
+   "sha256": "62483181bdd3d223efea349d3e90e4240ec10dbd514317d75d3bd2f7f0ffcd63"
+  },
+  {
+   "template": "landmark",
+   "layout": "split_hero_with_header_and_detail_cards_7255",
+   "index": 11,
+   "file": "landmark/11-split_hero_with_header_and_detail_cards_7255.png",
+   "sha256": "b23c071d047104413082b174b3460318755eb5732d2663c4106af19b8b6bfd63"
+  },
+  {
+   "template": "landmark",
+   "layout": "asymmetric_comparison_cards_with_branded_header_7587",
+   "index": 12,
+   "file": "landmark/12-asymmetric_comparison_cards_with_branded_header_7587.png",
+   "sha256": "bb8f901ef1cface5834192b582ada6ce5b3384cb2dc853b1a7162324831b11b8"
+  },
+  {
+   "template": "landmark",
+   "layout": "split_title_summary_with_cards_and_feature_image_4223",
+   "index": 13,
+   "file": "landmark/13-split_title_summary_with_cards_and_feature_image_4223.png",
+   "sha256": "2e81d23bc3f9e5a2d56a41b4f19356109ac0f02ade920fdfc6d030930cc55688"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_header_image_collage_with_metric_cards_1410",
+   "index": 14,
+   "file": "landmark/14-branded_header_image_collage_with_metric_cards_1410.png",
+   "sha256": "f0c5aabb97435d0a19158809d5680ef7fa8732cc5498d79ba6548ebd3f39f651"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_header_with_feature_image_and_summary_cards_1360",
+   "index": 15,
+   "file": "landmark/15-branded_header_with_feature_image_and_summary_cards_1360.png",
+   "sha256": "f1af992ca5f0d262d1b340a75eae4b6953d79265a0352b0e0ac675d693c8f259"
+  },
+  {
+   "template": "landmark",
+   "layout": "editorial_title_summary_with_hero_gallery_9165",
+   "index": 16,
+   "file": "landmark/16-editorial_title_summary_with_hero_gallery_9165.png",
+   "sha256": "8d906fdf3a8363e1788a1a27839177813e392dbb16246cdeecc3c2105a994104"
+  },
+  {
+   "template": "landmark",
+   "layout": "overview_header_metric_cards_and_chart_panels_1404",
+   "index": 17,
+   "file": "landmark/17-overview_header_metric_cards_and_chart_panels_1404.png",
+   "sha256": "1a846c249d249e231b14db1696f61bbe2068cf8431334c2575083164ccce9c09"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_header_with_title_summary_and_image_cards_3079",
+   "index": 18,
+   "file": "landmark/18-branded_header_with_title_summary_and_image_cards_3079.png",
+   "sha256": "11250ed662de0a96f82794088098bdcf96fe0f02c4d37e381cecba1bd8bbdb68"
+  },
+  {
+   "template": "landmark",
+   "layout": "full_bleed_image_with_chart_and_right_summary_5801",
+   "index": 19,
+   "file": "landmark/19-full_bleed_image_with_chart_and_right_summary_5801.png",
+   "sha256": "fd1fafb2ef47310e52e34fe5d79c50854cea11953809b62bcb9bd06a8cafe748"
+  },
+  {
+   "template": "landmark",
+   "layout": "headered_analysis_dashboard_with_hero_image_and_metric_cards_4254",
+   "index": 20,
+   "file": "landmark/20-headered_analysis_dashboard_with_hero_image_and_metric_cards_4254.png",
+   "sha256": "4e7bac435455b363d4ebd4334cf493df12400fa5b729b98f9090e8b14dfc4a47"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_overview_with_metric_groups_and_photo_gallery_3970",
+   "index": 21,
+   "file": "landmark/21-branded_overview_with_metric_groups_and_photo_gallery_3970.png",
+   "sha256": "4f005919b66333f88583fbc499fa1af20aa55630b279980c133e36e10acd22fa"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_overview_with_chart_and_image_mosaic_3672",
+   "index": 22,
+   "file": "landmark/22-branded_overview_with_chart_and_image_mosaic_3672.png",
+   "sha256": "4f8be86915f62b0cf017206ecfa7755ea722ab112c539eb1c663a7d4b018c94b"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_projection_table_with_numbered_headers_7954",
+   "index": 23,
+   "file": "landmark/23-branded_projection_table_with_numbered_headers_7954.png",
+   "sha256": "fba644a413d0d00d9e0f20a1a445e0c96016a7e536967cc2beb4fa8af02a17b8"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_header_centered_title_connected_timeline_3792",
+   "index": 24,
+   "file": "landmark/24-branded_header_centered_title_connected_timeline_3792.png",
+   "sha256": "cea30d80b113639d7821dfabeabfc7eb02ca94dc026fbf2da2b070683b48f05e"
+  },
+  {
+   "template": "landmark",
+   "layout": "branded_metric_bubbles_with_surrounding_callouts_9754",
+   "index": 25,
+   "file": "landmark/25-branded_metric_bubbles_with_surrounding_callouts_9754.png",
+   "sha256": "23477cdef479c9ac99dac5abf58d14947ed636907131ca20f109129f74577af1"
+  },
+  {
+   "template": "landmark",
+   "layout": "full_bleed_closing_with_action_cards_9027",
+   "index": 26,
+   "file": "landmark/26-full_bleed_closing_with_action_cards_9027.png",
+   "sha256": "ce9bca75273c73a8b91dd1c777c6fbc52f7cc7f075946ae20557ab7a18188dfa"
+  },
+  {
+   "template": "modern",
+   "layout": "title_slide",
+   "index": 0,
+   "file": "modern/00-title_slide.png",
+   "sha256": "a83f688e3d754fdf04753155f48183ca14b844a16a9b3d8eb2250f47b52e42d9"
+  },
+  {
+   "template": "modern",
+   "layout": "title_description_bullet_points_grid_with_icon",
+   "index": 1,
+   "file": "modern/01-title_description_bullet_points_grid_with_icon.png",
+   "sha256": "e2f39b7fceb6eac7cfd1b5240951511e6e27df56e402060bcc7bf80e05a9fbe5"
+  },
+  {
+   "template": "modern",
+   "layout": "title_description_bullet_points_list_with_icon",
+   "index": 2,
+   "file": "modern/02-title_description_bullet_points_list_with_icon.png",
+   "sha256": "cf31397c950029abcb0d89f2b74169dbdae4d1a62bbfceda5a164322ef3217be"
+  },
+  {
+   "template": "modern",
+   "layout": "title_description_chart",
+   "index": 3,
+   "file": "modern/03-title_description_chart.png",
+   "sha256": "dbf3942f9dfabee932cb26a0f3dd07f10b8d6f0c5956034589a7208200f57885"
+  },
+  {
+   "template": "modern",
+   "layout": "title_description_chart_table",
+   "index": 4,
+   "file": "modern/04-title_description_chart_table.png",
+   "sha256": "8027968b422ed3aecdcd8312b48e4f76cfcbcf6f1cdd347b714e4bc6636ecc14"
+  },
+  {
+   "template": "modern",
+   "layout": "title_description_image",
+   "index": 5,
+   "file": "modern/05-title_description_image.png",
+   "sha256": "51905ceb35457ef532a09da16b695b80240e4a1b2bcfbb39381ba273392e2453"
+  },
+  {
+   "template": "modern",
+   "layout": "title_list_of_cards_with_alternating_image",
+   "index": 6,
+   "file": "modern/06-title_list_of_cards_with_alternating_image.png",
+   "sha256": "a77a6408cf3a5325b982676bfc48bddbdf63be4172cd2e338d2e6a22eb438b58"
+  },
+  {
+   "template": "modern",
+   "layout": "title_list_of_cards_with_image",
+   "index": 7,
+   "file": "modern/07-title_list_of_cards_with_image.png",
+   "sha256": "7d69ce6154705a1ecfc4768131ad1254d06961ccf1974821382506771ece9dfa"
+  },
+  {
+   "template": "modern",
+   "layout": "title_image_description_list_with_highlighted_text_heading_description",
+   "index": 8,
+   "file": "modern/08-title_image_description_list_with_highlighted_text_heading_description.png",
+   "sha256": "0e5ad722d88316e6aae463f39993e95f54a7582e56f3e102e40ebb1f06079e55"
+  },
+  {
+   "template": "modern",
+   "layout": "table_of_contents",
+   "index": 9,
+   "file": "modern/09-table_of_contents.png",
+   "sha256": "59a210ff006d8e38dd955b7b0c3b97c7e2b2e82727d58ba26cbf61e8784561a7"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_with_accent_footer_6891",
+   "index": 0,
+   "file": "momentum/00-title_with_accent_footer_6891.png",
+   "sha256": "b3688344f8caa04c5a96c49b2796db863f4c043c176f2258034a8185898d8a61"
+  },
+  {
+   "template": "momentum",
+   "layout": "center_title_agenda_grid_wave_7815",
+   "index": 1,
+   "file": "momentum/01-center_title_agenda_grid_wave_7815.png",
+   "sha256": "8fe1142756e0a3dcaa5348c357852c9bba9ac362a0404eae298128c617600126"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_text_image_columns_5015",
+   "index": 2,
+   "file": "momentum/02-title_text_image_columns_5015.png",
+   "sha256": "490796d7fc48bb4c3f80da5a30ff3774c5809d9d6904a95434e3b37f697133b9"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_with_side_callouts_2594",
+   "index": 3,
+   "file": "momentum/03-title_with_side_callouts_2594.png",
+   "sha256": "47956a2ca6c53abd811c3a3589bdcfe85beaaaef303bc91f27f503737885cde3"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_intro_cards_decorative_frame_6592",
+   "index": 4,
+   "file": "momentum/04-title_intro_cards_decorative_frame_6592.png",
+   "sha256": "7c7313a75917af3f61318209a5961f60a459adba0b9e89b75702d034393f2288"
+  },
+  {
+   "template": "momentum",
+   "layout": "photo_collage_title_steps_1029",
+   "index": 5,
+   "file": "momentum/05-photo_collage_title_steps_1029.png",
+   "sha256": "0c4fd95a44602e89220885cda9081f1dc7fd42b3db943b1f1c444311cba22ee9"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_process_cards_9539",
+   "index": 6,
+   "file": "momentum/06-title_process_cards_9539.png",
+   "sha256": "79d3128dd78fb00bc871cb4246594afc7b31dbea0fec4bb6c923a99bf42c942e"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_image_metrics_4860",
+   "index": 7,
+   "file": "momentum/07-title_image_metrics_4860.png",
+   "sha256": "e9b80eead413fbb48793e5c3eda5cb4f2ee22da3bd650fe5a7b72be1ffd06b4b"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_over_cards_layout_8558",
+   "index": 8,
+   "file": "momentum/08-title_over_cards_layout_8558.png",
+   "sha256": "e65b183c36dae64c6f6bb28f83e87372104b8d1eaf0ea30171d68e0c1bb7baf9"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_table_with_accents_1720",
+   "index": 9,
+   "file": "momentum/09-title_table_with_accents_1720.png",
+   "sha256": "d11c7eabd58dc0196f8361cde15550c5c7edd1b14ad58813b68cf4cc9674f23b"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_intro_staggered_cards_4014",
+   "index": 10,
+   "file": "momentum/10-title_intro_staggered_cards_4014.png",
+   "sha256": "7d6b6b7a750845815b1f63fa82ded88c875429c9b58259fdf374d326728d7390"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_metrics_cards_8330",
+   "index": 11,
+   "file": "momentum/11-title_metrics_cards_8330.png",
+   "sha256": "f398056d83ad94debdcc7dfb4851df84b74c724397b9ac750ed61cdf19e27622"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_chart_callout_footer_4748",
+   "index": 12,
+   "file": "momentum/12-title_chart_callout_footer_4748.png",
+   "sha256": "62ceb23ac39d79226e8368563934067a8081c6265ca21599434a2d0ae5275593"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_text_chart_panel_cards_5852",
+   "index": 13,
+   "file": "momentum/13-title_text_chart_panel_cards_5852.png",
+   "sha256": "261a04be574a90b4e39b03c95b9240391209828ef3dd8767b76a2ad619289279"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_chart_cards_grid_2766",
+   "index": 14,
+   "file": "momentum/14-title_chart_cards_grid_2766.png",
+   "sha256": "59c31fb500977075a8a58d6b997523d9245f2159334a0b254ef78563c1a43585"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_chart_analysis_sections_9322",
+   "index": 15,
+   "file": "momentum/15-title_chart_analysis_sections_9322.png",
+   "sha256": "56546bcc96b9cb82f24d55414349068e9ec0723911de7ef2d87e24f64ca47949"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_charts_card_grid_4598",
+   "index": 16,
+   "file": "momentum/16-title_charts_card_grid_4598.png",
+   "sha256": "1fa26b68e93499fdf052ede50989cc239f2c85b5a4acc463c014b2b4babba12e"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_infographic_sections_6705",
+   "index": 17,
+   "file": "momentum/17-title_infographic_sections_6705.png",
+   "sha256": "aacf249352aac12796dedd36839342e6aaebed07b5a8da0eef0f5dd214c11201"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_quote_with_portrait_3397",
+   "index": 18,
+   "file": "momentum/18-title_quote_with_portrait_3397.png",
+   "sha256": "19b0537338734b1aa4712efcf0360a8ea9d1eaf8de7a3f9efe50e526dd1d69c6"
+  },
+  {
+   "template": "momentum",
+   "layout": "image_sidebar_title_cards_7863",
+   "index": 19,
+   "file": "momentum/19-image_sidebar_title_cards_7863.png",
+   "sha256": "a69c52691b756d7cb71ee794f3e498a8308747fe752aa10510321f9aad4cb29e"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_team_cards_grid_3062",
+   "index": 20,
+   "file": "momentum/20-title_team_cards_grid_3062.png",
+   "sha256": "54f48cbbed7a7dbd4e2a303eb1c467869efa8b37c4927ba6dd4c2388179a8ad0"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_timeline_cards_9036",
+   "index": 21,
+   "file": "momentum/21-title_timeline_cards_9036.png",
+   "sha256": "3728a76f9c710f6c272f601ada2577826e0a1634942687f5f1a57ae67c4837f0"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_text_with_staggered_cards_4998",
+   "index": 22,
+   "file": "momentum/22-title_text_with_staggered_cards_4998.png",
+   "sha256": "122a332d7d90d0981e178c2b769bed17e7fa29ebcada340daa941ea54eaa8077"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_with_pricing_cards_6716",
+   "index": 23,
+   "file": "momentum/23-title_with_pricing_cards_6716.png",
+   "sha256": "822ca544fe82ceb159fbc0ce7d858bbaf8c2cacc814efcd0f1ccd15458b0cee8"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_metrics_cards_25_2120",
+   "index": 24,
+   "file": "momentum/24-title_metrics_cards_25_2120.png",
+   "sha256": "f3432746df90cc9ddcb19bf7b1eef9e7c7737e90ccaeaf5ea2345cb7693da3c8"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_timeline_cards_26_8744",
+   "index": 25,
+   "file": "momentum/25-title_timeline_cards_26_8744.png",
+   "sha256": "6fece72d92cdde481ad85c0be9c3ac165c1f37d63cafd7e3442313d98df32552"
+  },
+  {
+   "template": "momentum",
+   "layout": "title_text_image_metric_layout_3492",
+   "index": 26,
+   "file": "momentum/26-title_text_image_metric_layout_3492.png",
+   "sha256": "9e53fd01afd8b3505c56cb78edb4205be2f11d050cee6e6457c0714ee22a5a4b"
+  },
+  {
+   "template": "momentum",
+   "layout": "branded_title_wave_footer_8702",
+   "index": 27,
+   "file": "momentum/27-branded_title_wave_footer_8702.png",
+   "sha256": "514d8a78464ed85a78d3d01b057ede77bd4b3217c16115ad238f0bf36fe26f3d"
+  },
+  {
+   "template": "mosaic",
+   "layout": "asymmetric_image_cover_with_vertical_metadata_5172",
+   "index": 0,
+   "file": "mosaic/00-asymmetric_image_cover_with_vertical_metadata_5172.png",
+   "sha256": "ef947471b0fc7cd86412febe1deb91cc1918322f592dc27faa8328918e91dc97"
+  },
+  {
+   "template": "mosaic",
+   "layout": "copy_blocks_with_framed_image_2795",
+   "index": 1,
+   "file": "mosaic/01-copy_blocks_with_framed_image_2795.png",
+   "sha256": "f8d79a8df956c2d73592f8594718641ab8db4e516331676612413746b071ea47"
+  },
+  {
+   "template": "mosaic",
+   "layout": "full_bleed_image_cover_with_header_metadata_and_centered_title_9718",
+   "index": 2,
+   "file": "mosaic/02-full_bleed_image_cover_with_header_metadata_and_centered_title_9718.png",
+   "sha256": "b89bd8147491521f3821f4b4e6fe4844b283d2d058f0031f6eff582561796dfc"
+  },
+  {
+   "template": "mosaic",
+   "layout": "hanging_icons_with_title_summary_and_item_row_1959",
+   "index": 3,
+   "file": "mosaic/03-hanging_icons_with_title_summary_and_item_row_1959.png",
+   "sha256": "c05cdefd8d53f46f4997aea66aed54d752189d557c994bbd5d11513a0d400e21"
+  },
+  {
+   "template": "mosaic",
+   "layout": "layered_hero_image_with_title_summary_and_marker_4198",
+   "index": 4,
+   "file": "mosaic/04-layered_hero_image_with_title_summary_and_marker_4198.png",
+   "sha256": "835ac1b4850d86a55d666765e37afb0427ee445ae1e3ac548076d0c9142a26c8"
+  },
+  {
+   "template": "mosaic",
+   "layout": "header_with_icon_card_row_2691",
+   "index": 5,
+   "file": "mosaic/05-header_with_icon_card_row_2691.png",
+   "sha256": "05749f04f1e244502689c5b537a9552f6c4725da5b6c6a7c0fd2c77fc3ee507f"
+  },
+  {
+   "template": "mosaic",
+   "layout": "left_intro_with_vertical_step_sequence_5785",
+   "index": 6,
+   "file": "mosaic/06-left_intro_with_vertical_step_sequence_5785.png",
+   "sha256": "767e9accca66b0a394a167616fd3ff2f9a603b2649f9e9bb2a2c7f434c37611d"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_summary_metrics_with_image_callouts_7839",
+   "index": 7,
+   "file": "mosaic/07-title_summary_metrics_with_image_callouts_7839.png",
+   "sha256": "13aa6697bfd4651e0649d80ea13305d5d100f646e3ee0234f5a59619be88a764"
+  },
+  {
+   "template": "mosaic",
+   "layout": "headline_summary_cards_and_metric_stack_4264",
+   "index": 8,
+   "file": "mosaic/08-headline_summary_cards_and_metric_stack_4264.png",
+   "sha256": "0bcb1e64d1ccb50bf3ca989d73389abd4ad48de1f9256fe8b2d14e4ae901482a"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_metrics_grid_with_nested_icon_diagram_7251",
+   "index": 9,
+   "file": "mosaic/09-title_metrics_grid_with_nested_icon_diagram_7251.png",
+   "sha256": "91a7f6fe3235bdb5cfdcb9c311c405465b58dd6b50b6b2874a567dce4ed1f4d4"
+  },
+  {
+   "template": "mosaic",
+   "layout": "dashboard_panels_with_title_and_summary_2833",
+   "index": 10,
+   "file": "mosaic/10-dashboard_panels_with_title_and_summary_2833.png",
+   "sha256": "4718624dc51ff4d738f74579ffdde8f942f99605956270c8ba8d0c313ade1bc4"
+  },
+  {
+   "template": "mosaic",
+   "layout": "asymmetric_image_collage_with_header_and_divided_list_5511",
+   "index": 11,
+   "file": "mosaic/11-asymmetric_image_collage_with_header_and_divided_list_5511.png",
+   "sha256": "1f93b3f56e962062ec1f7d505f1efd6cfbd329acfe9ecb7735e0b016bc5eb2cf"
+  },
+  {
+   "template": "mosaic",
+   "layout": "hero_panel_with_progress_cards_6136",
+   "index": 12,
+   "file": "mosaic/12-hero_panel_with_progress_cards_6136.png",
+   "sha256": "5987cc557d1e74764c4d3db070c009560df84e0dac78baa0327b973542ac78ab"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_hero_with_summary_metrics_and_detail_cards_6768",
+   "index": 13,
+   "file": "mosaic/13-title_hero_with_summary_metrics_and_detail_cards_6768.png",
+   "sha256": "b4806bd5d1ca488da4b3c3eccdfb4ba9650c9ed76341122a2e2cbc91a16e70e2"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_hero_chart_with_metric_cards_4471",
+   "index": 14,
+   "file": "mosaic/14-title_hero_chart_with_metric_cards_4471.png",
+   "sha256": "e08ed9268a223986e78da067983a5f0dfc6ff78b1af97041f29bcbb8be5a8c42"
+  },
+  {
+   "template": "mosaic",
+   "layout": "paired_charts_with_header_and_metric_strip_4677",
+   "index": 15,
+   "file": "mosaic/15-paired_charts_with_header_and_metric_strip_4677.png",
+   "sha256": "7b48ebd0259c1f0ce18678cb6cb26e051a6c59899df8c8876723ac97439c2adf"
+  },
+  {
+   "template": "mosaic",
+   "layout": "area_chart_with_metrics_and_summary_cards_2433",
+   "index": 16,
+   "file": "mosaic/16-area_chart_with_metrics_and_summary_cards_2433.png",
+   "sha256": "c7af9c5b2622ea778b3d2e4fda19c61363c35b4d044ff71cc5d82fd10ec79566"
+  },
+  {
+   "template": "mosaic",
+   "layout": "narrative_with_scatter_chart_and_metric_cards_6416",
+   "index": 17,
+   "file": "mosaic/17-narrative_with_scatter_chart_and_metric_cards_6416.png",
+   "sha256": "84bd4fc520b5b9a1bda550621d7c69d5ed788d8a742288d6360f5538c08ead0e"
+  },
+  {
+   "template": "mosaic",
+   "layout": "heading_with_chart_cards_and_summary_1548",
+   "index": 18,
+   "file": "mosaic/18-heading_with_chart_cards_and_summary_1548.png",
+   "sha256": "eb5a4ba9c5bbf89e785630f069ed57c4803462cc00aff5e2374efbe4be78432b"
+  },
+  {
+   "template": "mosaic",
+   "layout": "line_chart_with_summary_cards_and_title_3283",
+   "index": 19,
+   "file": "mosaic/19-line_chart_with_summary_cards_and_title_3283.png",
+   "sha256": "ebbb6296b46671b04f456fcd7c944611a689b86d449fd38f254a043a84679d21"
+  },
+  {
+   "template": "mosaic",
+   "layout": "side_by_side_metric_chart_panels_with_center_image_5138",
+   "index": 20,
+   "file": "mosaic/20-side_by_side_metric_chart_panels_with_center_image_5138.png",
+   "sha256": "25f3427cdcb3a3c1bdef8d5aa39ba58b16fff08cf7baee73b5dbd0c060254934"
+  },
+  {
+   "template": "mosaic",
+   "layout": "header_with_comparison_chart_and_metric_summary_6608",
+   "index": 21,
+   "file": "mosaic/21-header_with_comparison_chart_and_metric_summary_6608.png",
+   "sha256": "9e2745153e9e029c3999b5a0e17c3310dd4206da70e05e91bbaf453c9a5649d3"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_with_comparison_image_and_metric_cards_4890",
+   "index": 22,
+   "file": "mosaic/22-title_with_comparison_image_and_metric_cards_4890.png",
+   "sha256": "fa9832189b62eff8fea3aaf817060657bc26a01f4a76c4ea24b8c5fbf42a18ef"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_with_metric_image_cards_5779",
+   "index": 23,
+   "file": "mosaic/23-title_with_metric_image_cards_5779.png",
+   "sha256": "1eccadc98747e966e6c4ae34e90f4fcabcd40607ac92ad7508c2d2645cf125f1"
+  },
+  {
+   "template": "mosaic",
+   "layout": "section_headings_with_staggered_metric_cards_1455",
+   "index": 24,
+   "file": "mosaic/24-section_headings_with_staggered_metric_cards_1455.png",
+   "sha256": "0f383ea177dd08df35f0801ea84c1916b8c7a76c48ec8faefea2483db7bf09df"
+  },
+  {
+   "template": "mosaic",
+   "layout": "interlocking_metric_cards_with_image_collage_9614",
+   "index": 25,
+   "file": "mosaic/25-interlocking_metric_cards_with_image_collage_9614.png",
+   "sha256": "d8c8c3bd945e5157fdd135d4900c312f78dcf9d08c775d48705d299fc373f26b"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_funnel_with_flanking_metric_cards_8909",
+   "index": 26,
+   "file": "mosaic/26-title_funnel_with_flanking_metric_cards_8909.png",
+   "sha256": "3baf20e94c4861118a907f0b727082a180c318e358f8b54d0301625eb9b3e1b9"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_with_connected_stage_cards_and_metrics_2115",
+   "index": 27,
+   "file": "mosaic/27-title_with_connected_stage_cards_and_metrics_2115.png",
+   "sha256": "07e45bc4efe474cbe96d856cbe2b3ce8696eb7b262be1038a0344b1b18d8ef0c"
+  },
+  {
+   "template": "mosaic",
+   "layout": "editorial_header_with_profile_mosaic_and_detail_list_8394",
+   "index": 28,
+   "file": "mosaic/28-editorial_header_with_profile_mosaic_and_detail_list_8394.png",
+   "sha256": "ee1c9b33efaa8605fb3a0dc4db89fcaf12eda09a3310cb7f581b6d256483e538"
+  },
+  {
+   "template": "mosaic",
+   "layout": "header_with_profile_panels_photo_and_metrics_6115",
+   "index": 29,
+   "file": "mosaic/29-header_with_profile_panels_photo_and_metrics_6115.png",
+   "sha256": "8aa22333d07ca32c08acae8a99af0a92c3b8751e371c79a2946a83077cde0704"
+  },
+  {
+   "template": "mosaic",
+   "layout": "staggered_pill_image_collage_with_metric_badges_and_copy_3678",
+   "index": 30,
+   "file": "mosaic/30-staggered_pill_image_collage_with_metric_badges_and_copy_3678.png",
+   "sha256": "6174acf2444033a53a4d9c466ba7b42ad8e853160b67237644e2fcf3f0f208c6"
+  },
+  {
+   "template": "mosaic",
+   "layout": "image_panel_with_metric_rows_9380",
+   "index": 31,
+   "file": "mosaic/31-image_panel_with_metric_rows_9380.png",
+   "sha256": "e6e6314b735be4aa02002abfebc4b6f17f0ffb167d3af4e869d9d57b75ebb00f"
+  },
+  {
+   "template": "mosaic",
+   "layout": "title_with_winding_icon_process_9782",
+   "index": 32,
+   "file": "mosaic/32-title_with_winding_icon_process_9782.png",
+   "sha256": "7996988074efdf6ffb1bd1ba42c3c351064dc4661e4f194cc4c95f273b19832b"
+  },
+  {
+   "template": "mosaic",
+   "layout": "centered_closing_copy_with_contact_pills_and_wide_image_7668",
+   "index": 33,
+   "file": "mosaic/33-centered_closing_copy_with_contact_pills_and_wide_image_7668.png",
+   "sha256": "13bbf5ef5fa0eadd55c6bd4dfc106b42b299c46494fa871095d46ad23d11c566"
+  },
+  {
+   "template": "nova",
+   "layout": "centered_title_with_abstract_glow_and_footer_metadata_2506",
+   "index": 0,
+   "file": "nova/00-centered_title_with_abstract_glow_and_footer_metadata_2506.png",
+   "sha256": "8f737eba7d93b29ebaaf260ee38348a50ba5aee586fcc93b1c47c093c6fe6b93"
+  },
+  {
+   "template": "nova",
+   "layout": "editorial_title_summary_with_rotated_photo_collage_1302",
+   "index": 1,
+   "file": "nova/01-editorial_title_summary_with_rotated_photo_collage_1302.png",
+   "sha256": "86ae4cb82e69bda440f0f96500f682fcd34750813e058ba5e1f0d7c70d0c259d"
+  },
+  {
+   "template": "nova",
+   "layout": "title_with_two_column_numbered_list_7085",
+   "index": 2,
+   "file": "nova/02-title_with_two_column_numbered_list_7085.png",
+   "sha256": "1085d3adadccf46b39f59d67fc03d6c0b8bd42a3c8e90821cfde7c51847dd91a"
+  },
+  {
+   "template": "nova",
+   "layout": "split_title_with_photo_summary_and_ambient_glow_6579",
+   "index": 3,
+   "file": "nova/03-split_title_with_photo_summary_and_ambient_glow_6579.png",
+   "sha256": "7ce494c35b094b9c681b8ccb6de65abdc463003975b02691333f633db8921402"
+  },
+  {
+   "template": "nova",
+   "layout": "title_summary_with_feature_cards_4347",
+   "index": 4,
+   "file": "nova/04-title_summary_with_feature_cards_4347.png",
+   "sha256": "f9fab710e0783ac8f4d78e5e5862845376c0da66f9881e09c97605f67149ad7f"
+  },
+  {
+   "template": "nova",
+   "layout": "asymmetric_headline_with_feature_image_metric_9315",
+   "index": 5,
+   "file": "nova/05-asymmetric_headline_with_feature_image_metric_9315.png",
+   "sha256": "fe31f40ae851f93ec19ac670f43d1709b0c50b50185abcaa2baccd3847a33cca"
+  },
+  {
+   "template": "nova",
+   "layout": "radial_hexagon_topics_with_header_4615",
+   "index": 6,
+   "file": "nova/06-radial_hexagon_topics_with_header_4615.png",
+   "sha256": "a9c207ed1291e4ec4a052490e1be938bbcfe8feef95a8fa2af52b90801ffec99"
+  },
+  {
+   "template": "nova",
+   "layout": "split_header_with_alternating_timeline_steps_8416",
+   "index": 7,
+   "file": "nova/07-split_header_with_alternating_timeline_steps_8416.png",
+   "sha256": "30c2fc3bb45d2e25b749f34ace44aad400103ae8e1f02e95f0dbe9cbbd5634b0"
+  },
+  {
+   "template": "nova",
+   "layout": "title_summary_with_icon_cards_8298",
+   "index": 8,
+   "file": "nova/08-title_summary_with_icon_cards_8298.png",
+   "sha256": "ad5298f9c7b4a1378270e569a75ecb90215428467b7c5cae62eb07c8bf1892ba"
+  },
+  {
+   "template": "nova",
+   "layout": "hero_image_with_summary_and_icon_cards_4779",
+   "index": 9,
+   "file": "nova/09-hero_image_with_summary_and_icon_cards_4779.png",
+   "sha256": "8bdf3002afb80b72cc96059c0d812708ff513863c512230d38cff2e851a5446e"
+  },
+  {
+   "template": "nova",
+   "layout": "left_title_with_image_summary_cards_2432",
+   "index": 10,
+   "file": "nova/10-left_title_with_image_summary_cards_2432.png",
+   "sha256": "4be1fd136f69df0d49b7426fd0b77891f76d41be58e7dfb12e51748a6bb13d0a"
+  },
+  {
+   "template": "nova",
+   "layout": "title_chart_with_summary_and_icon_list_3136",
+   "index": 11,
+   "file": "nova/11-title_chart_with_summary_and_icon_list_3136.png",
+   "sha256": "750f1459fd2aa7d631df08b48eb153c5e6a8e3912e093c4ecd9ce3d8559ee320"
+  },
+  {
+   "template": "nova",
+   "layout": "title_description_with_bar_chart_7131",
+   "index": 12,
+   "file": "nova/12-title_description_with_bar_chart_7131.png",
+   "sha256": "57cb67a2308c5872cc6e7ff8730a2f78b61d04ec2a3eff81fd09fff5ae369e63"
+  },
+  {
+   "template": "nova",
+   "layout": "split_header_with_repeated_chart_cards_2981",
+   "index": 13,
+   "file": "nova/13-split_header_with_repeated_chart_cards_2981.png",
+   "sha256": "656642752e135a2cc0fcd94f8338b1e955ed42bf4cf855906d12f1bb48450354"
+  },
+  {
+   "template": "nova",
+   "layout": "split_intro_with_icon_list_and_chart_3398",
+   "index": 14,
+   "file": "nova/14-split_intro_with_icon_list_and_chart_3398.png",
+   "sha256": "6e12c5065dbbef8bc6d70577efeeed79ae77b09da324608686febe40cca3eb00"
+  },
+  {
+   "template": "nova",
+   "layout": "title_with_primary_chart_and_stacked_chart_cards_4558",
+   "index": 15,
+   "file": "nova/15-title_with_primary_chart_and_stacked_chart_cards_4558.png",
+   "sha256": "e6b43ce0431dc9528b5c61b250473ce71d7abeff7f9ac866eb080f596394c6e6"
+  },
+  {
+   "template": "nova",
+   "layout": "split_header_with_chart_card_row_2960",
+   "index": 16,
+   "file": "nova/16-split_header_with_chart_card_row_2960.png",
+   "sha256": "cfa44dc940178b191bbec00176e598679cae7bbbf102a1c46968faa8a40282fa"
+  },
+  {
+   "template": "nova",
+   "layout": "headline_metric_cards_chart_and_icon_callout_5540",
+   "index": 17,
+   "file": "nova/17-headline_metric_cards_chart_and_icon_callout_5540.png",
+   "sha256": "864cec55c51b72df28fdc66b71195cc43ac467f38ade9cdbda49ec88a73c4eb0"
+  },
+  {
+   "template": "nova",
+   "layout": "headline_chart_with_metric_cards_6688",
+   "index": 18,
+   "file": "nova/18-headline_chart_with_metric_cards_6688.png",
+   "sha256": "07a0e9a59a7b50e4ba286785855b9d33cbfe6d948591527922801d08c98420de"
+  },
+  {
+   "template": "nova",
+   "layout": "executive_dashboard_with_primary_chart_and_metric_cards_8607",
+   "index": 19,
+   "file": "nova/19-executive_dashboard_with_primary_chart_and_metric_cards_8607.png",
+   "sha256": "7b3992869acc6277982f5f5aec67edc810765c64e795002d3406b73a42bfc602"
+  },
+  {
+   "template": "nova",
+   "layout": "title_with_gauge_and_chart_metric_cards_1478",
+   "index": 20,
+   "file": "nova/20-title_with_gauge_and_chart_metric_cards_1478.png",
+   "sha256": "3bdd40496e05b88a149dfb558f1af3d6e144a5f78a38fa0d6dfb71e6087bba67"
+  },
+  {
+   "template": "nova",
+   "layout": "dark_dashboard_with_chart_and_metric_cards_3684",
+   "index": 21,
+   "file": "nova/21-dark_dashboard_with_chart_and_metric_cards_3684.png",
+   "sha256": "7946d674b57e701681a572ca580c6dea0c76836590ea60fb8ffd281072eb49e8"
+  },
+  {
+   "template": "nova",
+   "layout": "dashboard_header_with_metric_cards_and_performance_panel_8047",
+   "index": 22,
+   "file": "nova/22-dashboard_header_with_metric_cards_and_performance_panel_8047.png",
+   "sha256": "8175ae796b74099885e27e3c05ec2201244af9ea578194863dffecac02540d40"
+  },
+  {
+   "template": "nova",
+   "layout": "title_summary_with_metric_grid_8760",
+   "index": 23,
+   "file": "nova/23-title_summary_with_metric_grid_8760.png",
+   "sha256": "d3c5bee428b6f7faf14251135af92de69aeef99629fe5a443782f8086ef10676"
+  },
+  {
+   "template": "nova",
+   "layout": "split_header_with_metric_cards_and_detail_columns_2954",
+   "index": 24,
+   "file": "nova/24-split_header_with_metric_cards_and_detail_columns_2954.png",
+   "sha256": "b350332546f1afd1e03611cf41132cb3eddcabcd2031b98cf3dfd388f230b27b"
+  },
+  {
+   "template": "nova",
+   "layout": "split_summary_cards_with_tiered_icon_funnel_2199",
+   "index": 25,
+   "file": "nova/25-split_summary_cards_with_tiered_icon_funnel_2199.png",
+   "sha256": "a991098c81590a2bb10ee6d979318cab4396163abe13512c709ae1fdfa5d32e2"
+  },
+  {
+   "template": "nova",
+   "layout": "right_aligned_title_with_matrix_cards_8061",
+   "index": 26,
+   "file": "nova/26-right_aligned_title_with_matrix_cards_8061.png",
+   "sha256": "c7ccc0a9c998295c0d8abf67243d46524c4cdcd0b21d6bcb5aab2512773a7fce"
+  },
+  {
+   "template": "nova",
+   "layout": "headline_summary_with_zigzag_metric_sequence_1786",
+   "index": 27,
+   "file": "nova/27-headline_summary_with_zigzag_metric_sequence_1786.png",
+   "sha256": "0e2f581532b1fd2876d11305b84bc6dbaaa519a7bf6029ad1584ca93f3fd1f1d"
+  },
+  {
+   "template": "pulse",
+   "layout": "cover_title_with_vertical_sidebar_and_metadata_footer_6779",
+   "index": 0,
+   "file": "pulse/00-cover_title_with_vertical_sidebar_and_metadata_footer_6779.png",
+   "sha256": "68cea51b78d0d7d4fe63c8d2f4394e0e48d826e8fae17cdc5f272f8a29fb966e"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_intro_with_mosaic_image_and_vertical_sidebar_7210",
+   "index": 1,
+   "file": "pulse/01-split_intro_with_mosaic_image_and_vertical_sidebar_7210.png",
+   "sha256": "40061c5e62b5850f7506584d646888fea8d02f65dfbcc9ee59d6735e4c548635"
+  },
+  {
+   "template": "pulse",
+   "layout": "centered_title_photo_panel_with_side_rail_8960",
+   "index": 2,
+   "file": "pulse/02-centered_title_photo_panel_with_side_rail_8960.png",
+   "sha256": "14efec528ac5bc7db416461070e5bf877374b2578ce6edfb53401390fb0c9b72"
+  },
+  {
+   "template": "pulse",
+   "layout": "full_bleed_image_cover_with_centered_title_and_vertical_side_rail_1823",
+   "index": 3,
+   "file": "pulse/03-full_bleed_image_cover_with_centered_title_and_vertical_side_rail_1823.png",
+   "sha256": "b3f1f687b4004f99d76fd52251fc8c7a4fa7c2f3a9608de69ce664b3773ed538"
+  },
+  {
+   "template": "pulse",
+   "layout": "title_copy_with_media_collage_and_vertical_tabs_4155",
+   "index": 4,
+   "file": "pulse/04-title_copy_with_media_collage_and_vertical_tabs_4155.png",
+   "sha256": "0170023ffe3432951058bcd848b6f88867237e09589f97a746221abdfded6f70"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_headline_with_editorial_images_and_vertical_sidebar_1751",
+   "index": 5,
+   "file": "pulse/05-split_headline_with_editorial_images_and_vertical_sidebar_1751.png",
+   "sha256": "7472b59fbf105af8cd754171ec4ad257b912b8884b0bc51ee274162fe5ffcfce"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_alternating_vertical_timeline_6035",
+   "index": 6,
+   "file": "pulse/06-split_title_with_alternating_vertical_timeline_6035.png",
+   "sha256": "4d233064b903ac2ab34635601183efb15c0ecae0b1d7108a2e41800b10aa8462"
+  },
+  {
+   "template": "pulse",
+   "layout": "centered_title_with_staggered_image_agenda_and_side_rail_7087",
+   "index": 7,
+   "file": "pulse/07-centered_title_with_staggered_image_agenda_and_side_rail_7087.png",
+   "sha256": "b322ecac9118db82c880d35b34cc4c3dc91a40ca892a1ddc86523bf9d84081dd"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_zigzag_process_and_vertical_footer_rail_2191",
+   "index": 8,
+   "file": "pulse/08-split_title_with_zigzag_process_and_vertical_footer_rail_2191.png",
+   "sha256": "d2d7369d3a551fbebd2f0734dbbcf40a7b340d5bed5f2255fd4d750ad8157bc3"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_heading_with_featured_and_standard_cards_7029",
+   "index": 9,
+   "file": "pulse/09-split_heading_with_featured_and_standard_cards_7029.png",
+   "sha256": "b3cfa7b940a0234df42f71cc6987f3ae1cb82fdea4f67ea207f4ee1c6579d312"
+  },
+  {
+   "template": "pulse",
+   "layout": "image_mosaic_with_headline_and_staggered_item_list_8875",
+   "index": 10,
+   "file": "pulse/10-image_mosaic_with_headline_and_staggered_item_list_8875.png",
+   "sha256": "f3279b4bb6f000327597d8825a25d19938081973585754c6d8ef7ad4d007e314"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_hero_with_heading_and_image_cards_1766",
+   "index": 11,
+   "file": "pulse/11-split_hero_with_heading_and_image_cards_1766.png",
+   "sha256": "3fa9aa237dfea44efb592bde881104f8c6495c5dd1414c197cf2c2477bb2b68c"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_metric_cards_photo_card_and_side_rail_6765",
+   "index": 12,
+   "file": "pulse/12-split_title_with_metric_cards_photo_card_and_side_rail_6765.png",
+   "sha256": "960323a43019710915f51eff1a3bb2a902f828c24be45f9aabe59920f1f8c65c"
+  },
+  {
+   "template": "pulse",
+   "layout": "staggered_image_cards_with_vertical_page_rail_1273",
+   "index": 13,
+   "file": "pulse/13-staggered_image_cards_with_vertical_page_rail_1273.png",
+   "sha256": "25bfbe6c5b3f13de1a386e63d084698b47681061def772b49be60113545ca4d8"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_summary_chart_with_vertical_sidebar_6043",
+   "index": 14,
+   "file": "pulse/14-split_title_summary_chart_with_vertical_sidebar_6043.png",
+   "sha256": "b47fa357ff2868eac5fad18f49b37e0d78f24da0f3cdee214bd77f4b0f6db541"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_bubble_metrics_and_side_rail_3088",
+   "index": 15,
+   "file": "pulse/15-split_title_with_bubble_metrics_and_side_rail_3088.png",
+   "sha256": "1dc696bf617f18c5f31539bc83c4bb2a27a6dcb2ed1ccce0bd302106f5beecc7"
+  },
+  {
+   "template": "pulse",
+   "layout": "branded_title_with_alternating_process_timeline_4005",
+   "index": 16,
+   "file": "pulse/16-branded_title_with_alternating_process_timeline_4005.png",
+   "sha256": "7d881e7e1946c36c73db27e6e899bd7b39bf62499782fa9b4b4e4495a8f278e3"
+  },
+  {
+   "template": "pulse",
+   "layout": "mirrored_comparison_with_category_spine_1639",
+   "index": 17,
+   "file": "pulse/17-mirrored_comparison_with_category_spine_1639.png",
+   "sha256": "aa4dbeb80d9f8d88e3789ec487a0fbaa1c54b9563b4de777b38a4de34989ac3c"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_feature_image_and_stacked_summary_cards_8183",
+   "index": 18,
+   "file": "pulse/18-split_title_with_feature_image_and_stacked_summary_cards_8183.png",
+   "sha256": "80a8a231c1e5bd702aa90a6e08df0d0c6e13168c39df440cbf3eb541998606ac"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_cards_with_chart_and_sidebar_3642",
+   "index": 19,
+   "file": "pulse/19-split_title_cards_with_chart_and_sidebar_3642.png",
+   "sha256": "a802f9a9ca1c4d96bb7b94bd393c1120f66146fc4921daccab2b2fe2dcf5e88b"
+  },
+  {
+   "template": "pulse",
+   "layout": "collage_header_with_metric_cards_and_side_rail_7796",
+   "index": 20,
+   "file": "pulse/20-collage_header_with_metric_cards_and_side_rail_7796.png",
+   "sha256": "bbc0b7d439d253e07fe5cd24acc9f1a6bedfc6541d3fa9de4d6ef5a88ba05a59"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_metric_cards_chart_and_summary_7780",
+   "index": 21,
+   "file": "pulse/21-split_title_with_metric_cards_chart_and_summary_7780.png",
+   "sha256": "f220786f3d75fd66cca80673f066a93fa0da0a2971cc91e9c2d455d49865b6fc"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_headline_summary_with_comparison_table_6598",
+   "index": 22,
+   "file": "pulse/22-split_headline_summary_with_comparison_table_6598.png",
+   "sha256": "5465a4442161eb476a316bd482ff1bb1c72f9ff3cd2a9e0bd7b2b9345c49ad09"
+  },
+  {
+   "template": "pulse",
+   "layout": "tiered_model_with_split_title_and_side_rail_7500",
+   "index": 23,
+   "file": "pulse/23-tiered_model_with_split_title_and_side_rail_7500.png",
+   "sha256": "9ff3bc7ab80db6af2c68e35037a2f962286189c544b3d94d4f41d50c227ba08d"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_connected_relationship_nodes_5194",
+   "index": 24,
+   "file": "pulse/24-split_title_with_connected_relationship_nodes_5194.png",
+   "sha256": "f78b67e883dea15ca15736fe35da04d94df4a366f7d5149934004b245558b117"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_title_with_alternating_process_timeline_2180",
+   "index": 25,
+   "file": "pulse/25-split_title_with_alternating_process_timeline_2180.png",
+   "sha256": "e36441c88729c0e845917a398fd9603d7c48a619ed5d4429e96bcc844dfd2a38"
+  },
+  {
+   "template": "pulse",
+   "layout": "split_hero_with_title_and_image_cards_4429",
+   "index": 26,
+   "file": "pulse/26-split_hero_with_title_and_image_cards_4429.png",
+   "sha256": "09e89cb9a2a32da8d59311ff7084a8de69494f363a6c4d7fe85112fbb99a1332"
+  },
+  {
+   "template": "pulse",
+   "layout": "full_bleed_image_closing_with_vertical_sidebar_8372",
+   "index": 27,
+   "file": "pulse/27-full_bleed_image_closing_with_vertical_sidebar_8372.png",
+   "sha256": "bd4d7c04fec7db8342c6e30156f4018954672a33dea67e5003bba2e7b6c313f9"
+  },
+  {
+   "template": "signal",
+   "layout": "split_cover_with_overlapping_image_collage_4279",
+   "index": 0,
+   "file": "signal/00-split_cover_with_overlapping_image_collage_4279.png",
+   "sha256": "3b6669a1095d6c263992b639c99998715871e8a1e9b70ccc859bfd793c8ff68c"
+  },
+  {
+   "template": "signal",
+   "layout": "framed_title_with_two_column_index_1170",
+   "index": 1,
+   "file": "signal/01-framed_title_with_two_column_index_1170.png",
+   "sha256": "c6c0c887edb4b0ea4006e91c294daaf376781a880caf1fea2be67479535fdd80"
+  },
+  {
+   "template": "signal",
+   "layout": "framed_editorial_collage_with_text_blocks_5725",
+   "index": 2,
+   "file": "signal/02-framed_editorial_collage_with_text_blocks_5725.png",
+   "sha256": "c52e7797fe4c6787669d611be2e08f2b977698831087cf18bf8a02db596a7179"
+  },
+  {
+   "template": "signal",
+   "layout": "stepped_numbered_items_with_title_and_page_number_5667",
+   "index": 3,
+   "file": "signal/03-stepped_numbered_items_with_title_and_page_number_5667.png",
+   "sha256": "87fe19c35c249098d168ebb113537eaf3d3185fe961756889f6982c2fc7e1fcd"
+  },
+  {
+   "template": "signal",
+   "layout": "split_intro_with_process_cards_3283",
+   "index": 4,
+   "file": "signal/04-split_intro_with_process_cards_3283.png",
+   "sha256": "49ca5cea43426ed451ad46c0b9be54a1b1274bb0a19a4ca8412ee2dee809dde6"
+  },
+  {
+   "template": "signal",
+   "layout": "split_header_with_connected_icon_timeline_8472",
+   "index": 5,
+   "file": "signal/05-split_header_with_connected_icon_timeline_8472.png",
+   "sha256": "91b06a416b53bebe6e3ed38a6c1a01902e555d71a123ef7c02742781fd849e7e"
+  },
+  {
+   "template": "signal",
+   "layout": "split_header_with_connected_arc_timeline_2810",
+   "index": 6,
+   "file": "signal/06-split_header_with_connected_arc_timeline_2810.png",
+   "sha256": "b4f58676692441aac6bd2acb67a8068adffc86a843afdab54369ad923c188e90"
+  },
+  {
+   "template": "signal",
+   "layout": "framed_photo_with_intro_and_feature_cards_4003",
+   "index": 7,
+   "file": "signal/07-framed_photo_with_intro_and_feature_cards_4003.png",
+   "sha256": "d12c17c853fa32fcad9fc3f878513d29d1f8a7873c5c4aeb9b7a674b07afa1a1"
+  },
+  {
+   "template": "signal",
+   "layout": "comparison_matrix_with_analysis_panel_4924",
+   "index": 8,
+   "file": "signal/08-comparison_matrix_with_analysis_panel_4924.png",
+   "sha256": "7718f7cb03a491b087674e593ced3569f0946c66b0b9897a4d1570dd252ee791"
+  },
+  {
+   "template": "signal",
+   "layout": "title_chart_with_stacked_callout_panels_6200",
+   "index": 9,
+   "file": "signal/09-title_chart_with_stacked_callout_panels_6200.png",
+   "sha256": "99242e46df4d8202801f6ab63a125becaabbc8d40c916ec75cbd10cd0afa5ef2"
+  },
+  {
+   "template": "signal",
+   "layout": "dashboard_charts_with_trend_and_summary_5427",
+   "index": 10,
+   "file": "signal/10-dashboard_charts_with_trend_and_summary_5427.png",
+   "sha256": "c5fe83772a1badc0919f7269481bf2538f10ba612ad964273006757d35933bd9"
+  },
+  {
+   "template": "signal",
+   "layout": "kpi_dashboard_with_header_and_metric_cards_6494",
+   "index": 11,
+   "file": "signal/11-kpi_dashboard_with_header_and_metric_cards_6494.png",
+   "sha256": "ea10bf966d6946b57e4c1982739d8d5d663d369fe019727ea4c9b7dd5a43e831"
+  },
+  {
+   "template": "signal",
+   "layout": "header_with_primary_chart_and_insight_cards_6211",
+   "index": 12,
+   "file": "signal/12-header_with_primary_chart_and_insight_cards_6211.png",
+   "sha256": "217c1efcd7292740c87665b2e7e0cfcf8e1cff2a905bf515b4f179fc8c325509"
+  },
+  {
+   "template": "signal",
+   "layout": "title_band_with_comparison_chart_cards_7175",
+   "index": 13,
+   "file": "signal/13-title_band_with_comparison_chart_cards_7175.png",
+   "sha256": "08cfdd3ca697ffbaab98c22e095528b7470db8dac15efcefad0f652f321b4626"
+  },
+  {
+   "template": "signal",
+   "layout": "title_summary_with_ascending_metric_cards_4383",
+   "index": 14,
+   "file": "signal/14-title_summary_with_ascending_metric_cards_4383.png",
+   "sha256": "558a838591c3445761c078b897ae7970800c7552472130f5ddd6c31052079a64"
+  },
+  {
+   "template": "signal",
+   "layout": "title_member_profile_cards_with_summary_2193",
+   "index": 15,
+   "file": "signal/15-title_member_profile_cards_with_summary_2193.png",
+   "sha256": "34337ad86b18a7284140186641250c91825fd58d8fc1aecd44bf19f75a53d4d2"
+  },
+  {
+   "template": "signal",
+   "layout": "centered_title_with_split_summary_and_overlapping_case_cards_5594",
+   "index": 16,
+   "file": "signal/16-centered_title_with_split_summary_and_overlapping_case_cards_5594.png",
+   "sha256": "8e22d4fd0bc5812ba5fb61a9c29559ff40d6e5feda975fdaad80f2b06bf38bab"
+  },
+  {
+   "template": "signal",
+   "layout": "title_banner_with_staggered_timeline_3569",
+   "index": 17,
+   "file": "signal/17-title_banner_with_staggered_timeline_3569.png",
+   "sha256": "d06bfbd7d25ed58d5c34d2e701ae2f487a14a8e0e63e3b6c83e6ea20987d5809"
+  },
+  {
+   "template": "signal",
+   "layout": "headline_intro_with_image_and_icon_cards_3206",
+   "index": 18,
+   "file": "signal/18-headline_intro_with_image_and_icon_cards_3206.png",
+   "sha256": "5874107f9160e8020f6c565b237147c28451c430f2d029018d01003a4c3d514b"
+  },
+  {
+   "template": "signal",
+   "layout": "title_pricing_cards_with_summary_sidebar_4213",
+   "index": 19,
+   "file": "signal/19-title_pricing_cards_with_summary_sidebar_4213.png",
+   "sha256": "624c3e80fe7251a14fee53d8a6e2e12c70c26bce6531a84d3229e6a8f5936362"
+  },
+  {
+   "template": "signal",
+   "layout": "ascending_infographic_with_right_title_summary_4414",
+   "index": 20,
+   "file": "signal/20-ascending_infographic_with_right_title_summary_4414.png",
+   "sha256": "06ca4cd3f5727b25f7418b3a9ac32057614165b520ad5ddf5c50c7b1bbfe0840"
+  },
+  {
+   "template": "signal",
+   "layout": "asymmetric_process_sequence_with_title_3454",
+   "index": 21,
+   "file": "signal/21-asymmetric_process_sequence_with_title_3454.png",
+   "sha256": "7dcb912fa10b5e00196a097572917db74daa54af15745fa6f5080c3655fd4531"
+  },
+  {
+   "template": "signal",
+   "layout": "framed_image_summary_with_stacked_cards_1653",
+   "index": 22,
+   "file": "signal/22-framed_image_summary_with_stacked_cards_1653.png",
+   "sha256": "628e574ff9745e1c0a73ff857f19e671f370b27985e4ecbcd7b4e35fcb37a61b"
+  },
+  {
+   "template": "signal",
+   "layout": "oversized_prompt_with_supporting_text_4562",
+   "index": 23,
+   "file": "signal/23-oversized_prompt_with_supporting_text_4562.png",
+   "sha256": "e26662a15cb663d7f3f276de11ae293927e180e2f5be3216f94bf4678d51272a"
+  },
+  {
+   "template": "standard",
+   "layout": "left_image_right_cover_text_7212",
+   "index": 0,
+   "file": "standard/00-left_image_right_cover_text_7212.png",
+   "sha256": "913106db44600a00f06b864b0f192e7f2071e95030af040d8470b190752d8577"
+  },
+  {
+   "template": "standard",
+   "layout": "left_chart_right_title_description_5880",
+   "index": 1,
+   "file": "standard/01-left_chart_right_title_description_5880.png",
+   "sha256": "472527d175d1c04021778c032a18d6bef7cefb8775d3ee0890d9b20a94c0a4b4"
+  },
+  {
+   "template": "standard",
+   "layout": "left_image_right_details_2189",
+   "index": 2,
+   "file": "standard/02-left_image_right_details_2189.png",
+   "sha256": "3f0453a53554f7260e670445cf5c6f91608de242daffc0e69cbe8e1fd33d7bc6"
+  },
+  {
+   "template": "standard",
+   "layout": "left_image_right_title_strategy_cards_6875",
+   "index": 3,
+   "file": "standard/03-left_image_right_title_strategy_cards_6875.png",
+   "sha256": "5bb7c0f00c6f73c552e319f8537ece223e3f3b3823fdeffc6b292aa8b35cbd7b"
+  },
+  {
+   "template": "standard",
+   "layout": "left_text_list_right_title_note_4909",
+   "index": 4,
+   "file": "standard/04-left_text_list_right_title_note_4909.png",
+   "sha256": "15e870cd4ef974b3d9e38f937495be6d1e60c67202cb8ceec3a98050111ec206"
+  },
+  {
+   "template": "standard",
+   "layout": "title_image_background_center_card_1475",
+   "index": 5,
+   "file": "standard/05-title_image_background_center_card_1475.png",
+   "sha256": "794475198d833f283187d691eab5907dfbb503faf109651ddff8541ceb0be8ca"
+  },
+  {
+   "template": "standard",
+   "layout": "center_title_cards_2395",
+   "index": 6,
+   "file": "standard/06-center_title_cards_2395.png",
+   "sha256": "ecd457716b598ca8bf6902f6614a153c27810c656b8cf4118c079f8624dfd6e6"
+  },
+  {
+   "template": "standard",
+   "layout": "title_metric_card_grid_7973",
+   "index": 7,
+   "file": "standard/07-title_metric_card_grid_7973.png",
+   "sha256": "092f79e86aa2ac0788705d02133fb7df0b97154d2b8fe4ef5fcf7dc5708e92d0"
+  },
+  {
+   "template": "standard",
+   "layout": "left_timeline_center_image_right_title_6170",
+   "index": 8,
+   "file": "standard/08-left_timeline_center_image_right_title_6170.png",
+   "sha256": "e4867276fbbd6cfac804649456faf09d626c5b6502c4ada751d29a3817cd2862"
+  },
+  {
+   "template": "standard",
+   "layout": "title_index_grid_3810",
+   "index": 9,
+   "file": "standard/09-title_index_grid_3810.png",
+   "sha256": "34845f6276535150503dc8b0d401b58982bdf4facd95a7097bb77cd075013a05"
+  },
+  {
+   "template": "standard",
+   "layout": "title_description_metric_cards_2015",
+   "index": 10,
+   "file": "standard/10-title_description_metric_cards_2015.png",
+   "sha256": "c41e273156dc59dca65c712d46e94b91ac364d6c84627baec93ef66e1bb6c777"
+  },
+  {
+   "template": "swift",
+   "layout": "left_cover_text_right_image_2459",
+   "index": 0,
+   "file": "swift/00-left_cover_text_right_image_2459.png",
+   "sha256": "9cae59791adc64330751072edfaadf801992efca285e930aa631bb0883a24bba"
+  },
+  {
+   "template": "swift",
+   "layout": "title_note_icon_cards_2844",
+   "index": 1,
+   "file": "swift/01-title_note_icon_cards_2844.png",
+   "sha256": "8b8f145498b365682a230fb03fe2478c4a2af32715b298ba536306fc0915acbc"
+  },
+  {
+   "template": "swift",
+   "layout": "title_cards_color_band_3936",
+   "index": 2,
+   "file": "swift/02-title_cards_color_band_3936.png",
+   "sha256": "21a24bccaf46325b2339543431451f98df7088925a91a0ddc35807eb8956083c"
+  },
+  {
+   "template": "swift",
+   "layout": "left_intro_image_cards_2981",
+   "index": 3,
+   "file": "swift/03-left_intro_image_cards_2981.png",
+   "sha256": "cc8b59cf97e9c1282764af1dfa01a4c5ad30432f76718bf1296d2483aad6b156"
+  },
+  {
+   "template": "swift",
+   "layout": "left_title_right_stacked_cards_2710",
+   "index": 4,
+   "file": "swift/04-left_title_right_stacked_cards_2710.png",
+   "sha256": "3282b6e5398bd8d72db472ee39b687cd43e2effe699b7f783679c95831aeebfd"
+  },
+  {
+   "template": "swift",
+   "layout": "left_title_right_text_sections_1377",
+   "index": 5,
+   "file": "swift/05-left_title_right_text_sections_1377.png",
+   "sha256": "b3262f944136c685c779ef1f268f25cfa512c3c8950d2ec2ef4c7728d16f12a9"
+  },
+  {
+   "template": "swift",
+   "layout": "title_index_grid_6248",
+   "index": 6,
+   "file": "swift/06-title_index_grid_6248.png",
+   "sha256": "71d86d20cc999e9968c19bdb9a91a9b14bab8d8e53ef912ce0a07be3021c1796"
+  },
+  {
+   "template": "swift",
+   "layout": "title_table_panel_6574",
+   "index": 7,
+   "file": "swift/07-title_table_panel_6574.png",
+   "sha256": "277055f06dc654b5e7c82070def6e562bbed079927b06ce8af4b74815e944469"
+  },
+  {
+   "template": "swift",
+   "layout": "center_title_timeline_cards_9667",
+   "index": 8,
+   "file": "swift/08-center_title_timeline_cards_9667.png",
+   "sha256": "1276ccfe63c6174c7f855b602c979d8abb0bca5b23277cdc6568b6464376416d"
+  },
+  {
+   "template": "verdant",
+   "layout": "corner_ribbons_with_centered_title_and_footer_metadata_3547",
+   "index": 0,
+   "file": "verdant/00-corner_ribbons_with_centered_title_and_footer_metadata_3547.png",
+   "sha256": "d0065719f2219e636f7208af38d0fff001c795fa17277d17588c5410b80afc4f"
+  },
+  {
+   "template": "verdant",
+   "layout": "corner_accents_with_left_copy_and_right_image_2392",
+   "index": 1,
+   "file": "verdant/01-corner_accents_with_left_copy_and_right_image_2392.png",
+   "sha256": "0ff9dbcbd7463c4569c0d45f14d2afb237175370af9c2400f8c1a4861bde6249"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_above_image_cards_2217",
+   "index": 2,
+   "file": "verdant/02-title_above_image_cards_2217.png",
+   "sha256": "1bf9b7bc08bea2e46ef67c5759646ed6425eb4214518141ba9daf7b2b2342ba4"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_with_connected_timeline_cards_7437",
+   "index": 3,
+   "file": "verdant/03-title_with_connected_timeline_cards_7437.png",
+   "sha256": "a50bdcbb04a91440d9d1212a6f619a12edab7e47f506f8e111500acf0fc9335e"
+  },
+  {
+   "template": "verdant",
+   "layout": "asymmetric_headline_with_layered_images_and_summary_card_5736",
+   "index": 4,
+   "file": "verdant/04-asymmetric_headline_with_layered_images_and_summary_card_5736.png",
+   "sha256": "943bcc9c224e88c22693feb1b4fef565aacfbb613c679d3883fb268e63394a0a"
+  },
+  {
+   "template": "verdant",
+   "layout": "overlapping_circular_metric_cards_with_corner_title_4255",
+   "index": 5,
+   "file": "verdant/05-overlapping_circular_metric_cards_with_corner_title_4255.png",
+   "sha256": "cec4c635772044b72cefb08fc252df231c559f4cca8c66e8f10269252d1fcc91"
+  },
+  {
+   "template": "verdant",
+   "layout": "circular_photo_with_metric_badges_1025",
+   "index": 6,
+   "file": "verdant/06-circular_photo_with_metric_badges_1025.png",
+   "sha256": "8503faa017fa42ffc8dfe5264885ace70719aee971202c42609fe67f60829c50"
+  },
+  {
+   "template": "verdant",
+   "layout": "intro_copy_with_vertical_step_sequence_2747",
+   "index": 7,
+   "file": "verdant/07-intro_copy_with_vertical_step_sequence_2747.png",
+   "sha256": "8004fb32c8879d5212bdba2ed1968e75ee8e115a5d2c809f2bf6e051282bfd59"
+  },
+  {
+   "template": "verdant",
+   "layout": "chart_with_header_and_summary_cards_2617",
+   "index": 8,
+   "file": "verdant/08-chart_with_header_and_summary_cards_2617.png",
+   "sha256": "68621eeb05118d7d63f39d70a11986ce9083233073b82431bd6783b60201b398"
+  },
+  {
+   "template": "verdant",
+   "layout": "centered_pie_chart_with_surrounding_summary_cards_8052",
+   "index": 9,
+   "file": "verdant/09-centered_pie_chart_with_surrounding_summary_cards_8052.png",
+   "sha256": "bf3e5a075a8640cc502a78d80604f467d3d68cbb0b35826c8ae4da04b185e136"
+  },
+  {
+   "template": "verdant",
+   "layout": "chart_panel_with_metric_cards_and_summary_7997",
+   "index": 10,
+   "file": "verdant/10-chart_panel_with_metric_cards_and_summary_7997.png",
+   "sha256": "20114c40f1dd894408eaf34f2a2230520afaeacbe88efa58657cc02d82d39c0c"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_chart_with_metric_card_and_summary_9551",
+   "index": 11,
+   "file": "verdant/11-title_chart_with_metric_card_and_summary_9551.png",
+   "sha256": "20f624cfba5c4a806130750cb9a64fffeb13c9f418e350b456733f5cf3fa6f7e"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_with_comparison_chart_panels_9843",
+   "index": 12,
+   "file": "verdant/12-title_with_comparison_chart_panels_9843.png",
+   "sha256": "c89ccdfbf7120a875c4020b94ead9383f4d0ef721dbb11f66b08daf371943e00"
+  },
+  {
+   "template": "verdant",
+   "layout": "headline_copy_with_donut_and_metric_cards_7763",
+   "index": 13,
+   "file": "verdant/13-headline_copy_with_donut_and_metric_cards_7763.png",
+   "sha256": "7d5405c6df6fd768c5d1f41eb8817165f9631284397689b7823d58c55d39c50e"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_with_circular_chart_collection_3159",
+   "index": 14,
+   "file": "verdant/14-title_with_circular_chart_collection_3159.png",
+   "sha256": "0c86199844a05bbf393fcd5287d1a1f2ccb1f29c12f745c5a9200a63b8c1235d"
+  },
+  {
+   "template": "verdant",
+   "layout": "dashboard_header_with_metric_card_grid_1467",
+   "index": 15,
+   "file": "verdant/15-dashboard_header_with_metric_card_grid_1467.png",
+   "sha256": "60e0675ddd55b372ef37f61673f68ce4877b4b77d203f39484834c2d9e5b2766"
+  },
+  {
+   "template": "verdant",
+   "layout": "editorial_title_metric_cards_with_funnel_6013",
+   "index": 16,
+   "file": "verdant/16-editorial_title_metric_cards_with_funnel_6013.png",
+   "sha256": "49eee01723cabd7bc84f39917ec69f154d0dd39fd4787e42a0dafc2072909d78"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_metric_cards_chart_and_summary_panel_7084",
+   "index": 17,
+   "file": "verdant/17-title_metric_cards_chart_and_summary_panel_7084.png",
+   "sha256": "7cf2410524316f086dbb2faa38f04bdd7fdd44d46ff3b85cb821af10c1a451c2"
+  },
+  {
+   "template": "verdant",
+   "layout": "centered_title_with_trend_chart_and_metric_gauges_8271",
+   "index": 18,
+   "file": "verdant/18-centered_title_with_trend_chart_and_metric_gauges_8271.png",
+   "sha256": "36bc81c5443b127244737428266d3f979e6ee01efb8a7082e32abd5fead9937a"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_summary_with_metric_cards_and_chart_6720",
+   "index": 19,
+   "file": "verdant/19-title_summary_with_metric_cards_and_chart_6720.png",
+   "sha256": "8f1538cd598bfde7561d9e1aa83dfae7ab1f11b4262fdb2028f8f14b7da7e5bd"
+  },
+  {
+   "template": "verdant",
+   "layout": "centered_overlap_comparison_with_side_item_lists_3277",
+   "index": 20,
+   "file": "verdant/20-centered_overlap_comparison_with_side_item_lists_3277.png",
+   "sha256": "619b9731df27236a8cbccbae1a784872e29f7cdc3a60819bf3877db415d4233d"
+  },
+  {
+   "template": "verdant",
+   "layout": "centered_title_with_comparison_cards_and_image_2076",
+   "index": 21,
+   "file": "verdant/21-centered_title_with_comparison_cards_and_image_2076.png",
+   "sha256": "f85cd2c4fa982a656f0badb57fd5c4c9dedbe6abc79951cc8bc4cc8483f96825"
+  },
+  {
+   "template": "verdant",
+   "layout": "bar_chart_with_right_aligned_copy_and_corner_flourish_8583",
+   "index": 22,
+   "file": "verdant/22-bar_chart_with_right_aligned_copy_and_corner_flourish_8583.png",
+   "sha256": "a28ea80bf3ed70c9e0222ae8f5c6fe47391c7d704b2062b43accf2410ad027f3"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_chart_with_summary_cards_8009",
+   "index": 23,
+   "file": "verdant/23-title_chart_with_summary_cards_8009.png",
+   "sha256": "2cf633df03074029242a986512b1ee55dc3cb73245b00202c299a5dd8a21d425"
+  },
+  {
+   "template": "verdant",
+   "layout": "asymmetric_dashboard_with_chart_table_and_insight_card_9568",
+   "index": 24,
+   "file": "verdant/24-asymmetric_dashboard_with_chart_table_and_insight_card_9568.png",
+   "sha256": "8ae43dfd1ab69177c770e44e60e63d52c19a517f6d24cb6aa427aa05b4c2f00c"
+  },
+  {
+   "template": "verdant",
+   "layout": "title_intro_with_alternating_vertical_process_2095",
+   "index": 25,
+   "file": "verdant/25-title_intro_with_alternating_vertical_process_2095.png",
+   "sha256": "5adc5488df8cb3e12bd96dbab33b5db59cf28b168ace19a7d673e04b67117489"
+  },
+  {
+   "template": "verdant",
+   "layout": "quadrant_axis_with_cards_and_side_copy_4491",
+   "index": 26,
+   "file": "verdant/26-quadrant_axis_with_cards_and_side_copy_4491.png",
+   "sha256": "802cae48b6704927821226b1b1df1c531c20c56f28594109a574f4491a15bec2"
+  }
+ ],
+ "upstream_errors": [
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2F4edd6e52-ecc8-463d-9238-757828e8247c%2Fimages%2FFreeform_41-ff4836cea453.svg&color=%23FFFFFF",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fa0ed4e16-2ae1-4f32-95c0-bd81a76844d8%2Fimages%2FFreeform_50-8990abaf9c79.svg&color=%2318324A",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fa0ed4e16-2ae1-4f32-95c0-bd81a76844d8%2Fimages%2FFreeform_51-d02eed507159.svg&color=%2318324A",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fa0ed4e16-2ae1-4f32-95c0-bd81a76844d8%2Fimages%2FFreeform_52-7ff6b0173467.svg&color=%2318324A",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fffe8abbf-a044-41f8-81dd-985891542a73%2Fimages%2FFreeform_11-94f6da36e5b5.svg&color=%23FFFFFF",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fffe8abbf-a044-41f8-81dd-985891542a73%2Fimages%2FFreeform_13-d2779715da8f.svg&color=%23FFFFFF",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fffe8abbf-a044-41f8-81dd-985891542a73%2Fimages%2FFreeform_14-0130e2407a85.svg&color=%23FFFFFF",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fffe8abbf-a044-41f8-81dd-985891542a73%2Fimages%2FFreeform_15-0fb640d1e942.svg&color=%23FFFFFF",
+  "400 /api/update-svg?url=https%3A%2F%2Fpresenton-public-eu.s3.eu-central-1.amazonaws.com%2Fusers%2F1d5ec2f2-3119-4132-b483-df5c3c6b05c4%2Fpptx-to-json%2Fffe8abbf-a044-41f8-81dd-985891542a73%2Fimages%2FFreeform_33-4d72f6b688bb.svg&color=%23FFFFFF"
+ ]
+}
