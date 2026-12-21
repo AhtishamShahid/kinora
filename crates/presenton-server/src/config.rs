@@ -32,6 +32,10 @@ pub struct Config {
     #[arg(long, env = "DISABLE_AUTH", value_parser = parse_truthy, default_value = "false")]
     pub disable_auth: bool,
 
+    /// Bundled default templates (`<name>/template.json` + `static/`).
+    #[arg(long, env = "PRESENTON_TEMPLATES_DIR", default_value = "templates")]
+    pub templates_dir: PathBuf,
+
     /// Bundled static assets served at `/static`.
     #[arg(long, env = "PRESENTON_STATIC_DIR", default_value = "static")]
     pub static_dir: PathBuf,

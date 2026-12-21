@@ -13,7 +13,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::provider_settings;
 use crate::state::AppState;
 use crate::users::{self, NewUser, User};
-use crate::validate::{Fields, JsonBody, JsonValue, parse_uuid};
+use crate::validate::{Fields, JsonBody, JsonValue, path_uuid};
 
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()
@@ -43,17 +43,6 @@ async fn settings_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<()> 
         return Ok(());
     }
     admin(state, headers).await.map(drop)
-}
-
-/// A UUID path parameter, with FastAPI's 422 on malformed input.
-fn path_uuid(name: &str, raw: &str) -> ApiResult<uuid::Uuid> {
-    parse_uuid(raw).map_err(|e| {
-        ApiError::Validation(vec![crate::error::FieldError {
-            loc: vec![json!("path"), json!(name)],
-            msg: format!("Input should be a valid UUID, {e}"),
-            kind: "uuid_parsing".into(),
-        }])
-    })
 }
 
 async fn list_keys(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<Value>> {

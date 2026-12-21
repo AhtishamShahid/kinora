@@ -172,3 +172,30 @@ impl<S: Send + Sync> FromRequestParts<S> for Principal {
         parts.extensions.get::<Self>().cloned().ok_or_else(|| ApiError::http(401, "Unauthorized"))
     }
 }
+
+/// The row owner for this request (`get_current_owner_id`): the signed-in
+/// user, or `None` in single-user `DISABLE_AUTH` mode.
+#[derive(Debug, Clone, Copy)]
+pub struct Owner(pub Option<uuid::Uuid>);
+
+impl FromRequestParts<crate::state::AppState> for Owner {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &crate::state::AppState) -> Result<Self, Self::Rejection> {
+        if let Some(p) = parts.extensions.get::<Principal>() {
+            return Ok(Self(Some(p.user.id)));
+        }
+        if state.config.disable_auth {
+            return Ok(Self(None));
+        }
+        Err(ApiError::http(401, "Unauthorized"))
+    }
+}
+
+impl Owner {
+    /// The `owner_id` column value.
+    #[must_use]
+    pub fn db(self) -> Option<String> {
+        self.0.map(crate::db::uuid_db)
+    }
+}

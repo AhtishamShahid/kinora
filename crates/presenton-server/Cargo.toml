@@ -41,4 +41,5 @@ tower-http = { version = "0.7.1", features = ["fs", "cors", "trace"] }
 tower = "0.5.3"
 
 [dev-dependencies]
+flate2 = "1"
 tempfile = "3.27.0"

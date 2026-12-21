@@ -2,3 +2,4 @@
 /.cache
 *.log
 goldens/templates/**/*.png
+__pycache__/

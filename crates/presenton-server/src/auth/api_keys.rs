@@ -99,11 +99,7 @@ pub async fn issue(
 ) -> anyhow::Result<(ApiKey, String)> {
     let mut id_bytes = [0u8; 8];
     rand::fill(&mut id_bytes);
-    let id: String = id_bytes.iter().fold(String::new(), |mut s, b| {
-        use std::fmt::Write;
-        let _ = write!(s, "{b:02x}");
-        s
-    });
+    let id = crate::db::hex(&id_bytes);
     let mut secret_bytes = [0u8; 40];
     rand::fill(&mut secret_bytes);
     let secret = URL_SAFE_NO_PAD.encode(secret_bytes);

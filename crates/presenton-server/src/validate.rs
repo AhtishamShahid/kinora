@@ -82,6 +82,29 @@ impl<S: Send + Sync> FromRequest<S> for JsonValue {
     }
 }
 
+/// A body whose fields are all optional: an empty body reads as `{}`.
+pub struct OptJsonBody(pub Map<String, Value>);
+
+impl<S: Send + Sync> FromRequest<S> for OptJsonBody {
+    type Rejection = ApiError;
+
+    async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
+        let ct = content_type(&req);
+        let bytes = Bytes::from_request(req, state).await.map_err(|e| ApiError::Internal(e.into()))?;
+        if bytes.is_empty() {
+            return Ok(Self(Map::new()));
+        }
+        match decode(ct.as_deref(), &bytes)? {
+            Value::Object(m) => Ok(Self(m)),
+            _ => Err(ApiError::Validation(vec![err(
+                vec![json!("body")],
+                "Input should be a valid dictionary or object to extract fields from",
+                "model_attributes_type",
+            )])),
+        }
+    }
+}
+
 fn err(loc: Vec<Value>, msg: &str, kind: &str) -> FieldError {
     FieldError { loc, msg: msg.to_owned(), kind: kind.to_owned() }
 }
@@ -135,7 +158,94 @@ impl<'a> Fields<'a> {
 
     #[must_use]
     pub fn int(&mut self, name: &'static str) -> IntRule<'_, 'a> {
-        IntRule { f: self, name, default: None, ge: None, le: None }
+        IntRule { f: self, name, default: None, optional: false, ge: None, le: None }
+    }
+
+    /// A boolean with pydantic's lax parsing (`Optional[bool]` when `default` is `None`).
+    pub fn bool(&mut self, name: &'static str, default: Option<bool>) -> Option<bool> {
+        let Some(v) = self.obj.get(name) else {
+            if default.is_none() {
+                self.missing(name);
+            }
+            return default;
+        };
+        match v {
+            Value::Bool(b) => Some(*b),
+            Value::Number(n) if n.as_f64() == Some(0.0) => Some(false),
+            Value::Number(n) if n.as_f64() == Some(1.0) => Some(true),
+            Value::String(s) => {
+                let b = parse_bool(s);
+                if b.is_none() {
+                    self.push(name, "Input should be a valid boolean, unable to interpret input", "bool_parsing");
+                }
+                b
+            }
+            _ => {
+                self.push(name, "Input should be a valid boolean", "bool_type");
+                None
+            }
+        }
+    }
+
+    /// A string restricted to `choices` (an `Enum` when `kind` is `"enum"`, a
+    /// `Literal` when it is `"literal_error"`). Absent → `default`.
+    pub fn choice(&mut self, name: &'static str, choices: &[&str], kind: &str, default: &str) -> Option<String> {
+        let Some(v) = self.obj.get(name) else { return Some(default.to_owned()) };
+        if let Value::String(s) = v
+            && choices.contains(&s.as_str())
+        {
+            return Some(s.clone());
+        }
+        self.push(name, &format!("Input should be {}", one_of(choices)), kind);
+        None
+    }
+
+    /// An `Optional[List[str]]`.
+    pub fn str_list(&mut self, name: &'static str) -> Option<Vec<String>> {
+        self.list(name, |v| v.as_str().map(str::to_owned).ok_or(("Input should be a valid string", "string_type")))
+    }
+
+    /// An `Optional[List[int]]` (lax: integral floats and numeric strings).
+    pub fn int_list(&mut self, name: &'static str) -> Option<Vec<i64>> {
+        self.list(name, |v| match v {
+            Value::Number(n) if n.is_i64() => Ok(n.as_i64().unwrap_or_default()),
+            #[allow(clippy::cast_possible_truncation)]
+            Value::Number(n) if n.as_f64().is_some_and(|f| f.fract() == 0.0) => Ok(n.as_f64().unwrap_or_default() as i64),
+            Value::String(s) => s
+                .trim()
+                .parse()
+                .map_err(|_| ("Input should be a valid integer, unable to parse string as an integer", "int_parsing")),
+            Value::Bool(b) => Ok(i64::from(*b)),
+            _ => Err(("Input should be a valid integer", "int_type")),
+        })
+    }
+
+    fn list<T>(&mut self, name: &'static str, item: impl Fn(&Value) -> Result<T, (&'static str, &'static str)>) -> Option<Vec<T>> {
+        let v = self.present(name)?;
+        let Value::Array(items) = v else {
+            self.push(name, "Input should be a valid list", "list_type");
+            return None;
+        };
+        let mut out = Vec::with_capacity(items.len());
+        let mut ok = true;
+        for (i, x) in items.iter().enumerate() {
+            match item(x) {
+                Ok(t) => out.push(t),
+                Err((msg, kind)) => {
+                    let mut loc = self.at(name);
+                    loc.push(json!(i));
+                    self.errors.push(err(loc, msg, kind));
+                    ok = false;
+                }
+            }
+        }
+        ok.then_some(out)
+    }
+
+    /// A raw value (present and not null).
+    #[must_use]
+    pub fn raw(&self, name: &str) -> Option<&'a Value> {
+        self.present(name)
     }
 
     /// A required UUID field.
@@ -163,6 +273,106 @@ impl<'a> Fields<'a> {
     pub fn finish(self) -> Result<(), ApiError> {
         if self.errors.is_empty() { Ok(()) } else { Err(ApiError::Validation(self.errors)) }
     }
+}
+
+/// pydantic's lax string → bool table.
+#[must_use]
+pub fn parse_bool(s: &str) -> Option<bool> {
+    match s.to_ascii_lowercase().as_str() {
+        "0" | "off" | "f" | "false" | "n" | "no" => Some(false),
+        "1" | "on" | "t" | "true" | "y" | "yes" => Some(true),
+        _ => None,
+    }
+}
+
+/// `'a', 'b' or 'c'` as pydantic lists expected values.
+#[must_use]
+pub fn one_of(choices: &[&str]) -> String {
+    let quoted: Vec<String> = choices.iter().map(|c| format!("'{c}'")).collect();
+    match quoted.split_last() {
+        None => String::new(),
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} or {last}", rest.join(", ")),
+    }
+}
+
+/// A 422 for one request parameter outside the body (`path`, `query`).
+#[must_use]
+pub fn param_error(place: &str, name: &str, msg: &str, kind: &str) -> ApiError {
+    ApiError::Validation(vec![err(vec![json!(place), json!(name)], msg, kind)])
+}
+
+/// Query-string validation that, like FastAPI, reports every bad parameter
+/// at once (in declaration order).
+pub struct Query<'a> {
+    q: &'a std::collections::HashMap<String, String>,
+    errors: Vec<FieldError>,
+}
+
+impl<'a> Query<'a> {
+    #[must_use]
+    pub fn new(q: &'a std::collections::HashMap<String, String>) -> Self {
+        Self { q, errors: Vec::new() }
+    }
+
+    fn fail(&mut self, name: &str, msg: &str, kind: &str) {
+        self.errors.push(err(vec![json!("query"), json!(name)], msg, kind));
+    }
+
+    #[must_use]
+    pub fn str(&self, name: &str) -> Option<String> {
+        self.q.get(name).cloned()
+    }
+
+    /// An int with optional bounds; absent → `default`.
+    pub fn int(&mut self, name: &str, default: i64, ge: Option<i64>, le: Option<i64>) -> i64 {
+        let Some(raw) = self.q.get(name) else { return default };
+        let Ok(n) = raw.trim().parse::<i64>() else {
+            self.fail(name, "Input should be a valid integer, unable to parse string as an integer", "int_parsing");
+            return default;
+        };
+        if let Some(ge) = ge.filter(|g| n < *g) {
+            self.fail(name, &format!("Input should be greater than or equal to {ge}"), "greater_than_equal");
+        } else if let Some(le) = le.filter(|l| n > *l) {
+            self.fail(name, &format!("Input should be less than or equal to {le}"), "less_than_equal");
+        }
+        n
+    }
+
+    /// An `Optional[bool]`.
+    pub fn bool(&mut self, name: &str) -> Option<bool> {
+        let raw = self.q.get(name)?;
+        let b = parse_bool(raw);
+        if b.is_none() {
+            self.fail(name, "Input should be a valid boolean, unable to interpret input", "bool_parsing");
+        }
+        b
+    }
+
+    /// A value from `choices` (`kind` is `"enum"` or `"literal_error"`).
+    pub fn choice(&mut self, name: &str, choices: &[&str], kind: &str) -> Option<String> {
+        let raw = self.q.get(name)?;
+        if choices.contains(&raw.as_str()) {
+            return Some(raw.clone());
+        }
+        self.fail(name, &format!("Input should be {}", one_of(choices)), kind);
+        None
+    }
+
+    /// Record a custom error.
+    pub fn error(&mut self, name: &str, msg: &str, kind: &str) {
+        self.fail(name, msg, kind);
+    }
+
+    /// Fail with every collected error, or succeed.
+    pub fn finish(self) -> Result<(), ApiError> {
+        if self.errors.is_empty() { Ok(()) } else { Err(ApiError::Validation(self.errors)) }
+    }
+}
+
+/// A UUID path parameter, with FastAPI's 422 on malformed input.
+pub fn path_uuid(name: &str, raw: &str) -> Result<uuid::Uuid, ApiError> {
+    parse_uuid(raw).map_err(|e| param_error("path", name, &format!("Input should be a valid UUID, {e}"), "uuid_parsing"))
 }
 
 /// pydantic's UUID parsing messages (from the `uuid` crate it wraps).
@@ -253,6 +463,7 @@ pub struct IntRule<'f, 'a> {
     f: &'f mut Fields<'a>,
     name: &'static str,
     default: Option<i64>,
+    optional: bool,
     ge: Option<i64>,
     le: Option<i64>,
 }
@@ -261,6 +472,12 @@ impl IntRule<'_, '_> {
     #[must_use]
     pub fn default(mut self, d: i64) -> Self {
         self.default = Some(d);
+        self
+    }
+    /// `Optional[int] = None`: absent or null is fine.
+    #[must_use]
+    pub fn optional(mut self) -> Self {
+        self.optional = true;
         self
     }
     #[must_use]
@@ -278,6 +495,7 @@ impl IntRule<'_, '_> {
     pub fn get(self) -> Option<i64> {
         let name = self.name;
         let v = match self.f.present(name) {
+            None if self.optional => return None,
             None if self.f.obj.contains_key(name) => {
                 self.f.push(name, "Input should be a valid integer", "int_type");
                 return None;

@@ -82,3 +82,13 @@ pub fn uuid_db(u: uuid::Uuid) -> String {
 pub fn uuid_from_db(s: &str) -> Option<uuid::Uuid> {
     uuid::Uuid::parse_str(s).ok()
 }
+
+/// Lowercase hex, as Python's `bytes.hex()` / `secrets.token_hex`.
+#[must_use]
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::with_capacity(bytes.len() * 2), |mut s, b| {
+        use std::fmt::Write;
+        let _ = write!(s, "{b:02x}");
+        s
+    })
+}

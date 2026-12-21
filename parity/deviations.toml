@@ -65,3 +65,11 @@ old = "POST /api/v2/ppt/presentation/generate/smart with an unknown community_de
 new = "404 community_presentation_not_found, as GET /community/presentations/{id} already returns"
 goldens = ["goldens/contract/54-generate-smart.json"]
 status = "approved"
+
+[[deviation]]
+id = "presentation-update-slides"
+area = "api"
+old = "PATCH /api/v1/ppt/presentation/update with a non-empty `slides` list always fails with 500 (uuid.UUID() applied to already-parsed UUIDs); nothing is saved"
+new = "the slides replace the presentation's slides and the response returns them (flip REPRODUCE_UPDATE_SLIDES_500 in routes/ppt.rs)"
+goldens = ["goldens/contract/05-fresh-state.json"]
+status = "proposed"

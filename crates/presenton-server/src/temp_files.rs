@@ -1,0 +1,100 @@
+//! `TempFileService`: per-owner scratch space under `TEMP_DIRECTORY`.
+
+use std::path::{Component, Path, PathBuf};
+
+use crate::auth::principal::Owner;
+use crate::error::{ApiError, ApiResult};
+
+/// `os.path.abspath`: absolute and lexically normalised (no symlink lookup).
+fn abspath(p: &Path) -> PathBuf {
+    let joined = if p.is_absolute() { p.to_path_buf() } else { std::env::current_dir().unwrap_or_default().join(p) };
+    let mut out = PathBuf::from("/");
+    for c in joined.components() {
+        match c {
+            Component::ParentDir => {
+                out.pop();
+            }
+            Component::Normal(n) => out.push(n),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `os.path.realpath`: resolve symlinks for the longest existing prefix.
+fn realpath(p: &Path) -> PathBuf {
+    let p = abspath(p);
+    if let Ok(c) = std::fs::canonicalize(&p) {
+        return c;
+    }
+    let mut tail = Vec::new();
+    let mut cur = p.as_path();
+    while let Some(parent) = cur.parent() {
+        if let Some(name) = cur.file_name() {
+            tail.push(name.to_owned());
+        }
+        if let Ok(c) = std::fs::canonicalize(parent) {
+            let mut out = c;
+            for n in tail.iter().rev() {
+                out.push(n);
+            }
+            return out;
+        }
+        cur = parent;
+    }
+    p
+}
+
+/// The owner's base directory (created on demand).
+pub fn owner_dir(base: &Path, owner: Owner) -> ApiResult<PathBuf> {
+    let root = realpath(base);
+    let Some(id) = owner.0 else {
+        std::fs::create_dir_all(&root).map_err(|e| ApiError::Internal(e.into()))?;
+        return Ok(root);
+    };
+    let dir = realpath(&root.join(id.hyphenated().to_string()));
+    if !dir.starts_with(&root) || dir == root {
+        return Err(ApiError::http(400, "Directory path must stay within the temp directory"));
+    }
+    std::fs::create_dir_all(&dir).map_err(|e| ApiError::Internal(e.into()))?;
+    Ok(dir)
+}
+
+/// `resolve_temp_path`.
+pub fn resolve(base: &Path, owner: Owner, file_path: &str, must_exist: bool) -> ApiResult<PathBuf> {
+    if file_path.trim().is_empty() {
+        return Err(ApiError::http(400, "Invalid file path"));
+    }
+    let resolved = realpath(Path::new(file_path));
+    let dir = owner_dir(base, owner)?;
+    if !resolved.starts_with(&dir) {
+        return Err(ApiError::http(400, "File path must stay within the temp directory"));
+    }
+    if must_exist && !resolved.exists() {
+        return Err(ApiError::http(404, "File not found"));
+    }
+    Ok(resolved)
+}
+
+/// `resolve_existing_temp_paths`.
+pub fn resolve_existing(base: &Path, owner: Owner, paths: &[String]) -> ApiResult<Vec<String>> {
+    paths.iter().map(|p| resolve(base, owner, p, true).map(|p| p.to_string_lossy().into_owned())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stays_inside_the_owner_dir() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let owner = Owner(Some(uuid::Uuid::new_v4()));
+        let dir = owner_dir(tmp.path(), owner).expect("dir");
+        std::fs::write(dir.join("a.txt"), "x").expect("write");
+        let ok = resolve(tmp.path(), owner, &dir.join("a.txt").to_string_lossy(), true).expect("inside");
+        assert!(ok.ends_with("a.txt"));
+        let escape = format!("{}/../x", dir.display());
+        assert!(resolve(tmp.path(), owner, &escape, false).is_err());
+        assert!(resolve(tmp.path(), owner, &dir.join("missing").to_string_lossy(), true).is_err());
+    }
+}
