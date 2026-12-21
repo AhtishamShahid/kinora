@@ -1,0 +1,903 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/supported",
+    "status": 200,
+    "body": [
+      {
+        "label": "Llama 3:8b",
+        "size": "4.7GB",
+        "tested": true,
+        "value": "llama3:8b"
+      },
+      {
+        "label": "Llama 3:70b",
+        "size": "40GB",
+        "tested": true,
+        "value": "llama3:70b"
+      },
+      {
+        "label": "Llama 3.1:8b",
+        "size": "4.9GB",
+        "tested": true,
+        "value": "llama3.1:8b"
+      },
+      {
+        "label": "Llama 3.1:70b",
+        "size": "43GB",
+        "tested": true,
+        "value": "llama3.1:70b"
+      },
+      {
+        "label": "Llama 3.1:405b",
+        "size": "243GB",
+        "tested": true,
+        "value": "llama3.1:405b"
+      },
+      {
+        "label": "Llama 3.2:1b",
+        "size": "1.3GB",
+        "tested": true,
+        "value": "llama3.2:1b"
+      },
+      {
+        "label": "Llama 3.2:3b",
+        "size": "2GB",
+        "tested": true,
+        "value": "llama3.2:3b"
+      },
+      {
+        "label": "Llama 3.3:70b",
+        "size": "43GB",
+        "tested": true,
+        "value": "llama3.3:70b"
+      },
+      {
+        "label": "Llama 4:16x17b",
+        "size": "67GB",
+        "tested": true,
+        "value": "llama4:16x17b"
+      },
+      {
+        "label": "Llama 4:128x17b",
+        "size": "245GB",
+        "tested": true,
+        "value": "llama4:128x17b"
+      },
+      {
+        "label": "Gemma 3:1b",
+        "size": "815MB",
+        "tested": true,
+        "value": "gemma3:1b"
+      },
+      {
+        "label": "Gemma 3:4b",
+        "size": "3.3GB",
+        "tested": true,
+        "value": "gemma3:4b"
+      },
+      {
+        "label": "Gemma 3:12b",
+        "size": "8.1GB",
+        "tested": true,
+        "value": "gemma3:12b"
+      },
+      {
+        "label": "Gemma 3:27b",
+        "size": "17GB",
+        "tested": true,
+        "value": "gemma3:27b"
+      },
+      {
+        "label": "DeepSeek R1:1.5b",
+        "size": "1.1GB",
+        "tested": true,
+        "value": "deepseek-r1:1.5b"
+      },
+      {
+        "label": "DeepSeek R1:7b",
+        "size": "4.7GB",
+        "tested": true,
+        "value": "deepseek-r1:7b"
+      },
+      {
+        "label": "DeepSeek R1:8b",
+        "size": "5.2GB",
+        "tested": true,
+        "value": "deepseek-r1:8b"
+      },
+      {
+        "label": "DeepSeek R1:14b",
+        "size": "9GB",
+        "tested": true,
+        "value": "deepseek-r1:14b"
+      },
+      {
+        "label": "DeepSeek R1:32b",
+        "size": "20GB",
+        "tested": true,
+        "value": "deepseek-r1:32b"
+      },
+      {
+        "label": "DeepSeek R1:70b",
+        "size": "43GB",
+        "tested": true,
+        "value": "deepseek-r1:70b"
+      },
+      {
+        "label": "DeepSeek R1:671b",
+        "size": "404GB",
+        "tested": true,
+        "value": "deepseek-r1:671b"
+      },
+      {
+        "label": "Qwen 3:0.6b",
+        "size": "523MB",
+        "tested": true,
+        "value": "qwen3:0.6b"
+      },
+      {
+        "label": "Qwen 3:1.7b",
+        "size": "1.4GB",
+        "tested": true,
+        "value": "qwen3:1.7b"
+      },
+      {
+        "label": "Qwen 3:4b",
+        "size": "2.6GB",
+        "tested": true,
+        "value": "qwen3:4b"
+      },
+      {
+        "label": "Qwen 3:8b",
+        "size": "5.2GB",
+        "tested": true,
+        "value": "qwen3:8b"
+      },
+      {
+        "label": "Qwen 3:14b",
+        "size": "9.3GB",
+        "tested": true,
+        "value": "qwen3:14b"
+      },
+      {
+        "label": "Qwen 3:30b",
+        "size": "19GB",
+        "tested": true,
+        "value": "qwen3:30b"
+      },
+      {
+        "label": "Qwen 3:32b",
+        "size": "20GB",
+        "tested": true,
+        "value": "qwen3:32b"
+      },
+      {
+        "label": "Qwen 3:235b",
+        "size": "142GB",
+        "tested": true,
+        "value": "qwen3:235b"
+      },
+      {
+        "label": "GPT-OSS 20b",
+        "size": "14GB",
+        "tested": true,
+        "value": "gpt-oss:20b"
+      },
+      {
+        "label": "GPT-OSS 120b",
+        "size": "65GB",
+        "tested": true,
+        "value": "gpt-oss:120b"
+      },
+      {
+        "label": "Gemma 4:latest",
+        "size": "9.6GB",
+        "tested": true,
+        "value": "gemma4:latest"
+      },
+      {
+        "label": "Gemma 4:e2b",
+        "size": "7.2GB",
+        "tested": true,
+        "value": "gemma4:e2b"
+      },
+      {
+        "label": "Gemma 4:e4b",
+        "size": "9.6GB",
+        "tested": true,
+        "value": "gemma4:e4b"
+      },
+      {
+        "label": "Gemma 4:26b",
+        "size": "18GB",
+        "tested": true,
+        "value": "gemma4:26b"
+      },
+      {
+        "label": "Gemma 4:31b",
+        "size": "20GB",
+        "tested": true,
+        "value": "gemma4:31b"
+      },
+      {
+        "label": "Gemma 4:e2b-it-q4_K_M",
+        "size": "7.2GB",
+        "tested": true,
+        "value": "gemma4:e2b-it-q4_K_M"
+      },
+      {
+        "label": "Gemma 4:e2b-it-q8_0",
+        "size": "8.1GB",
+        "tested": true,
+        "value": "gemma4:e2b-it-q8_0"
+      },
+      {
+        "label": "Gemma 4:e2b-it-bf16",
+        "size": "10GB",
+        "tested": true,
+        "value": "gemma4:e2b-it-bf16"
+      },
+      {
+        "label": "Gemma 4:e4b-it-q4_K_M",
+        "size": "9.6GB",
+        "tested": true,
+        "value": "gemma4:e4b-it-q4_K_M"
+      },
+      {
+        "label": "Gemma 4:e4b-it-q8_0",
+        "size": "12GB",
+        "tested": true,
+        "value": "gemma4:e4b-it-q8_0"
+      },
+      {
+        "label": "Gemma 4:e4b-it-bf16",
+        "size": "16GB",
+        "tested": true,
+        "value": "gemma4:e4b-it-bf16"
+      },
+      {
+        "label": "Gemma 4:26b-a4b-it-q4_K_M",
+        "size": "18GB",
+        "tested": true,
+        "value": "gemma4:26b-a4b-it-q4_K_M"
+      },
+      {
+        "label": "Gemma 4:26b-a4b-it-q8_0",
+        "size": "28GB",
+        "tested": true,
+        "value": "gemma4:26b-a4b-it-q8_0"
+      },
+      {
+        "label": "Gemma 4:31b-it-q4_K_M",
+        "size": "20GB",
+        "tested": true,
+        "value": "gemma4:31b-it-q4_K_M"
+      },
+      {
+        "label": "Gemma 4:31b-it-q8_0",
+        "size": "34GB",
+        "tested": true,
+        "value": "gemma4:31b-it-q8_0"
+      },
+      {
+        "label": "Gemma 4:31b-it-bf16",
+        "size": "63GB",
+        "tested": true,
+        "value": "gemma4:31b-it-bf16"
+      },
+      {
+        "label": "Qwen 3.5:latest",
+        "size": "6.6GB",
+        "tested": true,
+        "value": "qwen3.5:latest"
+      },
+      {
+        "label": "Qwen 3.5:2b",
+        "size": "2.7GB",
+        "tested": true,
+        "value": "qwen3.5:2b"
+      },
+      {
+        "label": "Qwen 3.5:4b",
+        "size": "3.4GB",
+        "tested": true,
+        "value": "qwen3.5:4b"
+      },
+      {
+        "label": "Qwen 3.5:9b",
+        "size": "6.6GB",
+        "tested": true,
+        "value": "qwen3.5:9b"
+      },
+      {
+        "label": "Qwen 3.5:27b",
+        "size": "17GB",
+        "tested": true,
+        "value": "qwen3.5:27b"
+      },
+      {
+        "label": "Qwen 3.5:35b",
+        "size": "24GB",
+        "tested": true,
+        "value": "qwen3.5:35b"
+      },
+      {
+        "label": "Qwen 3.5:122b",
+        "size": "81GB",
+        "tested": true,
+        "value": "qwen3.5:122b"
+      }
+    ]
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/library",
+    "status": 200,
+    "body": [
+      {
+        "description": "DeepSeek R1:1.5b",
+        "name": "deepseek-r1:1.5b",
+        "parameters": "1.5B",
+        "size": "1.1GB"
+      },
+      {
+        "description": "DeepSeek R1:14b",
+        "name": "deepseek-r1:14b",
+        "parameters": "14B",
+        "size": "9GB"
+      },
+      {
+        "description": "DeepSeek R1:32b",
+        "name": "deepseek-r1:32b",
+        "parameters": "32B",
+        "size": "20GB"
+      },
+      {
+        "description": "DeepSeek R1:671b",
+        "name": "deepseek-r1:671b",
+        "parameters": "671B",
+        "size": "404GB"
+      },
+      {
+        "description": "DeepSeek R1:70b",
+        "name": "deepseek-r1:70b",
+        "parameters": "70B",
+        "size": "43GB"
+      },
+      {
+        "description": "DeepSeek R1:7b",
+        "name": "deepseek-r1:7b",
+        "parameters": "7B",
+        "size": "4.7GB"
+      },
+      {
+        "description": "DeepSeek R1:8b",
+        "name": "deepseek-r1:8b",
+        "parameters": "8B",
+        "size": "5.2GB"
+      },
+      {
+        "description": "Gemma 3:12b",
+        "name": "gemma3:12b",
+        "parameters": "12B",
+        "size": "8.1GB"
+      },
+      {
+        "description": "Gemma 3:1b",
+        "name": "gemma3:1b",
+        "parameters": "1B",
+        "size": "815MB"
+      },
+      {
+        "description": "Gemma 3:27b",
+        "name": "gemma3:27b",
+        "parameters": "27B",
+        "size": "17GB"
+      },
+      {
+        "description": "Gemma 3:4b",
+        "name": "gemma3:4b",
+        "parameters": "4B",
+        "size": "3.3GB"
+      },
+      {
+        "description": "Gemma 4:26b",
+        "name": "gemma4:26b",
+        "parameters": "26B",
+        "size": "18GB"
+      },
+      {
+        "description": "Gemma 4:26b-a4b-it-q4_K_M",
+        "name": "gemma4:26b-a4b-it-q4_K_M",
+        "parameters": "26B",
+        "size": "18GB"
+      },
+      {
+        "description": "Gemma 4:26b-a4b-it-q8_0",
+        "name": "gemma4:26b-a4b-it-q8_0",
+        "parameters": "26B",
+        "size": "28GB"
+      },
+      {
+        "description": "Gemma 4:31b",
+        "name": "gemma4:31b",
+        "parameters": "31B",
+        "size": "20GB"
+      },
+      {
+        "description": "Gemma 4:31b-it-bf16",
+        "name": "gemma4:31b-it-bf16",
+        "parameters": "31B",
+        "size": "63GB"
+      },
+      {
+        "description": "Gemma 4:31b-it-q4_K_M",
+        "name": "gemma4:31b-it-q4_K_M",
+        "parameters": "31B",
+        "size": "20GB"
+      },
+      {
+        "description": "Gemma 4:31b-it-q8_0",
+        "name": "gemma4:31b-it-q8_0",
+        "parameters": "31B",
+        "size": "34GB"
+      },
+      {
+        "description": "Gemma 4:e2b",
+        "name": "gemma4:e2b",
+        "parameters": null,
+        "size": "7.2GB"
+      },
+      {
+        "description": "Gemma 4:e2b-it-bf16",
+        "name": "gemma4:e2b-it-bf16",
+        "parameters": null,
+        "size": "10GB"
+      },
+      {
+        "description": "Gemma 4:e2b-it-q4_K_M",
+        "name": "gemma4:e2b-it-q4_K_M",
+        "parameters": null,
+        "size": "7.2GB"
+      },
+      {
+        "description": "Gemma 4:e2b-it-q8_0",
+        "name": "gemma4:e2b-it-q8_0",
+        "parameters": null,
+        "size": "8.1GB"
+      },
+      {
+        "description": "Gemma 4:e4b",
+        "name": "gemma4:e4b",
+        "parameters": null,
+        "size": "9.6GB"
+      },
+      {
+        "description": "Gemma 4:e4b-it-bf16",
+        "name": "gemma4:e4b-it-bf16",
+        "parameters": null,
+        "size": "16GB"
+      },
+      {
+        "description": "Gemma 4:e4b-it-q4_K_M",
+        "name": "gemma4:e4b-it-q4_K_M",
+        "parameters": null,
+        "size": "9.6GB"
+      },
+      {
+        "description": "Gemma 4:e4b-it-q8_0",
+        "name": "gemma4:e4b-it-q8_0",
+        "parameters": null,
+        "size": "12GB"
+      },
+      {
+        "description": "Gemma 4:latest",
+        "name": "gemma4:latest",
+        "parameters": null,
+        "size": "9.6GB"
+      },
+      {
+        "description": "GPT-OSS 120b",
+        "name": "gpt-oss:120b",
+        "parameters": "120B",
+        "size": "65GB"
+      },
+      {
+        "description": "GPT-OSS 20b",
+        "name": "gpt-oss:20b",
+        "parameters": "20B",
+        "size": "14GB"
+      },
+      {
+        "description": "Llama 3.1:405b",
+        "name": "llama3.1:405b",
+        "parameters": "405B",
+        "size": "243GB"
+      },
+      {
+        "description": "Llama 3.1:70b",
+        "name": "llama3.1:70b",
+        "parameters": "70B",
+        "size": "43GB"
+      },
+      {
+        "description": "Llama 3.1:8b",
+        "name": "llama3.1:8b",
+        "parameters": "8B",
+        "size": "4.9GB"
+      },
+      {
+        "description": "Llama 3.2:1b",
+        "name": "llama3.2:1b",
+        "parameters": "1B",
+        "size": "1.3GB"
+      },
+      {
+        "description": "Llama 3.2:3b",
+        "name": "llama3.2:3b",
+        "parameters": "3B",
+        "size": "2GB"
+      },
+      {
+        "description": "Llama 3.3:70b",
+        "name": "llama3.3:70b",
+        "parameters": "70B",
+        "size": "43GB"
+      },
+      {
+        "description": "Llama 3:70b",
+        "name": "llama3:70b",
+        "parameters": "70B",
+        "size": "40GB"
+      },
+      {
+        "description": "Llama 3:8b",
+        "name": "llama3:8b",
+        "parameters": "8B",
+        "size": "4.7GB"
+      },
+      {
+        "description": "Llama 4:128x17b",
+        "name": "llama4:128x17b",
+        "parameters": "128X17B",
+        "size": "245GB"
+      },
+      {
+        "description": "Llama 4:16x17b",
+        "name": "llama4:16x17b",
+        "parameters": "16X17B",
+        "size": "67GB"
+      },
+      {
+        "description": "Qwen 3.5:122b",
+        "name": "qwen3.5:122b",
+        "parameters": "122B",
+        "size": "81GB"
+      },
+      {
+        "description": "Qwen 3.5:27b",
+        "name": "qwen3.5:27b",
+        "parameters": "27B",
+        "size": "17GB"
+      },
+      {
+        "description": "Qwen 3.5:2b",
+        "name": "qwen3.5:2b",
+        "parameters": "2B",
+        "size": "2.7GB"
+      },
+      {
+        "description": "Qwen 3.5:35b",
+        "name": "qwen3.5:35b",
+        "parameters": "35B",
+        "size": "24GB"
+      },
+      {
+        "description": "Qwen 3.5:4b",
+        "name": "qwen3.5:4b",
+        "parameters": "4B",
+        "size": "3.4GB"
+      },
+      {
+        "description": "Qwen 3.5:9b",
+        "name": "qwen3.5:9b",
+        "parameters": "9B",
+        "size": "6.6GB"
+      },
+      {
+        "description": "Qwen 3.5:latest",
+        "name": "qwen3.5:latest",
+        "parameters": null,
+        "size": "6.6GB"
+      },
+      {
+        "description": "Qwen 3:0.6b",
+        "name": "qwen3:0.6b",
+        "parameters": "0.6B",
+        "size": "523MB"
+      },
+      {
+        "description": "Qwen 3:1.7b",
+        "name": "qwen3:1.7b",
+        "parameters": "1.7B",
+        "size": "1.4GB"
+      },
+      {
+        "description": "Qwen 3:14b",
+        "name": "qwen3:14b",
+        "parameters": "14B",
+        "size": "9.3GB"
+      },
+      {
+        "description": "Qwen 3:235b",
+        "name": "qwen3:235b",
+        "parameters": "235B",
+        "size": "142GB"
+      },
+      {
+        "description": "Qwen 3:30b",
+        "name": "qwen3:30b",
+        "parameters": "30B",
+        "size": "19GB"
+      },
+      {
+        "description": "Qwen 3:32b",
+        "name": "qwen3:32b",
+        "parameters": "32B",
+        "size": "20GB"
+      },
+      {
+        "description": "Qwen 3:4b",
+        "name": "qwen3:4b",
+        "parameters": "4B",
+        "size": "2.6GB"
+      },
+      {
+        "description": "Qwen 3:8b",
+        "name": "qwen3:8b",
+        "parameters": "8B",
+        "size": "5.2GB"
+      }
+    ]
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/available?ollama_url=${MOCK}/_ext/ollama",
+    "status": 200,
+    "body": [
+      {
+        "done": true,
+        "downloaded": 2019393189,
+        "error": null,
+        "name": "llama3.2:3b",
+        "parameters": "3.2B",
+        "size": 2019393189,
+        "status": "pulled"
+      }
+    ]
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/available?ollama_url=${MOCK}/_ext/ollama",
+    "status": 403,
+    "body": {
+      "code": "permission_denied",
+      "detail": "Custom provider discovery requires a trusted Origin or Referer",
+      "retryable": false,
+      "source": "server",
+      "status_code": 403
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/available?ollama_url=http://127.0.0.1:1",
+    "status": 503,
+    "body": {
+      "code": "service_unavailable",
+      "detail": "The server could not complete this request. Please try again. If it keeps failing, contact your administrator.",
+      "retryable": true,
+      "source": "server",
+      "status_code": 503
+    }
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/v1/ppt/ollama/models/available?ollama_url=ftp://x",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "Invalid Ollama URL",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/api/v1/ppt/ollama/models/pull?model_name=llama3.2:3b&ollama_url=${MOCK}/_ext/ollama",
+    "status": 200,
+    "body": [
+      {
+        "status": "pulling manifest",
+        "type": "status"
+      },
+      {
+        "completed": 50,
+        "progress": 50.0,
+        "status": "downloading",
+        "total": 100,
+        "type": "progress"
+      },
+      {
+        "completed": 100,
+        "progress": 100.0,
+        "status": "downloading",
+        "total": 100,
+        "type": "progress"
+      },
+      {
+        "model": "llama3.2:3b",
+        "status": "success",
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/api/v1/ppt/openai/models/available",
+    "status": 200,
+    "body": [
+      "mock-model"
+    ]
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/api/v1/ppt/openai/models/available",
+    "status": 400,
+    "body": {
+      "code": "provider_request_rejected",
+      "detail": "The OpenAI-compatible provider rejected the request. Check the selected model and provider settings, or try a smaller request.",
+      "retryable": false,
+      "source": "llm",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/api/v1/ppt/anthropic/models/available",
+    "status": 200,
+    "body": [
+      "claude-sonnet-parity"
+    ]
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/api/v1/ppt/google/models/available",
+    "status": 200,
+    "body": [
+      "models/gemini-parity"
+    ]
+  },
+  {
+    "step": 11,
+    "method": "POST",
+    "path": "/api/v1/ppt/openrouter/providers/available",
+    "status": 200,
+    "body": [
+      {
+        "available": true,
+        "context_length": 128000,
+        "label": "Azure",
+        "max_completion_tokens": null,
+        "supported_parameters": [],
+        "value": "azure"
+      },
+      {
+        "available": true,
+        "context_length": 128000,
+        "label": "OpenAI",
+        "max_completion_tokens": null,
+        "supported_parameters": [],
+        "value": "openai"
+      }
+    ]
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/api/v1/ppt/openrouter/providers/available",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "OpenRouter base URL must match the default or server-configured OPENROUTER_BASE_URL",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 13,
+    "method": "POST",
+    "path": "/api/v1/ppt/openrouter/providers/available",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "OpenRouter model is required",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 14,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 32768,
+      "model_max_output_tokens": 32768
+    }
+  },
+  {
+    "step": 15,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 8192,
+      "model_max_output_tokens": 32768
+    }
+  },
+  {
+    "step": 16,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 8192,
+      "model_max_output_tokens": 32768
+    }
+  },
+  {
+    "step": 17,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 8192,
+      "model_max_output_tokens": 32768
+    }
+  },
+  {
+    "step": 18,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 8192,
+      "model_max_output_tokens": 32768
+    }
+  },
+  {
+    "step": 19,
+    "method": "POST",
+    "path": "/api/v1/ppt/generation/defaults",
+    "status": 200,
+    "body": {
+      "default_max_output_tokens": 8192,
+      "model_max_output_tokens": 32768
+    }
+  }
+]

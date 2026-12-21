@@ -1,0 +1,151 @@
+{
+ "name": "56-chat",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/notes.txt"
+    }
+   ],
+   "capture": {
+    "att": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "Coffee chat deck",
+    "n_slides": 3,
+    "template": "general",
+    "export_as": "pptx"
+   },
+   "expect_status": 200,
+   "capture": {
+    "cp": "/presentation_id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/chat/conversations?presentation_id=${cp}",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message",
+   "json": {
+    "presentation_id": "${cp}",
+    "message": "CHAT_READ_TOOLS what is on slide 1?"
+   },
+   "expect_status": 200,
+   "capture": {
+    "conv": "/conversation_id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message/stream",
+   "json": {
+    "presentation_id": "${cp}",
+    "conversation_id": "${conv}",
+    "message": "CHAT_STREAM_TOOLS and slide 2?"
+   },
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message",
+   "json": {
+    "presentation_id": "${cp}",
+    "conversation_id": "${conv}",
+    "message": "CHAT_DELETE remove slide 2",
+    "attachments": [
+     {
+      "file_path": "${att}",
+      "name": "notes.txt"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${cp}",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/chat/conversations?presentation_id=${cp}",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/chat/history?presentation_id=${cp}&conversation_id=${conv}",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/create",
+   "json": {
+    "content": "Smart chat",
+    "n_slides": 2,
+    "generation_mode": "smart"
+   },
+   "capture": {
+    "csp": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/outlines/stream/${csp}",
+   "sse": true
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/stream/${csp}",
+   "sse": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message",
+   "json": {
+    "presentation_id": "${csp}",
+    "presentation_type": "smart",
+    "message": "CHAT_SMART_TOOLS describe the deck"
+   }
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/chat/conversation?presentation_id=${cp}&conversation_id=${conv}",
+   "expect_status": 204
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/chat/history?presentation_id=${cp}&conversation_id=${conv}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message",
+   "json": {
+    "presentation_id": "00000000-0000-0000-0000-000000000000",
+    "message": "hi"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/chat/message",
+   "json": {
+    "presentation_id": "${cp}",
+    "message": ""
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  }
+ ]
+}

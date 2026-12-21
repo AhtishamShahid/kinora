@@ -14,83 +14,87 @@
         "type": "status"
       },
       {
-        "chunk": "{\"slides\":[{\"content\":\"m",
+        "chunk": "{\"slides\":[{\"content\":\"C",
         "type": "chunk"
       },
       {
-        "chunk": "ockxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "ontent market growth cus",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "tomers strategy quarterl",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "y results drive clear va",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "lue across teams with fo",
         "type": "chunk"
       },
       {
-        "chunk": "xxx\"},{\"content\":\"mockxx",
+        "chunk": "cused\"},{\"content\":\"Cont",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "ent 2 market growth cust",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "omers strategy quarterly",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": " results drive clear val",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxx\"}",
+        "chunk": "ue across teams with foc",
         "type": "chunk"
       },
       {
-        "chunk": ",{\"content\":\"mockxxxxxxx",
+        "chunk": "used\"},{\"content\":\"Conte",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "nt 3 market growth custo",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "mers strategy quarterly ",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "results drive clear valu",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxx\"},{\"co",
+        "chunk": "e across teams with focu",
         "type": "chunk"
       },
       {
-        "chunk": "ntent\":\"mockxxxxxxxxxxxx",
+        "chunk": "sed\"},{\"content\":\"Conten",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "t 4 market growth custom",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "ers strategy quarterly r",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "chunk": "esults drive clear value",
         "type": "chunk"
       },
       {
-        "chunk": "xxxxxxxxxxxx\"}]}",
+        "chunk": " across teams with focus",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ed\"}]}",
         "type": "chunk"
       },
       {
@@ -111,22 +115,22 @@
           "outlines": {
             "slides": [
               {
-                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                "content": "Content market growth customers strategy quarterly results drive clear value across teams with focused"
               },
               {
-                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                "content": "Content 2 market growth customers strategy quarterly results drive clear value across teams with focused"
               },
               {
-                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                "content": "Content 3 market growth customers strategy quarterly results drive clear value across teams with focused"
               },
               {
-                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                "content": "Content 4 market growth customers strategy quarterly results drive clear value across teams with focused"
               }
             ]
           },
           "structure": null,
           "theme": null,
-          "title": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
           "tone": "default",
           "updated_at": "<ts>",
           "verbosity": "standard",
@@ -145,16 +149,16 @@
     "body": {
       "slides": [
         {
-          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "content": "Content market growth customers strategy quarterly results drive clear value across teams with focused"
         },
         {
-          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "content": "Content 2 market growth customers strategy quarterly results drive clear value across teams with focused"
         },
         {
-          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "content": "Content 3 market growth customers strategy quarterly results drive clear value across teams with focused"
         },
         {
-          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "content": "Content 4 market growth customers strategy quarterly results drive clear value across teams with focused"
         }
       ]
     }

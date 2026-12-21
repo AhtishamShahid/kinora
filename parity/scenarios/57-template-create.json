@@ -1,0 +1,301 @@
+{
+ "name": "57-template-create",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/fonts-upload-and-slides-preview",
+   "multipart": [
+    {
+     "name": "pptx_file",
+     "file": "${FIXTURES}/deck.pptx"
+    },
+    {
+     "name": "font_files",
+     "file": "${FIXTURES}/ParityDisplay-Regular.ttf"
+    },
+    {
+     "name": "original_font_names",
+     "text": "Parity Display"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "pptx_url": "/pptx_url",
+    "imgs": "/slide_image_urls",
+    "fonts": "/fonts",
+    "img0": "/slide_image_urls/0|after:/app_data/",
+    "mod": "/modified_pptx_url|after:/app_data/"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/fonts-upload-and-slides-preview/async",
+   "multipart": [
+    {
+     "name": "pptx_file",
+     "file": "${FIXTURES}/deck.pptx"
+    },
+    {
+     "name": "google_font_original_names",
+     "text": "Liberation Serif"
+    },
+    {
+     "name": "google_font_replacement_names",
+     "text": "Lora"
+    },
+    {
+     "name": "google_font_names",
+     "text": "Lora"
+    },
+    {
+     "name": "google_font_urls",
+     "text": "https://fonts.googleapis.com/css2?family=Lora"
+    }
+   ],
+   "expect_status": 202,
+   "capture": {
+    "pt": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks/status/${pt}",
+   "poll": {
+    "pointer": "/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${mod}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${img0}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/init",
+   "json": {
+    "pptx_url": "${pptx_url}",
+    "slide_image_urls": "${imgs}",
+    "fonts": "${fonts}",
+    "name": "Parity Template",
+    "description": "Created by the parity suite"
+   },
+   "expect_status": 201,
+   "capture": {
+    "tid": ""
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/template/${tid}",
+   "expect_status": 200,
+   "capture": {
+    "layout0": "/layouts/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/layouts/create",
+   "json": {
+    "template_id": "${tid}",
+    "indices": [
+     0,
+     1
+    ]
+   },
+   "expect_status": 200,
+   "capture": {
+    "l0": "/layouts/0/layout",
+    "l1": "/layouts/1/layout"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/layouts/create",
+   "json": {
+    "template_id": "${tid}"
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/layouts/generate",
+   "json": {
+    "template_id": "${tid}",
+    "prompt": "A two-column comparison layout"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/generate-blocks",
+   "json": {
+    "template_id": "${tid}"
+   }
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/template/${tid}/layouts",
+   "json": {
+    "layouts": [
+     {
+      "index": 0,
+      "layout": "${l0}"
+     },
+     {
+      "index": 1,
+      "layout": "${l1}"
+     }
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/template/${tid}/layouts",
+   "json": {
+    "index": 1,
+    "layout": "${l1}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/template/${tid}/layouts",
+   "json": {
+    "index": 0
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/layouts/generate",
+   "json": {
+    "template_id": "${tid}",
+    "prompt": "A two-column comparison layout"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/generate-blocks",
+   "json": {
+    "template_id": "${tid}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/layouts/generate",
+   "json": {
+    "template_id": "${tid}",
+    "prompt": "x",
+    "extra": 1
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/template/${tid}",
+   "expect_status": 200
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/template/${tid}",
+   "json": {
+    "name": "Parity Template Renamed",
+    "description": "Renamed"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/template/all?page=1&page_size=100",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/async",
+   "json": {
+    "pptx_url": "${pptx_url}",
+    "slide_image_urls": "${imgs}",
+    "fonts": "${fonts}",
+    "name": "Parity Async"
+   },
+   "capture": {
+    "at": "/id"
+   },
+   "expect_status": 201
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks/status/${at}",
+   "poll": {
+    "pointer": "/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/async/${at}/retry"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/async/task-nope/retry"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/mcp-upload",
+   "json": {
+    "pptx": {
+     "filename": "deck.pptx",
+     "content_base64": "${b64:${FIXTURES}/deck.pptx}"
+    },
+    "fonts": [
+     {
+      "filename": "ParityDisplay-Regular.ttf",
+      "content_base64": "${b64:${FIXTURES}/ParityDisplay-Regular.ttf}"
+     }
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/mcp-upload",
+   "json": {
+    "pptx": {
+     "filename": "x.pptx",
+     "content_base64": "bm90IGEgcHB0eA=="
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/init",
+   "json": {
+    "pptx_url": "https://evil.example/x.pptx",
+    "slide_image_urls": [
+     "/x.png"
+    ]
+   }
+  }
+ ]
+}

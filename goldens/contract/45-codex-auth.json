@@ -1,0 +1,182 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/codex/auth/status",
+    "status": 200,
+    "body": {
+      "account_id": null,
+      "detail": "No access token stored",
+      "email": null,
+      "is_pro": null,
+      "status": "not_authenticated",
+      "username": null
+    }
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/initiate",
+    "status": 200,
+    "body": {
+      "instructions": "Open the URL in your browser and complete the OpenAI login. The callback will be captured automatically.",
+      "session_id": "<uuid>"
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/codex/auth/status/${sid}",
+    "status": 200,
+    "body": {
+      "account_id": null,
+      "detail": null,
+      "email": null,
+      "is_pro": null,
+      "status": "pending",
+      "username": null
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/codex/auth/status/<uuid>",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "Session not found or already consumed",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/exchange",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "State mismatch — possible CSRF",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/exchange",
+    "status": 200,
+    "body": {
+      "account_id": "acct_parity",
+      "email": "codex-user@example.com",
+      "is_pro": true,
+      "username": "Parity User"
+    }
+  },
+  {
+    "step": 6,
+    "method": "GET",
+    "path": "/api/v1/ppt/codex/auth/status",
+    "status": 200,
+    "body": {
+      "account_id": "acct_parity",
+      "detail": null,
+      "email": "codex-user@example.com",
+      "is_pro": true,
+      "status": "authenticated",
+      "username": "Parity User"
+    }
+  },
+  {
+    "step": 7,
+    "method": "GET",
+    "path": "/api/v1/admin/codex/models",
+    "status": 200,
+    "body": {
+      "client_version": "0.169.0",
+      "models": [
+        {
+          "context_window": 200000,
+          "default_reasoning_level": "medium",
+          "description": "Parity model",
+          "id": "gpt-parity-codex",
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "name": "GPT Parity Codex",
+          "parallel_tool_calls": null,
+          "supported_reasoning_levels": [
+            "low",
+            "medium"
+          ],
+          "supports_reasoning_summary_parameter": null
+        }
+      ]
+    }
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/refresh",
+    "status": 200,
+    "body": {
+      "account_id": "acct_parity",
+      "detail": "Token refreshed successfully",
+      "email": "codex-user@example.com",
+      "is_pro": true,
+      "username": null
+    }
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/logout",
+    "status": 200,
+    "body": {
+      "detail": "Logged out successfully"
+    }
+  },
+  {
+    "step": 10,
+    "method": "GET",
+    "path": "/api/v1/ppt/codex/auth/status",
+    "status": 200,
+    "body": {
+      "account_id": null,
+      "detail": "No access token stored",
+      "email": null,
+      "is_pro": null,
+      "status": "not_authenticated",
+      "username": null
+    }
+  },
+  {
+    "step": 11,
+    "method": "GET",
+    "path": "/api/v1/admin/codex/models",
+    "status": 401,
+    "body": {
+      "code": "authentication_required",
+      "detail": "CHATGPT_AUTH_REQUIRED: Please sign in to ChatGPT from Settings.",
+      "retryable": false,
+      "source": "server",
+      "status_code": 401
+    }
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/api/v1/ppt/codex/auth/refresh",
+    "status": 401,
+    "body": {
+      "code": "authentication_required",
+      "detail": "CHATGPT_AUTH_REQUIRED: Please sign in to ChatGPT from Settings.",
+      "retryable": false,
+      "source": "server",
+      "status_code": 401
+    }
+  }
+]

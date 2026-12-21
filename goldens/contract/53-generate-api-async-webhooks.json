@@ -1,0 +1,1748 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/webhook/subscribe",
+    "status": 201,
+    "body": {
+      "id": "webhook-<id>"
+    }
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/webhook/subscribe",
+    "status": 201,
+    "body": {
+      "id": "webhook-<id>"
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/generate/async",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 0,
+        "presentation_id": "<uuid>",
+        "remaining_slides": 3
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Queued for generation",
+      "status": "pending",
+      "type": "presentation.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/status/${t1}",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 3,
+        "edit_path": "/presentation?id=<uuid>",
+        "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+        "presentation_id": "<uuid>",
+        "remaining_slides": 0
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Presentation generation completed",
+      "status": "completed",
+      "type": "presentation.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/async-tasks/status/${t1}",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 3,
+        "edit_path": "/presentation?id=<uuid>",
+        "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+        "presentation_id": "<uuid>",
+        "remaining_slides": 0
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Presentation generation completed",
+      "status": "completed",
+      "type": "presentation.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/app_data/${t1p}",
+    "status": 200,
+    "body": {
+      "kind": "pptx",
+      "pptx": {
+        "embedded_fonts": [],
+        "slide_size": {
+          "h": 720.0,
+          "w": 1280.0
+        },
+        "slides": [
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "FFFFFF"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "notes": "Speaker note",
+            "shapes": [
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 1",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 720.0,
+                  "w": 1280.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 2",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 512.0,
+                  "x": 88.0,
+                  "y": 184.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Raster Image 1",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 512.0,
+                  "x": 88.0,
+                  "y": 184.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 4",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 4950.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 45.0
+                          },
+                          "t": "Primary heading"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 66.0,
+                  "w": 532.0,
+                  "x": 672.0,
+                  "y": 190.47
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 3",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 4.0,
+                  "w": 80.0,
+                  "x": 672.0,
+                  "y": 343.47
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 6",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1674.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 13.5
+                          },
+                          "t": "Supporting paragraph"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.31,
+                  "w": 532.0,
+                  "x": 672.0,
+                  "y": 364.19
+                }
+              }
+            ]
+          },
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "FFFFFF"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "notes": "Speaker note",
+            "shapes": [
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 4",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 720.0,
+                  "w": 1280.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 2",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 720.0,
+                  "w": 128.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 3",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 128.0,
+                  "w": 192.0,
+                  "x": 0.0,
+                  "y": 592.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 4",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 32.0,
+                  "w": 32.0,
+                  "x": 1136.0,
+                  "y": 80.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 5",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 20.0,
+                  "w": 80.0,
+                  "x": 848.0,
+                  "y": 112.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 8",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 5940.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 54.0
+                          },
+                          "t": "Slide headline"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 79.19,
+                  "w": 734.58,
+                  "x": 81.27,
+                  "y": 30.87
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 6,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 5",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 89.67,
+                  "y": 210.69
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 6",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 101.67,
+                  "y": 222.98
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 10",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 248.0,
+                  "x": 153.67,
+                  "y": 210.69
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 11",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1365.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 10.5
+                          },
+                          "t": "Feature description"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 18.19,
+                  "w": 248.0,
+                  "x": 154.94,
+                  "y": 242.69
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 6,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 6",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 453.67,
+                  "y": 210.69
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 7",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 465.67,
+                  "y": 222.98
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 13",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title 2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 248.0,
+                  "x": 517.67,
+                  "y": 210.69
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 14",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1365.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 10.5
+                          },
+                          "t": "Feature description 2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 18.19,
+                  "w": 248.0,
+                  "x": 516.39,
+                  "y": 240.16
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 6,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 7",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 89.67,
+                  "y": 367.02
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 8",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 101.67,
+                  "y": 379.31
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 16",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title 3"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 248.0,
+                  "x": 153.67,
+                  "y": 367.02
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 17",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1365.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 10.5
+                          },
+                          "t": "Feature description 3"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 18.19,
+                  "w": 248.0,
+                  "x": 153.67,
+                  "y": 399.02
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 8",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 384.0,
+                  "x": 816.0,
+                  "y": 208.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Raster Image 9",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 384.0,
+                  "x": 816.0,
+                  "y": 208.0
+                }
+              }
+            ]
+          },
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "FFFFFF"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "notes": "Speaker note",
+            "shapes": [
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 9",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 720.0,
+                  "w": 1280.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 10",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 548.0,
+                  "w": 528.0,
+                  "x": 80.0,
+                  "y": 140.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 11",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 552.0,
+                  "y": 220.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 20",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 3600.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 45.0
+                          },
+                          "t": "Main heading"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 1124.0,
+                  "x": 80.0,
+                  "y": 48.0
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "FFFFFF"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 10",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 448.0,
+                  "x": 120.0,
+                  "y": 254.0
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Raster Image 12",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 320.0,
+                  "w": 448.0,
+                  "x": 120.0,
+                  "y": 254.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 22",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1755.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 13.5
+                          },
+                          "t": "Intro paragraph"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 23.39,
+                  "w": 532.0,
+                  "x": 672.0,
+                  "y": 143.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 11",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 672.0,
+                  "y": 263.72
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 13",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 684.0,
+                  "y": 276.02
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 24",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 263.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 12",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 2.0,
+                  "w": 48.0,
+                  "x": 736.0,
+                  "y": 299.72
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 26",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1560.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 12.0
+                          },
+                          "t": "Feature description"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 20.8,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 313.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 13",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 672.0,
+                  "y": 389.72
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 14",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 684.0,
+                  "y": 402.02
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 28",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title 2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 389.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 14",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 2.0,
+                  "w": 48.0,
+                  "x": 736.0,
+                  "y": 425.72
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 30",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1560.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 12.0
+                          },
+                          "t": "Feature description 2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 20.8,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 439.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 37,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 15",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 48.0,
+                  "w": 48.0,
+                  "x": 672.0,
+                  "y": 515.72
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 15",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 24.0,
+                  "w": 24.0,
+                  "x": 684.0,
+                  "y": 528.02
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 32",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1680.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "111827"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 15.0
+                          },
+                          "t": "Feature title 3"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 22.39,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 515.72
+                }
+              },
+              {
+                "fill": {
+                  "solid": {
+                    "srgbClr": "9333EA"
+                  }
+                },
+                "geom": {
+                  "custom": {
+                    "commands": 5,
+                    "paths": 1
+                  }
+                },
+                "kind": "sp",
+                "name": "Presenton Native Icon 16",
+                "text": {
+                  "paragraphs": [
+                    {}
+                  ]
+                },
+                "xfrm": {
+                  "h": 2.0,
+                  "w": 48.0,
+                  "x": 736.0,
+                  "y": 551.72
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 34",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 1560.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "4B5563"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Poppins",
+                            "sz": 12.0
+                          },
+                          "t": "Feature description 3"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 20.8,
+                  "w": 468.0,
+                  "x": 736.0,
+                  "y": 565.72
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/generate/async",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 0,
+        "presentation_id": "<uuid>",
+        "remaining_slides": 2
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Queued for generation",
+      "status": "pending",
+      "type": "presentation.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 7,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/status/${t2}",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 0,
+        "presentation_id": "<uuid>",
+        "remaining_slides": 2
+      },
+      "error": {
+        "detail": "The AI provider returned an incomplete or invalid response. Try again, or check that the configured URL and model support this operation.",
+        "status_code": 502
+      },
+      "id": "task-<id>",
+      "message": "Presentation generation failed",
+      "status": "error",
+      "type": "presentation.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 8,
+    "method": "GET",
+    "path": "/api/v1/async-tasks",
+    "status": 200,
+    "body": [
+      {
+        "created_at": "<ts>",
+        "data": {
+          "created_slides": 0,
+          "presentation_id": "<uuid>",
+          "remaining_slides": 2
+        },
+        "error": {
+          "detail": "The AI provider returned an incomplete or invalid response. Try again, or check that the configured URL and model support this operation.",
+          "status_code": 502
+        },
+        "id": "task-<id>",
+        "message": "Presentation generation failed",
+        "status": "error",
+        "type": "presentation.generate",
+        "updated_at": "<ts>"
+      },
+      {
+        "created_at": "<ts>",
+        "data": {
+          "created_slides": 3,
+          "edit_path": "/presentation?id=<uuid>",
+          "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+          "presentation_id": "<uuid>",
+          "remaining_slides": 0
+        },
+        "error": null,
+        "id": "task-<id>",
+        "message": "Presentation generation completed",
+        "status": "completed",
+        "type": "presentation.generate",
+        "updated_at": "<ts>"
+      }
+    ]
+  },
+  {
+    "step": 9,
+    "method": "DELETE",
+    "path": "/api/v1/webhook/unsubscribe",
+    "status": 204,
+    "body": ""
+  },
+  {
+    "step": 10,
+    "method": "DELETE",
+    "path": "/api/v1/webhook/unsubscribe",
+    "status": 204,
+    "body": ""
+  },
+  {
+    "step": 11,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/status/nope",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "No presentation generation task found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  }
+]

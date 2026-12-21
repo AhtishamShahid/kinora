@@ -1,0 +1,83 @@
+{
+ "name": "45-codex-auth",
+ "steps": [
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/codex/auth/status",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/initiate",
+   "expect_status": 200,
+   "capture": {
+    "sid": "/session_id",
+    "state": "/url|query:state"
+   },
+   "drop": [
+    "/url"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/codex/auth/status/${sid}",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/codex/auth/status/00000000-0000-0000-0000-000000000000",
+   "expect_status": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/exchange",
+   "json": {
+    "session_id": "${sid}",
+    "code": "http://localhost:1455/auth/callback?code=code-parity&state=wrong"
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/exchange",
+   "json": {
+    "session_id": "${sid}",
+    "code": "http://localhost:1455/auth/callback?code=code-parity&state=${state}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/codex/auth/status",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/admin/codex/models",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/refresh",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/logout",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/codex/auth/status",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/admin/codex/models"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/codex/auth/refresh"
+  }
+ ]
+}

@@ -25,6 +25,8 @@ use serde_json::{Value, json};
 pub enum Reply {
     Text(String),
     ToolCalls(Vec<ToolCall>),
+    SmartDeck,
+    SingletonClusters,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -54,6 +56,10 @@ enum RawReply {
     Text(String),
     Json(Value),
     ToolCalls(Vec<ToolCall>),
+    /// Generate a Smart-mode deck sized from the prompt (see `smart.rs`).
+    SmartDeck(#[allow(dead_code)] bool),
+    /// One similarity group per component listed in the user JSON (`{"components": [..]}`).
+    SingletonClusters(#[allow(dead_code)] bool),
 }
 
 struct Rule {
@@ -89,6 +95,8 @@ impl Script {
                         RawReply::Text(t) => Reply::Text(t),
                         RawReply::Json(v) => Reply::Text(v.to_string()),
                         RawReply::ToolCalls(c) => Reply::ToolCalls(c),
+                        RawReply::SmartDeck(_) => Reply::SmartDeck,
+                        RawReply::SingletonClusters(_) => Reply::SingletonClusters,
                     },
                 })
             })
@@ -109,7 +117,18 @@ impl Script {
             if r.times.is_some_and(|max| n >= max) {
                 return None;
             }
-            Some(r.reply.clone())
+            Some(match &r.reply {
+                Reply::SmartDeck => Reply::Text(crate::smart::deck(user)),
+                Reply::SingletonClusters => {
+                    let n = serde_json::from_str::<Value>(user)
+                        .ok()
+                        .and_then(|v| v.get("components").and_then(Value::as_array).map(Vec::len))
+                        .unwrap_or(0);
+                    let groups: Vec<Value> = (0..n).map(|i| json!({ "indices": [i] })).collect();
+                    Reply::Text(json!({ "similar_components": groups }).to_string())
+                }
+                other => other.clone(),
+            })
         })
     }
 }

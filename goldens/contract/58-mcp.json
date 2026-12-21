@@ -1,0 +1,1612 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/admin/users",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "id": "<uuid>",
+      "role": "user",
+      "username": "mcp-user"
+    }
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/admin/api-keys",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "created_by_id": "<uuid>",
+      "expires_at": "<ts>",
+      "id": "<hex16>",
+      "label": "mcp",
+      "last_used_at": null,
+      "revoked_at": null,
+      "token": "<api-key>",
+      "user_id": "<uuid>"
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "logging": {},
+            "prompts": {
+              "listChanged": true
+            },
+            "resources": {
+              "listChanged": true,
+              "subscribe": false
+            },
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "instructions": "# Presenton MCP\n\nCreate and export presentations with Presenton. Enabled workflows: Standard, Smart, and template generation.\nFollow the workflows below exactly. Tool results from the current run are the only\nsource of truth for IDs, paths, URLs, job state, and generated assets.\n\n# Hard rules\n\n1. Use only tools returned by tools/list. Never refer to removed or unavailable tools.\n2. Never invent, shorten, edit, decode, or reconstruct an ID, path, or URL returned by\n   a tool. Copy returned values exactly into the next tool call.\n3. A client attachment ID, OpenWebUI UUID, filename, browser blob URL, and local client\n   path are not uploaded Presenton files. If binary bytes are unavailable, stop and\n   explain that the attachment cannot be uploaded.\n4. For every upload, send standard base64 of the raw file bytes only. Do not send a\n   data-URI prefix, Markdown, a filename in place of bytes, or base64 of an attachment ID.\n5. Start one asynchronous job for one requested result. Do not start a duplicate job\n   merely because the first job is still pending.\n6. Never ask the user to paste a Presenton API key into chat.\n\n# Choose the workflow\n\n- Source document or image used as presentation content: upload_files, then use an\n  enabled presentation generation workflow.\n\n# Reference file upload\n\nUse this flow for PDFs, text files, office documents, spreadsheets, presentations, and\nimages that provide source content for a generated deck.\n\n1. Call upload_files once. For each file provide filename and content_base64.\n2. Require a successful result with a non-empty file_paths array.\n3. Pass that exact file_paths array as the files field of\n   start_standard_presentation or start_smart_presentation. Pass the array itself, not the surrounding result object.\n4. If upload_files fails, do not call a generation tool with client-local paths or\n   attachment IDs. Report the upload error.\n\nWhen no source files are needed, omit files or use null according to the tool schema.\nDo not invent an empty placeholder path.\n\n# Standard and template workflow selection\n\n- upload_files and upload_template_assets are different operations. Never substitute\n  the output of one for an input expected from the other.\n- Custom visual template from a PPTX: upload_template_assets, then\n  start_template_generation, then get_job_status.\n- Browse built-in or completed custom templates: list_templates.\n- Layout-based editable deck: start_standard_presentation, then get_job_status.\n\n# Template listing\n\n- Call list_templates with default=true for built-in templates only.\n- Call list_templates with default=false for the authenticated user's completed custom\n  templates only.\n- Omit default only when both groups are wanted.\n- Use the exact returned template id as the template field for Standard generation.\n- Use preview_url only for viewing or sharing the template preview; never use it as a\n  template id, upload path, or generation input.\n\n# Custom template generation\n\nUse this flow only when the user wants to turn a PPTX into a reusable custom template.\n\n1. Call upload_template_assets with pptx.filename and pptx.content_base64. Include fonts\n   only when replacement font bytes are actually available.\n2. Require all three upload outputs: non-empty pptx_url, non-empty slide_image_urls, and\n   fonts. The fonts mapping may be empty, but pass it unchanged.\n3. Call start_template_generation exactly once with pptx_url, slide_image_urls, and fonts\n   copied unchanged from upload_template_assets. Add name, description, and icon_type\n   only when known.\n4. Poll get_job_status with the returned task id until completed or error.\n5. After completion, call list_templates with default=false and verify the returned\n   template id. Share its preview_url when the user wants to inspect it.\n\nNever pass upload_files.file_paths as pptx_url. Never pass a source PPTX directly to\nstart_template_generation. Never call start_template_generation with an empty\nslide_image_urls array.\n\n# Standard generation\n\n1. Resolve the template before generation. Use an exact id returned by list_templates,\n   or use the documented tool default when the user did not choose a template.\n2. If source files are requested, complete Reference file upload first and pass the\n   returned file_paths array unchanged as files.\n3. Call start_standard_presentation exactly once with the requested content and settings.\n4. Poll get_job_status with its returned task id until completed or error.\n\n# Smart workflow selection\n\n- HTML-based Smart deck: start_smart_presentation, then get_job_status.\n\n# Smart generation\n\n1. If source files are requested, complete Reference file upload first and pass the\n   returned file_paths array unchanged as files.\n2. Call start_smart_presentation exactly once with the requested content and settings.\n3. Poll get_job_status with its returned task id until completed or error.\n\nSmart generation does not accept a Standard template id. Do not call template tools\nunless the user separately asked to create or inspect a Standard/custom template.\n\n# Job polling and completion\n\n1. Read the task id from the start tool result and pass it unchanged as id to\n   get_job_status.\n2. While status is pending, wait 10-15 seconds and poll the same task id again. Progress\n   messages and increasing created slide/layout counts mean the job is working.\n3. completed is success. For presentation jobs, use data.path as the exported file URL\n   and data.edit_path as the editor URL.\n4. error is terminal failure. Report the returned error detail. Do not retry the same\n   arguments blindly and do not claim success.\n5. Do not stop polling solely because generation takes several minutes. First-run model\n   downloads and larger decks can legitimately take longer.\n\n# Final response\n\nClaim success only after a tool reports completed or an immediate listing/upload call\nreturns the required fields. Give the user the relevant exported path, edit path, or\ntemplate preview URL. Keep internal task details brief unless troubleshooting is needed.\n",
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "Presenton API (OpenAPI)",
+            "version": "4.1.2"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 3,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 202,
+    "body": null
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "tools": [
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Files"
+                  ]
+                }
+              },
+              "description": "Upload reference files through clients that cannot send multipart bodies.",
+              "inputSchema": {
+                "properties": {
+                  "files": {
+                    "description": "Reference documents or images to upload for presentation generation.",
+                    "items": {
+                      "properties": {
+                        "content_base64": {
+                          "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content.",
+                          "maxLength": 139810264,
+                          "minLength": 1,
+                          "title": "Content Base64",
+                          "type": "string"
+                        },
+                        "filename": {
+                          "maxLength": 255,
+                          "minLength": 1,
+                          "title": "Filename",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "filename",
+                        "content_base64"
+                      ],
+                      "title": "McpEncodedFileUpload",
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "title": "Files",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "files"
+                ],
+                "type": "object"
+              },
+              "name": "upload_files",
+              "outputSchema": {
+                "properties": {
+                  "file_paths": {
+                    "description": "Presenton-owned file paths. Pass this exact array as files to Standard or Smart presentation generation.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "title": "File Paths",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "file_paths"
+                ],
+                "title": "McpFilesUploadResponse",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "McpFilesUploadResponse"
+              },
+              "title": "Upload Files"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Presentation"
+                  ]
+                }
+              },
+              "description": "Generate Presentation Async",
+              "inputSchema": {
+                "properties": {
+                  "content": {
+                    "description": "The content for generating the presentation",
+                    "title": "Content",
+                    "type": "string"
+                  },
+                  "export_as": {
+                    "default": "pptx",
+                    "description": "Export format",
+                    "enum": [
+                      "pptx",
+                      "pdf"
+                    ],
+                    "title": "Export As",
+                    "type": "string"
+                  },
+                  "files": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Files to use for the presentation",
+                    "title": "Files"
+                  },
+                  "include_table_of_contents": {
+                    "default": false,
+                    "description": "Whether to include a table of contents",
+                    "title": "Include Table Of Contents",
+                    "type": "boolean"
+                  },
+                  "include_title_slide": {
+                    "default": true,
+                    "description": "Whether to include a title slide",
+                    "title": "Include Title Slide",
+                    "type": "boolean"
+                  },
+                  "instructions": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The instruction for generating the presentation",
+                    "title": "Instructions"
+                  },
+                  "language": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Language for the presentation. If omitted, model auto-detects language.",
+                    "title": "Language"
+                  },
+                  "n_slides": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Number of slides to generate. If omitted, model auto-detects slide count.",
+                    "title": "N Slides"
+                  },
+                  "slides_markdown": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The markdown for the slides",
+                    "title": "Slides Markdown"
+                  },
+                  "template": {
+                    "default": "general",
+                    "description": "Template to use for the presentation",
+                    "title": "Template",
+                    "type": "string"
+                  },
+                  "tone": {
+                    "default": "default",
+                    "description": "The tone to use for the text",
+                    "enum": [
+                      "default",
+                      "casual",
+                      "professional",
+                      "funny",
+                      "educational",
+                      "sales_pitch"
+                    ],
+                    "title": "Tone",
+                    "type": "string"
+                  },
+                  "trigger_webhook": {
+                    "default": false,
+                    "description": "Whether to trigger subscribed webhooks",
+                    "title": "Trigger Webhook",
+                    "type": "boolean"
+                  },
+                  "verbosity": {
+                    "default": "standard",
+                    "description": "How verbose the presentation should be",
+                    "enum": [
+                      "concise",
+                      "standard",
+                      "text-heavy"
+                    ],
+                    "title": "Verbosity",
+                    "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "description": "Whether to enable web search",
+                    "title": "Web Search",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "content"
+                ],
+                "type": "object"
+              },
+              "name": "start_standard_presentation",
+              "outputSchema": {
+                "properties": {
+                  "created_at": {
+                    "format": "date-time",
+                    "title": "Created At",
+                    "type": "string"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Data"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Error"
+                  },
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Message"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "Type",
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "format": "date-time",
+                    "title": "Updated At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "status",
+                  "created_at",
+                  "updated_at"
+                ],
+                "title": "AsyncTaskModel",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "AsyncTaskModel"
+              },
+              "title": "Start Standard Presentation"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Templates"
+                  ]
+                }
+              },
+              "description": "List Templates",
+              "inputSchema": {
+                "properties": {
+                  "default": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Only include default templates when true, custom templates when false.",
+                    "title": "Default"
+                  },
+                  "page": {
+                    "default": 1,
+                    "minimum": 1.0,
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "page_size": {
+                    "default": 20,
+                    "maximum": 100.0,
+                    "minimum": 1.0,
+                    "title": "Page Size",
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "name": "list_templates",
+              "outputSchema": {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "properties": {
+                        "created_at": {
+                          "format": "date-time",
+                          "title": "Created At",
+                          "type": "string"
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Description"
+                        },
+                        "id": {
+                          "title": "Id",
+                          "type": "string"
+                        },
+                        "is_default": {
+                          "default": false,
+                          "title": "Is Default",
+                          "type": "boolean"
+                        },
+                        "layout_count": {
+                          "default": 0,
+                          "title": "Layout Count",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "preview_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Absolute URL for viewing this template in the Presenton UI",
+                          "title": "Preview Url"
+                        },
+                        "thumbnail": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Thumbnail"
+                        },
+                        "updated_at": {
+                          "format": "date-time",
+                          "title": "Updated At",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "created_at",
+                        "updated_at"
+                      ],
+                      "title": "TemplateListItem",
+                      "type": "object"
+                    },
+                    "title": "Items",
+                    "type": "array"
+                  },
+                  "page": {
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "page_size": {
+                    "title": "Page Size",
+                    "type": "integer"
+                  },
+                  "total": {
+                    "title": "Total",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "items",
+                  "total",
+                  "page",
+                  "page_size"
+                ],
+                "title": "TemplateListResponse",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "TemplateListResponse"
+              },
+              "title": "List Templates"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Templates"
+                  ]
+                }
+              },
+              "description": "Upload a template PPTX and replacement fonts in one remote MCP call.\n\nThe browser keeps using the existing multipart endpoint and is unaffected.",
+              "inputSchema": {
+                "properties": {
+                  "fonts": {
+                    "items": {
+                      "properties": {
+                        "content_base64": {
+                          "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content.",
+                          "maxLength": 139810264,
+                          "minLength": 1,
+                          "title": "Content Base64",
+                          "type": "string"
+                        },
+                        "filename": {
+                          "maxLength": 255,
+                          "minLength": 1,
+                          "title": "Filename",
+                          "type": "string"
+                        },
+                        "original_font_name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "For fonts, the family name in the source PPTX being replaced",
+                          "title": "Original Font Name"
+                        }
+                      },
+                      "required": [
+                        "filename",
+                        "content_base64"
+                      ],
+                      "title": "McpEncodedUpload",
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "title": "Fonts",
+                    "type": "array"
+                  },
+                  "pptx": {
+                    "description": "The attached PPTX filename and binary contents encoded as base64. Do not send an OpenWebUI or other host attachment UUID.",
+                    "properties": {
+                      "content_base64": {
+                        "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content.",
+                        "maxLength": 139810264,
+                        "minLength": 1,
+                        "title": "Content Base64",
+                        "type": "string"
+                      },
+                      "filename": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "title": "Filename",
+                        "type": "string"
+                      },
+                      "original_font_name": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "For fonts, the family name in the source PPTX being replaced",
+                        "title": "Original Font Name"
+                      }
+                    },
+                    "required": [
+                      "filename",
+                      "content_base64"
+                    ],
+                    "title": "McpEncodedUpload",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "pptx"
+                ],
+                "type": "object"
+              },
+              "name": "upload_template_assets",
+              "outputSchema": {
+                "properties": {
+                  "fonts": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Uploaded replacement fonts to pass to the template operation.",
+                    "title": "Fonts",
+                    "type": "object"
+                  },
+                  "pptx_url": {
+                    "description": "Ready-to-use Presenton PPTX URL. Pass this exact value to start_template_generation.",
+                    "title": "Pptx Url",
+                    "type": "string"
+                  },
+                  "slide_image_urls": {
+                    "description": "Generated slide previews. Pass this exact array to start_template_generation.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "title": "Slide Image Urls",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "pptx_url",
+                  "slide_image_urls"
+                ],
+                "title": "McpTemplateUploadResponse",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "McpTemplateUploadResponse"
+              },
+              "title": "Upload Template Assets"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Templates"
+                  ]
+                }
+              },
+              "description": "Create Template",
+              "inputSchema": {
+                "properties": {
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Description"
+                  },
+                  "fonts": {
+                    "additionalProperties": true,
+                    "title": "Fonts",
+                    "type": "object"
+                  },
+                  "icon_type": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "bold",
+                          "duotone",
+                          "fill",
+                          "light",
+                          "regular",
+                          "thin"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": "bold",
+                    "title": "Icon Type"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Name"
+                  },
+                  "pptx_url": {
+                    "description": "Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.",
+                    "minLength": 1,
+                    "title": "Pptx Url",
+                    "type": "string"
+                  },
+                  "slide_image_urls": {
+                    "description": "Non-empty slide_image_urls returned by upload_template_assets; pass the array unchanged.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "title": "Slide Image Urls",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "pptx_url",
+                  "slide_image_urls"
+                ],
+                "type": "object"
+              },
+              "name": "start_template_generation",
+              "outputSchema": {
+                "properties": {
+                  "created_at": {
+                    "format": "date-time",
+                    "title": "Created At",
+                    "type": "string"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Data"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Error"
+                  },
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Message"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "Type",
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "format": "date-time",
+                    "title": "Updated At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "status",
+                  "created_at",
+                  "updated_at"
+                ],
+                "title": "AsyncTaskModel",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "AsyncTaskModel"
+              },
+              "title": "Start Template Generation"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Async Tasks"
+                  ]
+                }
+              },
+              "description": "Check Async Task Status",
+              "inputSchema": {
+                "properties": {
+                  "id": {
+                    "description": "ID of the async task",
+                    "title": "Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "name": "get_job_status",
+              "outputSchema": {
+                "properties": {
+                  "created_at": {
+                    "format": "date-time",
+                    "title": "Created At",
+                    "type": "string"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Data"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Error"
+                  },
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Message"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "Type",
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "format": "date-time",
+                    "title": "Updated At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "status",
+                  "created_at",
+                  "updated_at"
+                ],
+                "title": "AsyncTaskModel",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "AsyncTaskModel"
+              },
+              "title": "Get Job Status"
+            },
+            {
+              "_meta": {
+                "fastmcp": {
+                  "tags": [
+                    "Presentation V2"
+                  ]
+                }
+              },
+              "description": "Queue Smart generation and return a task that can be polled for progress.",
+              "inputSchema": {
+                "properties": {
+                  "community_design_ids": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Community Design Ids"
+                  },
+                  "content": {
+                    "default": "",
+                    "description": "Prompt for the presentation",
+                    "title": "Content",
+                    "type": "string"
+                  },
+                  "export_as": {
+                    "default": "pptx",
+                    "enum": [
+                      "pptx",
+                      "pdf"
+                    ],
+                    "title": "Export As",
+                    "type": "string"
+                  },
+                  "files": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Previously uploaded Presenton file paths",
+                    "title": "Files"
+                  },
+                  "include_table_of_contents": {
+                    "default": false,
+                    "title": "Include Table Of Contents",
+                    "type": "boolean"
+                  },
+                  "include_title_slide": {
+                    "default": true,
+                    "title": "Include Title Slide",
+                    "type": "boolean"
+                  },
+                  "instructions": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Instructions"
+                  },
+                  "language": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Language"
+                  },
+                  "n_slides": {
+                    "anyOf": [
+                      {
+                        "minimum": 1.0,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "N Slides"
+                  },
+                  "tone": {
+                    "default": "default",
+                    "enum": [
+                      "default",
+                      "casual",
+                      "professional",
+                      "funny",
+                      "educational",
+                      "sales_pitch"
+                    ],
+                    "title": "Tone",
+                    "type": "string"
+                  },
+                  "verbosity": {
+                    "default": "standard",
+                    "enum": [
+                      "concise",
+                      "standard",
+                      "text-heavy"
+                    ],
+                    "title": "Verbosity",
+                    "type": "string"
+                  },
+                  "web_search": {
+                    "default": false,
+                    "title": "Web Search",
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "name": "start_smart_presentation",
+              "outputSchema": {
+                "properties": {
+                  "created_at": {
+                    "format": "date-time",
+                    "title": "Created At",
+                    "type": "string"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Data"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": true,
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Error"
+                  },
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Message"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "Type",
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "format": "date-time",
+                    "title": "Updated At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "status",
+                  "created_at",
+                  "updated_at"
+                ],
+                "title": "AsyncTaskModel",
+                "type": "object",
+                "x-fastmcp-top-level-schema": "AsyncTaskModel"
+              },
+              "title": "Start Smart Presentation"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"items\":[{\"id\":\"verdant\",\"name\":\"Verdant\",\"description\":\"Refined, organic layouts with expressive serif typography and flowing green accents for polished, narrative-driven presentations.\",\"layout_count\":27,\"thumbnail\":\"/app_data/templates/verdant/static/thumbnail.png\",\"preview_url\":\"http://127.0.0.1:5001/template-preview?templateV2Id=verdant\",\"is_default\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"},{\"id\":\"swift\",\"name\":\"Swift\",\"description\":\"Bright, energetic layouts with crisp structure and visual momentum for concise, fast-paced presentations.\",\"layout_count\":9,\"thumbnail\":\"/app_data/templates/swift/static/thumbnail.png\",\"preview_url\":\"http://127.0.0.1:5001/template-preview?templateV2Id=swift\",\"is_default\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"},{\"id\":\"standard\",\"name\":\"Standard\",\"description\":\"Balanced, adaptable layouts that keep business and everyday content clear, organized, and easy to follow.\",\"layout_count\":11,\"thumbnail\":\"/app_data/templates/standard/static/thumbnail.png\",\"preview_url\":\"http://127.0.0.1:5001/template-preview?templateV2Id=standard\",\"is_default\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"},{\"id\":\"signal\",\"name\":\"Signal\",\"description\":\"Bold, warm-toned layouts with strong typography and dynamic image framing for marketing, campaign, growth, and digital strategy presentations.\",\"layout_count\":24,\"thumbnail\":\"/app_data/templates/signal/static/thumbnail.png\",\"preview_url\":\"http://127.0.0.1:5001/template-preview?templateV2Id=signal\",\"is_default\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"},{\"id\":\"pulse\",\"name\":\"Pulse\",\"description\":\"Clean, clinical layouts with crisp typography, calming blue accents, and structured compositions for healthcare, research, and medical presentations.\",\"layout_count\":28,\"thumbnail\":\"/app_data/templates/pulse/static/thumbnail.png\",\"preview_url\":\"http://127.0.0.1:5001/template-preview?templateV2Id=pulse\",\"is_default\":true,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}],\"total\":16,\"page\":1,\"page_size\":5}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "items": [
+              {
+                "created_at": "<ts>",
+                "description": "Refined, organic layouts with expressive serif typography and flowing green accents for polished, narrative-driven presentations.",
+                "id": "verdant",
+                "is_default": true,
+                "layout_count": 27,
+                "name": "Verdant",
+                "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=verdant",
+                "thumbnail": "/app_data/templates/verdant/static/thumbnail.png",
+                "updated_at": "<ts>"
+              },
+              {
+                "created_at": "<ts>",
+                "description": "Bright, energetic layouts with crisp structure and visual momentum for concise, fast-paced presentations.",
+                "id": "swift",
+                "is_default": true,
+                "layout_count": 9,
+                "name": "Swift",
+                "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=swift",
+                "thumbnail": "/app_data/templates/swift/static/thumbnail.png",
+                "updated_at": "<ts>"
+              },
+              {
+                "created_at": "<ts>",
+                "description": "Balanced, adaptable layouts that keep business and everyday content clear, organized, and easy to follow.",
+                "id": "standard",
+                "is_default": true,
+                "layout_count": 11,
+                "name": "Standard",
+                "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=standard",
+                "thumbnail": "/app_data/templates/standard/static/thumbnail.png",
+                "updated_at": "<ts>"
+              },
+              {
+                "created_at": "<ts>",
+                "description": "Bold, warm-toned layouts with strong typography and dynamic image framing for marketing, campaign, growth, and digital strategy presentations.",
+                "id": "signal",
+                "is_default": true,
+                "layout_count": 24,
+                "name": "Signal",
+                "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=signal",
+                "thumbnail": "/app_data/templates/signal/static/thumbnail.png",
+                "updated_at": "<ts>"
+              },
+              {
+                "created_at": "<ts>",
+                "description": "Clean, clinical layouts with crisp typography, calming blue accents, and structured compositions for healthcare, research, and medical presentations.",
+                "id": "pulse",
+                "is_default": true,
+                "layout_count": 28,
+                "name": "Pulse",
+                "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=pulse",
+                "thumbnail": "/app_data/templates/pulse/static/thumbnail.png",
+                "updated_at": "<ts>"
+              }
+            ],
+            "page": 1,
+            "page_size": 5,
+            "total": 16
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 12,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"items\":[],\"total\":0,\"page\":1,\"page_size\":20}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "items": [],
+            "page": 1,
+            "page_size": 20,
+            "total": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 13,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"file_paths\":[\"<TMPDIR>/<uuid>/<uuid>/notes.txt\"]}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "file_paths": [
+              "<TMPDIR>/<uuid>/<uuid>/notes.txt"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 14,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Error calling tool 'upload_files': HTTP error 422: Unprocessable Entity - {'detail': [{'loc': ['body', 'files'], 'msg': 'List should have at least 1 item after validation, not 0', 'type': 'too_short'}], 'code': 'validation_error', 'retryable': False, 'status_code': 422}",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    ]
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 15,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"pptx_url\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx\",\"slide_image_urls\":[\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_2.png\",\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_3.png\"],\"fonts\":{\"Liberation Serif\":\"/app_data/fonts/ParityDisplay-Regular_582de794.ttf\",\"Calibri\":\"/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "fonts": {
+              "Calibri": "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf",
+              "Liberation Serif": "/app_data/fonts/ParityDisplay-Regular_582de794.ttf"
+            },
+            "pptx_url": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx",
+            "slide_image_urls": [
+              "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png",
+              "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_2.png",
+              "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_3.png"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 16,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"async_task_id\":\"task-<id>\",\"template_v2_id\":\"<uuid>\",\"attempt\":1,\"created_layouts\":0,\"remaining_layouts\":3,\"slide_layout_statuses\":[{\"index\":0,\"status\":\"pending\"},{\"index\":1,\"status\":\"pending\"},{\"index\":2,\"status\":\"pending\"}],\"name\":\"MCP Template\",\"thumbnail\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\"},\"message\":\"Queued for template creation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"template.create\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "async_task_id": "task-<id>",
+              "attempt": 1,
+              "created_layouts": 0,
+              "name": "MCP Template",
+              "remaining_layouts": 3,
+              "slide_layout_statuses": [
+                {
+                  "index": 0,
+                  "status": "pending"
+                },
+                {
+                  "index": 1,
+                  "status": "pending"
+                },
+                {
+                  "index": 2,
+                  "status": "pending"
+                }
+              ],
+              "template_v2_id": "<uuid>",
+              "thumbnail": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png"
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Queued for template creation",
+            "status": "pending",
+            "type": "template.create",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 11,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 17,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"id\":\"task-<id>\",\"type\":\"template.create\",\"status\":\"completed\",\"message\":\"Template creation completed\",\"error\":null,\"data\":{\"async_task_id\":\"task-<id>\",\"template_v2_id\":\"<uuid>\",\"attempt\":1,\"created_layouts\":3,\"remaining_layouts\":0,\"slide_layout_statuses\":[{\"index\":0,\"status\":\"completed\"},{\"index\":1,\"status\":\"completed\"},{\"index\":2,\"status\":\"completed\"}],\"name\":\"MCP Template\",\"thumbnail\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\"},\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "async_task_id": "task-<id>",
+              "attempt": 1,
+              "created_layouts": 3,
+              "name": "MCP Template",
+              "remaining_layouts": 0,
+              "slide_layout_statuses": [
+                {
+                  "index": 0,
+                  "status": "completed"
+                },
+                {
+                  "index": 1,
+                  "status": "completed"
+                },
+                {
+                  "index": 2,
+                  "status": "completed"
+                }
+              ],
+              "template_v2_id": "<uuid>",
+              "thumbnail": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png"
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Template creation completed",
+            "status": "completed",
+            "type": "template.create",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 18,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"message\":\"Queued for generation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"presentation.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "created_slides": 0,
+              "presentation_id": "<uuid>",
+              "remaining_slides": 3
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Queued for generation",
+            "status": "pending",
+            "type": "presentation.generate",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 13,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 19,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"id\":\"task-<id>\",\"type\":\"presentation.generate\",\"status\":\"completed\",\"message\":\"Presentation generation completed\",\"error\":null,\"data\":{\"created_slides\":3,\"remaining_slides\":0,\"presentation_id\":\"<uuid>\",\"path\":\"http://127.0.0.1:5001<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx\",\"edit_path\":\"http://127.0.0.1:5001/presentation?id=<uuid>\"},\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "created_slides": 3,
+              "edit_path": "http://127.0.0.1:5001/presentation?id=<uuid>",
+              "path": "http://127.0.0.1:5001<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+              "presentation_id": "<uuid>",
+              "remaining_slides": 0
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Presentation generation completed",
+            "status": "completed",
+            "type": "presentation.generate",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 14,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 20,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"message\":\"Queued for Smart presentation generation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"presentation.smart.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "created_slides": 0,
+              "presentation_id": "<uuid>",
+              "remaining_slides": 3
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Queued for Smart presentation generation",
+            "status": "pending",
+            "type": "presentation.smart.generate",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 15,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 21,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"id\":\"task-<id>\",\"type\":\"presentation.smart.generate\",\"status\":\"completed\",\"message\":\"Smart presentation generation completed\",\"error\":null,\"data\":{\"created_slides\":3,\"remaining_slides\":0,\"presentation_id\":\"<uuid>\",\"path\":\"http://127.0.0.1:5001<APPDATA>/exports/users/<uuid>/Coffee-Market-Overview_<uuid>.pdf\",\"edit_path\":\"http://127.0.0.1:5001/presentation?id=<uuid>\",\"export_as\":\"pdf\"},\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "created_at": "<ts>",
+            "data": {
+              "created_slides": 3,
+              "edit_path": "http://127.0.0.1:5001/presentation?id=<uuid>",
+              "export_as": "pdf",
+              "path": "http://127.0.0.1:5001<APPDATA>/exports/users/<uuid>/Coffee-Market-Overview_<uuid>.pdf",
+              "presentation_id": "<uuid>",
+              "remaining_slides": 0
+            },
+            "error": null,
+            "id": "task-<id>",
+            "message": "Smart presentation generation completed",
+            "status": "completed",
+            "type": "presentation.smart.generate",
+            "updated_at": "<ts>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "step": 16,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 22,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Error calling tool 'get_job_status': HTTP error 404: Not Found - {'detail': 'No async task found', 'code': 'not_found', 'status_code': 404, 'retryable': False, 'source': 'server'}",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    ]
+  },
+  {
+    "step": 17,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 200,
+    "body": [
+      {
+        "id": 23,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Unknown tool: 'no_such_tool'",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    ]
+  },
+  {
+    "step": 18,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 401,
+    "body": ""
+  },
+  {
+    "step": 19,
+    "method": "POST",
+    "path": "/mcp",
+    "status": 401,
+    "body": {
+      "error": "invalid_token",
+      "error_description": "Authentication failed. The provided bearer token is invalid, expired, or no longer recognized by the server. To resolve: clear authentication tokens in your MCP client and reconnect. Your client should automatically re-register and obtain new tokens."
+    }
+  },
+  {
+    "step": 20,
+    "method": "DELETE",
+    "path": "/mcp",
+    "status": 200,
+    "body": null
+  }
+]

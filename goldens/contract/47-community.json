@@ -1,0 +1,96 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/community/presentations?page=1&page_size=8",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "created_at": "<ts>",
+          "id": 101,
+          "likes": 3,
+          "thumbnail": null,
+          "title": "Dark keynote",
+          "views": 12
+        }
+      ],
+      "page": 1,
+      "page_size": 8,
+      "total": 1
+    }
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/community/presentations?page=1&page_size=8&order_by=views&order=asc&likes_gt=1",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "created_at": "<ts>",
+          "id": 101,
+          "likes": 3,
+          "thumbnail": null,
+          "title": "Dark keynote",
+          "views": 12
+        }
+      ],
+      "page": 1,
+      "page_size": 8,
+      "total": 1
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/community/presentations/101",
+    "status": 200,
+    "body": {
+      "fonts": {},
+      "id": 101,
+      "slides": [
+        "<div class=\"w-full h-full bg-slate-900 text-white p-16 flex flex-col justify-center\"><h1 class=\"text-6xl font-bold\">Community Title</h1><p class=\"mt-6 text-2xl text-slate-300\">Reference subtitle</p></div>"
+      ],
+      "title": "Dark keynote"
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/community/presentations/404",
+    "status": 404,
+    "body": {
+      "code": "community_presentation_not_found",
+      "detail": {
+        "code": "community_presentation_not_found",
+        "message": "Not found",
+        "retryable": false
+      },
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/ppt/community/presentations/abc",
+    "status": 422,
+    "body": {
+      "code": "validation_error",
+      "detail": [
+        {
+          "loc": [
+            "path",
+            "community_id"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "type": "int_parsing"
+        }
+      ],
+      "retryable": false,
+      "status_code": 422
+    }
+  }
+]

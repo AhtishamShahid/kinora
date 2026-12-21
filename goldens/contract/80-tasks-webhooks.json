@@ -4,7 +4,112 @@
     "method": "GET",
     "path": "/api/v1/async-tasks",
     "status": 200,
-    "body": []
+    "body": [
+      {
+        "created_at": "<ts>",
+        "data": {
+          "async_task_id": "task-<id>",
+          "attempt": 1,
+          "created_layouts": 3,
+          "name": "Parity Async",
+          "remaining_layouts": 0,
+          "slide_layout_statuses": [
+            {
+              "index": 0,
+              "status": "completed"
+            },
+            {
+              "index": 1,
+              "status": "completed"
+            },
+            {
+              "index": 2,
+              "status": "completed"
+            }
+          ],
+          "template_v2_id": "<uuid>",
+          "thumbnail": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png"
+        },
+        "error": null,
+        "id": "task-<id>",
+        "message": "Template creation completed",
+        "status": "completed",
+        "type": "template.create",
+        "updated_at": "<ts>"
+      },
+      {
+        "created_at": "<ts>",
+        "data": {
+          "fonts": {
+            "Calibri": "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf",
+            "Lora": "https://fonts.googleapis.com/css2?family=Lora"
+          },
+          "modified_pptx_url": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx",
+          "pptx_url": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/deck-modified.pptx",
+          "slide_image_urls": [
+            "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png",
+            "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_2.png",
+            "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_3.png"
+          ]
+        },
+        "error": null,
+        "id": "task-<id>",
+        "message": "Completed",
+        "status": "completed",
+        "type": "template.preview",
+        "updated_at": "<ts>"
+      },
+      {
+        "created_at": "<ts>",
+        "data": {
+          "created_slides": 2,
+          "edit_path": "/presentation?id=<uuid>",
+          "export_as": "pptx",
+          "path": "<APPDATA>/exports/users/<uuid>/Coffee-Market-Overview_<uuid>.pptx",
+          "presentation_id": "<uuid>",
+          "remaining_slides": 0
+        },
+        "error": null,
+        "id": "task-<id>",
+        "message": "Smart presentation generation completed",
+        "status": "completed",
+        "type": "presentation.smart.generate",
+        "updated_at": "<ts>"
+      },
+      {
+        "created_at": "<ts>",
+        "data": {
+          "created_slides": 0,
+          "presentation_id": "<uuid>",
+          "remaining_slides": 2
+        },
+        "error": {
+          "detail": "The AI provider returned an incomplete or invalid response. Try again, or check that the configured URL and model support this operation.",
+          "status_code": 502
+        },
+        "id": "task-<id>",
+        "message": "Presentation generation failed",
+        "status": "error",
+        "type": "presentation.generate",
+        "updated_at": "<ts>"
+      },
+      {
+        "created_at": "<ts>",
+        "data": {
+          "created_slides": 3,
+          "edit_path": "/presentation?id=<uuid>",
+          "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+          "presentation_id": "<uuid>",
+          "remaining_slides": 0
+        },
+        "error": null,
+        "id": "task-<id>",
+        "message": "Presentation generation completed",
+        "status": "completed",
+        "type": "presentation.generate",
+        "updated_at": "<ts>"
+      }
+    ]
   },
   {
     "step": 1,

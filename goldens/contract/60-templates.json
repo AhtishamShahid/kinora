@@ -8,12 +8,34 @@
       "items": [
         {
           "created_at": "<ts>",
+          "description": null,
+          "id": "<uuid>",
+          "is_default": false,
+          "layout_count": 3,
+          "name": "Parity Async",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=<uuid>",
+          "thumbnail": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png",
+          "updated_at": "<ts>"
+        },
+        {
+          "created_at": "<ts>",
+          "description": "Renamed",
+          "id": "<uuid>",
+          "is_default": false,
+          "layout_count": 2,
+          "name": "Parity Template Renamed",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=<uuid>",
+          "thumbnail": "/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png",
+          "updated_at": "<ts>"
+        },
+        {
+          "created_at": "<ts>",
           "description": "Refined, organic layouts with expressive serif typography and flowing green accents for polished, narrative-driven presentations.",
           "id": "verdant",
           "is_default": true,
           "layout_count": 27,
           "name": "Verdant",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=verdant",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=verdant",
           "thumbnail": "/app_data/templates/verdant/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -24,7 +46,7 @@
           "is_default": true,
           "layout_count": 9,
           "name": "Swift",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=swift",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=swift",
           "thumbnail": "/app_data/templates/swift/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -35,7 +57,7 @@
           "is_default": true,
           "layout_count": 11,
           "name": "Standard",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=standard",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=standard",
           "thumbnail": "/app_data/templates/standard/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -46,7 +68,7 @@
           "is_default": true,
           "layout_count": 24,
           "name": "Signal",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=signal",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=signal",
           "thumbnail": "/app_data/templates/signal/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -57,7 +79,7 @@
           "is_default": true,
           "layout_count": 28,
           "name": "Pulse",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=pulse",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=pulse",
           "thumbnail": "/app_data/templates/pulse/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -68,7 +90,7 @@
           "is_default": true,
           "layout_count": 28,
           "name": "Nova",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=nova",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=nova",
           "thumbnail": "/app_data/templates/nova/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -79,7 +101,7 @@
           "is_default": true,
           "layout_count": 34,
           "name": "Mosaic",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=mosaic",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=mosaic",
           "thumbnail": "/app_data/templates/mosaic/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -90,7 +112,7 @@
           "is_default": true,
           "layout_count": 28,
           "name": "Momentum",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=momentum",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=momentum",
           "thumbnail": "/app_data/templates/momentum/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -101,7 +123,7 @@
           "is_default": true,
           "layout_count": 10,
           "name": "Modern",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=modern",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=modern",
           "thumbnail": "/app_data/templates/modern/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -112,7 +134,7 @@
           "is_default": true,
           "layout_count": 27,
           "name": "Landmark",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=landmark",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=landmark",
           "thumbnail": "/app_data/templates/landmark/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -123,7 +145,7 @@
           "is_default": true,
           "layout_count": 28,
           "name": "Horizon",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=horizon",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=horizon",
           "thumbnail": "/app_data/templates/horizon/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -134,7 +156,7 @@
           "is_default": true,
           "layout_count": 12,
           "name": "General",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=general",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=general",
           "thumbnail": "/app_data/templates/general/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -145,7 +167,7 @@
           "is_default": true,
           "layout_count": 32,
           "name": "Executive",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=executive",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=executive",
           "thumbnail": "/app_data/templates/executive/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -156,7 +178,7 @@
           "is_default": true,
           "layout_count": 24,
           "name": "Editorial",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=editorial",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=editorial",
           "thumbnail": "/app_data/templates/editorial/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -167,7 +189,7 @@
           "is_default": true,
           "layout_count": 32,
           "name": "Dynamic",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=dynamic",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=dynamic",
           "thumbnail": "/app_data/templates/dynamic/static/thumbnail.png",
           "updated_at": "<ts>"
         },
@@ -178,14 +200,14 @@
           "is_default": true,
           "layout_count": 29,
           "name": "Civic",
-          "preview_url": "http://127.0.0.1:8765/template-preview?templateV2Id=civic",
+          "preview_url": "http://127.0.0.1:5001/template-preview?templateV2Id=civic",
           "thumbnail": "/app_data/templates/civic/static/thumbnail.png",
           "updated_at": "<ts>"
         }
       ],
       "page": 1,
       "page_size": 100,
-      "total": 16
+      "total": 18
     }
   },
   {

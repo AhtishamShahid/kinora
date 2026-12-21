@@ -14,8 +14,10 @@
 //! `--upstream`, requests are forwarded to a real provider and recorded
 //! instead (recording-proxy mode).
 
+mod ext;
 mod schema;
 mod script;
+mod smart;
 
 use std::{
     net::SocketAddr,
@@ -31,9 +33,9 @@ use axum::{
     Json, Router,
     body::{Body, Bytes},
     extract::State,
-    http::{HeaderMap, StatusCode, header},
+    http::{HeaderMap, Method, StatusCode, Uri, header},
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{any, get, post},
 };
 use clap::Parser;
 use serde_json::{Value, json};
@@ -55,6 +57,9 @@ struct Args {
     /// Forward to this OpenAI-compatible base URL instead of mocking (recording proxy).
     #[arg(long, env = "MOCK_LLM_UPSTREAM")]
     upstream: Option<String>,
+    /// Canned third-party routes for `/_ext/<host>/...` (see `ext.rs`).
+    #[arg(long, env = "MOCK_EXT_ROUTES")]
+    ext: Option<PathBuf>,
     /// Characters per streamed delta.
     #[arg(long, default_value_t = 24)]
     chunk: usize,
@@ -67,6 +72,8 @@ struct AppState {
     upstream: Option<String>,
     http: reqwest::Client,
     chunk: usize,
+    ext: ext::Routes,
+    ext_record: Mutex<tokio::fs::File>,
 }
 
 type Shared = Arc<AppState>;
@@ -81,6 +88,15 @@ async fn main() -> Result<()> {
         .append(true)
         .open(args.record_dir.join("requests.jsonl"))
         .await?;
+    let ext_record = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(args.record_dir.join("ext-requests.jsonl"))
+        .await?;
+    let ext = match &args.ext {
+        Some(p) => ext::Routes::load(p)?,
+        None => ext::Routes::default(),
+    };
     let script = match &args.script {
         Some(p) => Script::load(p)?,
         None => Script::default(),
@@ -92,6 +108,8 @@ async fn main() -> Result<()> {
         upstream: args.upstream,
         http: reqwest::Client::new(),
         chunk: args.chunk.max(1),
+        ext,
+        ext_record: Mutex::new(ext_record),
     });
 
     let app = Router::new()
@@ -101,7 +119,10 @@ async fn main() -> Result<()> {
         .route("/chat/completions", post(chat_completions))
         .route("/v1/responses", post(responses))
         .route("/responses", post(responses))
+        .route("/v1/images/generations", post(images))
+        .route("/images/generations", post(images))
         .route("/health", get(|| async { "ok" }))
+        .route("/_ext/{*rest}", any(external))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind(args.addr).await?;
@@ -235,6 +256,7 @@ async fn chat_completions(State(state): State<Shared>, headers: HeaderMap, raw: 
     let (content, tool_calls) = match &reply {
         Reply::Text(t) => (Some(t.clone()), None),
         Reply::ToolCalls(calls) => (None, Some(script::chat_tool_calls(calls))),
+        Reply::SmartDeck | Reply::SingletonClusters => unreachable!("expanded by Script::select"),
     };
     let finish = if tool_calls.is_some() { "tool_calls" } else { "stop" };
 
@@ -288,6 +310,7 @@ async fn responses(State(state): State<Shared>, headers: HeaderMap, raw: Bytes) 
                 "call_id": format!("call_{seq}_{i}"), "name": c.name, "arguments": c.arguments.to_string(),
                 "status": "completed" }))
             .collect(),
+        Reply::SmartDeck | Reply::SingletonClusters => unreachable!("expanded by Script::select"),
     };
     let usage = json!({ "input_tokens": 10, "output_tokens": 20, "total_tokens": 30 });
     let response = json!({ "id": id, "object": "response", "created_at": 0, "model": model,
@@ -323,4 +346,27 @@ async fn responses(State(state): State<Shared>, headers: HeaderMap, raw: Bytes) 
     }
     events.push(ev("response.completed", json!({ "type": "response.completed", "response": response })));
     sse(&events)
+}
+
+async fn external(State(state): State<Shared>, method: Method, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
+    let seq = state.seq.fetch_add(1, Ordering::SeqCst);
+    let line = ext::record_line(seq, &method, &uri, &headers, &body).to_string();
+    if let Err(e) = state.ext_record.lock().await.write_all(format!("{line}\n").as_bytes()).await {
+        tracing::warn!("recording failed: {e}");
+    }
+    let rest = uri.path_and_query().map_or("", |p| p.as_str()).trim_start_matches("/_ext");
+    state.ext.respond(&method, rest)
+}
+
+/// A fixed 16x16 PNG (solid #2060A0), so generated-image paths are byte-stable.
+const MOCK_PNG_B64: &str = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mNUSFjAQApgYiARjGoY1TB0NAAAo30BQDskrqIAAAAASUVORK5CYII=";
+
+async fn images(State(state): State<Shared>, raw: Bytes) -> Json<Value> {
+    let body: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+    record(&state, "images.generations", &body).await;
+    let n = body.get("n").and_then(Value::as_u64).unwrap_or(1);
+    Json(json!({
+        "created": 0,
+        "data": (0..n).map(|_| json!({ "b64_json": MOCK_PNG_B64 })).collect::<Vec<_>>(),
+    }))
 }

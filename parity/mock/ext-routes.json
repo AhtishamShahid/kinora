@@ -1,0 +1,351 @@
+[
+ {
+  "method": "GET",
+  "path": "^/ollama/api/tags",
+  "json": {
+   "models": [
+    {
+     "name": "llama3.2:3b",
+     "model": "llama3.2:3b",
+     "size": 2019393189,
+     "details": {
+      "parameter_size": "3.2B",
+      "family": "llama"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/ollama/api/pull",
+  "ndjson": [
+   {
+    "status": "pulling manifest"
+   },
+   {
+    "status": "downloading",
+    "digest": "sha256:parity",
+    "total": 100,
+    "completed": 50
+   },
+   {
+    "status": "downloading",
+    "digest": "sha256:parity",
+    "total": 100,
+    "completed": 100
+   },
+   {
+    "status": "success"
+   }
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "^/api.anthropic.com/v1/models",
+  "json": {
+   "data": [
+    {
+     "id": "claude-sonnet-parity",
+     "type": "model",
+     "display_name": "Claude Parity"
+    }
+   ],
+   "has_more": false
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/generativelanguage.googleapis.com/v1beta/models",
+  "json": {
+   "models": [
+    {
+     "name": "models/gemini-parity",
+     "displayName": "Gemini Parity",
+     "supportedGenerationMethods": [
+      "generateContent"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/openrouter.ai/api/v1/models/[^/]+/[^/]+/endpoints",
+  "json": {
+   "data": {
+    "id": "openai/gpt-parity",
+    "endpoints": [
+     {
+      "name": "OpenAI | gpt-parity",
+      "provider_name": "OpenAI",
+      "tag": "openai",
+      "context_length": 128000,
+      "status": 0
+     },
+     {
+      "name": "Azure | gpt-parity",
+      "provider_name": "Azure",
+      "tag": "azure",
+      "context_length": 128000,
+      "status": 0
+     }
+    ]
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/api.pexels.com/v1/search",
+  "json": {
+   "photos": [
+    {
+     "id": 1,
+     "src": {
+      "large": "http://127.0.0.1:11999/_ext/img/pexels-1.png"
+     }
+    },
+    {
+     "id": 2,
+     "src": {
+      "large": "http://127.0.0.1:11999/_ext/img/pexels-2.png"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/pixabay.com/api/",
+  "json": {
+   "total": 2,
+   "totalHits": 2,
+   "hits": [
+    {
+     "id": 1,
+     "largeImageURL": "http://127.0.0.1:11999/_ext/img/pixabay-1.png",
+     "webformatURL": "http://127.0.0.1:11999/_ext/img/pixabay-1.png"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/img/",
+  "file": "../fixtures/memo.png",
+  "content_type": "image/png"
+ },
+ {
+  "method": "POST",
+  "path": "^/generativelanguage.googleapis.com/v1beta/models/[^:]+:generateContent",
+  "json": {
+   "candidates": [
+    {
+     "content": {
+      "role": "model",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/png",
+         "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mNUSFjAQApgYiARjGoY1TB0NAAAo30BQDskrqIAAAAASUVORK5CYII="
+        }
+       }
+      ]
+     },
+     "finishReason": "STOP"
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 5,
+    "candidatesTokenCount": 5,
+    "totalTokenCount": 10
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/auth.openai.com/oauth/token",
+  "json": {
+   "access_token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjQxMDI0NDQ4MDAsImh0dHBzOi8vYXBpLm9wZW5haS5jb20vYXV0aCI6eyJjaGF0Z3B0X2FjY291bnRfaWQiOiJhY2N0X3Bhcml0eSIsImNoYXRncHRfcGxhbl90eXBlIjoicGx1cyJ9LCJodHRwczovL2FwaS5vcGVuYWkuY29tL3Byb2ZpbGUiOnsiZW1haWwiOiJjb2RleC11c2VyQGV4YW1wbGUuY29tIn19.sig",
+   "refresh_token": "rt_parity",
+   "id_token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjQxMDI0NDQ4MDAsIm5hbWUiOiJQYXJpdHkgVXNlciIsImVtYWlsIjoiY29kZXgtdXNlckBleGFtcGxlLmNvbSIsImh0dHBzOi8vYXBpLm9wZW5haS5jb20vYXV0aCI6eyJjaGF0Z3B0X2FjY291bnRfaWQiOiJhY2N0X3Bhcml0eSIsImNoYXRncHRfcGxhbl90eXBlIjoicGx1cyJ9fQ.sig",
+   "expires_in": 3600,
+   "token_type": "Bearer"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/chatgpt.com/backend-api/codex/models",
+  "json": {
+   "models": [
+    {
+     "slug": "gpt-parity-codex",
+     "display_name": "GPT Parity Codex",
+     "visibility": "list",
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      }
+     ],
+     "default_reasoning_level": "medium",
+     "context_window": 200000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "priority": 1,
+     "description": "Parity model"
+    },
+    {
+     "slug": "hidden-model",
+     "display_name": "Hidden",
+     "visibility": "hide"
+    }
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/api.presenton.ai/oauth/device_authorization",
+  "json": {
+   "device_code": "dev_parity",
+   "user_code": "PRTY-1234",
+   "verification_uri": "https://presenton.ai/device",
+   "verification_uri_complete": "https://presenton.ai/device?user_code=PRTY-1234",
+   "expires_in": 600,
+   "interval": 5
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/api.presenton.ai/oauth/token",
+  "json": {
+   "access_token": "pt_parity_access",
+   "token_type": "Bearer",
+   "expires_in": 3600
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/api.presenton.ai/oauth/userinfo",
+  "json": {
+   "sub": "user_parity",
+   "email": "cloud-user@example.com",
+   "name": "Cloud User"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/api.presenton.ai/oauth/revoke",
+  "json": {}
+ },
+ {
+  "method": "GET",
+  "path": "^/community\\?",
+  "json": {
+   "items": [
+    {
+     "id": 101,
+     "title": "Dark keynote",
+     "thumbnail": null,
+     "views": 12,
+     "likes": 3,
+     "created_at": "2026-01-01T00:00:00Z"
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 8
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/community/101",
+  "json": {
+   "id": 101,
+   "title": "Dark keynote",
+   "slides": [
+    "<div class=\"w-full h-full bg-slate-900 text-white p-16 flex flex-col justify-center\"><h1 class=\"text-6xl font-bold\">Community Title</h1><p class=\"mt-6 text-2xl text-slate-300\">Reference subtitle</p></div>"
+   ],
+   "fonts": {}
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/community/404",
+  "status": 404,
+  "json": {
+   "detail": "Not found"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/api.openai.com/v1/images/generations",
+  "json": {
+   "created": 0,
+   "data": [
+    {
+     "b64_json": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mNUSFjAQApgYiARjGoY1TB0NAAAo30BQDskrqIAAAAASUVORK5CYII="
+    }
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "^/owui/api/v1/images/generations",
+  "json": [
+   {
+    "b64_json": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mNUSFjAQApgYiARjGoY1TB0NAAAo30BQDskrqIAAAAASUVORK5CYII="
+   }
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "^/comfy/prompt",
+  "json": {
+   "prompt_id": "prompt-parity",
+   "number": 1,
+   "node_errors": {}
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/comfy/history/prompt-parity",
+  "json": {
+   "prompt-parity": {
+    "status": {
+     "status_str": "success",
+     "completed": true,
+     "messages": []
+    },
+    "outputs": {
+     "9": {
+      "images": [
+       {
+        "filename": "parity.png",
+        "subfolder": "",
+        "type": "output"
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "^/comfy/view",
+  "file": "../fixtures/memo.png",
+  "content_type": "image/png"
+ },
+ {
+  "method": "POST",
+  "path": "^/hooks/",
+  "json": {
+   "ok": true
+  }
+ }
+]

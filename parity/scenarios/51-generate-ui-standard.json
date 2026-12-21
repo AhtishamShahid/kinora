@@ -1,0 +1,274 @@
+{
+ "name": "51-generate-ui-standard",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/create",
+   "json": {
+    "content": "Coffee market overview for the leadership team",
+    "n_slides": 4,
+    "language": "English",
+    "tone": "professional",
+    "verbosity": "standard",
+    "instructions": "Keep it concise",
+    "include_table_of_contents": true,
+    "include_title_slide": true
+   },
+   "expect_status": 200,
+   "capture": {
+    "p": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/outlines/stream/${p}",
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/outlines/${p}",
+   "expect_status": 200
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ppt/outlines/${p}",
+   "json": {
+    "slides": [
+     {
+      "content": "# Coffee 2026\nMarket overview"
+     },
+     {
+      "content": "## Agenda\n- Market\n- Growth"
+     },
+     {
+      "content": "## Growth\n- Specialty is 41% of value\n- APAC subscriptions doubled"
+     },
+     {
+      "content": "## Next steps\n- Cold brew\n- Capsules"
+     }
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/ppt/outlines/${p}",
+   "json": {
+    "slides": []
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/prepare",
+   "json": {
+    "presentation_id": "${p}",
+    "outlines": [
+     {
+      "content": "# Coffee 2026\nMarket overview"
+     },
+     {
+      "content": "## Agenda\n- Market\n- Growth"
+     },
+     {
+      "content": "## Growth\n- Specialty is 41% of value\n- APAC subscriptions doubled"
+     },
+     {
+      "content": "## Next steps\n- Cold brew\n- Capsules"
+     }
+    ],
+    "layout": "general",
+    "title": "Coffee 2026"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/prepare",
+   "json": {
+    "presentation_id": "${p}",
+    "outlines": [
+     {
+      "content": "x"
+     }
+    ],
+    "layout": "no-such-template"
+   },
+   "expect_status": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/prepare",
+   "json": {
+    "presentation_id": "${p}",
+    "outlines": [],
+    "layout": "general"
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/stream/${p}",
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${p}",
+   "expect_status": 200,
+   "capture": {
+    "s0": "/slides/0/id",
+    "s1": "/slides/1/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/export-presentation-data/${p}",
+   "expect_status": 401
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/slide/edit",
+   "json": {
+    "id": "${s1}",
+    "prompt": "Make this slide about pricing"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/slide/edit",
+   "json": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "prompt": "x"
+   },
+   "expect_status": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/slide/edit-html",
+   "json": {
+    "id": "${s0}",
+    "prompt": "Make the title bigger",
+    "html": "<div><h1>Coffee 2026</h1></div>"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${p}",
+   "capture": {
+    "slide0": "/slides/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${p}/export",
+   "json": {
+    "export_as": "pptx"
+   },
+   "expect_status": 200,
+   "capture": {
+    "pptx": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${pptx}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${p}/export",
+   "json": {
+    "export_as": "pdf"
+   },
+   "expect_status": 200,
+   "capture": {
+    "pdf": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${pdf}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${p}/export",
+   "json": {
+    "export_as": "docx"
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/export-presentation",
+   "json": {
+    "id": "${p}",
+    "format": "pdf",
+    "title": "Coffee 2026"
+   },
+   "expect_status": 200,
+   "capture": {
+    "npdf": "/path"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "${npdf}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/export-presentation",
+   "json": {
+    "id": "${p}",
+    "format": "pptx",
+    "title": "Coffee 2026"
+   },
+   "expect_status": 200,
+   "capture": {
+    "npptx": "/path"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "${npptx}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/export-presentation",
+   "json": {
+    "id": "${p}",
+    "format": "key"
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/export-presentation",
+   "json": {
+    "format": "pdf"
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/export-presentation/file?name=..%2F..%2Fetc%2Fpasswd",
+   "expect_status": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/export-presentation/file?name=users%2Fnobody%2Fx.pdf"
+  }
+ ]
+}

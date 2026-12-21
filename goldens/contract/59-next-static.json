@@ -1,0 +1,338 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/runtime-config",
+    "status": 200,
+    "body": {
+      "config": {
+        "CODEX_ACCESS_TOKEN": "",
+        "CODEX_ACCOUNT_ID": "",
+        "CODEX_EMAIL": "",
+        "CODEX_IS_PRO": null,
+        "CODEX_MODEL": "",
+        "CODEX_REFRESH_TOKEN": "",
+        "CODEX_TOKEN_EXPIRES": "",
+        "CODEX_USERNAME": "",
+        "CUSTOM_LLM_API_KEY": "__configured__",
+        "CUSTOM_LLM_URL": "http://127.0.0.1:11999/v1",
+        "CUSTOM_MODEL": "mock-model",
+        "DISABLE_IMAGE_GENERATION": true,
+        "IMAGE_PROVIDER": "openai_compatible",
+        "LLM": "custom",
+        "LLM_GENERATION_PROFILE": "",
+        "LLM_REASONING_BUDGET_TOKENS": "",
+        "OPENAI_COMPAT_IMAGE_API_KEY": "__configured__",
+        "OPENAI_COMPAT_IMAGE_BASE_URL": "http://127.0.0.1:11999/v1",
+        "OPENAI_COMPAT_IMAGE_MODEL": "mock-image",
+        "WEB_GROUNDING": false,
+        "_codex_credentials_revision": 3,
+        "_provider_settings_revision": 6
+      },
+      "configured": true
+    }
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/runtime-config",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/has-required-key",
+    "status": 200,
+    "body": {
+      "hasKey": false
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/telemetry-status",
+    "status": 200,
+    "body": {
+      "telemetryEnabled": false
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/github-stars",
+    "status": 200,
+    "body": null
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/user-config",
+    "status": 200,
+    "body": {
+      "CODEX_ACCESS_TOKEN": "",
+      "CODEX_ACCOUNT_ID": "",
+      "CODEX_EMAIL": "",
+      "CODEX_IS_PRO": null,
+      "CODEX_MODEL": "",
+      "CODEX_REFRESH_TOKEN": "",
+      "CODEX_TOKEN_EXPIRES": "",
+      "CODEX_USERNAME": "",
+      "CUSTOM_LLM_API_KEY": "x",
+      "CUSTOM_LLM_URL": "http://127.0.0.1:11999/v1",
+      "CUSTOM_MODEL": "mock-model",
+      "DISABLE_IMAGE_GENERATION": true,
+      "IMAGE_PROVIDER": "openai_compatible",
+      "LLM": "custom",
+      "OPENAI_COMPAT_IMAGE_API_KEY": "k",
+      "OPENAI_COMPAT_IMAGE_BASE_URL": "http://127.0.0.1:11999/v1",
+      "OPENAI_COMPAT_IMAGE_MODEL": "mock-image",
+      "PRESENTON_CONNECTED": false,
+      "PRESENTON_EMAIL": null,
+      "WEB_GROUNDING": false
+    }
+  },
+  {
+    "step": 6,
+    "method": "GET",
+    "path": "/api/user-config",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/api/user-config",
+    "status": 200,
+    "body": {
+      "CODEX_ACCESS_TOKEN": "",
+      "CODEX_ACCOUNT_ID": "",
+      "CODEX_EMAIL": "",
+      "CODEX_IS_PRO": null,
+      "CODEX_MODEL": "",
+      "CODEX_REFRESH_TOKEN": "",
+      "CODEX_TOKEN_EXPIRES": "",
+      "CODEX_USERNAME": "",
+      "CUSTOM_LLM_API_KEY": "x",
+      "CUSTOM_LLM_URL": "http://127.0.0.1:11999/v1",
+      "CUSTOM_MODEL": "mock-model",
+      "DISABLE_IMAGE_GENERATION": true,
+      "IMAGE_PROVIDER": "openai_compatible",
+      "LLM": "custom",
+      "OPENAI_COMPAT_IMAGE_API_KEY": "k",
+      "OPENAI_COMPAT_IMAGE_BASE_URL": "http://127.0.0.1:11999/v1",
+      "OPENAI_COMPAT_IMAGE_MODEL": "mock-image",
+      "WEB_GROUNDING": false
+    }
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/api/user-config",
+    "status": 415,
+    "body": {
+      "error": "Content-Type must be application/json"
+    }
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/api/user-config",
+    "status": 400,
+    "body": {
+      "error": "Invalid user config JSON body",
+      "status": 400
+    }
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/api/user-config",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  },
+  {
+    "step": 11,
+    "method": "GET",
+    "path": "/static/images/placeholder.jpg",
+    "status": 200,
+    "body": {
+      "bytes": 80776,
+      "kind": "image/jpeg",
+      "sha256": "5f71984a2084a37c982b49569efece36ec4d721eb7b9fadd741eb478e3945e69"
+    }
+  },
+  {
+    "step": 12,
+    "method": "GET",
+    "path": "/static/icons/bold/acorn-bold.svg",
+    "status": 200,
+    "body": {
+      "bytes": 605,
+      "kind": "image/svg+xml",
+      "sha256": "3bc29738bda7f26fbb9df19e288120fb731049d1ae5acc69877bbaa6be4a3176"
+    }
+  },
+  {
+    "step": 13,
+    "method": "GET",
+    "path": "/static/vendor/chart-4.5.1.umd.min.js",
+    "status": 200,
+    "body": {
+      "bytes": 208522,
+      "kind": "application/javascript",
+      "sha256": "48444a82d4edcb5bec0f1965faacdde18d9c17db3063d042abada2f705c9f54a"
+    }
+  },
+  {
+    "step": 14,
+    "method": "GET",
+    "path": "/static/nope.png",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 15,
+    "method": "GET",
+    "path": "/static../server.py",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 16,
+    "method": "GET",
+    "path": "/app_data/templates/verdant/static/thumbnail.png",
+    "status": 200,
+    "body": {
+      "bytes": 193679,
+      "kind": "image/png",
+      "sha256": "e32c438a67f3660daa9724097c4762bb53c8b58eda14f27cce7ea508a1d090b2"
+    }
+  },
+  {
+    "step": 17,
+    "method": "GET",
+    "path": "/app_data/templates/nope/x.png",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 18,
+    "method": "GET",
+    "path": "/app_data/exports/nope.pptx",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 19,
+    "method": "GET",
+    "path": "/app_data/exports/nope.pptx",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 20,
+    "method": "GET",
+    "path": "/app_data/uploads/nope.png",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 21,
+    "method": "GET",
+    "path": "/app_data/images/nope.png",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 22,
+    "method": "GET",
+    "path": "/app_data/pptx-to-html/nope.html",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 23,
+    "method": "GET",
+    "path": "/app_data/pptx-to-html/nope.html",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 24,
+    "method": "GET",
+    "path": "/app_data/pptx-to-json/nope.json",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 25,
+    "method": "GET",
+    "path": "/app_data/pptx-to-json/nope.json",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 26,
+    "method": "GET",
+    "path": "/app_data/fonts/nope.ttf",
+    "status": 404,
+    "body": null
+  },
+  {
+    "step": 27,
+    "method": "GET",
+    "path": "/docs",
+    "status": 401,
+    "body": null
+  },
+  {
+    "step": 28,
+    "method": "GET",
+    "path": "/openapi.json",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  },
+  {
+    "step": 29,
+    "method": "GET",
+    "path": "/docs",
+    "status": 200,
+    "body": null
+  },
+  {
+    "step": 30,
+    "method": "GET",
+    "path": "/openapi.json",
+    "status": 200,
+    "body": {
+      "info": {
+        "title": "FastAPI",
+        "version": "0.1.0"
+      },
+      "openapi": "3.1.0"
+    }
+  },
+  {
+    "step": 31,
+    "method": "GET",
+    "path": "/docs/oauth2-redirect",
+    "status": 200,
+    "body": null
+  },
+  {
+    "step": 32,
+    "method": "GET",
+    "path": "/redoc",
+    "status": 404,
+    "body": null
+  }
+]

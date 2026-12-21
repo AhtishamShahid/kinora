@@ -1,0 +1,205 @@
+{
+ "name": "52-generate-api-sync",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/report.docx"
+    }
+   ],
+   "capture": {
+    "doc": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "Coffee market overview",
+    "n_slides": 3,
+    "language": "English",
+    "template": "general",
+    "export_as": "pptx"
+   },
+   "expect_status": 200,
+   "capture": {
+    "g1": "/presentation_id",
+    "g1p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${g1p}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${g1}",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "Use the attached report",
+    "files": [
+     "${doc}"
+    ],
+    "n_slides": 5,
+    "language": "French",
+    "tone": "casual",
+    "verbosity": "concise",
+    "instructions": "One idea per slide",
+    "include_table_of_contents": true,
+    "include_title_slide": false,
+    "template": "modern",
+    "export_as": "pdf"
+   },
+   "expect_status": 200,
+   "capture": {
+    "g2p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${g2p}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "",
+    "slides_markdown": [
+     "# Title\nIntro",
+     "## Point\n- a\n- b"
+    ],
+    "template": "general",
+    "export_as": "pptx"
+   },
+   "capture": {
+    "g3p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${g3p}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "x",
+    "n_slides": 0
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "x",
+    "template": "no-such-template"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "x",
+    "files": [
+     "/etc/passwd"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate",
+   "json": {
+    "content": "x",
+    "export_as": "key"
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/edit",
+   "json": {
+    "presentation_id": "${g1}",
+    "slides": [
+     {
+      "index": 0,
+      "content": {
+       "title": "Edited title"
+      }
+     }
+    ],
+    "export_as": "pptx"
+   },
+   "capture": {
+    "e1p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${e1p}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/derive",
+   "json": {
+    "presentation_id": "${g1}",
+    "slides": [
+     {
+      "index": 1,
+      "content": {
+       "title": "Derived"
+      }
+     }
+    ],
+    "export_as": "pdf"
+   },
+   "capture": {
+    "d1": "/presentation_id",
+    "d1p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${d1p}",
+   "download": true
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${g1}",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${d1}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/edit",
+   "json": {
+    "presentation_id": "00000000-0000-0000-0000-000000000000",
+    "slides": []
+   }
+  }
+ ]
+}

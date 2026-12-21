@@ -5,176 +5,176 @@
 id = "api:GET /openapi.json"
 area = "docs"
 desc = "GET /openapi.json"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "api:GET /docs"
 area = "docs"
 desc = "GET /docs"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "api:GET /docs/oauth2-redirect"
 area = "docs"
 desc = "GET /docs/oauth2-redirect"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "api:GET /redoc"
 area = "docs"
 desc = "GET /redoc"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/files/upload"
 area = "api"
 desc = "POST /api/v1/ppt/files/upload"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents", "contract:52-generate-api-sync", "contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/files/mcp-upload"
 area = "api"
 desc = "POST /api/v1/ppt/files/mcp-upload"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/files/decompose"
 area = "api"
 desc = "POST /api/v1/ppt/files/decompose"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/files/update"
 area = "api"
 desc = "POST /api/v1/ppt/files/update"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/fonts/upload"
 area = "api"
 desc = "POST /api/v1/ppt/fonts/upload"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:42-fonts"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/fonts/list"
 area = "api"
 desc = "GET /api/v1/ppt/fonts/list"
 status = "harness"
-tests = ["contract:70-icons-fonts"]
+tests = ["contract:70-icons-fonts", "contract:42-fonts"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/fonts/uploaded"
 area = "api"
 desc = "GET /api/v1/ppt/fonts/uploaded"
 status = "harness"
-tests = ["contract:70-icons-fonts"]
+tests = ["contract:70-icons-fonts", "contract:42-fonts"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/fonts/check"
 area = "api"
 desc = "POST /api/v1/ppt/fonts/check"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:42-fonts"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/fonts/delete/{filename}"
 area = "api"
 desc = "DELETE /api/v1/ppt/fonts/delete/{filename}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:42-fonts"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/outlines/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/outlines/{id}"
 status = "harness"
-tests = ["contract:50-outline-stream"]
+tests = ["contract:50-outline-stream", "contract:51-generate-ui-standard"]
 
 [[item]]
 id = "api:PUT /api/v1/ppt/outlines/{id}"
 area = "api"
 desc = "PUT /api/v1/ppt/outlines/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/outlines/stream/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/outlines/stream/{id}"
 status = "harness"
-tests = ["contract:50-outline-stream"]
+tests = ["contract:50-outline-stream", "contract:51-generate-ui-standard", "contract:54-generate-smart", "contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/slide/edit"
 area = "api"
 desc = "POST /api/v1/ppt/slide/edit"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/slide/edit-html"
 area = "api"
 desc = "POST /api/v1/ppt/slide/edit-html"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:54-generate-smart"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/images/test"
 area = "api"
 desc = "POST /api/v1/ppt/images/test"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/images/search"
 area = "api"
 desc = "GET /api/v1/ppt/images/search"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/images/generate"
 area = "api"
 desc = "GET /api/v1/ppt/images/generate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/images/generated"
 area = "api"
 desc = "GET /api/v1/ppt/images/generated"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/images/upload"
 area = "api"
 desc = "POST /api/v1/ppt/images/upload"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/images/uploaded"
 area = "api"
 desc = "GET /api/v1/ppt/images/uploaded"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/images/{id}"
 area = "api"
 desc = "DELETE /api/v1/ppt/images/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/icons/search"
@@ -187,106 +187,106 @@ tests = ["contract:70-icons-fonts"]
 id = "api:GET /api/v1/ppt/ollama/models/supported"
 area = "api"
 desc = "GET /api/v1/ppt/ollama/models/supported"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/ollama/models/available"
 area = "api"
 desc = "GET /api/v1/ppt/ollama/models/available"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/ollama/models/library"
 area = "api"
 desc = "GET /api/v1/ppt/ollama/models/library"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/ollama/models/pull"
 area = "api"
 desc = "POST /api/v1/ppt/ollama/models/pull"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/openai/models/available"
 area = "api"
 desc = "POST /api/v1/ppt/openai/models/available"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/openrouter/providers/available"
 area = "api"
 desc = "POST /api/v1/ppt/openrouter/providers/available"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/anthropic/models/available"
 area = "api"
 desc = "POST /api/v1/ppt/anthropic/models/available"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/google/models/available"
 area = "api"
 desc = "POST /api/v1/ppt/google/models/available"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/generation/defaults"
 area = "api"
 desc = "POST /api/v1/ppt/generation/defaults"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/codex/auth/initiate"
 area = "api"
 desc = "POST /api/v1/ppt/codex/auth/initiate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/codex/auth/status/{session_id}"
 area = "api"
 desc = "GET /api/v1/ppt/codex/auth/status/{session_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/codex/auth/exchange"
 area = "api"
 desc = "POST /api/v1/ppt/codex/auth/exchange"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/codex/auth/refresh"
 area = "api"
 desc = "POST /api/v1/ppt/codex/auth/refresh"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/codex/auth/status"
 area = "api"
 desc = "GET /api/v1/ppt/codex/auth/status"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/codex/auth/logout"
 area = "api"
 desc = "POST /api/v1/ppt/codex/auth/logout"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/presentation/all"
@@ -300,7 +300,7 @@ id = "api:GET /api/v1/ppt/presentation/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/presentation/{id}"
 status = "harness"
-tests = ["contract:00-setup", "contract:30-api-keys", "contract:40-presentations", "contract:90-logout"]
+tests = ["contract:00-setup", "contract:30-api-keys", "contract:40-presentations", "contract:90-logout", "contract:51-generate-ui-standard", "contract:52-generate-api-sync", "contract:54-generate-smart", "contract:56-chat"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/presentation/{id}"
@@ -320,22 +320,22 @@ tests = ["contract:40-presentations"]
 id = "api:POST /api/v1/ppt/presentation/{id}/regenerate"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/{id}/regenerate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/{id}/export"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/{id}/export"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:54-generate-smart"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/create"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/create"
 status = "harness"
-tests = ["contract:40-presentations"]
+tests = ["contract:40-presentations", "contract:51-generate-ui-standard", "contract:54-generate-smart", "contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/create/blank"
@@ -348,15 +348,15 @@ tests = ["contract:40-presentations"]
 id = "api:POST /api/v1/ppt/presentation/prepare"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/prepare"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/presentation/stream/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/presentation/stream/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:54-generate-smart", "contract:56-chat"]
 
 [[item]]
 id = "api:PATCH /api/v1/ppt/presentation/update"
@@ -369,162 +369,162 @@ tests = ["contract:40-presentations"]
 id = "api:PATCH /api/v1/ppt/presentation/slide_update"
 area = "api"
 desc = "PATCH /api/v1/ppt/presentation/slide_update"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/generate"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/generate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync", "contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/generate/async"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/generate/async"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/presentation/status/{id}"
 area = "api"
 desc = "GET /api/v1/ppt/presentation/status/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/edit"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/edit"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/presentation/derive"
 area = "api"
 desc = "POST /api/v1/ppt/presentation/derive"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/chat/conversations"
 area = "api"
 desc = "GET /api/v1/ppt/chat/conversations"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/chat/history"
 area = "api"
 desc = "GET /api/v1/ppt/chat/history"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "api:DELETE /api/v1/ppt/chat/conversation"
 area = "api"
 desc = "DELETE /api/v1/ppt/chat/conversation"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/chat/message"
 area = "api"
 desc = "POST /api/v1/ppt/chat/message"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/chat/message/stream"
 area = "api"
 desc = "POST /api/v1/ppt/chat/message/stream"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/template/all"
 area = "api"
 desc = "GET /api/v1/ppt/template/all"
 status = "harness"
-tests = ["contract:60-templates"]
+tests = ["contract:60-templates", "contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/fonts-upload-and-slides-preview"
 area = "api"
 desc = "POST /api/v1/ppt/template/fonts-upload-and-slides-preview"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/fonts-upload-and-slides-preview/async"
 area = "api"
 desc = "POST /api/v1/ppt/template/fonts-upload-and-slides-preview/async"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/mcp-upload"
 area = "api"
 desc = "POST /api/v1/ppt/template/mcp-upload"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/init"
 area = "api"
 desc = "POST /api/v1/ppt/template/init"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/async"
 area = "api"
 desc = "POST /api/v1/ppt/template/async"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/async/{task_id}/retry"
 area = "api"
 desc = "POST /api/v1/ppt/template/async/{task_id}/retry"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/layouts/generate"
 area = "api"
 desc = "POST /api/v1/ppt/template/layouts/generate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/layouts/create"
 area = "api"
 desc = "POST /api/v1/ppt/template/layouts/create"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/generate-blocks"
 area = "api"
 desc = "POST /api/v1/ppt/template/generate-blocks"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:PATCH /api/v1/ppt/template/{template_id}/layouts"
 area = "api"
 desc = "PATCH /api/v1/ppt/template/{template_id}/layouts"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:PATCH /api/v1/ppt/template/{template_id}"
 area = "api"
 desc = "PATCH /api/v1/ppt/template/{template_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/template/{template_id}/theme"
@@ -538,7 +538,7 @@ id = "api:GET /api/v1/ppt/template/{template_id}"
 area = "api"
 desc = "GET /api/v1/ppt/template/{template_id}"
 status = "harness"
-tests = ["contract:60-templates"]
+tests = ["contract:60-templates", "contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v1/ppt/template/{template_id}/clone"
@@ -558,29 +558,29 @@ tests = ["contract:60-templates"]
 id = "api:GET /api/v1/ppt/community/presentations"
 area = "api"
 desc = "GET /api/v1/ppt/community/presentations"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:47-community"]
 
 [[item]]
 id = "api:GET /api/v1/ppt/community/presentations/{community_id}"
 area = "api"
 desc = "GET /api/v1/ppt/community/presentations/{community_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:47-community"]
 
 [[item]]
 id = "api:POST /api/v1/webhook/subscribe"
 area = "api"
 desc = "POST /api/v1/webhook/subscribe"
 status = "harness"
-tests = ["contract:80-tasks-webhooks"]
+tests = ["contract:80-tasks-webhooks", "contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "api:DELETE /api/v1/webhook/unsubscribe"
 area = "api"
 desc = "DELETE /api/v1/webhook/unsubscribe"
 status = "harness"
-tests = ["contract:80-tasks-webhooks"]
+tests = ["contract:80-tasks-webhooks", "contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/mock/presentation-generation-completed"
@@ -600,29 +600,29 @@ tests = ["contract:80-tasks-webhooks"]
 id = "api:GET /api/v1/auth/presenton/status"
 area = "api"
 desc = "GET /api/v1/auth/presenton/status"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:46-presenton-cloud"]
 
 [[item]]
 id = "api:POST /api/v1/auth/presenton/logout"
 area = "api"
 desc = "POST /api/v1/auth/presenton/logout"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:46-presenton-cloud"]
 
 [[item]]
 id = "api:POST /api/v1/auth/presenton/device/start"
 area = "api"
 desc = "POST /api/v1/auth/presenton/device/start"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:46-presenton-cloud"]
 
 [[item]]
 id = "api:POST /api/v1/auth/presenton/device/poll"
 area = "api"
 desc = "POST /api/v1/auth/presenton/device/poll"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:46-presenton-cloud"]
 
 [[item]]
 id = "api:GET /api/v1/auth/status"
@@ -635,8 +635,8 @@ tests = ["contract:00-setup", "contract:90-logout"]
 id = "api:GET /api/v1/auth/verify"
 area = "api"
 desc = "GET /api/v1/auth/verify"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:48-auth-admin-extras"]
 
 [[item]]
 id = "api:POST /api/v1/auth/setup"
@@ -671,21 +671,21 @@ id = "api:POST /api/v1/admin/api-keys"
 area = "api"
 desc = "POST /api/v1/admin/api-keys"
 status = "harness"
-tests = ["contract:30-api-keys"]
+tests = ["contract:30-api-keys", "contract:48-auth-admin-extras", "contract:58-mcp"]
 
 [[item]]
 id = "api:GET /api/v1/admin/api-keys/{api_key_id}/token"
 area = "api"
 desc = "GET /api/v1/admin/api-keys/{api_key_id}/token"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:48-auth-admin-extras"]
 
 [[item]]
 id = "api:POST /api/v1/admin/api-keys/{api_key_id}/revoke"
 area = "api"
 desc = "POST /api/v1/admin/api-keys/{api_key_id}/revoke"
 status = "harness"
-tests = ["contract:30-api-keys"]
+tests = ["contract:30-api-keys", "contract:48-auth-admin-extras"]
 
 [[item]]
 id = "api:GET /api/v1/admin/provider-settings"
@@ -699,28 +699,28 @@ id = "api:PUT /api/v1/admin/provider-settings"
 area = "api"
 desc = "PUT /api/v1/admin/provider-settings"
 status = "harness"
-tests = ["contract:10-provider-settings"]
+tests = ["contract:10-provider-settings", "contract:43-images"]
 
 [[item]]
 id = "api:GET /api/v1/admin/codex/models"
 area = "api"
 desc = "GET /api/v1/admin/codex/models"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "api:GET /api/v1/admin/users"
 area = "api"
 desc = "GET /api/v1/admin/users"
 status = "harness"
-tests = ["contract:20-admin-users", "contract:30-api-keys"]
+tests = ["contract:20-admin-users", "contract:30-api-keys", "contract:48-auth-admin-extras"]
 
 [[item]]
 id = "api:POST /api/v1/admin/users"
 area = "api"
 desc = "POST /api/v1/admin/users"
 status = "harness"
-tests = ["contract:20-admin-users"]
+tests = ["contract:20-admin-users", "contract:48-auth-admin-extras", "contract:58-mcp"]
 
 [[item]]
 id = "api:PUT /api/v1/admin/users/{user_id}/password"
@@ -733,148 +733,148 @@ tests = ["contract:20-admin-users"]
 id = "api:DELETE /api/v1/admin/users/{user_id}"
 area = "api"
 desc = "DELETE /api/v1/admin/users/{user_id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:48-auth-admin-extras"]
 
 [[item]]
 id = "api:GET /api/v1/async-tasks"
 area = "api"
 desc = "GET /api/v1/async-tasks"
 status = "harness"
-tests = ["contract:80-tasks-webhooks"]
+tests = ["contract:80-tasks-webhooks", "contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "api:GET /api/v1/async-tasks/status/{id}"
 area = "api"
 desc = "GET /api/v1/async-tasks/status/{id}"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:48-auth-admin-extras", "contract:53-generate-api-async-webhooks", "contract:54-generate-smart", "contract:57-template-create"]
 
 [[item]]
 id = "api:POST /api/v2/ppt/presentation/generate/smart"
 area = "api-v2"
 desc = "POST /api/v2/ppt/presentation/generate/smart"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "api:POST /api/v2/ppt/presentation/generate/smart/async"
 area = "api-v2"
 desc = "POST /api/v2/ppt/presentation/generate/smart/async"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "mount:/app_data/exports"
 area = "static"
 desc = "mount /app_data/exports"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/fonts"
 area = "static"
 desc = "mount /app_data/fonts"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:42-fonts", "contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/images"
 area = "static"
 desc = "mount /app_data/images"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/pptx-to-html"
 area = "static"
 desc = "mount /app_data/pptx-to-html"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/pptx-to-json"
 area = "static"
 desc = "mount /app_data/pptx-to-json"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/templates"
 area = "static"
 desc = "mount /app_data/templates"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/app_data/uploads"
 area = "static"
 desc = "mount /app_data/uploads"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mount:/static"
 area = "static"
 desc = "mount /static"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static", "contract:70-icons-fonts"]
 
 [[item]]
 id = "next:GET /api/export-presentation/file"
 area = "next-api"
 desc = "GET /api/export-presentation/file (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "next:POST /api/export-presentation"
 area = "next-api"
 desc = "POST /api/export-presentation (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "next:GET /api/export-presentation-data/{id}"
 area = "next-api"
 desc = "GET /api/export-presentation-data/{id} (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "next:GET /api/github-stars"
 area = "next-api"
 desc = "GET /api/github-stars (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "next:GET /api/has-required-key"
 area = "next-api"
 desc = "GET /api/has-required-key (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "next:POST /api/read-file"
 area = "next-api"
 desc = "POST /api/read-file (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "next:GET /api/runtime-config"
 area = "next-api"
 desc = "GET /api/runtime-config (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "next:GET /api/telemetry-status"
 area = "next-api"
 desc = "GET /api/telemetry-status (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "next:GET /api/update-svg"
@@ -887,71 +887,71 @@ tests = ["golden:templates"]
 id = "next:POST /api/upload-image"
 area = "next-api"
 desc = "POST /api/upload-image (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "next:GET /api/user-config"
 area = "next-api"
 desc = "GET /api/user-config (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "next:POST /api/user-config"
 area = "next-api"
 desc = "POST /api/user-config (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:59-next-static"]
 
 [[item]]
 id = "mcp:start_standard_presentation"
 area = "mcp"
 desc = "MCP tool start_standard_presentation"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:start_smart_presentation"
 area = "mcp"
 desc = "MCP tool start_smart_presentation"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:list_templates"
 area = "mcp"
 desc = "MCP tool list_templates"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:upload_template_assets"
 area = "mcp"
 desc = "MCP tool upload_template_assets"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:start_template_generation"
 area = "mcp"
 desc = "MCP tool start_template_generation"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:upload_files"
 area = "mcp"
 desc = "MCP tool upload_files"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "mcp:get_job_status"
 area = "mcp"
 desc = "MCP tool get_job_status"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:58-mcp"]
 
 [[item]]
 id = "env:ANTHROPIC_API_KEY"
@@ -1951,29 +1951,29 @@ tests = []
 id = "feature:generation:create-from-prompt"
 area = "generation"
 desc = "Create from prompt"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:52-generate-api-sync"]
 
 [[item]]
 id = "feature:generation:create-from-uploaded-documents"
 area = "generation"
 desc = "Create from uploaded documents"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync", "contract:58-mcp"]
 
 [[item]]
 id = "feature:generation:slide-count-language-tone-6-verbosity-3-instructions"
 area = "generation"
 desc = "Slide count, language, tone (6), verbosity (3), instructions"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync"]
 
 [[item]]
 id = "feature:generation:table-of-contents-and-title-slide-toggles"
 area = "generation"
 desc = "Table of contents and title slide toggles"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync", "contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:web-search-grounding-native-11-providers"
@@ -1986,22 +1986,22 @@ tests = []
 id = "feature:generation:community-design-references"
 area = "generation"
 desc = "Community design references"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:47-community", "contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:standard-template-mode"
 area = "generation"
 desc = "Standard (template) mode"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "feature:generation:smart-html-mode"
 area = "generation"
 desc = "Smart (HTML) mode"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:presentation-generation-mode-both-standard-smart-gating"
@@ -2014,50 +2014,50 @@ tests = []
 id = "feature:generation:streamed-outline-generation-sse"
 area = "generation"
 desc = "Streamed outline generation (SSE)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:50-outline-stream", "contract:51-generate-ui-standard"]
 
 [[item]]
 id = "feature:generation:streamed-slide-generation-with-metrics-sse"
 area = "generation"
 desc = "Streamed slide generation with metrics (SSE)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:async-and-sync-api-generation-with-webhooks"
 area = "generation"
 desc = "Async and sync API generation with webhooks"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync", "contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "feature:generation:edit-and-derive-api-with-re-export"
 area = "generation"
 desc = "Edit and derive API with re-export"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:52-generate-api-sync"]
 
 [[item]]
 id = "feature:generation:smart-regenerate"
 area = "generation"
 desc = "Smart regenerate"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:per-slide-ai-edit-template-and-html"
 area = "generation"
 desc = "Per-slide AI edit (template and HTML)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:54-generate-smart"]
 
 [[item]]
 id = "feature:generation:structured-output-repair-loop-4-retries"
 area = "generation"
 desc = "Structured output repair loop (4 retries)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:53-generate-api-async-webhooks"]
 
 [[item]]
 id = "feature:generation:image-generation-per-slide-parallel-option"
@@ -2168,29 +2168,29 @@ tests = []
 id = "feature:llm:ollama-incl-model-pull"
 area = "llm"
 desc = "Ollama incl. model pull"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:44-provider-discovery"]
 
 [[item]]
 id = "feature:llm:custom-openai-compatible"
 area = "llm"
 desc = "Custom OpenAI-compatible"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:10-provider-settings", "contract:51-generate-ui-standard"]
 
 [[item]]
 id = "feature:llm:chatgpt-codex-oauth-sign-in"
 area = "llm"
 desc = "ChatGPT (Codex) OAuth sign-in"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:45-codex-auth"]
 
 [[item]]
 id = "feature:llm:presenton-cloud-account-proxy"
 area = "llm"
 desc = "Presenton Cloud account + proxy"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:46-presenton-cloud"]
 
 [[item]]
 id = "feature:llm:reasoning-mode-effort-budget-max-tokens-profile"
@@ -2203,15 +2203,15 @@ tests = []
 id = "feature:images:pexels"
 area = "images"
 desc = "Pexels"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:images:pixabay"
 area = "images"
 desc = "Pixabay"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:images:gpt-image-2-2-5-variants"
@@ -2238,78 +2238,78 @@ tests = []
 id = "feature:images:comfyui-workflow"
 area = "images"
 desc = "ComfyUI workflow"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:images:open-webui-images"
 area = "images"
 desc = "Open WebUI images"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:images:openai-compatible-images"
 area = "images"
 desc = "OpenAI-compatible images"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:images:image-provider-test"
 area = "images"
 desc = "Image provider test"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:43-images"]
 
 [[item]]
 id = "feature:documents:pdf-text-extraction"
 area = "documents"
 desc = "PDF text extraction"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:scanned-pdf-ocr"
 area = "documents"
 desc = "Scanned PDF OCR"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:docx-docm-odt"
 area = "documents"
 desc = "docx/docm/odt"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:pptx-pptm-odp"
 area = "documents"
 desc = "pptx/pptm/odp"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:xlsx-xlsm-ods-csv-tsv"
 area = "documents"
 desc = "xlsx/xlsm/ods/csv/tsv"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:image-ocr"
 area = "documents"
 desc = "Image OCR"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:legacy-format-rejection-messages"
 area = "documents"
 desc = "Legacy format rejection messages"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:41-files-documents"]
 
 [[item]]
 id = "feature:documents:document-preview-and-edit-page"
@@ -2497,8 +2497,8 @@ tests = []
 id = "feature:chat:conversations-list-history-delete"
 area = "chat"
 desc = "Conversations list/history/delete"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "feature:chat:streaming-chat-with-tool-activity"
@@ -2511,22 +2511,22 @@ tests = []
 id = "feature:chat:26-standard-deck-tools"
 area = "chat"
 desc = "26 standard-deck tools"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "feature:chat:7-smart-deck-tools"
 area = "chat"
 desc = "7 smart-deck tools"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "feature:chat:attachments-8-max-char-caps"
 area = "chat"
 desc = "Attachments (8 max, char caps)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:56-chat"]
 
 [[item]]
 id = "feature:chat:context-budget"
@@ -2567,15 +2567,15 @@ tests = []
 id = "feature:templates:template-editor-and-ai-layout-generation"
 area = "ui-templates"
 desc = "Template editor and AI layout generation"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create"]
 
 [[item]]
 id = "feature:templates:pptx-to-template-wizard-fonts-preview-layouts-blocks"
 area = "ui-templates"
 desc = "PPTX to template wizard (fonts, preview, layouts, blocks)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:57-template-create", "contract:58-mcp"]
 
 [[item]]
 id = "feature:templates:template-converter-clis"
@@ -2595,22 +2595,22 @@ tests = ["golden:pptx-probes"]
 id = "feature:export:pdf-export-template-slides"
 area = "export"
 desc = "PDF export (template slides)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "feature:export:pptx-export-smart-slides"
 area = "export"
 desc = "PPTX export (smart slides)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart"]
 
 [[item]]
 id = "feature:export:pdf-export-smart-slides"
 area = "export"
 desc = "PDF export (smart slides)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:54-generate-smart", "contract:58-mcp"]
 
 [[item]]
 id = "feature:export:native-editable-charts-with-embedded-workbook"
@@ -2623,8 +2623,8 @@ tests = ["golden:pptx-probes"]
 id = "feature:export:speaker-notes-in-pptx"
 area = "export"
 desc = "Speaker notes in PPTX"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard"]
 
 [[item]]
 id = "feature:export:font-embedding-where-permitted"
@@ -2637,8 +2637,8 @@ tests = []
 id = "feature:export:per-user-export-storage-and-download"
 area = "export"
 desc = "Per-user export storage and download"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:51-generate-ui-standard", "contract:59-next-static"]
 
 [[item]]
 id = "feature:app:dashboard-grid-list-open-delete-duplicate"
@@ -2700,29 +2700,29 @@ tests = []
 id = "feature:auth:first-run-admin-setup-428-setup-required"
 area = "auth"
 desc = "First-run admin setup (428 setup_required)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup"]
 
 [[item]]
 id = "feature:auth:login-logout-session-cookie"
 area = "auth"
 desc = "Login/logout session cookie"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:00-setup", "contract:90-logout"]
 
 [[item]]
 id = "feature:auth:users-admin-crud-and-password-reset"
 area = "auth"
 desc = "Users admin CRUD and password reset"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:20-admin-users", "contract:48-auth-admin-extras"]
 
 [[item]]
 id = "feature:auth:api-keys-create-reveal-revoke-with-expiry"
 area = "auth"
 desc = "API keys create/reveal/revoke with expiry"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:30-api-keys", "contract:48-auth-admin-extras"]
 
 [[item]]
 id = "feature:auth:owner-isolation-of-every-resource"
@@ -2784,8 +2784,8 @@ tests = []
 id = "feature:ops:owner-scoped-app-data-serving"
 area = "ops"
 desc = "Owner-scoped /app_data serving"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["contract:48-auth-admin-extras", "contract:59-next-static"]
 
 [[item]]
 id = "feature:ops:start-ollama-install-and-spawn"

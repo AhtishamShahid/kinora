@@ -1,0 +1,213 @@
+{
+ "name": "59-next-static",
+ "steps": [
+  {
+   "method": "GET",
+   "path": "/api/runtime-config",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/runtime-config",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "method": "GET",
+   "path": "/api/has-required-key",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/telemetry-status",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/github-stars",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/api/user-config",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/user-config",
+   "auth": "none",
+   "expect_status": 401
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-config",
+   "json": {
+    "LLM": "custom",
+    "CUSTOM_LLM_URL": "${MOCK_LLM}",
+    "CUSTOM_LLM_API_KEY": "x",
+    "CUSTOM_MODEL": "mock-model",
+    "DISABLE_IMAGE_GENERATION": true,
+    "WEB_GROUNDING": false
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-config",
+   "headers": {
+    "Content-Type": "text/plain"
+   },
+   "text": "{}"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-config",
+   "json": [
+    1,
+    2
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-config",
+   "auth": "none",
+   "json": {}
+  },
+  {
+   "method": "GET",
+   "path": "/static/images/placeholder.jpg",
+   "auth": "none",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/static/icons/bold/acorn-bold.svg",
+   "auth": "none",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/static/vendor/chart-4.5.1.umd.min.js",
+   "auth": "none",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/static/nope.png",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/static../server.py",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/templates/verdant/static/thumbnail.png",
+   "auth": "none",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/templates/nope/x.png",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/exports/nope.pptx",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/exports/nope.pptx",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/uploads/nope.png",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/images/nope.png",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/pptx-to-html/nope.html",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/pptx-to-html/nope.html",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/pptx-to-json/nope.json",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/pptx-to-json/nope.json",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/fonts/nope.ttf",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/docs",
+   "auth": "none",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/openapi.json",
+   "auth": "none",
+   "drop": [
+    "/paths",
+    "/components"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/docs",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/openapi.json",
+   "drop": [
+    "/paths",
+    "/components"
+   ],
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/docs/oauth2-redirect",
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/redoc",
+   "status_only": true
+  }
+ ]
+}

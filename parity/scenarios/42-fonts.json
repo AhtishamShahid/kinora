@@ -1,0 +1,85 @@
+{
+ "name": "42-fonts",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/fonts/upload",
+   "multipart": [
+    {
+     "name": "font_file",
+     "file": "${FIXTURES}/ParityDisplay-Regular.ttf"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "font_url": "/font_url|after:/app_data/fonts/",
+    "font_file": "/font_url|basename"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/fonts/uploaded",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/fonts/list",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/fonts/${font_url}",
+   "auth": "none",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/fonts/upload",
+   "multipart": [
+    {
+     "name": "font_file",
+     "file": "${FIXTURES}/notes.txt"
+    }
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/fonts/check",
+   "multipart": [
+    {
+     "name": "pptx_file",
+     "file": "${FIXTURES}/deck.pptx"
+    }
+   ],
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/fonts/check",
+   "multipart": [
+    {
+     "name": "pptx_file",
+     "file": "${FIXTURES}/report.pdf"
+    }
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/fonts/delete/${font_file}",
+   "expect_status": 200
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/fonts/delete/${font_file}"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/fonts/delete/..%2F..%2Fetc%2Fpasswd"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/fonts/uploaded",
+   "expect_status": 200
+  }
+ ]
+}

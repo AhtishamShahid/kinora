@@ -1,0 +1,34 @@
+{
+ "name": "47-community",
+ "steps": [
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/community/presentations?page=1&page_size=8",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/community/presentations?page=1&page_size=8&order_by=views&order=asc&likes_gt=1",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/community/presentations/101",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/community/presentations/404"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/community/presentations/abc",
+   "expect_status": 422,
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  }
+ ]
+}

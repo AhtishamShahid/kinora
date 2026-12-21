@@ -1,0 +1,120 @@
+{
+ "name": "53-generate-api-async-webhooks",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/webhook/subscribe",
+   "json": {
+    "url": "${MOCK}/_ext/hooks/done",
+    "secret": "parity-secret",
+    "event": "presentation.generation.completed"
+   },
+   "capture": {
+    "hook_ok": "/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/webhook/subscribe",
+   "json": {
+    "url": "${MOCK}/_ext/hooks/failed",
+    "secret": "parity-secret",
+    "event": "presentation.generation.failed"
+   },
+   "capture": {
+    "hook_fail": "/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate/async",
+   "json": {
+    "content": "Coffee market overview",
+    "n_slides": 3,
+    "template": "general",
+    "export_as": "pptx",
+    "trigger_webhook": true
+   },
+   "expect_status": 200,
+   "capture": {
+    "t1": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/status/${t1}",
+   "poll": {
+    "pointer": "/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   },
+   "expect_status": 200,
+   "capture": {
+    "t1p": "/data/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks/status/${t1}",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${t1p}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/generate/async",
+   "json": {
+    "content": "TRIGGER_FAILURE please",
+    "n_slides": 2,
+    "template": "general",
+    "trigger_webhook": true
+   },
+   "expect_status": 200,
+   "capture": {
+    "t2": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/status/${t2}",
+   "poll": {
+    "pointer": "/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks",
+   "expect_status": 200
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/webhook/unsubscribe",
+   "json": {
+    "id": "${hook_ok}"
+   }
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/webhook/unsubscribe",
+   "json": {
+    "id": "${hook_fail}"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/status/nope",
+   "expect_status": 404
+  }
+ ]
+}

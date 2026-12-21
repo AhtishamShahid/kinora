@@ -1,0 +1,679 @@
+{
+ "name": "41-files-documents",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/report.pdf"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_report_pdf": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_report_pdf}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_report_pdf": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_report_pdf}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/scanned.pdf"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_scanned_pdf": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_scanned_pdf}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_scanned_pdf": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_scanned_pdf}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/report.docx"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_report_docx": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_report_docx}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_report_docx": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_report_docx}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/report.odt"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_report_odt": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_report_odt}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_report_odt": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_report_odt}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/deck.pptx"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_deck_pptx": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_deck_pptx}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_deck_pptx": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_deck_pptx}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/deck.odp"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_deck_odp": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_deck_odp}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_deck_odp": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_deck_odp}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.xlsx"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_table_xlsx": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_table_xlsx}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_table_xlsx": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_table_xlsx}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.ods"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_table_ods": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_table_ods}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_table_ods": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_table_ods}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.csv"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_table_csv": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_table_csv}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_table_csv": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_table_csv}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.tsv"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_table_tsv": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_table_tsv}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_table_tsv": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_table_tsv}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/memo.png"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_memo_png": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_memo_png}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_memo_png": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_memo_png}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/photo.jpg"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_photo_jpg": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_photo_jpg}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_photo_jpg": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_photo_jpg}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/notes.txt"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "up_notes_txt": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_notes_txt}"
+    ],
+    "language": "English"
+   },
+   "expect_status": 200,
+   "capture": {
+    "txt_notes_txt": "/0/file_path"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_notes_txt}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/report.doc"
+    }
+   ],
+   "capture": {
+    "up_report_doc": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_report_doc}"
+    ]
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/deck.ppt"
+    }
+   ],
+   "capture": {
+    "up_deck_ppt": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_deck_ppt}"
+    ]
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.xls"
+    }
+   ],
+   "capture": {
+    "up_table_xls": "/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${up_table_xls}"
+    ]
+   },
+   "expect_status": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/notes.md",
+     "content_type": "application/x-unknown"
+    }
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "other",
+     "text": "x"
+    }
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/upload",
+   "multipart": [
+    {
+     "name": "files",
+     "file": "${FIXTURES}/table.csv"
+    },
+    {
+     "name": "files",
+     "file": "${FIXTURES}/notes.txt"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "m0": "/0",
+    "m1": "/1"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "${m0}",
+     "${m1}"
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/update",
+   "multipart": [
+    {
+     "name": "file_path",
+     "text": "${txt_notes_txt}"
+    },
+    {
+     "name": "file",
+     "file": "${FIXTURES}/table.tsv"
+    }
+   ],
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "${txt_notes_txt}"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/decompose",
+   "json": {
+    "file_paths": [
+     "/etc/passwd"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "json": {
+    "filePath": "/etc/passwd"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/read-file",
+   "auth": "none",
+   "json": {
+    "filePath": "${txt_notes_txt}"
+   },
+   "expect_status": 401
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/mcp-upload",
+   "json": {
+    "files": [
+     {
+      "filename": "notes.txt",
+      "content_base64": "TGF1bmNoIG5vdGVzLiBDb2xkIGJyZXcgbGF1bmNoIGluIE1hcmNoLiBCdWRnZXQgMS4yTS4K"
+     }
+    ]
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/mcp-upload",
+   "json": {
+    "files": [
+     {
+      "filename": "bad.txt",
+      "content_base64": "***"
+     }
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/files/mcp-upload",
+   "json": {
+    "files": []
+   },
+   "expect_status": 422,
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  }
+ ]
+}

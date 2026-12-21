@@ -1,0 +1,238 @@
+{
+ "name": "43-images",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/upload",
+   "multipart": [
+    {
+     "name": "file",
+     "file": "${FIXTURES}/photo.jpg"
+    }
+   ],
+   "expect_status": 200,
+   "capture": {
+    "img": "/id",
+    "img_path": "/file_url|after:/app_data/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/uploaded",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${img_path}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/upload",
+   "multipart": [
+    {
+     "name": "file",
+     "file": "${FIXTURES}/notes.txt",
+     "content_type": "image/png"
+    }
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/upload-image",
+   "multipart": [
+    {
+     "name": "file",
+     "file": "${FIXTURES}/memo.png"
+    }
+   ],
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/upload-image",
+   "auth": "none",
+   "multipart": [
+    {
+     "name": "file",
+     "file": "${FIXTURES}/memo.png"
+    }
+   ],
+   "expect_status": 401
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/images/${img}",
+   "expect_status": 204
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/images/${img}",
+   "expect_status": 500
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/search?query=coffee&limit=2&provider=pexels",
+   "headers": {
+    "X-Provider-Api-Key": "pexels-key"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/search?query=coffee&limit=2&provider=pixabay",
+   "headers": {
+    "X-Provider-Api-Key": "pixabay-key"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/search?query=coffee&provider=pexels&strict_api_key=true"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "pexels",
+    "PEXELS_API_KEY": "k"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "pixabay",
+    "PIXABAY_API_KEY": "k"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "pexels"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "openai_compatible",
+    "OPENAI_COMPAT_IMAGE_BASE_URL": "${MOCK_LLM}",
+    "OPENAI_COMPAT_IMAGE_API_KEY": "k",
+    "OPENAI_COMPAT_IMAGE_MODEL": "mock-image",
+    "OPENAI_COMPAT_IMAGE_SIZE": "1024x1024"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "open_webui",
+    "OPEN_WEBUI_IMAGE_URL": "${MOCK}/_ext/owui/api/v1",
+    "OPEN_WEBUI_IMAGE_API_KEY": "k"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "gemini_flash",
+    "GOOGLE_API_KEY": "k"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "nanobanana_pro",
+    "GOOGLE_API_KEY": "k"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "gpt-image-2",
+    "OPENAI_API_KEY": "k",
+    "GPT_IMAGE_2_QUALITY": "low"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "comfyui",
+    "COMFYUI_URL": "${MOCK}/_ext/comfy",
+    "COMFYUI_WORKFLOW": "{\"6\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"text\": \"placeholder\", \"clip\": [\"4\", 1]}, \"_meta\": {\"title\": \"Input Prompt\"}}, \"9\": {\"class_type\": \"SaveImage\", \"inputs\": {\"filename_prefix\": \"parity\", \"images\": [\"8\", 0]}}}"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "comfyui",
+    "COMFYUI_URL": "${MOCK}/_ext/comfy"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/images/test",
+   "json": {
+    "IMAGE_PROVIDER": "nope"
+   },
+   "drop": [
+    "/detail/*/url",
+    "/detail/*/ctx",
+    "/detail/*/input"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/admin/provider-settings",
+   "json": {
+    "LLM": "custom",
+    "CUSTOM_LLM_URL": "${MOCK_LLM}",
+    "CUSTOM_LLM_API_KEY": "x",
+    "CUSTOM_MODEL": "mock-model",
+    "IMAGE_PROVIDER": "openai_compatible",
+    "OPENAI_COMPAT_IMAGE_BASE_URL": "${MOCK_LLM}",
+    "OPENAI_COMPAT_IMAGE_API_KEY": "k",
+    "OPENAI_COMPAT_IMAGE_MODEL": "mock-image",
+    "DISABLE_IMAGE_GENERATION": false,
+    "WEB_GROUNDING": false
+   },
+   "expect_status": 200,
+   "status_only": true
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/generate?prompt=steaming%20coffee%20cup&width=1024&height=768",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/generate?prompt=x&width=0&height=10",
+   "expect_status": 422
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/images/generated",
+   "expect_status": 200
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/admin/provider-settings",
+   "json": {
+    "LLM": "custom",
+    "CUSTOM_LLM_URL": "${MOCK_LLM}",
+    "CUSTOM_LLM_API_KEY": "x",
+    "CUSTOM_MODEL": "mock-model",
+    "DISABLE_IMAGE_GENERATION": true,
+    "WEB_GROUNDING": false
+   },
+   "expect_status": 200,
+   "status_only": true
+  }
+ ]
+}

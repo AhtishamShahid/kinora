@@ -40,3 +40,27 @@ old = "/api/update-svg rejects non-/static/icons URLs (HTTP 400); 9 S3-hosted te
 new = "template SVGs are stored locally at install and recoloured, so the icons appear"
 goldens = ["goldens/templates/manifest.json#upstream_errors"]
 status = "proposed"
+
+[[deviation]]
+id = "image-delete-missing-500"
+area = "api"
+old = "DELETE /api/v1/ppt/images/{id} for an already-deleted image returns 500 (the 404 is swallowed by a broad except)"
+new = "404 Image not found"
+goldens = ["goldens/contract/43-images.json#step7"]
+status = "proposed"
+
+[[deviation]]
+id = "ocr-offline-tessdata"
+area = "documents"
+old = "Docker installs tesseract-ocr-eng but does not point tesseract.js at it, so OCR fetches language data from a CDN at runtime (hangs offline)"
+new = "OCR uses local tessdata (on-demand download into the data dir if missing); goldens were recorded with TESSDATA_PREFIX set"
+goldens = ["goldens/contract/41-files-documents.json"]
+status = "proposed"
+
+[[deviation]]
+id = "smart-unknown-community-500"
+area = "api-v2"
+old = "POST /api/v2/ppt/presentation/generate/smart with an unknown community_design_id returns 500 (upstream 404 is wrapped)"
+new = "404 community_presentation_not_found, as GET /community/presentations/{id} already returns"
+goldens = ["goldens/contract/54-generate-smart.json"]
+status = "proposed"

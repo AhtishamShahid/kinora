@@ -1,0 +1,176 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/auth/verify",
+    "status": 200,
+    "body": {
+      "authenticated": true,
+      "created_at": "<ts>",
+      "id": "<uuid>",
+      "method": "jwt",
+      "role": "admin",
+      "username": "admin"
+    }
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/auth/verify",
+    "status": 401,
+    "body": {
+      "code": "authentication_required",
+      "detail": "Unauthorized",
+      "retryable": false,
+      "source": "server",
+      "status_code": 401
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/auth/verify",
+    "status": 403,
+    "body": {
+      "code": "permission_denied",
+      "detail": "Asset access denied",
+      "retryable": false,
+      "source": "server",
+      "status_code": 403
+    }
+  },
+  {
+    "step": 3,
+    "method": "POST",
+    "path": "/api/v1/admin/users",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "id": "<uuid>",
+      "role": "user",
+      "username": "bob"
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/admin/api-keys",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "created_by_id": "<uuid>",
+      "expires_at": "<ts>",
+      "id": "<hex16>",
+      "label": "reveal",
+      "last_used_at": null,
+      "revoked_at": null,
+      "token": "<api-key>",
+      "user_id": "<uuid>"
+    }
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/v1/admin/api-keys/${bob_key}/token",
+    "status": 200,
+    "body": {
+      "id": "<hex16>",
+      "token": "<api-key>"
+    }
+  },
+  {
+    "step": 6,
+    "method": "GET",
+    "path": "/api/v1/admin/api-keys/nope/token",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "API key not found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/api/v1/admin/api-keys/${bob_key}/revoke",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "created_by_id": "<uuid>",
+      "expires_at": "<ts>",
+      "id": "<hex16>",
+      "label": "reveal",
+      "last_used_at": null,
+      "revoked_at": "<ts>",
+      "user_id": "<uuid>"
+    }
+  },
+  {
+    "step": 8,
+    "method": "GET",
+    "path": "/api/v1/admin/api-keys/${bob_key}/token",
+    "status": 410,
+    "body": {
+      "code": "internal_error",
+      "detail": "API key has been revoked",
+      "retryable": false,
+      "source": "server",
+      "status_code": 410
+    }
+  },
+  {
+    "step": 9,
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/${bob}",
+    "status": 204,
+    "body": ""
+  },
+  {
+    "step": 10,
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/${bob}",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "User not found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 11,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "status": 200,
+    "body": [
+      {
+        "created_at": "<ts>",
+        "id": "<uuid>",
+        "role": "user",
+        "username": "alice"
+      },
+      {
+        "created_at": "<ts>",
+        "id": "<uuid>",
+        "role": "admin",
+        "username": "admin"
+      }
+    ]
+  },
+  {
+    "step": 12,
+    "method": "GET",
+    "path": "/api/v1/async-tasks/status/nope",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "No async task found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  }
+]

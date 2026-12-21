@@ -12,6 +12,7 @@ static RULES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
         (r"sk-presenton-[A-Za-z0-9_.\-]+", "<api-key>"),
         (r"eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+", "<jwt>"),
         (r"webhook-[0-9a-f]+", "webhook-<id>"),
+        (r"task-[0-9a-f]{16,}", "task-<id>"),
         (r"\b[0-9a-f]{32}\b", "<hex32>"),
         (r"^[0-9a-f]{16}$", "<hex16>"),
     ]

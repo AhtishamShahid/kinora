@@ -1,0 +1,512 @@
+{
+ "name": "58-mcp",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/admin/users",
+   "json": {
+    "username": "mcp-user",
+    "password": "mcp-password-1"
+   },
+   "expect_status": 201,
+   "capture": {
+    "mcp_user": "/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/admin/api-keys",
+   "json": {
+    "user_id": "${mcp_user}",
+    "label": "mcp",
+    "expiry_days": 30
+   },
+   "capture": {
+    "mcp_key": "/token"
+   },
+   "expect_status": 201
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "parity-harness",
+      "version": "0"
+     }
+    }
+   },
+   "capture": {
+    "sid": "header:mcp-session-id"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "status_only": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "method": "notifications/initialized"
+   },
+   "expect_status": 202
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list"
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 11,
+    "method": "tools/call",
+    "params": {
+     "name": "list_templates",
+     "arguments": {
+      "page": 1,
+      "page_size": 5
+     }
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "method": "tools/call",
+    "params": {
+     "name": "list_templates",
+     "arguments": {
+      "default": false
+     }
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 13,
+    "method": "tools/call",
+    "params": {
+     "name": "upload_files",
+     "arguments": {
+      "files": [
+       {
+        "filename": "notes.txt",
+        "content_base64": "${b64:${FIXTURES}/notes.txt}"
+       }
+      ]
+     }
+    }
+   },
+   "expect_status": 200,
+   "capture": {
+    "mcp_file": "/0/result/structuredContent/file_paths/0"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 14,
+    "method": "tools/call",
+    "params": {
+     "name": "upload_files",
+     "arguments": {
+      "files": []
+     }
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 15,
+    "method": "tools/call",
+    "params": {
+     "name": "upload_template_assets",
+     "arguments": {
+      "pptx": {
+       "filename": "deck.pptx",
+       "content_base64": "${b64:${FIXTURES}/deck.pptx}"
+      },
+      "fonts": []
+     }
+    }
+   },
+   "expect_status": 200,
+   "capture": {
+    "t_pptx": "/0/result/structuredContent/pptx_url",
+    "t_imgs": "/0/result/structuredContent/slide_image_urls"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "method": "tools/call",
+    "params": {
+     "name": "start_template_generation",
+     "arguments": {
+      "pptx_url": "${t_pptx}",
+      "slide_image_urls": "${t_imgs}",
+      "name": "MCP Template"
+     }
+    }
+   },
+   "expect_status": 200,
+   "capture": {
+    "t_task": "/0/result/structuredContent/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 17,
+    "method": "tools/call",
+    "params": {
+     "name": "get_job_status",
+     "arguments": {
+      "id": "${t_task}"
+     }
+    }
+   },
+   "expect_status": 200,
+   "poll": {
+    "pointer": "/0/result/structuredContent/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "method": "tools/call",
+    "params": {
+     "name": "start_standard_presentation",
+     "arguments": {
+      "content": "Coffee market overview",
+      "n_slides": 3,
+      "language": "English",
+      "export_as": "pptx",
+      "files": [
+       "${mcp_file}"
+      ]
+     }
+    }
+   },
+   "expect_status": 200,
+   "capture": {
+    "std_task": "/0/result/structuredContent/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "method": "tools/call",
+    "params": {
+     "name": "get_job_status",
+     "arguments": {
+      "id": "${std_task}"
+     }
+    }
+   },
+   "expect_status": 200,
+   "poll": {
+    "pointer": "/0/result/structuredContent/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 20,
+    "method": "tools/call",
+    "params": {
+     "name": "start_smart_presentation",
+     "arguments": {
+      "content": "Coffee market overview",
+      "n_slides": 3,
+      "export_as": "pdf"
+     }
+    }
+   },
+   "expect_status": 200,
+   "capture": {
+    "smart_task": "/0/result/structuredContent/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 21,
+    "method": "tools/call",
+    "params": {
+     "name": "get_job_status",
+     "arguments": {
+      "id": "${smart_task}"
+     }
+    }
+   },
+   "expect_status": 200,
+   "poll": {
+    "pointer": "/0/result/structuredContent/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 22,
+    "method": "tools/call",
+    "params": {
+     "name": "get_job_status",
+     "arguments": {
+      "id": "task-does-not-exist"
+     }
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "sse": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 23,
+    "method": "tools/call",
+    "params": {
+     "name": "no_such_tool",
+     "arguments": {}
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "headers": {
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 99,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "x",
+      "version": "0"
+     }
+    }
+   },
+   "drop": [
+    "/error_description"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/mcp",
+   "auth": "none",
+   "headers": {
+    "Authorization": "Bearer pk_invalid",
+    "Accept": "application/json, text/event-stream"
+   },
+   "json": {
+    "jsonrpc": "2.0",
+    "id": 98,
+    "method": "tools/list"
+   }
+  },
+  {
+   "method": "DELETE",
+   "path": "/mcp",
+   "auth": "none",
+   "status_only": true,
+   "headers": {
+    "Authorization": "Bearer ${mcp_key}",
+    "Accept": "application/json, text/event-stream",
+    "Mcp-Session-Id": "${sid}",
+    "Mcp-Protocol-Version": "2025-06-18"
+   }
+  }
+ ]
+}

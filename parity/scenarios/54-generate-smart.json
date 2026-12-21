@@ -1,0 +1,219 @@
+{
+ "name": "54-generate-smart",
+ "steps": [
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/create",
+   "json": {
+    "content": "Coffee market overview",
+    "n_slides": 3,
+    "language": "English",
+    "generation_mode": "smart",
+    "community_design_ids": [
+     101
+    ]
+   },
+   "expect_status": 200,
+   "capture": {
+    "sp": "/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/create",
+   "json": {
+    "content": "x",
+    "generation_mode": "standard",
+    "community_design_ids": [
+     101
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/outlines/stream/${sp}",
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/stream/${sp}",
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/${sp}",
+   "expect_status": 200,
+   "capture": {
+    "ss0": "/slides/0/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/slide/edit-html",
+   "json": {
+    "id": "${ss0}",
+    "prompt": "Use a darker background"
+   },
+   "expect_status": 200,
+   "capture": {
+    "ss0": "/id"
+   }
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/presentation/slide_update",
+   "json": {
+    "slide": {
+     "id": "${ss0}",
+     "presentation": "${sp}",
+     "index": 0,
+     "layout_group": "smart-html",
+     "layout": "smart-html",
+     "content": {
+      "title": "Manual edit"
+     },
+     "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Manual edit\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-black text-white\"><h1 class=\"text-[48px]\">Manual edit</h1></section>"
+    }
+   },
+   "expect_status": 200
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/ppt/presentation/slide_update",
+   "json": {
+    "slide": {
+     "id": "00000000-0000-0000-0000-000000000000",
+     "presentation": "${sp}",
+     "index": 0,
+     "layout_group": "smart-html",
+     "layout": "smart-html",
+     "content": {}
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${sp}/export",
+   "json": {
+    "export_as": "pdf"
+   },
+   "expect_status": 200,
+   "capture": {
+    "spdf": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${spdf}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${sp}/export",
+   "json": {
+    "export_as": "pptx"
+   },
+   "expect_status": 200,
+   "capture": {
+    "spptx": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${spptx}",
+   "download": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/${sp}/regenerate",
+   "expect_status": 204
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/presentation/stream/${sp}",
+   "sse": true,
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/presentation/00000000-0000-0000-0000-000000000000/regenerate",
+   "expect_status": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v2/ppt/presentation/generate/smart",
+   "json": {
+    "content": "Coffee market overview",
+    "n_slides": 2,
+    "export_as": "pdf",
+    "community_design_ids": [
+     101
+    ]
+   },
+   "expect_status": 200,
+   "capture": {
+    "v2p": "/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${v2p}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v2/ppt/presentation/generate/smart/async",
+   "json": {
+    "content": "Coffee market overview",
+    "n_slides": 2,
+    "export_as": "pptx"
+   },
+   "expect_status": 200,
+   "capture": {
+    "v2t": "/id"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks/status/${v2t}",
+   "poll": {
+    "pointer": "/status",
+    "until": [
+     "completed",
+     "error",
+     "failed"
+    ]
+   },
+   "expect_status": 200,
+   "capture": {
+    "v2tp": "/data/path|after:${APPDATA}/"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/app_data/${v2tp}",
+   "download": true
+  },
+  {
+   "method": "POST",
+   "path": "/api/v2/ppt/presentation/generate/smart",
+   "json": {
+    "n_slides": 2
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v2/ppt/presentation/generate/smart",
+   "json": {
+    "content": "x",
+    "community_design_ids": [
+     404
+    ]
+   }
+  }
+ ]
+}

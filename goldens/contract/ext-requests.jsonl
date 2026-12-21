@@ -1,0 +1,35 @@
+{"seq":0,"method":"GET","path":"/api.pexels.com/v1/search?query=coffee&per_page=2","auth_scheme":"pexels-key","body":null}
+{"seq":1,"method":"GET","path":"/pixabay.com/api/?key=pixabay-key&q=coffee&image_type=photo&per_page=3","auth_scheme":null,"body":null}
+{"seq":2,"method":"GET","path":"/api.pexels.com/v1/search?query=__presenton_auth_check_43905dffc17649c694df10908671c257&per_page=1","auth_scheme":"k","body":null}
+{"seq":3,"method":"GET","path":"/api.pexels.com/v1/search?query=A+mountain+lake+on+a+sunny+day&per_page=1","auth_scheme":"k","body":null}
+{"seq":4,"method":"GET","path":"/pixabay.com/api/?key=k&q=A+mountain+lake+on+a+sunny+day&image_type=photo&per_page=3","auth_scheme":null,"body":null}
+{"seq":6,"method":"POST","path":"/owui/api/v1/images/generations","auth_scheme":"Bearer","body":{"prompt":"A mountain lake on a sunny day, None","n":1,"size":"1024x1024"}}
+{"seq":7,"method":"POST","path":"/generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent","auth_scheme":null,"body":{"contents":[{"parts":[{"text":"A mountain lake on a sunny day, None"}],"role":"user"}],"generationConfig":{"responseModalities":["IMAGE"]}}}
+{"seq":8,"method":"POST","path":"/generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent","auth_scheme":null,"body":{"contents":[{"parts":[{"text":"A mountain lake on a sunny day, None"}],"role":"user"}],"generationConfig":{"responseModalities":["IMAGE"]}}}
+{"seq":9,"method":"POST","path":"/api.openai.com/v1/images/generations","auth_scheme":"Bearer","body":{"prompt":"A mountain lake on a sunny day, None","model":"gpt-image-2","n":1,"quality":"low","size":"1024x1024"}}
+{"seq":10,"method":"POST","path":"/comfy/prompt","auth_scheme":null,"body":{"prompt":{"6":{"class_type":"CLIPTextEncode","inputs":{"text":"A mountain lake on a sunny day, None","clip":["4",1]},"_meta":{"title":"Input Prompt"}},"9":{"class_type":"SaveImage","inputs":{"filename_prefix":"parity","images":["8",0]}}},"client_id":"b3bf6511-5797-4462-94de-ecd7afe77e25"}}
+{"seq":11,"method":"GET","path":"/comfy/history/prompt-parity","auth_scheme":null,"body":null}
+{"seq":12,"method":"GET","path":"/comfy/view?filename=parity.png&type=output","auth_scheme":null,"body":null}
+{"seq":14,"method":"GET","path":"/ollama/api/tags","auth_scheme":null,"body":null}
+{"seq":15,"method":"GET","path":"/ollama/api/tags","auth_scheme":null,"body":null}
+{"seq":16,"method":"POST","path":"/ollama/api/pull","auth_scheme":null,"body":{"name":"llama3.2:3b","stream":true,"insecure":false}}
+{"seq":17,"method":"GET","path":"/api.anthropic.com/v1/models?limit=50","auth_scheme":null,"body":null}
+{"seq":18,"method":"GET","path":"/generativelanguage.googleapis.com/v1beta/models?pageSize=50","auth_scheme":null,"body":null}
+{"seq":19,"method":"GET","path":"/openrouter.ai/api/v1/models/openai/gpt-parity/endpoints","auth_scheme":"Bearer","body":null}
+{"seq":20,"method":"POST","path":"/auth.openai.com/oauth/token","auth_scheme":null,"body":{"bytes":204}}
+{"seq":21,"method":"GET","path":"/chatgpt.com/backend-api/codex/models?client_version=0.169.0","auth_scheme":"Bearer","body":null}
+{"seq":22,"method":"POST","path":"/auth.openai.com/oauth/token","auth_scheme":null,"body":{"bytes":87}}
+{"seq":23,"method":"POST","path":"/api.presenton.ai/oauth/device_authorization","auth_scheme":null,"body":{"bytes":54}}
+{"seq":24,"method":"POST","path":"/api.presenton.ai/oauth/token","auth_scheme":null,"body":{"bytes":141}}
+{"seq":25,"method":"GET","path":"/api.presenton.ai/oauth/userinfo","auth_scheme":"Bearer","body":null}
+{"seq":26,"method":"POST","path":"/api.presenton.ai/oauth/revoke","auth_scheme":"Bearer","body":null}
+{"seq":27,"method":"GET","path":"/community?page=1&page_size=8&order_by=priority&order=desc","auth_scheme":null,"body":null}
+{"seq":28,"method":"GET","path":"/community?page=1&page_size=8&order_by=views&order=asc&likes_gt=1","auth_scheme":null,"body":null}
+{"seq":29,"method":"GET","path":"/community/101","auth_scheme":null,"body":null}
+{"seq":30,"method":"GET","path":"/community/404","auth_scheme":null,"body":null}
+{"seq":119,"method":"POST","path":"/hooks/done","auth_scheme":"Bearer","body":{"presentation_id":"9abd9b1e-48d7-475d-a7b0-3ccc4778a64d","path":"<APPDATA>/exports/users/28944da3-87fa-4fa9-9659-1d37b33762db/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_47a04189-9db0-4ad7-ba77-931ba28f4bcd.pptx","edit_path":"/presentation?id=9abd9b1e-48d7-475d-a7b0-3ccc4778a64d"}}
+{"seq":121,"method":"POST","path":"/hooks/failed","auth_scheme":"Bearer","body":{"status_code":502,"detail":"The AI provider returned an incomplete or invalid response. Try again, or check that the configured URL and model support this operation."}}
+{"seq":123,"method":"GET","path":"/community/101","auth_scheme":null,"body":null}
+{"seq":126,"method":"GET","path":"/community/101","auth_scheme":null,"body":null}
+{"seq":128,"method":"GET","path":"/community/101","auth_scheme":null,"body":null}
+{"seq":131,"method":"GET","path":"/community/404","auth_scheme":null,"body":null}

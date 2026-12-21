@@ -1,0 +1,184 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/ppt/fonts/upload",
+    "status": 200,
+    "body": {
+      "font_name": "Liberation Serif",
+      "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_adac740b.ttf",
+      "font_url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf",
+      "message": "Font 'Liberation Serif' uploaded successfully",
+      "success": true
+    }
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/fonts/uploaded",
+    "status": 200,
+    "body": {
+      "fonts": [
+        {
+          "id": "<uuid>",
+          "name": "Liberation Serif",
+          "url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf"
+        }
+      ]
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/fonts/list",
+    "status": 200,
+    "body": {
+      "fonts": [
+        {
+          "family_name": "Liberation Serif",
+          "file_size": 393692,
+          "filename": "ParityDisplay-Regular_adac740b.ttf",
+          "font_name": "Liberation Serif",
+          "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_adac740b.ttf",
+          "font_type": "font/ttf",
+          "font_url": "/app_data/fonts/ParityDisplay-Regular_adac740b.ttf",
+          "format": "TrueType",
+          "full_name": "Liberation Serif",
+          "id": "<uuid>",
+          "normalized_family_name": "Liberation Serif",
+          "original_name": "ParityDisplay-Regular.ttf",
+          "postscript_name": "LiberationSerif",
+          "subfamily_name": "Regular",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ],
+      "message": "Found 1 font files",
+      "success": true
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/app_data/fonts/${font_url}",
+    "status": 200,
+    "body": {
+      "bytes": 393692,
+      "kind": "application/octet-stream",
+      "sha256": "705903ae1382f0150f115d6f10a30f5b2f3d6ade649c474afe6366c39174fb65"
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/ppt/fonts/upload",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "Invalid font file type for 'notes.txt'",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/api/v1/ppt/fonts/check",
+    "status": 200,
+    "body": {
+      "available_fonts": [
+        {
+          "family_name": "Calibri",
+          "name": "Calibri Regular",
+          "original_name": "Calibri",
+          "url": "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf",
+          "variant": "regular",
+          "variants": [
+            "regular"
+          ]
+        },
+        {
+          "family_name": "Liberation Serif",
+          "name": "Liberation Serif Regular",
+          "original_name": "Liberation Serif",
+          "url": "/vendor/fonts/serif/newsreader/Newsreader[opsz,wght].ttf",
+          "variant": "regular",
+          "variants": [
+            "regular"
+          ]
+        }
+      ],
+      "unavailable_fonts": [
+        {
+          "family_name": "Parity Display",
+          "name": "Parity Display Regular",
+          "original_name": "Parity Display",
+          "url": null,
+          "variant": "regular",
+          "variants": [
+            "regular"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/api/v1/ppt/fonts/check",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "Invalid file type. Expected PPTX file",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 7,
+    "method": "DELETE",
+    "path": "/api/v1/ppt/fonts/delete/${font_file}",
+    "status": 200,
+    "body": {
+      "message": "Font 'ParityDisplay-Regular_adac740b.ttf' deleted successfully",
+      "success": true
+    }
+  },
+  {
+    "step": 8,
+    "method": "DELETE",
+    "path": "/api/v1/ppt/fonts/delete/${font_file}",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "Font upload not found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 9,
+    "method": "DELETE",
+    "path": "/api/v1/ppt/fonts/delete/..%2F..%2Fetc%2Fpasswd",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "Not Found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 10,
+    "method": "GET",
+    "path": "/api/v1/ppt/fonts/uploaded",
+    "status": 200,
+    "body": {
+      "fonts": []
+    }
+  }
+]

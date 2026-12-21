@@ -1,0 +1,612 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/report.pdf"
+    ]
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "report.pdf"
+      }
+    ]
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Coffee Market Report 2026\n\nGlobal coffee consumption grew 3.2 percent year over year, led by ready-to-drink products.\n\nKey findings\n •   Specialty coffee now accounts for 41 percent of retail value.\n •   Subscription sales doubled in the Asia Pacific region.\n •   Average arabica prices rose 18 percent.\n\nRegional volume\n Region        Volume (Mt) Growth\n\nEurope         3.4         1.1%\n\nNorth America  1.9         2.7%\n\nAsia Pacific   2.2         6.8%\n\nOutlook: we expect steady growth driven by cold brew and capsule formats."
+    }
+  },
+  {
+    "step": 3,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/scanned.pdf"
+    ]
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "scanned.pdf"
+      }
+    ]
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Scanned memo\n\nCold brew sales rose 22 percent.\n\nApprove the Q3 budget."
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/report.docx"
+    ]
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "report.docx"
+      }
+    ]
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Coffee Market Report 2026\nGlobal coffee consumption grew 3.2 percent year over year, led by ready-to-drink products.\nKey findings\nSpecialty coffee now accounts for 41 percent of retail value.\nSubscription sales doubled in the Asia Pacific region.\nAverage arabica prices rose 18 percent.\nRegional volume\nRegion\nVolume (Mt)\nGrowth\nEurope\n3.4\n1.1%\nNorth America\n1.9\n2.7%\nAsia Pacific\n2.2\n6.8%\nOutlook: we expect steady growth driven by cold brew and capsule formats."
+    }
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/report.odt"
+    ]
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "report.odt"
+      }
+    ]
+  },
+  {
+    "step": 11,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Coffee Market Report 2026\nGlobal coffee consumption grew 3.2 percent year over year, led by ready-to-drink products.\nKey findings\nSpecialty coffee now accounts for 41 percent of retail value.\nSubscription sales doubled in the Asia Pacific region.\nAverage arabica prices rose 18 percent.\nRegional volume\nRegion\nVolume (Mt)\nGrowth\nEurope\n3.4\n1.1%\nNorth America\n1.9\n2.7%\nAsia Pacific\n2.2\n6.8%\nOutlook: we expect steady growth driven by cold brew and capsule formats."
+    }
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/deck.pptx"
+    ]
+  },
+  {
+    "step": 13,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "deck.pptx"
+      }
+    ]
+  },
+  {
+    "step": 14,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Coffee Market 2026 Overview for the leadership team Custom font sample\n\nKey findings Specialty is 41% of value Subscriptions doubled in APAC Arabica up 18%\n\nNext steps Expand cold brew Pilot capsule subscriptions"
+    }
+  },
+  {
+    "step": 15,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/deck.odp"
+    ]
+  },
+  {
+    "step": 16,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "deck.odp"
+      }
+    ]
+  },
+  {
+    "step": 17,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Coffee Market 2026\nOverview for the leadership team\nCustom font sample\nSpeaker notes for Coffee Market 2026\n<number>\nKey findings\nSpecialty is 41% of value\nSubscriptions doubled in APAC\nArabica up 18%\nSpeaker notes for Key findings\n<number>\nNext steps\nExpand cold brew\nPilot capsule subscriptions\nSpeaker notes for Next steps\n<number>"
+    }
+  },
+  {
+    "step": 18,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.xlsx"
+    ]
+  },
+  {
+    "step": 19,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "table.xlsx"
+      }
+    ]
+  },
+  {
+    "step": 20,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Region\tVolume\tGrowth\nEurope\t3.4\t1.1\nNorth America\t1.9\t2.7\nAsia Pacific\t2.2\t6.8"
+    }
+  },
+  {
+    "step": 21,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.ods"
+    ]
+  },
+  {
+    "step": 22,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "table.ods"
+      }
+    ]
+  },
+  {
+    "step": 23,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Region\nVolume\nGrowth\nEurope\n3.4\n1.1\nNorth America\n1.9\n2.7\nAsia Pacific\n2.2\n6.8"
+    }
+  },
+  {
+    "step": 24,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.csv"
+    ]
+  },
+  {
+    "step": 25,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "table.csv"
+      }
+    ]
+  },
+  {
+    "step": 26,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Region,Volume,Growth\nEurope,3.4,1.1\nNorth America,1.9,2.7\nAsia Pacific,2.2,6.8\n"
+    }
+  },
+  {
+    "step": 27,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.tsv"
+    ]
+  },
+  {
+    "step": 28,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "table.tsv"
+      }
+    ]
+  },
+  {
+    "step": 29,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Region\tVolume\tGrowth\nEurope\t3.4\t1.1\nNorth America\t1.9\t2.7\nAsia Pacific\t2.2\t6.8\n"
+    }
+  },
+  {
+    "step": 30,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/memo.png"
+    ]
+  },
+  {
+    "step": 31,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "memo.png"
+      }
+    ]
+  },
+  {
+    "step": 32,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Scanned memo\n\nCold brew sales rose 22 percent.\n\nApprove the Q3 budget."
+    }
+  },
+  {
+    "step": 33,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/photo.jpg"
+    ]
+  },
+  {
+    "step": 34,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "photo.jpg"
+      }
+    ]
+  },
+  {
+    "step": 35,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": ""
+    }
+  },
+  {
+    "step": 36,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/notes.txt"
+    ]
+  },
+  {
+    "step": 37,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/notes.txt",
+        "name": "notes.txt"
+      }
+    ]
+  },
+  {
+    "step": 38,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Launch notes. Cold brew launch in March. Budget 1.2M.\n"
+    }
+  },
+  {
+    "step": 39,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/report.doc"
+    ]
+  },
+  {
+    "step": 40,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "report.doc is an old Word .doc file, which isn't supported. Save it as .docx (or PDF) and upload it again.",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 41,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/deck.ppt"
+    ]
+  },
+  {
+    "step": 42,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "deck.ppt is an old PowerPoint .ppt file, which isn't supported. Save it as .pptx (or PDF) and upload it again.",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 43,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.xls"
+    ]
+  },
+  {
+    "step": 44,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "table.xls is an old Excel .xls file, which isn't supported. Save it as .xlsx (or PDF) and upload it again.",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 45,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "File 'notes.md' not accepted. Accepted types: ['application/pdf', 'text/plain', 'text/markdown', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-word.document.macroenabled.12', 'application/vnd.oasis.opendocument.text', 'application/rtf', 'text/rtf', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.ms-powerpoint.presentation.macroenabled.12', 'application/vnd.oasis.opendocument.presentation', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel.sheet.macroenabled.12', 'application/vnd.oasis.opendocument.spreadsheet', 'text/csv', 'application/csv', 'text/tab-separated-values', 'text/tsv', 'image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/tiff', 'image/webp', '.pdf', '.txt', '.doc', '.docx', '.docm', '.odt', '.rtf', '.ppt', '.pptx', '.pptm', '.odp', '.xls', '.xlsx', '.xlsm', '.ods', '.csv', '.tsv', '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.tif', '.webp']",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 46,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 422,
+    "body": {
+      "code": "validation_error",
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "files"
+          ],
+          "msg": "Field required",
+          "type": "missing"
+        }
+      ],
+      "retryable": false,
+      "status_code": 422
+    }
+  },
+  {
+    "step": 47,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/upload",
+    "status": 200,
+    "body": [
+      "<TMPDIR>/<uuid>/<uuid>/table.csv",
+      "<TMPDIR>/<uuid>/<uuid>/notes.txt"
+    ]
+  },
+  {
+    "step": 48,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 200,
+    "body": [
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/<uuid>.txt",
+        "name": "table.csv"
+      },
+      {
+        "file_path": "<TMPDIR>/<uuid>/<uuid>/notes.txt",
+        "name": "notes.txt"
+      }
+    ]
+  },
+  {
+    "step": 49,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/update",
+    "status": 200,
+    "body": {
+      "message": "File updated successfully"
+    }
+  },
+  {
+    "step": 50,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 200,
+    "body": {
+      "content": "Region\tVolume\tGrowth\nEurope\t3.4\t1.1\nNorth America\t1.9\t2.7\nAsia Pacific\t2.2\t6.8\n"
+    }
+  },
+  {
+    "step": 51,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/decompose",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "File path must stay within the temp directory",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 52,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 403,
+    "body": {
+      "error": "Access denied: Only document text is readable"
+    }
+  },
+  {
+    "step": 53,
+    "method": "POST",
+    "path": "/api/read-file",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  },
+  {
+    "step": 54,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/mcp-upload",
+    "status": 200,
+    "body": {
+      "file_paths": [
+        "<TMPDIR>/<uuid>/<uuid>/notes.txt"
+      ]
+    }
+  },
+  {
+    "step": 55,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/mcp-upload",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "Invalid base64 content for 'bad.txt'",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 56,
+    "method": "POST",
+    "path": "/api/v1/ppt/files/mcp-upload",
+    "status": 422,
+    "body": {
+      "code": "validation_error",
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "files"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "type": "too_short"
+        }
+      ],
+      "retryable": false,
+      "status_code": 422
+    }
+  }
+]
