@@ -1,0 +1,4 @@
+{ "name": "50-outline-stream", "steps": [
+  { "method": "GET", "path": "/api/v1/ppt/outlines/stream/${pid}", "sse": true, "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/ppt/outlines/${pid}", "expect_status": 200 }
+] }

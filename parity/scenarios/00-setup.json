@@ -1,0 +1,11 @@
+{ "name": "00-setup", "steps": [
+  { "method": "GET", "path": "/api/v1/auth/status", "auth": "none", "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all", "auth": "none", "expect_status": 428 },
+  { "method": "POST", "path": "/api/v1/auth/setup", "auth": "none", "json": { "username": "ad", "password": "short" }, "expect_status": 422, "drop": ["/detail/*/url", "/detail/*/ctx", "/detail/*/input"] },
+  { "method": "POST", "path": "/api/v1/auth/setup", "json": { "username": "admin", "password": "${PASSWORD}" }, "expect_status": 200 },
+  { "method": "POST", "path": "/api/v1/auth/setup", "auth": "none", "json": { "username": "other", "password": "${PASSWORD}" }, "expect_status": 409 },
+  { "method": "POST", "path": "/api/v1/auth/login", "json": { "username": "admin", "password": "wrong-password" }, "expect_status": 401 },
+  { "method": "POST", "path": "/api/v1/auth/login", "json": { "username": "ADMIN", "password": "${PASSWORD}" }, "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/auth/status", "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all", "auth": "none", "expect_status": 401 }
+] }

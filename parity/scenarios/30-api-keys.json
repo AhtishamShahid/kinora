@@ -1,0 +1,8 @@
+{ "name": "30-api-keys", "steps": [
+  { "method": "POST", "path": "/api/v1/admin/api-keys", "json": { "user_id": "${alice}", "label": "ci", "expiry_days": 30 }, "capture": { "key_id": "/id", "key": "/token" } },
+  { "method": "GET", "path": "/api/v1/admin/api-keys" },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all", "auth": "none", "headers": { "Authorization": "Bearer ${key}" }, "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/admin/users", "auth": "none", "headers": { "Authorization": "Bearer ${key}" } },
+  { "method": "POST", "path": "/api/v1/admin/api-keys/${key_id}/revoke" },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all", "auth": "none", "headers": { "Authorization": "Bearer ${key}" }, "expect_status": 401 }
+] }

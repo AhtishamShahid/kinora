@@ -1,0 +1,7 @@
+{ "name": "70-icons-fonts", "steps": [
+  { "method": "GET", "path": "/api/v1/ppt/icons/search?query=growth%20chart&limit=10", "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/ppt/icons/search?query=coffee&limit=5&icon_weight=fill" },
+  { "method": "GET", "path": "/api/v1/ppt/fonts/list", "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/ppt/fonts/uploaded" },
+  { "method": "GET", "path": "/static/icons/regular/does-not-exist.svg", "auth": "none" }
+] }

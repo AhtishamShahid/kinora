@@ -1,0 +1,71 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/async-tasks",
+    "status": 200,
+    "body": []
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/webhook/subscribe",
+    "status": 201,
+    "body": {
+      "id": "webhook-<id>"
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/api/v1/webhook/subscribe",
+    "status": 422,
+    "body": {
+      "code": "validation_error",
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "event"
+          ],
+          "msg": "Input should be 'presentation.generation.completed' or 'presentation.generation.failed'",
+          "type": "enum"
+        }
+      ],
+      "retryable": false,
+      "status_code": 422
+    }
+  },
+  {
+    "step": 3,
+    "method": "DELETE",
+    "path": "/api/v1/webhook/unsubscribe",
+    "status": 204,
+    "body": ""
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/mock/presentation-generation-completed",
+    "status": 200,
+    "body": [
+      {
+        "edit_path": "/presentation?id=123",
+        "path": "/app_data/exports/test.pdf",
+        "presentation_id": "<uuid>"
+      }
+    ]
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/v1/mock/presentation-generation-failed",
+    "status": 200,
+    "body": [
+      {
+        "detail": "Presentation generation failed",
+        "status_code": 500
+      }
+    ]
+  }
+]

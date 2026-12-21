@@ -1,0 +1,5 @@
+{ "name": "90-logout", "steps": [
+  { "method": "POST", "path": "/api/v1/auth/logout", "expect_status": 200 },
+  { "method": "GET", "path": "/api/v1/auth/status" },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all", "expect_status": 401 }
+] }

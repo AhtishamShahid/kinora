@@ -1,0 +1,10 @@
+{ "name": "40-presentations", "steps": [
+  { "method": "POST", "path": "/api/v1/ppt/presentation/create", "json": { "content": "Quarterly results for a coffee chain", "n_slides": 4, "language": "English" }, "expect_status": 200, "capture": { "pid": "/id" } },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/${pid}", "expect_status": 200 },
+  { "method": "PATCH", "path": "/api/v1/ppt/presentation/update", "json": { "id": "${pid}", "title": "Coffee Q3" }, "expect_status": 200 },
+  { "method": "POST", "path": "/api/v1/ppt/presentation/${pid}/duplicate", "capture": { "dup": "/id" } },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/all?include_slides=false" },
+  { "method": "DELETE", "path": "/api/v1/ppt/presentation/${dup}" },
+  { "method": "GET", "path": "/api/v1/ppt/presentation/${dup}" },
+  { "method": "POST", "path": "/api/v1/ppt/presentation/create/blank", "json": {}, "capture": { "blank": "/id" } }
+] }

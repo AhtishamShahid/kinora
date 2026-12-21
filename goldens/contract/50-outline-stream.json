@@ -1,0 +1,162 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/outlines/stream/${pid}",
+    "status": 200,
+    "body": [
+      {
+        "status": "Preparing your presentation outline",
+        "type": "status"
+      },
+      {
+        "status": "Drafting your presentation outline",
+        "type": "status"
+      },
+      {
+        "chunk": "{\"slides\":[{\"content\":\"m",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ockxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxx\"},{\"content\":\"mockxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxx\"}",
+        "type": "chunk"
+      },
+      {
+        "chunk": ",{\"content\":\"mockxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxx\"},{\"co",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ntent\":\"mockxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "type": "chunk"
+      },
+      {
+        "chunk": "xxxxxxxxxxxx\"}]}",
+        "type": "chunk"
+      },
+      {
+        "presentation": {
+          "community_design_ids": null,
+          "content": "Quarterly results for a coffee chain",
+          "created_at": "<ts>",
+          "file_paths": null,
+          "fonts": null,
+          "generation_mode": "standard",
+          "id": "<uuid>",
+          "include_table_of_contents": false,
+          "include_title_slide": true,
+          "instructions": null,
+          "language": "English",
+          "layout": null,
+          "n_slides": 4,
+          "outlines": {
+            "slides": [
+              {
+                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              },
+              {
+                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              },
+              {
+                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              },
+              {
+                "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          },
+          "structure": null,
+          "theme": null,
+          "title": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "tone": "default",
+          "updated_at": "<ts>",
+          "verbosity": "standard",
+          "version": "v2-standard",
+          "web_search": false
+        },
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/outlines/${pid}",
+    "status": 200,
+    "body": {
+      "slides": [
+        {
+          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "content": "mockxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    }
+  }
+]

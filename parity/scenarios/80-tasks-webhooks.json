@@ -1,0 +1,47 @@
+{
+ "name": "80-tasks-webhooks",
+ "steps": [
+  {
+   "method": "GET",
+   "path": "/api/v1/async-tasks",
+   "expect_status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/webhook/subscribe",
+   "json": {
+    "url": "https://example.invalid/hook",
+    "secret": "s",
+    "event": "presentation.generation.completed"
+   },
+   "capture": {
+    "hook": "/id"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/webhook/subscribe",
+   "json": {
+    "url": "https://example.invalid/hook",
+    "event": "nope"
+   }
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/webhook/unsubscribe",
+   "json": {
+    "id": "${hook}"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/mock/presentation-generation-completed",
+   "expect_status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/mock/presentation-generation-failed",
+   "expect_status": 200
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{ "name": "10-provider-settings", "steps": [
+  { "method": "PUT", "path": "/api/v1/admin/provider-settings", "json": { "LLM": "custom", "CUSTOM_LLM_URL": "${MOCK_LLM}", "CUSTOM_LLM_API_KEY": "x", "CUSTOM_MODEL": "mock-model", "DISABLE_IMAGE_GENERATION": true, "WEB_GROUNDING": false }, "expect_status": 200, "status_only": true },
+  { "method": "GET", "path": "/api/v1/admin/provider-settings", "expect_status": 200, "status_only": true }
+] }

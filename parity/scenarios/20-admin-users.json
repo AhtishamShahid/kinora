@@ -1,0 +1,7 @@
+{ "name": "20-admin-users", "steps": [
+  { "method": "GET", "path": "/api/v1/admin/users", "expect_status": 200 },
+  { "method": "POST", "path": "/api/v1/admin/users", "json": { "username": "alice", "password": "alice-password-1" }, "expect_status": 201, "capture": { "alice": "/id" } },
+  { "method": "POST", "path": "/api/v1/admin/users", "json": { "username": "alice", "password": "alice-password-1" } },
+  { "method": "PUT", "path": "/api/v1/admin/users/${alice}/password", "json": { "password": "alice-password-2" } },
+  { "method": "GET", "path": "/api/v1/admin/users" }
+] }

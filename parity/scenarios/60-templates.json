@@ -1,0 +1,33 @@
+{
+ "name": "60-templates",
+ "steps": [
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/template/all?page=1&page_size=100",
+   "expect_status": 200,
+   "drop": [
+    "/items/*/layouts",
+    "/items/*/merged_components",
+    "/items/*/components",
+    "/items/*/raw_layouts",
+    "/items/*/assets"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/ppt/template/general/theme"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/ppt/template/general/clone",
+   "capture": {
+    "tpl": ""
+   }
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/ppt/template/${tpl}",
+   "expect_status": 204
+  }
+ ]
+}

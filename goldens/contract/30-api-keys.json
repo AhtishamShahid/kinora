@@ -1,0 +1,78 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/admin/api-keys",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "created_by_id": "<uuid>",
+      "expires_at": "<ts>",
+      "id": "<hex16>",
+      "label": "ci",
+      "last_used_at": null,
+      "revoked_at": null,
+      "token": "<api-key>",
+      "user_id": "<uuid>"
+    }
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/admin/api-keys",
+    "status": 200,
+    "body": [
+      {
+        "created_at": "<ts>",
+        "created_by_id": "<uuid>",
+        "expires_at": "<ts>",
+        "id": "<hex16>",
+        "label": "ci",
+        "last_used_at": null,
+        "revoked_at": null,
+        "user_id": "<uuid>"
+      }
+    ]
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/all",
+    "status": 200,
+    "body": []
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "status": 403,
+    "body": {
+      "detail": "Admin browser session required"
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/admin/api-keys/${key_id}/revoke",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "created_by_id": "<uuid>",
+      "expires_at": "<ts>",
+      "id": "<hex16>",
+      "label": "ci",
+      "last_used_at": "<ts>",
+      "revoked_at": "<ts>",
+      "user_id": "<uuid>"
+    }
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/all",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  }
+]

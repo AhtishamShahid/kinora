@@ -1,0 +1,73 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "status": 200,
+    "body": [
+      {
+        "created_at": "<ts>",
+        "id": "<uuid>",
+        "role": "admin",
+        "username": "admin"
+      }
+    ]
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/admin/users",
+    "status": 201,
+    "body": {
+      "created_at": "<ts>",
+      "id": "<uuid>",
+      "role": "user",
+      "username": "alice"
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/api/v1/admin/users",
+    "status": 409,
+    "body": {
+      "code": "conflict",
+      "detail": "Username already exists",
+      "retryable": false,
+      "source": "server",
+      "status_code": 409
+    }
+  },
+  {
+    "step": 3,
+    "method": "PUT",
+    "path": "/api/v1/admin/users/${alice}/password",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "id": "<uuid>",
+      "role": "user",
+      "username": "alice"
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "status": 200,
+    "body": [
+      {
+        "created_at": "<ts>",
+        "id": "<uuid>",
+        "role": "user",
+        "username": "alice"
+      },
+      {
+        "created_at": "<ts>",
+        "id": "<uuid>",
+        "role": "admin",
+        "username": "admin"
+      }
+    ]
+  }
+]
