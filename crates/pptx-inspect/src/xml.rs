@@ -13,15 +13,18 @@ pub struct El {
 }
 
 impl El {
+    #[must_use]
     pub fn attr(&self, key: &str) -> Option<&str> {
         self.attrs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
 
     /// Local name without the namespace prefix.
+    #[must_use]
     pub fn local(&self) -> &str {
         self.name.rsplit(':').next().unwrap_or(&self.name)
     }
 
+    #[must_use]
     pub fn child(&self, local: &str) -> Option<&El> {
         self.children.iter().find(|c| c.local() == local)
     }
@@ -31,11 +34,13 @@ impl El {
     }
 
     /// Follow a path of local names.
+    #[must_use]
     pub fn path(&self, locals: &[&str]) -> Option<&El> {
         locals.iter().try_fold(self, |el, l| el.child(l))
     }
 
     /// Depth-first search for the first descendant with this local name.
+    #[must_use]
     pub fn find(&self, local: &str) -> Option<&El> {
         self.children
             .iter()

@@ -1,6 +1,6 @@
 //! Deterministic LLM mock for parity testing.
 //!
-//! Speaks the OpenAI Chat Completions and Responses wire formats (streaming and
+//! Speaks the `OpenAI` Chat Completions and Responses wire formats (streaming and
 //! non-streaming), which is what Presenton uses for the `custom`/`openai`
 //! providers. Point both the old and the new stack at it and they receive the
 //! exact same replies.
@@ -210,7 +210,7 @@ fn chunks(s: &str, n: usize) -> Vec<String> {
     chars.chunks(n).map(|c| c.iter().collect()).collect()
 }
 
-fn sse(events: Vec<String>) -> Response {
+fn sse(events: &[String]) -> Response {
     let body = events.concat();
     (
         [(header::CONTENT_TYPE, "text/event-stream"), (header::CACHE_CONTROL, "no-cache")],
@@ -264,7 +264,7 @@ async fn chat_completions(State(state): State<Shared>, headers: HeaderMap, raw: 
     let usage = json!({ "id": id, "object": "chat.completion.chunk", "created": 0, "model": model, "choices": [], "usage": USAGE() });
     events.push(format!("data: {usage}\n\n"));
     events.push("data: [DONE]\n\n".to_owned());
-    sse(events)
+    sse(&events)
 }
 
 async fn responses(State(state): State<Shared>, headers: HeaderMap, raw: Bytes) -> Response {
@@ -322,5 +322,5 @@ async fn responses(State(state): State<Shared>, headers: HeaderMap, raw: Bytes) 
         ));
     }
     events.push(ev("response.completed", json!({ "type": "response.completed", "response": response })));
-    sse(events)
+    sse(&events)
 }

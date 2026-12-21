@@ -153,8 +153,8 @@ fn line(sp_pr: &El) -> Value {
 }
 
 fn effects(sp_pr: &El) -> Value {
-    let Some(lst) = sp_pr.child("effectLst") else { return Value::Null };
-    let list: Vec<Value> = lst
+    let Some(effect_list) = sp_pr.child("effectLst") else { return Value::Null };
+    let list: Vec<Value> = effect_list
         .children
         .iter()
         .map(|e| {
@@ -267,14 +267,14 @@ fn text_body(tx: Option<&El>) -> Value {
                 .children
                 .iter()
                 .filter(|c| matches!(c.local(), "r" | "br" | "fld"))
-                .map(|r| match r.local() {
-                    "br" => json!({ "br": true }),
-                    _ => {
-                        let mut rm = Map::new();
-                        rm.insert("t".into(), json!(r.child("t").map(|t| t.text.as_str()).unwrap_or_default()));
-                        put(&mut rm, "props", run_props(r.child("rPr")));
-                        Value::Object(rm)
+                .map(|r| {
+                    if r.local() == "br" {
+                        return json!({ "br": true });
                     }
+                    let mut rm = Map::new();
+                    rm.insert("t".into(), json!(r.child("t").map(|t| t.text.as_str()).unwrap_or_default()));
+                    put(&mut rm, "props", run_props(r.child("rPr")));
+                    Value::Object(rm)
                 })
                 .collect();
             put(&mut pm, "runs", Value::Array(runs));
