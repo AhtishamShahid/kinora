@@ -880,8 +880,8 @@ tests = []
 id = "next:GET /api/update-svg"
 area = "next-api"
 desc = "GET /api/update-svg (former Next.js route)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["golden:templates"]
 
 [[item]]
 id = "next:POST /api/upload-image"
@@ -2553,8 +2553,8 @@ tests = []
 id = "feature:templates:16-built-in-templates-imported-as-defaults"
 area = "templates"
 desc = "16 built-in templates imported as defaults"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["golden:templates"]
 
 [[item]]
 id = "feature:templates:browse-preview-copy-to-custom-clone-delete"
@@ -2588,8 +2588,8 @@ tests = []
 id = "feature:export:pptx-export-template-slides"
 area = "export"
 desc = "PPTX export (template slides)"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["golden:pptx-probes"]
 
 [[item]]
 id = "feature:export:pdf-export-template-slides"
@@ -2616,8 +2616,8 @@ tests = []
 id = "feature:export:native-editable-charts-with-embedded-workbook"
 area = "export"
 desc = "Native editable charts with embedded workbook"
-status = "todo"
-tests = []
+status = "harness"
+tests = ["golden:pptx-probes"]
 
 [[item]]
 id = "feature:export:speaker-notes-in-pptx"

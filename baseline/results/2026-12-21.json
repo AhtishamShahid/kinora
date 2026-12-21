@@ -1,0 +1,64 @@
+{
+  "upstream": "0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83",
+  "host": {
+    "machine": "x86_64",
+    "cpus": 4,
+    "venv_python": "3.11.18"
+  },
+  "image": {
+    "image": "ghcr.io/presenton/presenton:latest",
+    "arch": "amd64",
+    "layers": 29,
+    "compressed_mb": 1539.4,
+    "largest_layers_mb": [
+      832.6,
+      270.9,
+      79.2,
+      68.1,
+      58.3,
+      52.6,
+      52.2,
+      45.7
+    ],
+    "note": "compressed; unpacked size is roughly 2x. Layer->Dockerfile mapping in README."
+  },
+  "disk": {
+    "venv_mb": 686.5,
+    "venv_top_packages_mb": {
+      "spacy": 109.6,
+      "onnxruntime": 47.5,
+      "blis": 33.5,
+      "numpy": 29.5,
+      "numpy.libs": 27.2,
+      "sympy": 25.4,
+      "fontTools": 20.8,
+      "botocore": 19.8,
+      "sqlalchemy": 19.3,
+      "grpc": 16.5,
+      "thinc": 15.0,
+      "cryptography": 14.7,
+      "en_core_web_sm": 14.5,
+      "pillow.libs": 14.0,
+      "uvloop": 12.9,
+      "lxml": 10.9,
+      "psycopg_binary.libs": 10.7,
+      "hf_xet": 10.2,
+      "asyncpg": 10.1,
+      "tokenizers": 9.9
+    },
+    "node_mb": {
+      "liteparse": 130.8,
+      "export-core": 89.5,
+      "nextjs-dev": 540.2
+    }
+  },
+  "ram": {
+    "api_idle_mb": 298.4,
+    "api_after_login_mb": 298.9,
+    "first_icon_search_s": 0.38,
+    "api_after_icon_search_mb": 417.8,
+    "mcp_idle_mb": 133.0,
+    "total_python_mb": 550.8,
+    "note": "VmRSS incl. children; mem0 disabled; excludes Next.js (~150-250 MB) and nginx. Chromium is spawned per export on top of this."
+  }
+}
