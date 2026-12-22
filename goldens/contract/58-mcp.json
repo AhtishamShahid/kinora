@@ -1304,7 +1304,7 @@
         "result": {
           "content": [
             {
-              "text": "{\"data\":{\"async_task_id\":\"task-<id>\",\"template_v2_id\":\"<uuid>\",\"attempt\":1,\"created_layouts\":0,\"remaining_layouts\":3,\"slide_layout_statuses\":[{\"index\":0,\"status\":\"pending\"},{\"index\":1,\"status\":\"pending\"},{\"index\":2,\"status\":\"pending\"}],\"name\":\"MCP Template\",\"thumbnail\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\"},\"message\":\"Queued for template creation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"template.create\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "text": "{\"data\":{\"async_task_id\":\"task-<id>\",\"template_v2_id\":\"<uuid>\",\"attempt\":1,\"created_layouts\":0,\"remaining_layouts\":3,\"slide_layout_statuses\":[{\"index\":0,\"status\":\"pending\"},{\"index\":1,\"status\":\"pending\"},{\"index\":2,\"status\":\"pending\"}],\"name\":\"MCP Template\",\"thumbnail\":\"/app_data/uploads/users/<uuid>/template-previews/<uuid>/slide_1.png\"},\"status\":\"pending\",\"message\":\"Queued for template creation\",\"id\":\"task-<id>\",\"type\":\"template.create\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
               "type": "text"
             }
           ],
@@ -1410,7 +1410,7 @@
         "result": {
           "content": [
             {
-              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"message\":\"Queued for generation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"presentation.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"status\":\"pending\",\"message\":\"Queued for generation\",\"id\":\"task-<id>\",\"type\":\"presentation.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
               "type": "text"
             }
           ],
@@ -1482,7 +1482,7 @@
         "result": {
           "content": [
             {
-              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"message\":\"Queued for Smart presentation generation\",\"status\":\"pending\",\"id\":\"task-<id>\",\"type\":\"presentation.smart.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
+              "text": "{\"data\":{\"created_slides\":0,\"remaining_slides\":3,\"presentation_id\":\"<uuid>\"},\"status\":\"pending\",\"message\":\"Queued for Smart presentation generation\",\"id\":\"task-<id>\",\"type\":\"presentation.smart.generate\",\"error\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\"}",
               "type": "text"
             }
           ],

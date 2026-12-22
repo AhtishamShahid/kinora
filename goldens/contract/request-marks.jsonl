@@ -12,4 +12,16 @@
 {"scenario":"46-presenton-cloud","llm":[2,2],"ext":[21,25]}
 {"scenario":"47-community","llm":[2,2],"ext":[25,29]}
 {"scenario":"48-auth-admin-extras","llm":[2,2],"ext":[29,29]}
+{"scenario":"50-outline-stream","llm":[2,3],"ext":[29,29]}
+{"scenario":"51-generate-ui-standard","llm":[3,31],"ext":[29,29]}
+{"scenario":"52-generate-api-sync","llm":[31,76],"ext":[29,29]}
+{"scenario":"53-generate-api-async-webhooks","llm":[76,91],"ext":[29,31]}
+{"scenario":"54-generate-smart","llm":[91,97],"ext":[31,35]}
+{"scenario":"56-chat","llm":[97,121],"ext":[35,35]}
+{"scenario":"57-template-create","llm":[121,155],"ext":[35,35]}
+{"scenario":"58-mcp","llm":[155,189],"ext":[35,35]}
+{"scenario":"59-next-static","llm":[189,189],"ext":[35,35]}
+{"scenario":"60-templates","llm":[189,189],"ext":[35,35]}
+{"scenario":"70-icons-fonts","llm":[189,189],"ext":[35,35]}
+{"scenario":"80-tasks-webhooks","llm":[189,189],"ext":[35,35]}
 {"scenario":"90-logout","llm":[189,189],"ext":[35,35]}
