@@ -1,0 +1,345 @@
+{
+ "name": "deepseek_stream_schema",
+ "provider": "deepseek",
+ "request": {
+  "model": "deepseek-chat",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true,
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer"
+    ]
+   }
+  }
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "role": "assistant",
+         "content": ""
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "reasoning_content": "think"
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "id": "c1",
+           "type": "function",
+           "function": {
+            "name": "response",
+            "arguments": ""
+           }
+          }
+         ]
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "{\"answer\""
+           }
+          }
+         ]
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": ": \"y\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {},
+        "finish_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [],
+      "usage": {
+       "prompt_tokens": 5,
+       "completion_tokens": 9,
+       "total_tokens": 14
+      }
+     }
+    },
+    {
+     "data": "[DONE]"
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "ds-key"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "thinking",
+    "chunk": "think",
+    "thinking_tokens": 2
+   },
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "{\"answer\""
+   },
+   {
+    "type": "content",
+    "chunk": ": \"y\"}"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "completion",
+    "content": {
+     "answer": "y"
+    },
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "think"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": "deepseek"
+     }
+    ],
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 5,
+     "output_tokens": 9,
+     "total_tokens": 14,
+     "details": {},
+     "reasoning": {
+      "billed_tokens": null,
+      "visible_tokens": 2,
+      "billed_estimated": false,
+      "visible_estimated": true,
+      "source": "estimated_visible"
+     }
+    },
+    "finish_reason": null,
+    "reasoning_state": null,
+    "messages_len": 3,
+    "last_message": {
+     "id": null,
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"answer\": \"y\"}"
+      }
+     ],
+     "thinking": [
+      {
+       "id": null,
+       "summary": [
+        "think"
+       ],
+       "encrypted_content": null,
+       "signature": null,
+       "redacted_content": null,
+       "provider": "deepseek"
+      }
+     ],
+     "tool_calls": []
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.deepseek.com/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer ds-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "deepseek-chat",
+     "max_completion_tokens": 8192,
+     "stream": true,
+     "stream_options": {
+      "include_usage": true
+     },
+     "temperature": null,
+     "tool_choice": {
+      "type": "function",
+      "function": {
+       "name": "response"
+      }
+     },
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "response",
+        "description": "Provide the final response to the user",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "answer": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "answer"
+         ]
+        },
+        "strict": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

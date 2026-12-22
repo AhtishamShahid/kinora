@@ -122,7 +122,11 @@ fn requires_auth(path: &str) -> bool {
 /// owner-scoped `/app_data` (404). Puts the [`Principal`] in extensions.
 pub async fn gate(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
     if state.config.disable_auth {
-        return next.run(req).await;
+        // Single-user mode still forwards to Presenton Cloud when selected.
+        return match crate::presenton_cloud::proxy::maybe_proxy(&state, req, None, true).await {
+            Ok(resp) => resp,
+            Err(req) => next.run(req).await,
+        };
     }
     let path = req.uri().path().to_owned();
     if req.method() == Method::OPTIONS || !requires_auth(&path) || PUBLIC_AUTH_PATHS.contains(&path.as_str()) {
@@ -131,7 +135,14 @@ pub async fn gate(State(state): State<AppState>, mut req: Request, next: Next) -
     let (method, headers) = (req.method().clone(), req.headers().clone());
     match check(&state, &method, &headers, &path).await {
         Ok(principal) => {
+            let cloud_owner = (principal.method == AuthMethod::Jwt).then_some(principal.user.id);
             req.extensions_mut().insert(principal);
+            if let Some(owner) = cloud_owner {
+                match crate::presenton_cloud::proxy::maybe_proxy(&state, req, Some(owner), false).await {
+                    Ok(resp) => return resp,
+                    Err(r) => req = r,
+                }
+            }
             next.run(req).await
         }
         Err(e) => e.into_response(),

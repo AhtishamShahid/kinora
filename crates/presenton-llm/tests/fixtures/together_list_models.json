@@ -1,0 +1,38 @@
+{
+ "name": "together_list_models",
+ "provider": "togetherai",
+ "request": null,
+ "responses": [
+  {
+   "json": [
+    {
+     "id": "m1"
+    },
+    {
+     "id": "m2"
+    }
+   ]
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "tg-key"
+ },
+ "expected": {
+  "models": [
+   "m1",
+   "m2"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://api.together.ai/v1/models",
+    "headers": {
+     "accept": "*/*",
+     "authorization": "Bearer tg-key"
+    },
+    "body": null
+   }
+  ]
+ }
+}

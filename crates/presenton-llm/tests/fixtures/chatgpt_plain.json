@@ -1,0 +1,202 @@
+{
+ "name": "chatgpt_plain",
+ "provider": "chatgpt",
+ "request": {
+  "model": "gpt-5.5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "response.created",
+     "data": {
+      "type": "response.created",
+      "sequence_number": 0,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "in_progress",
+       "model": "m",
+       "output": [],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    },
+    {
+     "event": "response.output_text.delta",
+     "data": {
+      "type": "response.output_text.delta",
+      "sequence_number": 1,
+      "item_id": "msg_1",
+      "output_index": 1,
+      "content_index": 0,
+      "delta": "Hi",
+      "logprobs": []
+     }
+    },
+    {
+     "event": "response.completed",
+     "data": {
+      "type": "response.completed",
+      "sequence_number": 2,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "completed",
+       "model": "m",
+       "output": [
+        {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "status": "completed",
+         "content": [
+          {
+           "type": "output_text",
+           "text": "Hi",
+           "annotations": []
+          }
+         ]
+        }
+       ],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "access_token": "cg-token",
+  "account_id": "acct-1",
+  "session_id": "sess-1"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "Hi"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 20,
+    "total_tokens": 30,
+    "details": {
+     "input_tokens_details": {
+      "cached_tokens": 0
+     },
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 4,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": "msg_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Hi"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://chatgpt.com/backend-api/codex/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer cg-token",
+     "openai-beta": "responses=experimental",
+     "originator": "pi",
+     "x-opencode-session": "sess-1",
+     "chatgpt-account-id": "acct-1"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "instructions": "You write decks.",
+     "model": "gpt-5.5",
+     "reasoning": {
+      "summary": "auto"
+     },
+     "stream": true,
+     "store": false,
+     "include": [
+      "reasoning.encrypted_content"
+     ],
+     "parallel_tool_calls": true,
+     "text": {
+      "verbosity": "medium"
+     }
+    }
+   }
+  ]
+ }
+}

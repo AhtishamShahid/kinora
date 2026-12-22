@@ -1,0 +1,165 @@
+{
+ "name": "openrouter_plain",
+ "provider": "openrouter",
+ "request": {
+  "model": "openai/gpt-4o",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "extra_body": {
+   "provider": {
+    "order": [
+     "azure"
+    ],
+    "allow_fallbacks": false
+   }
+  }
+ },
+ "responses": [
+  {
+   "json": {
+    "object": "list",
+    "data": [
+     {
+      "id": "openai/gpt-4o",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x",
+      "supported_parameters": [
+       "tools",
+       "max_tokens"
+      ],
+      "top_provider": {
+       "max_completion_tokens": 16384
+      }
+     }
+    ]
+   }
+  },
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "hi"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "or-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "hi"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "hi"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://openrouter.ai/api/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer or-key"
+    },
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer or-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "openai/gpt-4o",
+     "max_completion_tokens": 16384,
+     "provider": {
+      "order": [
+       "azure"
+      ],
+      "allow_fallbacks": false
+     }
+    }
+   }
+  ]
+ }
+}

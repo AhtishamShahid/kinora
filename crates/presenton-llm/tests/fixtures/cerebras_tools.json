@@ -1,0 +1,588 @@
+{
+ "name": "cerebras_tools",
+ "provider": "cerebras",
+ "request": {
+  "model": "gpt-oss-120b",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "name": "preview",
+    "description": "Preview a slide",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "title": "Outline",
+     "properties": {
+      "title": {
+       "type": "string",
+       "description": "Title",
+       "minLength": 3,
+       "maxLength": 80
+      },
+      "when": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "site": {
+       "type": "string",
+       "format": "uri"
+      },
+      "kind": {
+       "const": "deck"
+      },
+      "choice": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "slides": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 5,
+       "items": {
+        "$ref": "#/$defs/Slide"
+       }
+      },
+      "meta": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/Meta"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "title",
+      "slides"
+     ],
+     "$defs": {
+      "Slide": {
+       "type": "object",
+       "title": "Slide",
+       "properties": {
+        "heading": {
+         "type": "string"
+        },
+        "level": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "enum": [
+            1
+           ]
+          },
+          {
+           "type": "integer",
+           "enum": [
+            2
+           ]
+          }
+         ]
+        },
+        "note": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        }
+       },
+       "required": [
+        "heading"
+       ],
+       "additionalProperties": true
+      },
+      "Meta": {
+       "type": "object",
+       "properties": {
+        "author": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": true,
+   "json_schema": {
+    "type": "object",
+    "title": "Outline",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "Title",
+      "minLength": 3,
+      "maxLength": 80
+     },
+     "when": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "site": {
+      "type": "string",
+      "format": "uri"
+     },
+     "kind": {
+      "const": "deck"
+     },
+     "choice": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "$ref": "#/$defs/Slide"
+      }
+     },
+     "meta": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Meta"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "title",
+     "slides"
+    ],
+    "$defs": {
+     "Slide": {
+      "type": "object",
+      "title": "Slide",
+      "properties": {
+       "heading": {
+        "type": "string"
+       },
+       "level": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "enum": [
+           1
+          ]
+         },
+         {
+          "type": "integer",
+          "enum": [
+           2
+          ]
+         }
+        ]
+       },
+       "note": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null
+       }
+      },
+      "required": [
+       "heading"
+      ],
+      "additionalProperties": true
+     },
+     "Meta": {
+      "type": "object",
+      "properties": {
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "responses": [
+  {
+   "json": {
+    "object": "list",
+    "data": [
+     {
+      "id": "gpt-oss-120b",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x",
+      "max_completion_tokens": 32768
+     }
+    ]
+   }
+  },
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{}"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "cb-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {},
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "{}"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://api.cerebras.ai/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer cb-key"
+    },
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://api.cerebras.ai/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer cb-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "gpt-oss-120b",
+     "max_completion_tokens": 32768,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "response",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "when": {
+          "type": "string"
+         },
+         "site": {
+          "type": "string"
+         },
+         "kind": {},
+         "choice": {},
+         "slides": {
+          "type": "array",
+          "items": {
+           "$ref": "#/$defs/Slide"
+          }
+         },
+         "meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "title",
+         "slides"
+        ],
+        "$defs": {
+         "Slide": {
+          "type": "object",
+          "properties": {
+           "heading": {
+            "type": "string"
+           },
+           "level": {
+            "anyOf": [
+             {
+              "type": "integer",
+              "enum": [
+               1
+              ]
+             },
+             {
+              "type": "integer",
+              "enum": [
+               2
+              ]
+             }
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "heading"
+          ],
+          "additionalProperties": false
+         },
+         "Meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       },
+       "strict": true
+      }
+     },
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "lookup",
+        "description": "Look something up",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          },
+          "limit": {
+           "type": "integer",
+           "minimum": 1
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": true
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "preview",
+        "description": "Preview a slide",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "title": {
+           "type": "string"
+          },
+          "when": {
+           "type": "string"
+          },
+          "site": {
+           "type": "string"
+          },
+          "kind": {},
+          "choice": {},
+          "slides": {
+           "type": "array",
+           "items": {
+            "$ref": "#/$defs/Slide"
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "author": {
+             "type": "string"
+            }
+           },
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "title",
+          "slides"
+         ],
+         "$defs": {
+          "Slide": {
+           "type": "object",
+           "properties": {
+            "heading": {
+             "type": "string"
+            },
+            "level": {
+             "anyOf": [
+              {
+               "type": "integer",
+               "enum": [
+                1
+               ]
+              },
+              {
+               "type": "integer",
+               "enum": [
+                2
+               ]
+              }
+             ]
+            },
+            "note": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "heading"
+           ],
+           "additionalProperties": false
+          },
+          "Meta": {
+           "type": "object",
+           "properties": {
+            "author": {
+             "type": "string"
+            }
+           },
+           "additionalProperties": false
+          }
+         },
+         "additionalProperties": false
+        },
+        "strict": true
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

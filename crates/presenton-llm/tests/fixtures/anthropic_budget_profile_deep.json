@@ -1,0 +1,182 @@
+{
+ "name": "anthropic_budget_profile_deep",
+ "provider": "anthropic",
+ "request": {
+  "model": "claude-sonnet-4-5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "message_start",
+     "data": {
+      "type": "message_start",
+      "message": {
+       "id": "msg_1",
+       "type": "message",
+       "role": "assistant",
+       "model": "m",
+       "content": [],
+       "stop_reason": null,
+       "stop_sequence": null,
+       "usage": {
+        "input_tokens": 12,
+        "output_tokens": 1
+       }
+      }
+     }
+    },
+    {
+     "event": "content_block_start",
+     "data": {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+       "type": "text",
+       "text": ""
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+       "type": "text_delta",
+       "text": "ok"
+      }
+     }
+    },
+    {
+     "event": "content_block_stop",
+     "data": {
+      "type": "content_block_stop",
+      "index": 0
+     }
+    },
+    {
+     "event": "message_delta",
+     "data": {
+      "type": "message_delta",
+      "delta": {
+       "stop_reason": "end_turn",
+       "stop_sequence": null
+      },
+      "usage": {
+       "output_tokens": 15
+      }
+     }
+    },
+    {
+     "event": "message_stop",
+     "data": {
+      "type": "message_stop"
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "generation": {
+  "profile": "deep"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "ok"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "completion",
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 15,
+     "total_tokens": 27,
+     "details": {},
+     "reasoning": null
+    },
+    "finish_reason": null,
+    "reasoning_state": null,
+    "messages_len": 3,
+    "last_message": {
+     "id": null,
+     "content": [
+      {
+       "type": "text",
+       "text": "ok"
+      }
+     ],
+     "thinking": null,
+     "tool_calls": []
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 64000,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "claude-sonnet-4-5",
+     "system": "You write decks.",
+     "thinking": {
+      "type": "enabled",
+      "budget_tokens": 16384
+     },
+     "stream": true
+    }
+   }
+  ]
+ }
+}

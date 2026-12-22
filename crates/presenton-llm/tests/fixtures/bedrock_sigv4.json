@@ -1,0 +1,132 @@
+{
+ "name": "bedrock_sigv4",
+ "provider": "bedrock",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Describe images."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "x"
+     },
+     {
+      "type": "image",
+      "data_b64": "iVBORw0KGgpmYWtl",
+      "mime_type": "image/png"
+     }
+    ]
+   }
+  ],
+  "temperature": 0.1
+ },
+ "responses": [
+  {
+   "json": {
+    "output": {
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Hi"
+       }
+      ]
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "inputTokens": 9,
+     "outputTokens": 4,
+     "totalTokens": 13
+    },
+    "metrics": {
+     "latencyMs": 5
+    }
+   }
+  }
+ ],
+ "config": {
+  "region": "eu-west-1",
+  "aws_access_key_id": "AKIDEXAMPLE",
+  "aws_secret_access_key": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "Hi"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 9,
+    "output_tokens": 4,
+    "total_tokens": 13,
+    "details": {},
+    "reasoning": null
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "Hi"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.eu-west-1.amazonaws.com/model/mock-model/converse",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20260102/eu-west-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=5b459e6de811f4ccbc6e4ceb5fc0c027618305f99dcdcedb8cc3990b86777309"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "x"
+        },
+        {
+         "image": {
+          "format": "png",
+          "source": {
+           "bytes": "iVBORw0KGgpmYWtl"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "Describe images."
+      }
+     ],
+     "inferenceConfig": {
+      "temperature": 0.1,
+      "maxTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

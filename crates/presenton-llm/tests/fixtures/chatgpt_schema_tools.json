@@ -1,0 +1,559 @@
+{
+ "name": "chatgpt_schema_tools",
+ "provider": "chatgpt",
+ "request": {
+  "model": "gpt-5.5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   },
+   {
+    "role": "assistant",
+    "content": "x",
+    "thinking": [
+     {
+      "id": "rs_1",
+      "summary": [
+       "s"
+      ],
+      "encrypted_content": "E"
+     },
+     {
+      "id": "rs_2",
+      "summary": [
+       "t"
+      ]
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "y"
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer"
+    ]
+   }
+  },
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "type": "web_search"
+   }
+  ]
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "response.created",
+     "data": {
+      "type": "response.created",
+      "sequence_number": 0,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "in_progress",
+       "model": "m",
+       "output": [],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.delta",
+     "data": {
+      "type": "response.reasoning_summary_text.delta",
+      "sequence_number": 1,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "delta": "Thinking "
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.delta",
+     "data": {
+      "type": "response.reasoning_summary_text.delta",
+      "sequence_number": 2,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "delta": "about it"
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.done",
+     "data": {
+      "type": "response.reasoning_summary_text.done",
+      "sequence_number": 3,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "text": "Thinking about it"
+     }
+    },
+    {
+     "event": "response.output_text.delta",
+     "data": {
+      "type": "response.output_text.delta",
+      "sequence_number": 4,
+      "item_id": "msg_1",
+      "output_index": 1,
+      "content_index": 0,
+      "delta": "{\"answer\":\"a\"}",
+      "logprobs": []
+     }
+    },
+    {
+     "event": "response.output_item.added",
+     "data": {
+      "type": "response.output_item.added",
+      "sequence_number": 5,
+      "output_index": 2,
+      "item": {
+       "id": "fc_1",
+       "type": "function_call",
+       "call_id": "call_r",
+       "name": "lookup",
+       "arguments": "",
+       "status": "in_progress"
+      }
+     }
+    },
+    {
+     "event": "response.function_call_arguments.delta",
+     "data": {
+      "type": "response.function_call_arguments.delta",
+      "sequence_number": 6,
+      "item_id": "fc_1",
+      "output_index": 2,
+      "delta": "{\"query\":"
+     }
+    },
+    {
+     "event": "response.function_call_arguments.delta",
+     "data": {
+      "type": "response.function_call_arguments.delta",
+      "sequence_number": 7,
+      "item_id": "fc_1",
+      "output_index": 2,
+      "delta": "\"tea\"}"
+     }
+    },
+    {
+     "event": "response.output_item.done",
+     "data": {
+      "type": "response.output_item.done",
+      "sequence_number": 8,
+      "output_index": 2,
+      "item": {
+       "id": "fc_1",
+       "type": "function_call",
+       "call_id": "call_r",
+       "name": "lookup",
+       "arguments": "{\"query\":\"tea\"}",
+       "status": "completed"
+      }
+     }
+    },
+    {
+     "event": "response.completed",
+     "data": {
+      "type": "response.completed",
+      "sequence_number": 9,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "completed",
+       "model": "m",
+       "output": [
+        {
+         "id": "rs_1",
+         "type": "reasoning",
+         "summary": [
+          {
+           "type": "summary_text",
+           "text": "Thinking about it"
+          }
+         ],
+         "encrypted_content": "ENC"
+        },
+        {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "status": "completed",
+         "content": [
+          {
+           "type": "output_text",
+           "text": "{\"answer\":\"a\"}",
+           "annotations": []
+          }
+         ]
+        },
+        {
+         "id": "fc_1",
+         "type": "function_call",
+         "call_id": "call_r",
+         "name": "lookup",
+         "arguments": "{\"query\":\"tea\"}",
+         "status": "completed"
+        }
+       ],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "access_token": "cg-token",
+  "account_id": "acct-1",
+  "session_id": "sess-1"
+ },
+ "generation": {
+  "reasoning": {
+   "effort": "high"
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {
+    "answer": "a"
+   },
+   "thinking": [
+    {
+     "id": "rs_1",
+     "summary": [
+      "Thinking about it"
+     ],
+     "encrypted_content": "ENC",
+     "signature": null,
+     "redacted_content": null,
+     "provider": "chatgpt"
+    }
+   ],
+   "tool_calls": [
+    {
+     "id": "call_r",
+     "name": "lookup",
+     "arguments": "{\"query\":\"tea\"}",
+     "thought_signature": null
+    }
+   ],
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 20,
+    "total_tokens": 30,
+    "details": {
+     "input_tokens_details": {
+      "cached_tokens": 0
+     },
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 4,
+     "visible_tokens": 5,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": {
+    "provider": "chatgpt",
+    "blocks": [
+     {
+      "id": "rs_1",
+      "encrypted_content": "ENC",
+      "signature": null,
+      "redacted_content": null,
+      "raw": {
+       "id": "rs_1",
+       "summary": [
+        {
+         "text": "Thinking about it",
+         "type": "summary_text"
+        }
+       ],
+       "type": "reasoning",
+       "encrypted_content": "ENC"
+      }
+     }
+    ],
+    "signatures": []
+   },
+   "messages_len": 8,
+   "last_message": {
+    "id": "msg_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"answer\":\"a\"}"
+     }
+    ],
+    "thinking": [
+     {
+      "id": "rs_1",
+      "summary": [
+       "Thinking about it"
+      ],
+      "encrypted_content": "ENC",
+      "signature": null,
+      "redacted_content": null,
+      "provider": "chatgpt"
+     }
+    ],
+    "tool_calls": [
+     {
+      "id": "call_r",
+      "name": "lookup",
+      "arguments": "{\"query\":\"tea\"}",
+      "thought_signature": null
+     }
+    ]
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://chatgpt.com/backend-api/codex/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer cg-token",
+     "openai-beta": "responses=experimental",
+     "originator": "pi",
+     "x-opencode-session": "sess-1",
+     "chatgpt-account-id": "acct-1"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Let me check.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_1",
+       "name": "lookup",
+       "arguments": "{\"query\": \"tea\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_1",
+       "output": "Tea is a drink."
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [
+        {
+         "type": "summary_text",
+         "text": "s"
+        }
+       ],
+       "encrypted_content": "E"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "x",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "y"
+        }
+       ]
+      }
+     ],
+     "instructions": "Use tools.",
+     "model": "gpt-5.5",
+     "reasoning": {
+      "effort": "high",
+      "summary": "auto"
+     },
+     "stream": true,
+     "text": {
+      "format": {
+       "type": "json_schema",
+       "name": "response",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "answer": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "answer"
+        ]
+       },
+       "strict": false
+      }
+     },
+     "tools": [
+      {
+       "type": "function",
+       "name": "lookup",
+       "description": "Look something up",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       },
+       "strict": false
+      },
+      {
+       "type": "web_search"
+      }
+     ],
+     "store": false,
+     "include": [
+      "reasoning.encrypted_content"
+     ],
+     "parallel_tool_calls": true
+    }
+   }
+  ]
+ }
+}

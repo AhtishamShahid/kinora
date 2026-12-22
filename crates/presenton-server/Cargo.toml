@@ -55,6 +55,11 @@ libm = "0.2.16"
 unicode_categories = "0.1.1"
 unicode-normalization-alignments = "0.1.12"
 imagesize = "0.14"
+# Streaming proxied Presenton Cloud responses (axum `Body::from_stream`).
+futures-core = "0.3"
+# LLM provider clients (src/llm, routes/llm.rs).
+presenton-llm = { path = "../presenton-llm" }
+futures.workspace = true
 
 [dev-dependencies]
 flate2 = "1"

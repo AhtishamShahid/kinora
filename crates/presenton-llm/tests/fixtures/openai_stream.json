@@ -1,0 +1,202 @@
+{
+ "name": "openai_stream",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "role": "assistant",
+         "content": ""
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "content": "Hel"
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {
+         "content": "lo"
+        },
+        "finish_reason": null
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [
+       {
+        "index": 0,
+        "delta": {},
+        "finish_reason": "stop"
+       }
+      ]
+     }
+    },
+    {
+     "data": {
+      "id": "c1",
+      "object": "chat.completion.chunk",
+      "created": 1,
+      "model": "m",
+      "choices": [],
+      "usage": {
+       "prompt_tokens": 5,
+       "completion_tokens": 9,
+       "total_tokens": 14
+      }
+     }
+    },
+    {
+     "data": "[DONE]"
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "Hel"
+   },
+   {
+    "type": "content",
+    "chunk": "lo"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "completion",
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 5,
+     "output_tokens": 9,
+     "total_tokens": 14,
+     "details": {},
+     "reasoning": null
+    },
+    "finish_reason": "stop",
+    "reasoning_state": null,
+    "messages_len": 3,
+    "last_message": {
+     "id": null,
+     "content": [
+      {
+       "type": "text",
+       "text": "Hello"
+      }
+     ],
+     "thinking": null,
+     "tool_calls": []
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "max_completion_tokens": 8192,
+     "stream": true,
+     "stream_options": {
+      "include_usage": true
+     }
+    }
+   }
+  ]
+ }
+}

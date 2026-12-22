@@ -1,0 +1,444 @@
+{
+ "name": "together_plain",
+ "provider": "togetherai",
+ "request": {
+  "model": "openai/gpt-oss-20b",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   },
+   {
+    "role": "assistant",
+    "content": "x",
+    "thinking": [
+     {
+      "summary": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "y"
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": true,
+   "json_schema": {
+    "type": "object",
+    "title": "Outline",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "Title",
+      "minLength": 3,
+      "maxLength": 80
+     },
+     "when": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "site": {
+      "type": "string",
+      "format": "uri"
+     },
+     "kind": {
+      "const": "deck"
+     },
+     "choice": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "$ref": "#/$defs/Slide"
+      }
+     },
+     "meta": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Meta"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "title",
+     "slides"
+    ],
+    "$defs": {
+     "Slide": {
+      "type": "object",
+      "title": "Slide",
+      "properties": {
+       "heading": {
+        "type": "string"
+       },
+       "level": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "enum": [
+           1
+          ]
+         },
+         {
+          "type": "integer",
+          "enum": [
+           2
+          ]
+         }
+        ]
+       },
+       "note": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null
+       }
+      },
+      "required": [
+       "heading"
+      ],
+      "additionalProperties": true
+     },
+     "Meta": {
+      "type": "object",
+      "properties": {
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "x",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+       "role": "assistant",
+       "content": "{}",
+       "reasoning": "because"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "config": {
+  "api_key": "tg-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {},
+   "thinking": [
+    {
+     "id": null,
+     "summary": [
+      "because"
+     ],
+     "encrypted_content": null,
+     "signature": null,
+     "redacted_content": null,
+     "provider": null
+    }
+   ],
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "details": {},
+    "reasoning": {
+     "billed_tokens": null,
+     "visible_tokens": 2,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "estimated_visible"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 8,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "{}"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "because"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": null
+     }
+    ],
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.together.ai/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer tg-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "Use tools."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": "Let me check.",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "arguments": "{\"query\": \"tea\"}",
+          "name": "lookup"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "content": "Tea is a drink.",
+       "tool_call_id": "call_1"
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": "x",
+       "reasoning_content": "a\nb"
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "y"
+        }
+       ]
+      }
+     ],
+     "model": "openai/gpt-oss-20b",
+     "max_tokens": 32768,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "response",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Title",
+          "minLength": 3,
+          "maxLength": 80
+         },
+         "when": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "site": {
+          "type": "string"
+         },
+         "kind": {
+          "enum": [
+           "deck"
+          ],
+          "type": "string"
+         },
+         "choice": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ]
+         },
+         "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+           "$ref": "#/$defs/Slide"
+          }
+         },
+         "meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "author"
+          ]
+         }
+        },
+        "required": [
+         "title",
+         "when",
+         "site",
+         "kind",
+         "choice",
+         "slides",
+         "meta"
+        ],
+        "$defs": {
+         "Slide": {
+          "type": "object",
+          "properties": {
+           "heading": {
+            "type": "string"
+           },
+           "level": {
+            "anyOf": [
+             {
+              "type": "integer",
+              "enum": [
+               1
+              ]
+             },
+             {
+              "type": "integer",
+              "enum": [
+               2
+              ]
+             }
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "heading",
+           "level",
+           "note"
+          ],
+          "additionalProperties": false
+         },
+         "Meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "author"
+          ]
+         }
+        },
+        "additionalProperties": false
+       },
+       "strict": true
+      }
+     }
+    }
+   }
+  ]
+ }
+}

@@ -45,6 +45,20 @@ pub fn url(url: &str) -> Cow<'_, str> {
     }
 }
 
+/// A shared client that never follows redirects (httpx
+/// `follow_redirects=False`, aiohttp `allow_redirects=False`). Timeouts are
+/// set per request by the callers.
+#[must_use]
+pub fn no_redirect_client() -> &'static reqwest::Client {
+    static C: OnceLock<reqwest::Client> = OnceLock::new();
+    C.get_or_init(|| {
+        reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap_or_default()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

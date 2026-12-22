@@ -1,0 +1,225 @@
+[
+ {
+  "input": {
+   "models": []
+  },
+  "expected": [],
+  "overrides": []
+ },
+ {
+  "input": {
+   "models": [
+    {
+     "slug": "b",
+     "display_name": "B",
+     "visibility": "list",
+     "priority": 2,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "low"
+      },
+      {
+       "effort": ""
+      },
+      "x",
+      {
+       "effort": "ultra"
+      }
+     ],
+     "context_window": 0,
+     "input_modalities": [
+      "text",
+      1
+     ],
+     "parallel_tool_calls": true,
+     "supports_reasoning_summary_parameter": "yes",
+     "description": 5
+    },
+    {
+     "slug": "a",
+     "display_name": "A",
+     "visibility": "list",
+     "priority": 2,
+     "context_window": 128000,
+     "input_modalities": [
+      "text"
+     ],
+     "default_reasoning_level": "high",
+     "description": "d",
+     "supported_reasoning_levels": [
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "minimal"
+      }
+     ],
+     "parallel_tool_calls": false
+    },
+    {
+     "slug": "c",
+     "display_name": "C",
+     "visibility": "list",
+     "priority": true,
+     "context_window": true
+    },
+    {
+     "slug": "hidden",
+     "display_name": "H",
+     "visibility": "hide"
+    },
+    {
+     "slug": "z",
+     "display_name": "Z",
+     "visibility": "list",
+     "priority": -1,
+     "context_window": 12.5
+    }
+   ]
+  },
+  "expected": [
+   {
+    "id": "z",
+    "name": "Z",
+    "description": null,
+    "context_window": null,
+    "input_modalities": null,
+    "supported_reasoning_levels": [],
+    "default_reasoning_level": null,
+    "parallel_tool_calls": null,
+    "supports_reasoning_summary_parameter": null
+   },
+   {
+    "id": "c",
+    "name": "C",
+    "description": null,
+    "context_window": null,
+    "input_modalities": null,
+    "supported_reasoning_levels": [],
+    "default_reasoning_level": null,
+    "parallel_tool_calls": null,
+    "supports_reasoning_summary_parameter": null
+   },
+   {
+    "id": "a",
+    "name": "A",
+    "description": "d",
+    "context_window": 128000,
+    "input_modalities": [
+     "text"
+    ],
+    "supported_reasoning_levels": [
+     "high",
+     "minimal"
+    ],
+    "default_reasoning_level": "high",
+    "parallel_tool_calls": false,
+    "supports_reasoning_summary_parameter": null
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "description": null,
+    "context_window": null,
+    "input_modalities": null,
+    "supported_reasoning_levels": [
+     "low",
+     "ultra"
+    ],
+    "default_reasoning_level": null,
+    "parallel_tool_calls": true,
+    "supports_reasoning_summary_parameter": null
+   }
+  ],
+  "overrides": [
+   {
+    "chatgpt:z": {}
+   },
+   {
+    "chatgpt:c": {}
+   },
+   {
+    "chatgpt:a": {
+     "reasoning": true,
+     "reasoning_levels": [
+      "high",
+      "minimal"
+     ],
+     "parallel_tool_calls": false
+    }
+   },
+   {
+    "chatgpt:b": {
+     "reasoning": true,
+     "reasoning_levels": [
+      "low"
+     ],
+     "parallel_tool_calls": true
+    }
+   }
+  ]
+ },
+ {
+  "input": {
+   "models": [
+    {
+     "slug": "a",
+     "display_name": "A",
+     "visibility": "list"
+    },
+    {
+     "slug": "a",
+     "display_name": "A2",
+     "visibility": "list"
+    }
+   ]
+  },
+  "expected": null
+ },
+ {
+  "input": {
+   "models": [
+    {
+     "slug": " ",
+     "display_name": "A",
+     "visibility": "list"
+    }
+   ]
+  },
+  "expected": null
+ },
+ {
+  "input": {
+   "models": [
+    {
+     "slug": "a",
+     "display_name": "A",
+     "visibility": "list",
+     "supported_reasoning_levels": "low"
+    }
+   ]
+  },
+  "expected": null
+ },
+ {
+  "input": {
+   "models": [
+    "x"
+   ]
+  },
+  "expected": null
+ },
+ {
+  "input": {
+   "models": {}
+  },
+  "expected": null
+ },
+ {
+  "input": [],
+  "expected": null
+ }
+]

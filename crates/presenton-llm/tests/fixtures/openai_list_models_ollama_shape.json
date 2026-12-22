@@ -1,0 +1,40 @@
+{
+ "name": "openai_list_models_ollama_shape",
+ "provider": "openai",
+ "request": null,
+ "responses": [
+  {
+   "json": {
+    "models": [
+     {
+      "name": "llama3.2:3b"
+     },
+     {
+      "model": "x"
+     }
+    ]
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "models": [
+   "llama3.2:3b"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://mock.local/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": null
+   }
+  ]
+ }
+}

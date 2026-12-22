@@ -1,0 +1,207 @@
+{
+ "name": "deepseek_reasoning_on",
+ "provider": "deepseek",
+ "request": {
+  "model": "deepseek-reasoner",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "x",
+       "reasoning_content": "r"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "ds-key"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": true
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "x"
+    }
+   ],
+   "thinking": [
+    {
+     "id": null,
+     "summary": [
+      "r"
+     ],
+     "encrypted_content": null,
+     "signature": null,
+     "redacted_content": null,
+     "provider": "deepseek"
+    }
+   ],
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": 1,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 6,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "x"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "r"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": "deepseek"
+     }
+    ],
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.deepseek.com/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer ds-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "Use tools."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": "Let me check.",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "arguments": "{\"query\": \"tea\"}",
+          "name": "lookup"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "content": "Tea is a drink.",
+       "tool_call_id": "call_1"
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      }
+     ],
+     "model": "deepseek-reasoner",
+     "max_completion_tokens": 8192,
+     "temperature": null,
+     "thinking": {
+      "type": "enabled"
+     }
+    }
+   }
+  ]
+ }
+}

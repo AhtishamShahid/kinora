@@ -1,0 +1,111 @@
+{
+ "name": "bedrock_plain",
+ "provider": "bedrock",
+ "request": {
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "output": {
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Hi"
+       }
+      ]
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "inputTokens": 9,
+     "outputTokens": 4,
+     "totalTokens": 13
+    },
+    "metrics": {
+     "latencyMs": 5
+    }
+   }
+  }
+ ],
+ "config": {
+  "region": "us-east-1",
+  "api_key": "br-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "Hi"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 9,
+    "output_tokens": 4,
+    "total_tokens": 13,
+    "details": {},
+    "reasoning": null
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "Hi"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-4-5-20251001-v1%3A0/converse",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "authorization": "AWS4-HMAC-SHA256 Credential=proxy-injected/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=36fbfcc6b73c15be1c90bdce3c167226c5012adab20b97b077e8626f9f659f18"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You write decks."
+      }
+     ],
+     "inferenceConfig": {
+      "maxTokens": 32768
+     }
+    }
+   }
+  ]
+ }
+}

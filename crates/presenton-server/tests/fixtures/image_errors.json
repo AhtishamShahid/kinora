@@ -1,0 +1,302 @@
+[
+ {
+  "kind": "response",
+  "status": 401,
+  "body": "{\"error\": \"bad\"}",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 401,
+   "detail": "Invalid API key. Please verify your API key and try again.",
+   "error_code": "provider_authentication_failed",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 403,
+  "body": "forbidden",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 403,
+   "detail": "image provider rejected the request because the configured API key does not have access. Check the key permissions and selected model.",
+   "error_code": "provider_permission_denied",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 404,
+  "body": "missing",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 404,
+   "detail": "The image provider endpoint was not found. Check the configured API URL and selected model.",
+   "error_code": "provider_endpoint_not_found",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 429,
+  "body": "slow down",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 429,
+   "detail": "image provider image generation is temporarily rate limited. Please wait and try again.",
+   "error_code": "provider_rate_limited",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 400,
+  "body": "insufficient_quota",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 400,
+   "detail": "image provider image generation failed because API quota is unavailable. Check image provider API billing and the limits for the project that owns this API key.",
+   "error_code": "provider_quota_exceeded",
+   "retryable": false,
+   "provider_code": "insufficient_quota"
+  }
+ },
+ {
+  "kind": "response",
+  "status": 402,
+  "body": "pay",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 402,
+   "detail": "The image provider account is out of credits. Add credits or check billing for the account that owns this API key.",
+   "error_code": "provider_quota_exceeded",
+   "retryable": false,
+   "provider_code": "insufficient_quota"
+  }
+ },
+ {
+  "kind": "response",
+  "status": 500,
+  "body": "boom",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 500,
+   "detail": "The image provider is temporarily unavailable. Try again shortly or check the provider's status.",
+   "error_code": "provider_unavailable",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 503,
+  "body": "",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 503,
+   "detail": "The image provider is temporarily unavailable. Try again shortly or check the provider's status.",
+   "error_code": "provider_unavailable",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 400,
+  "body": "Your request was rejected by the safety system. moderation_blocked",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 400,
+   "detail": "An image request was blocked by the provider's safety system. Try a different prompt.",
+   "error_code": "provider_safety_blocked",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 400,
+  "body": "The model foo does not exist",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 400,
+   "detail": "The selected image provider model is not available. Choose another model or check model access.",
+   "error_code": "provider_model_unavailable",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 422,
+  "body": "nope",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 422,
+   "detail": "The image provider rejected the request. Check the selected model and provider settings, or try a smaller request.",
+   "error_code": "provider_request_rejected",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 408,
+  "body": "",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 504,
+   "detail": "The image provider took too long to respond. Try again, or check the provider's load and connection.",
+   "error_code": "provider_timeout",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 502,
+  "body": "invalid_response",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 502,
+   "detail": "The image provider returned an incomplete or invalid response. Try again, or check that the configured URL and model support this operation.",
+   "error_code": "provider_invalid_response",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "response",
+  "status": 400,
+  "body": "maximum context length exceeded",
+  "message": null,
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 422,
+   "detail": "The AI request exceeded the model's context window. Try a smaller edit or use a model with a larger context window.",
+   "error_code": "context_window_exceeded",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "message",
+  "status": null,
+  "body": null,
+  "message": "Image not found at /x/y.png",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 502,
+   "detail": "image provider image generation failed. Please try again.",
+   "error_code": "provider_error",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "message",
+  "status": null,
+  "body": null,
+  "message": "OPEN_WEBUI_IMAGE_URL environment variable is not set",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 400,
+   "detail": "The AI provider configuration is incomplete or invalid. Check provider settings or contact your administrator.",
+   "error_code": "provider_configuration_error",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "message",
+  "status": null,
+  "body": null,
+  "message": "Incorrect API key provided",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 401,
+   "detail": "Invalid API key. Please verify your API key and try again.",
+   "error_code": "provider_authentication_failed",
+   "retryable": false,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "message",
+  "status": null,
+  "body": null,
+  "message": "Credit balance is too low",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 402,
+   "detail": "The image provider account is out of credits. Add credits or check billing for the account that owns this API key.",
+   "error_code": "provider_quota_exceeded",
+   "retryable": false,
+   "provider_code": "insufficient_quota"
+  }
+ },
+ {
+  "kind": "message",
+  "status": null,
+  "body": null,
+  "message": "Temporary failure in name resolution",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 503,
+   "detail": "The image provider hostname could not be resolved. Check the provider URL and Docker network configuration.",
+   "error_code": "provider_dns_error",
+   "retryable": true,
+   "provider_code": null
+  }
+ },
+ {
+  "kind": "timeout",
+  "status": null,
+  "body": null,
+  "message": "ComfyUI workflow timed out",
+  "provider": "image provider",
+  "operation": "image generation",
+  "expected": {
+   "status_code": 504,
+   "detail": "The image provider took too long to respond. Try again, or check the provider's load and connection.",
+   "error_code": "provider_timeout",
+   "retryable": true,
+   "provider_code": null
+  }
+ }
+]

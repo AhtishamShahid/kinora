@@ -1,0 +1,107 @@
+{
+ "profiles": [
+  {
+   "access": "e30.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2MiLCAiY2hhdGdwdF9wbGFuX3R5cGUiOiAiRlJFRSAifX0.sig",
+   "id_token": null,
+   "expected": {
+    "account_id": "acc",
+    "username": null,
+    "email": null,
+    "is_pro": false
+   }
+  },
+  {
+   "access": "e30.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICIifSwgImh0dHBzOi8vYXBpLm9wZW5haS5jb20vcHJvZmlsZSI6IHsiZW1haWwiOiAiIGVAeCAifX0.sig",
+   "id_token": "e30.eyJuYW1lIjogIiAgIiwgImVtYWlsIjogImlkQHgiLCAiaHR0cHM6Ly9hcGkub3BlbmFpLmNvbS9hdXRoIjogeyJjaGF0Z3B0X2FjY291bnRfaWQiOiAiaWQtYWNjIiwgImNoYXRncHRfcGxhbl90eXBlIjogInRlYW0ifX0.sig",
+   "expected": {
+    "account_id": "id-acc",
+    "username": null,
+    "email": "e@x",
+    "is_pro": true
+   }
+  },
+  {
+   "access": "not.a.jwt.at.all",
+   "id_token": null,
+   "expected": {
+    "account_id": null,
+    "username": null,
+    "email": null,
+    "is_pro": null
+   }
+  },
+  {
+   "access": "",
+   "id_token": "e30.eyJuYW1lIjogIk4ifQ.sig",
+   "expected": {
+    "account_id": null,
+    "username": "N",
+    "email": null,
+    "is_pro": null
+   }
+  }
+ ],
+ "parse": [
+  {
+   "input": "http://localhost:1455/auth/callback?code=c1&state=s1",
+   "expected": {
+    "code": "c1",
+    "state": "s1"
+   }
+  },
+  {
+   "input": "https://x/cb?state=s&code=a%2Bb+c",
+   "expected": {
+    "code": "a+b c",
+    "state": "s"
+   }
+  },
+  {
+   "input": "http://x/cb?code=&state=s",
+   "expected": {
+    "state": "s"
+   }
+  },
+  {
+   "input": "c#s#t",
+   "expected": {
+    "code": "c",
+    "state": "s#t"
+   }
+  },
+  {
+   "input": "code=q&state=r",
+   "expected": {
+    "code": "q",
+    "state": "r"
+   }
+  },
+  {
+   "input": "state=r&code=q&code=z",
+   "expected": {
+    "code": "q",
+    "state": "r"
+   }
+  },
+  {
+   "input": "  raw-code  ",
+   "expected": {
+    "code": "raw-code"
+   }
+  },
+  {
+   "input": "",
+   "expected": {}
+  },
+  {
+   "input": "ftp://x?code=1",
+   "expected": {}
+  }
+ ],
+ "url": {
+  "challenge": "ch~a.l-l_e",
+  "state": "st",
+  "originator": "pi",
+  "expected": "https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access&code_challenge=ch~a.l-l_e&code_challenge_method=S256&state=st&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi"
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "name": "responses_history",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   },
+   {
+    "role": "assistant",
+    "id": "msg_9",
+    "content": "Earlier",
+    "thinking": [
+     {
+      "id": "rs_9",
+      "summary": [
+       "s"
+      ],
+      "encrypted_content": "E"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "go"
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "resp_1",
+    "object": "response",
+    "created_at": 1,
+    "status": "completed",
+    "model": "m",
+    "output": [
+     {
+      "id": "msg_1",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "ok",
+        "annotations": []
+       }
+      ]
+     }
+    ],
+    "parallel_tool_calls": true,
+    "tool_choice": "auto",
+    "tools": [],
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 20,
+     "total_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     },
+     "input_tokens_details": {
+      "cached_tokens": 0
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1",
+  "api_type": "responses"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 20,
+    "total_tokens": 30,
+    "details": {
+     "input_tokens_details": {
+      "cached_tokens": 0
+     },
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 4,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 8,
+   "last_message": {
+    "id": "msg_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "system",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Use tools."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Let me check.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_1",
+       "name": "lookup",
+       "arguments": "{\"query\": \"tea\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_1",
+       "output": "Tea is a drink."
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      },
+      {
+       "id": "rs_9",
+       "type": "reasoning",
+       "summary": [
+        {
+         "type": "summary_text",
+         "text": "s"
+        }
+       ],
+       "encrypted_content": "E"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Earlier",
+         "annotations": []
+        }
+       ],
+       "id": "msg_9"
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "go"
+        }
+       ]
+      }
+     ],
+     "max_output_tokens": 8192,
+     "model": "mock-model",
+     "reasoning": {
+      "summary": "auto"
+     }
+    }
+   }
+  ]
+ }
+}

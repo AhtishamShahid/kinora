@@ -1,0 +1,339 @@
+{
+ "name": "openai_schema",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "title": "Outline",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "Title",
+      "minLength": 3,
+      "maxLength": 80
+     },
+     "when": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "site": {
+      "type": "string",
+      "format": "uri"
+     },
+     "kind": {
+      "const": "deck"
+     },
+     "choice": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "$ref": "#/$defs/Slide"
+      }
+     },
+     "meta": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Meta"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "title",
+     "slides"
+    ],
+    "$defs": {
+     "Slide": {
+      "type": "object",
+      "title": "Slide",
+      "properties": {
+       "heading": {
+        "type": "string"
+       },
+       "level": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "enum": [
+           1
+          ]
+         },
+         {
+          "type": "integer",
+          "enum": [
+           2
+          ]
+         }
+        ]
+       },
+       "note": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null
+       }
+      },
+      "required": [
+       "heading"
+      ],
+      "additionalProperties": true
+     },
+     "Meta": {
+      "type": "object",
+      "properties": {
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "{\"title\": \"Tea\", \"slides\": []}"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {
+    "title": "Tea",
+    "slides": []
+   },
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"title\": \"Tea\", \"slides\": []}"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "max_completion_tokens": 8192,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "response",
+       "schema": {
+        "type": "object",
+        "title": "Outline",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Title",
+          "minLength": 3,
+          "maxLength": 80
+         },
+         "when": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "site": {
+          "type": "string",
+          "format": "uri"
+         },
+         "kind": {
+          "const": "deck"
+         },
+         "choice": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ]
+         },
+         "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+           "$ref": "#/$defs/Slide"
+          }
+         },
+         "meta": {
+          "allOf": [
+           {
+            "$ref": "#/$defs/Meta"
+           }
+          ],
+          "default": null
+         }
+        },
+        "required": [
+         "title",
+         "slides"
+        ],
+        "$defs": {
+         "Slide": {
+          "type": "object",
+          "title": "Slide",
+          "properties": {
+           "heading": {
+            "type": "string"
+           },
+           "level": {
+            "anyOf": [
+             {
+              "type": "integer",
+              "enum": [
+               1
+              ]
+             },
+             {
+              "type": "integer",
+              "enum": [
+               2
+              ]
+             }
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null
+           }
+          },
+          "required": [
+           "heading"
+          ],
+          "additionalProperties": true
+         },
+         "Meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       },
+       "strict": false
+      }
+     }
+    }
+   }
+  ]
+ }
+}

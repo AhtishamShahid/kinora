@@ -1,0 +1,235 @@
+{
+ "name": "responses_stream",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "response.created",
+     "data": {
+      "type": "response.created",
+      "sequence_number": 0,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "in_progress",
+       "model": "m",
+       "output": [],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    },
+    {
+     "event": "response.output_text.delta",
+     "data": {
+      "type": "response.output_text.delta",
+      "sequence_number": 1,
+      "item_id": "msg_1",
+      "output_index": 1,
+      "content_index": 0,
+      "delta": "Hel",
+      "logprobs": []
+     }
+    },
+    {
+     "event": "response.output_text.delta",
+     "data": {
+      "type": "response.output_text.delta",
+      "sequence_number": 2,
+      "item_id": "msg_1",
+      "output_index": 1,
+      "content_index": 0,
+      "delta": "lo",
+      "logprobs": []
+     }
+    },
+    {
+     "event": "response.completed",
+     "data": {
+      "type": "response.completed",
+      "sequence_number": 3,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "completed",
+       "model": "m",
+       "output": [
+        {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "status": "completed",
+         "content": [
+          {
+           "type": "output_text",
+           "text": "Hello",
+           "annotations": []
+          }
+         ]
+        }
+       ],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1",
+  "api_type": "responses"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "Hel"
+   },
+   {
+    "type": "content",
+    "chunk": "lo"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "completion",
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 20,
+     "total_tokens": 30,
+     "details": {
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4
+      }
+     },
+     "reasoning": {
+      "billed_tokens": 4,
+      "visible_tokens": null,
+      "billed_estimated": false,
+      "visible_estimated": false,
+      "source": "provider_details"
+     }
+    },
+    "finish_reason": "stop",
+    "reasoning_state": null,
+    "messages_len": 3,
+    "last_message": {
+     "id": "msg_1",
+     "content": [
+      {
+       "type": "text",
+       "text": "Hello"
+      }
+     ],
+     "thinking": null,
+     "tool_calls": []
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "system",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "You write decks."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "max_output_tokens": 8192,
+     "model": "mock-model",
+     "reasoning": {
+      "summary": "auto"
+     },
+     "stream": true
+    }
+   }
+  ]
+ }
+}

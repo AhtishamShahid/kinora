@@ -142,7 +142,9 @@ async fn record(state: &AppState, api: &str, body: &Value) -> u64 {
     let seq = state.seq.fetch_add(1, Ordering::SeqCst);
     let line = json!({ "seq": seq, "api": api, "body": body }).to_string();
     let mut f = state.record.lock().await;
-    if let Err(e) = f.write_all(format!("{line}\n").as_bytes()).await {
+    // Flushed so a request is on disk before its response is sent (the
+    // harness splits the recording per scenario by line count).
+    if let Err(e) = f.write_all(format!("{line}\n").as_bytes()).await.and(f.flush().await) {
         tracing::warn!("recording failed: {e}");
     }
     seq
@@ -351,9 +353,11 @@ async fn responses(State(state): State<Shared>, headers: HeaderMap, raw: Bytes) 
 async fn external(State(state): State<Shared>, method: Method, uri: Uri, headers: HeaderMap, body: Bytes) -> Response {
     let seq = state.seq.fetch_add(1, Ordering::SeqCst);
     let line = ext::record_line(seq, &method, &uri, &headers, &body).to_string();
-    if let Err(e) = state.ext_record.lock().await.write_all(format!("{line}\n").as_bytes()).await {
+    let mut f = state.ext_record.lock().await;
+    if let Err(e) = f.write_all(format!("{line}\n").as_bytes()).await.and(f.flush().await) {
         tracing::warn!("recording failed: {e}");
     }
+    drop(f);
     let rest = uri.path_and_query().map_or("", |p| p.as_str()).trim_start_matches("/_ext");
     state.ext.respond(&method, rest)
 }

@@ -1,0 +1,46 @@
+{
+ "name": "anthropic_list_models",
+ "provider": "anthropic",
+ "request": null,
+ "responses": [
+  {
+   "json": {
+    "data": [
+     {
+      "id": "claude-x",
+      "type": "model"
+     },
+     {
+      "id": "claude-y",
+      "type": "model"
+     }
+    ],
+    "has_more": false,
+    "first_id": "claude-x",
+    "last_id": "claude-y"
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "an-key"
+ },
+ "expected": {
+  "models": [
+   "claude-x",
+   "claude-y"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://api.anthropic.com/v1/models?limit=100",
+    "headers": {
+     "accept": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": null
+   }
+  ]
+ }
+}

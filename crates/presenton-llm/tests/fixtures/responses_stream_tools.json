@@ -1,0 +1,477 @@
+{
+ "name": "responses_stream_tools",
+ "provider": "openai",
+ "request": {
+  "model": "o3",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true,
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  ]
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "response.created",
+     "data": {
+      "type": "response.created",
+      "sequence_number": 0,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "in_progress",
+       "model": "m",
+       "output": [],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.delta",
+     "data": {
+      "type": "response.reasoning_summary_text.delta",
+      "sequence_number": 1,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "delta": "Thinking "
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.delta",
+     "data": {
+      "type": "response.reasoning_summary_text.delta",
+      "sequence_number": 2,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "delta": "about it"
+     }
+    },
+    {
+     "event": "response.reasoning_summary_text.done",
+     "data": {
+      "type": "response.reasoning_summary_text.done",
+      "sequence_number": 3,
+      "item_id": "rs_1",
+      "output_index": 0,
+      "summary_index": 0,
+      "text": "Thinking about it"
+     }
+    },
+    {
+     "event": "response.output_text.delta",
+     "data": {
+      "type": "response.output_text.delta",
+      "sequence_number": 4,
+      "item_id": "msg_1",
+      "output_index": 1,
+      "content_index": 0,
+      "delta": "A",
+      "logprobs": []
+     }
+    },
+    {
+     "event": "response.output_item.added",
+     "data": {
+      "type": "response.output_item.added",
+      "sequence_number": 5,
+      "output_index": 2,
+      "item": {
+       "id": "fc_1",
+       "type": "function_call",
+       "call_id": "call_r",
+       "name": "lookup",
+       "arguments": "",
+       "status": "in_progress"
+      }
+     }
+    },
+    {
+     "event": "response.function_call_arguments.delta",
+     "data": {
+      "type": "response.function_call_arguments.delta",
+      "sequence_number": 6,
+      "item_id": "fc_1",
+      "output_index": 2,
+      "delta": "{\"query\":"
+     }
+    },
+    {
+     "event": "response.function_call_arguments.delta",
+     "data": {
+      "type": "response.function_call_arguments.delta",
+      "sequence_number": 7,
+      "item_id": "fc_1",
+      "output_index": 2,
+      "delta": "\"tea\"}"
+     }
+    },
+    {
+     "event": "response.output_item.done",
+     "data": {
+      "type": "response.output_item.done",
+      "sequence_number": 8,
+      "output_index": 2,
+      "item": {
+       "id": "fc_1",
+       "type": "function_call",
+       "call_id": "call_r",
+       "name": "lookup",
+       "arguments": "{\"query\":\"tea\"}",
+       "status": "completed"
+      }
+     }
+    },
+    {
+     "event": "response.completed",
+     "data": {
+      "type": "response.completed",
+      "sequence_number": 9,
+      "response": {
+       "id": "resp_1",
+       "object": "response",
+       "created_at": 1,
+       "status": "completed",
+       "model": "m",
+       "output": [
+        {
+         "id": "rs_1",
+         "type": "reasoning",
+         "summary": [
+          {
+           "type": "summary_text",
+           "text": "Thinking about it"
+          }
+         ],
+         "encrypted_content": "ENC"
+        },
+        {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "status": "completed",
+         "content": [
+          {
+           "type": "output_text",
+           "text": "A",
+           "annotations": []
+          }
+         ]
+        },
+        {
+         "id": "fc_1",
+         "type": "function_call",
+         "call_id": "call_r",
+         "name": "lookup",
+         "arguments": "{\"query\":\"tea\"}",
+         "status": "completed"
+        }
+       ],
+       "parallel_tool_calls": true,
+       "tool_choice": "auto",
+       "tools": [],
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 20,
+        "total_tokens": 30,
+        "output_tokens_details": {
+         "reasoning_tokens": 4
+        },
+        "input_tokens_details": {
+         "cached_tokens": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1",
+  "api_type": "responses"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "thinking",
+    "chunk": "Thinking ",
+    "thinking_tokens": 3
+   },
+   {
+    "type": "thinking",
+    "chunk": "about it",
+    "thinking_tokens": 2
+   },
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "A"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "start",
+    "tool": "lookup"
+   },
+   {
+    "id": "call_r",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": "{\"query\":"
+   },
+   {
+    "id": "call_r",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": "\"tea\"}"
+   },
+   {
+    "id": "call_r",
+    "type": "tool_complete",
+    "tool": "lookup",
+    "arguments": "{\"query\":\"tea\"}"
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "end",
+    "tool": "lookup"
+   },
+   {
+    "type": "completion",
+    "content": [
+     {
+      "type": "text",
+      "text": "A"
+     }
+    ],
+    "thinking": [
+     {
+      "id": "rs_1",
+      "summary": [
+       "Thinking about it"
+      ],
+      "encrypted_content": "ENC",
+      "signature": null,
+      "redacted_content": null,
+      "provider": "openai"
+     }
+    ],
+    "tool_calls": [
+     {
+      "id": "call_r",
+      "name": "lookup",
+      "arguments": "{\"query\":\"tea\"}",
+      "thought_signature": null
+     }
+    ],
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 20,
+     "total_tokens": 30,
+     "details": {
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4
+      }
+     },
+     "reasoning": {
+      "billed_tokens": 4,
+      "visible_tokens": 5,
+      "billed_estimated": false,
+      "visible_estimated": true,
+      "source": "provider_details"
+     }
+    },
+    "finish_reason": "stop",
+    "reasoning_state": {
+     "provider": "openai",
+     "blocks": [
+      {
+       "id": "rs_1",
+       "encrypted_content": "ENC",
+       "signature": null,
+       "redacted_content": null,
+       "raw": {
+        "id": "rs_1",
+        "summary": [
+         {
+          "text": "Thinking about it",
+          "type": "summary_text"
+         }
+        ],
+        "type": "reasoning",
+        "encrypted_content": "ENC"
+       }
+      }
+     ],
+     "signatures": []
+    },
+    "messages_len": 3,
+    "last_message": {
+     "id": "msg_1",
+     "content": [
+      {
+       "type": "text",
+       "text": "A"
+      }
+     ],
+     "thinking": [
+      {
+       "id": "rs_1",
+       "summary": [
+        "Thinking about it"
+       ],
+       "encrypted_content": "ENC",
+       "signature": null,
+       "redacted_content": null,
+       "provider": "openai"
+      }
+     ],
+     "tool_calls": [
+      {
+       "id": "call_r",
+       "name": "lookup",
+       "arguments": "{\"query\":\"tea\"}",
+       "thought_signature": null
+      }
+     ]
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "system",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "You write decks."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "max_output_tokens": 32768,
+     "model": "o3",
+     "reasoning": {
+      "summary": "auto"
+     },
+     "stream": true,
+     "tools": [
+      {
+       "type": "function",
+       "name": "lookup",
+       "description": "Look something up",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       },
+       "strict": false
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

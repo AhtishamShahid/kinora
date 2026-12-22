@@ -1,0 +1,364 @@
+[
+ {
+  "workflow": {
+   "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "text": "old",
+     "clip": [
+      "4",
+      1
+     ]
+    }
+   },
+   "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+     "width": 512,
+     "height": 512,
+     "batch_size": 1
+    }
+   },
+   "3": {
+    "class_type": "KSampler",
+    "inputs": {
+     "seed": 5,
+     "noise_seed": "12",
+     "model": [
+      "4",
+      0
+     ]
+    }
+   }
+  },
+  "size": [
+   1024,
+   768
+  ],
+  "prompt_error": null,
+  "resized": 1,
+  "seeds": 2,
+  "expected": {
+   "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "text": "PROMPT",
+     "clip": [
+      "4",
+      1
+     ]
+    }
+   },
+   "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+     "width": 1024,
+     "height": 768,
+     "batch_size": 1
+    }
+   },
+   "3": {
+    "class_type": "KSampler",
+    "inputs": {
+     "seed": 1000,
+     "noise_seed": "1001",
+     "model": [
+      "4",
+      0
+     ]
+    }
+   }
+  }
+ },
+ {
+  "workflow": {
+   "1": {
+    "_meta": {
+     "title": " input prompt "
+    },
+    "inputs": {
+     "a": [
+      "2",
+      0
+     ],
+     "b": [
+      [
+       "3",
+       0
+      ]
+     ]
+    }
+   },
+   "2": {
+    "inputs": {
+     "ckpt_name": "x.safetensors",
+     "foo": 1
+    }
+   },
+   "3": {
+    "inputs": {
+     "custom": "c"
+    }
+   },
+   "9": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+     "width": [
+      "1",
+      0
+     ],
+     "height": 512
+    }
+   }
+  },
+  "size": [
+   300.5,
+   200.5
+  ],
+  "prompt_error": null,
+  "resized": 0,
+  "seeds": 0,
+  "expected": {
+   "1": {
+    "_meta": {
+     "title": " input prompt "
+    },
+    "inputs": {
+     "a": [
+      "2",
+      0
+     ],
+     "b": [
+      [
+       "3",
+       0
+      ]
+     ]
+    }
+   },
+   "2": {
+    "inputs": {
+     "ckpt_name": "x.safetensors",
+     "foo": 1
+    }
+   },
+   "3": {
+    "inputs": {
+     "custom": "PROMPT"
+    }
+   },
+   "9": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+     "width": [
+      "1",
+      0
+     ],
+     "height": 512
+    }
+   }
+  }
+ },
+ {
+  "workflow": {
+   "nodes": [
+    {
+     "id": 7,
+     "_meta": {
+      "title": "Input Prompt"
+     },
+     "inputs": {
+      "prompt": "p"
+     }
+    },
+    {
+     "id": 8,
+     "title": "Image Size",
+     "inputs": {
+      "width": 10,
+      "height": 20
+     }
+    }
+   ],
+   "k": {
+    "inputs": {
+     "seed": [
+      "s",
+      0
+     ]
+    }
+   },
+   "s": {
+    "inputs": {
+     "value": 3,
+     "other": "x"
+    }
+   }
+  },
+  "size": null,
+  "prompt_error": null,
+  "resized": 0,
+  "seeds": 1,
+  "expected": {
+   "nodes": [
+    {
+     "id": 7,
+     "_meta": {
+      "title": "Input Prompt"
+     },
+     "inputs": {
+      "prompt": "PROMPT"
+     }
+    },
+    {
+     "id": 8,
+     "title": "Image Size",
+     "inputs": {
+      "width": 10,
+      "height": 20
+     }
+    }
+   ],
+   "k": {
+    "inputs": {
+     "seed": [
+      "s",
+      0
+     ]
+    }
+   },
+   "s": {
+    "inputs": {
+     "value": 1000,
+     "other": "x"
+    }
+   }
+  }
+ },
+ {
+  "workflow": {
+   "x": {
+    "inputs": {
+     "text": "t"
+    }
+   }
+  },
+  "size": [
+   10,
+   10
+  ],
+  "prompt_error": "Could not find node with title 'Input Prompt'. Rename your prompt node to 'Input Prompt'.",
+  "resized": 0,
+  "seeds": 0,
+  "expected": {
+   "x": {
+    "inputs": {
+     "text": "t"
+    }
+   }
+  }
+ },
+ {
+  "workflow": {
+   "1": {
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "a": 1
+    }
+   },
+   "2": {
+    "inputs": {
+     "seed": true,
+     "my-seed": "-4",
+     "Seed": 2.5
+    }
+   }
+  },
+  "size": [
+   64,
+   64
+  ],
+  "prompt_error": "Found 'Input Prompt', but no writable prompt string field was found directly or through linked nodes.",
+  "resized": 0,
+  "seeds": 1,
+  "expected": {
+   "1": {
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "a": 1
+    }
+   },
+   "2": {
+    "inputs": {
+     "seed": true,
+     "my-seed": "1000",
+     "Seed": 2.5
+    }
+   }
+  }
+ },
+ {
+  "workflow": {
+   "1": {
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "x": "a",
+     "y": "b"
+    }
+   },
+   "k": {
+    "inputs": {
+     "seed": [
+      1,
+      0
+     ]
+    }
+   },
+   "1b": {
+    "inputs": {
+     "seed": 4
+    }
+   }
+  },
+  "size": null,
+  "prompt_error": "Found 'Input Prompt', but no writable prompt string field was found directly or through linked nodes.",
+  "resized": 0,
+  "seeds": 1,
+  "expected": {
+   "1": {
+    "_meta": {
+     "title": "Input Prompt"
+    },
+    "inputs": {
+     "x": "a",
+     "y": "b"
+    }
+   },
+   "k": {
+    "inputs": {
+     "seed": [
+      1,
+      0
+     ]
+    }
+   },
+   "1b": {
+    "inputs": {
+     "seed": 1000
+    }
+   }
+  }
+ }
+]

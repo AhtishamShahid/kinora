@@ -1,0 +1,307 @@
+{
+ "name": "anthropic_thinking",
+ "provider": "anthropic",
+ "request": {
+  "model": "claude-sonnet-4-5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   },
+   {
+    "role": "assistant",
+    "content": "x",
+    "thinking": [
+     {
+      "summary": [
+       "thought"
+      ],
+      "signature": "sig"
+     },
+     {
+      "redacted_content": "RED"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "y"
+   }
+  ],
+  "max_tokens": 16000
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "msg_1",
+    "type": "message",
+    "role": "assistant",
+    "model": "m",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "hmm",
+      "signature": "s1"
+     },
+     {
+      "type": "redacted_thinking",
+      "data": "zz"
+     },
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 6,
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": true,
+   "effort": "high"
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "thinking": [
+    {
+     "id": null,
+     "summary": [
+      "hmm"
+     ],
+     "encrypted_content": null,
+     "signature": "s1",
+     "redacted_content": null,
+     "provider": "anthropic"
+    },
+    {
+     "id": null,
+     "summary": [],
+     "encrypted_content": null,
+     "signature": null,
+     "redacted_content": "zz",
+     "provider": "anthropic"
+    }
+   ],
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 17,
+    "output_tokens": 6,
+    "total_tokens": 23,
+    "details": {
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    },
+    "reasoning": {
+     "billed_tokens": null,
+     "visible_tokens": 1,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "estimated_visible"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": {
+    "provider": "anthropic",
+    "blocks": [
+     {
+      "id": null,
+      "encrypted_content": null,
+      "signature": "s1",
+      "redacted_content": null,
+      "raw": {
+       "signature": "s1",
+       "thinking": "hmm",
+       "type": "thinking"
+      }
+     },
+     {
+      "id": null,
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": "zz",
+      "raw": {
+       "data": "zz",
+       "type": "redacted_thinking"
+      }
+     }
+    ],
+    "signatures": []
+   },
+   "messages_len": 8,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "hmm"
+      ],
+      "encrypted_content": null,
+      "signature": "s1",
+      "redacted_content": null,
+      "provider": "anthropic"
+     },
+     {
+      "id": null,
+      "summary": [],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": "zz",
+      "provider": "anthropic"
+     }
+    ],
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 16000,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "Let me check."
+        },
+        {
+         "type": "tool_use",
+         "id": "call_1",
+         "name": "lookup",
+         "input": {
+          "query": "tea"
+         }
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "call_1",
+         "content": "Tea is a drink.",
+         "is_error": false
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "thinking",
+         "thinking": "thought",
+         "signature": "sig"
+        },
+        {
+         "type": "redacted_thinking",
+         "data": "RED"
+        },
+        {
+         "type": "text",
+         "text": "x"
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "y"
+        }
+       ]
+      }
+     ],
+     "model": "claude-sonnet-4-5",
+     "system": "Use tools.",
+     "thinking": {
+      "type": "enabled",
+      "budget_tokens": 16384
+     }
+    }
+   }
+  ]
+ }
+}

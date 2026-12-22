@@ -1,0 +1,600 @@
+{
+ "name": "bedrock_schema_tools",
+ "provider": "bedrock",
+ "request": {
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "title": "Outline",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "Title",
+      "minLength": 3,
+      "maxLength": 80
+     },
+     "when": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "site": {
+      "type": "string",
+      "format": "uri"
+     },
+     "kind": {
+      "const": "deck"
+     },
+     "choice": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "$ref": "#/$defs/Slide"
+      }
+     },
+     "meta": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Meta"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "title",
+     "slides"
+    ],
+    "$defs": {
+     "Slide": {
+      "type": "object",
+      "title": "Slide",
+      "properties": {
+       "heading": {
+        "type": "string"
+       },
+       "level": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "enum": [
+           1
+          ]
+         },
+         {
+          "type": "integer",
+          "enum": [
+           2
+          ]
+         }
+        ]
+       },
+       "note": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null
+       }
+      },
+      "required": [
+       "heading"
+      ],
+      "additionalProperties": true
+     },
+     "Meta": {
+      "type": "object",
+      "properties": {
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "name": "preview",
+    "description": "Preview a slide",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "title": "Outline",
+     "properties": {
+      "title": {
+       "type": "string",
+       "description": "Title",
+       "minLength": 3,
+       "maxLength": 80
+      },
+      "when": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "site": {
+       "type": "string",
+       "format": "uri"
+      },
+      "kind": {
+       "const": "deck"
+      },
+      "choice": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "slides": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 5,
+       "items": {
+        "$ref": "#/$defs/Slide"
+       }
+      },
+      "meta": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/Meta"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "title",
+      "slides"
+     ],
+     "$defs": {
+      "Slide": {
+       "type": "object",
+       "title": "Slide",
+       "properties": {
+        "heading": {
+         "type": "string"
+        },
+        "level": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "enum": [
+            1
+           ]
+          },
+          {
+           "type": "integer",
+           "enum": [
+            2
+           ]
+          }
+         ]
+        },
+        "note": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        }
+       },
+       "required": [
+        "heading"
+       ],
+       "additionalProperties": true
+      },
+      "Meta": {
+       "type": "object",
+       "properties": {
+        "author": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "output": {
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "reasoningContent": {
+         "reasoningText": {
+          "text": "hm",
+          "signature": "sg"
+         }
+        }
+       },
+       {
+        "text": "{\"title\": \"x\"}"
+       },
+       {
+        "toolUse": {
+         "toolUseId": "tu1",
+         "name": "lookup",
+         "input": {
+          "query": "q"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "inputTokens": 9,
+     "outputTokens": 4,
+     "totalTokens": 13
+    },
+    "metrics": {
+     "latencyMs": 5
+    }
+   }
+  }
+ ],
+ "config": {
+  "region": "us-east-1",
+  "api_key": "br-key"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": true
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {
+    "title": "x"
+   },
+   "thinking": [
+    {
+     "id": null,
+     "summary": [
+      "hm"
+     ],
+     "encrypted_content": null,
+     "signature": "sg",
+     "redacted_content": null,
+     "provider": "bedrock"
+    }
+   ],
+   "tool_calls": [
+    {
+     "id": "tu1",
+     "name": "lookup",
+     "arguments": "{\"query\": \"q\"}",
+     "thought_signature": null
+    }
+   ],
+   "usage": {
+    "input_tokens": 9,
+    "output_tokens": 4,
+    "total_tokens": 13,
+    "details": {},
+    "reasoning": {
+     "billed_tokens": null,
+     "visible_tokens": 1,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "estimated_visible"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": {
+    "provider": "bedrock",
+    "blocks": [
+     {
+      "id": null,
+      "encrypted_content": null,
+      "signature": "sg",
+      "redacted_content": null,
+      "raw": {
+       "reasoningContent": {
+        "reasoningText": {
+         "text": "hm",
+         "signature": "sg"
+        }
+       }
+      }
+     }
+    ],
+    "signatures": []
+   },
+   "messages_len": 6,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"title\": \"x\"}"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "hm"
+      ],
+      "encrypted_content": null,
+      "signature": "sg",
+      "redacted_content": null,
+      "provider": "bedrock"
+     }
+    ],
+    "tool_calls": [
+     {
+      "id": "tu1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"q\"}",
+      "thought_signature": null
+     }
+    ]
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-4-5-20251001-v1%3A0/converse",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "authorization": "AWS4-HMAC-SHA256 Credential=proxy-injected/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=d52f5ef51ee826684ca939710b67cdafe5be8b15b544143e21bd539dd3575d14"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "text": "Let me check."
+        },
+        {
+         "toolUse": {
+          "toolUseId": "call_1",
+          "name": "lookup",
+          "input": {
+           "query": "tea"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "toolResult": {
+          "toolUseId": "call_1",
+          "content": [
+           {
+            "text": "Tea is a drink."
+           }
+          ],
+          "status": "success"
+         }
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Thanks, summarize."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "Use tools."
+      }
+     ],
+     "inferenceConfig": {
+      "maxTokens": 32768
+     },
+     "toolConfig": {
+      "tools": [
+       {
+        "toolSpec": {
+         "name": "lookup",
+         "description": "Look something up",
+         "inputSchema": {
+          "json": {
+           "type": "object",
+           "properties": {
+            "query": {
+             "type": "string"
+            },
+            "limit": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "query"
+           ],
+           "additionalProperties": false
+          }
+         }
+        }
+       },
+       {
+        "toolSpec": {
+         "name": "preview",
+         "description": "Preview a slide",
+         "inputSchema": {
+          "json": {
+           "type": "object",
+           "properties": {
+            "title": {
+             "type": "string",
+             "description": "Title"
+            },
+            "when": {
+             "type": "string"
+            },
+            "site": {
+             "type": "string"
+            },
+            "kind": {},
+            "choice": {},
+            "slides": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "heading": {
+                "type": "string"
+               },
+               "level": {
+                "type": "integer",
+                "enum": [
+                 1,
+                 2
+                ]
+               },
+               "note": {}
+              },
+              "required": [
+               "heading"
+              ],
+              "additionalProperties": false
+             }
+            },
+            "meta": {
+             "type": "object",
+             "properties": {
+              "author": {
+               "type": "string"
+              }
+             },
+             "additionalProperties": false
+            }
+           },
+           "required": [
+            "title",
+            "slides"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "strict": true
+        }
+       }
+      ]
+     },
+     "outputConfig": {
+      "textFormat": {
+       "type": "json_schema",
+       "structure": {
+        "jsonSchema": {
+         "schema": "{\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\", \"description\": \"Title\"}, \"when\": {\"type\": \"string\"}, \"site\": {\"type\": \"string\"}, \"kind\": {}, \"choice\": {}, \"slides\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"heading\": {\"type\": \"string\"}, \"level\": {\"type\": \"integer\", \"enum\": [1, 2]}, \"note\": {}}, \"required\": [\"heading\"], \"additionalProperties\": false}}, \"meta\": {\"type\": \"object\", \"properties\": {\"author\": {\"type\": \"string\"}}, \"additionalProperties\": false}}, \"required\": [\"title\", \"slides\"], \"additionalProperties\": false}"
+        }
+       }
+      }
+     },
+     "additionalModelRequestFields": {
+      "thinking": {
+       "type": "enabled",
+       "budget_tokens": 4096
+      }
+     }
+    }
+   }
+  ]
+ }
+}

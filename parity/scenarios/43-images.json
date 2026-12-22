@@ -67,8 +67,7 @@
   },
   {
    "method": "DELETE",
-   "path": "/api/v1/ppt/images/${img}",
-   "expect_status": 500
+   "path": "/api/v1/ppt/images/${img}"
   },
   {
    "method": "GET",

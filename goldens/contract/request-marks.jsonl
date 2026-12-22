@@ -1,0 +1,15 @@
+{"scenario":"00-setup","llm":[0,0],"ext":[0,0]}
+{"scenario":"05-fresh-state","llm":[0,0],"ext":[0,0]}
+{"scenario":"10-provider-settings","llm":[0,0],"ext":[0,0]}
+{"scenario":"20-admin-users","llm":[0,0],"ext":[0,0]}
+{"scenario":"30-api-keys","llm":[0,0],"ext":[0,0]}
+{"scenario":"40-presentations","llm":[0,0],"ext":[0,0]}
+{"scenario":"41-files-documents","llm":[0,0],"ext":[0,0]}
+{"scenario":"42-fonts","llm":[0,0],"ext":[0,0]}
+{"scenario":"43-images","llm":[0,2],"ext":[0,12]}
+{"scenario":"44-provider-discovery","llm":[2,2],"ext":[12,18]}
+{"scenario":"45-codex-auth","llm":[2,2],"ext":[18,21]}
+{"scenario":"46-presenton-cloud","llm":[2,2],"ext":[21,25]}
+{"scenario":"47-community","llm":[2,2],"ext":[25,29]}
+{"scenario":"48-auth-admin-extras","llm":[2,2],"ext":[29,29]}
+{"scenario":"90-logout","llm":[189,189],"ext":[35,35]}

@@ -1,0 +1,269 @@
+{
+ "name": "openrouter_reasoning_details",
+ "provider": "openrouter",
+ "request": {
+  "model": "mock/unknown",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Use tools."
+   },
+   {
+    "role": "user",
+    "content": "Find tea facts."
+   },
+   {
+    "role": "assistant",
+    "content": "Let me check.",
+    "tool_calls": [
+     {
+      "id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}"
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "Tea is a drink."
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "Thanks, summarize."
+   },
+   {
+    "role": "assistant",
+    "content": "x",
+    "thinking": [
+     {
+      "summary": [
+       "t"
+      ],
+      "raw": {
+       "type": "reasoning.text",
+       "text": "t"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": "go"
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "object": "list",
+    "data": [
+     {
+      "id": "other",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x"
+     }
+    ]
+   }
+  },
+  {
+   "json": {
+    "id": "x",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+       "role": "assistant",
+       "content": "ok",
+       "reasoning_details": [
+        {
+         "type": "reasoning.text",
+         "text": "deep",
+         "id": "r1"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "config": {
+  "api_key": "or-key",
+  "base_url": "http://openrouter.local/api/v1"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "thinking": [
+    {
+     "id": "r1",
+     "summary": [
+      "deep"
+     ],
+     "encrypted_content": null,
+     "signature": null,
+     "redacted_content": null,
+     "provider": "openrouter"
+    }
+   ],
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "details": {},
+    "reasoning": {
+     "billed_tokens": null,
+     "visible_tokens": 1,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "estimated_visible"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": {
+    "provider": "openrouter",
+    "blocks": [
+     {
+      "id": "r1",
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "raw": {
+       "type": "reasoning.text",
+       "text": "deep",
+       "id": "r1"
+      }
+     }
+    ],
+    "signatures": []
+   },
+   "messages_len": 8,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "thinking": [
+     {
+      "id": "r1",
+      "summary": [
+       "deep"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": "openrouter"
+     }
+    ],
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://openrouter.local/api/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer or-key"
+    },
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "http://openrouter.local/api/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer or-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "Use tools."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Find tea facts."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": "Let me check.",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "arguments": "{\"query\": \"tea\"}",
+          "name": "lookup"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "content": "Tea is a drink.",
+       "tool_call_id": "call_1"
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Thanks, summarize."
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": "x",
+       "reasoning_details": [
+        {
+         "type": "reasoning.text",
+         "text": "t"
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "go"
+        }
+       ]
+      }
+     ],
+     "model": "mock/unknown",
+     "max_completion_tokens": 8192
+    }
+   }
+  ]
+ }
+}

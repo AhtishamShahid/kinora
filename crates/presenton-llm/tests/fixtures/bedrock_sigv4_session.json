@@ -1,0 +1,114 @@
+{
+ "name": "bedrock_sigv4_session",
+ "provider": "bedrock",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "output": {
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Hi"
+       }
+      ]
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "inputTokens": 9,
+     "outputTokens": 4,
+     "totalTokens": 13
+    },
+    "metrics": {
+     "latencyMs": 5
+    }
+   }
+  }
+ ],
+ "config": {
+  "region": "eu-west-1",
+  "aws_access_key_id": "AKIDEXAMPLE",
+  "aws_secret_access_key": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
+  "aws_session_token": "TOKEN/with+chars="
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "Hi"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 9,
+    "output_tokens": 4,
+    "total_tokens": 13,
+    "details": {},
+    "reasoning": null
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "Hi"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.eu-west-1.amazonaws.com/model/mock-model/converse",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "x-amz-security-token": "TOKEN/with+chars=",
+     "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20260102/eu-west-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token, Signature=44c599ea0405ea409b3eff51f73b9ae0a7bbaa13cf7f800e23f11d69e1d3d588"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You write decks."
+      }
+     ],
+     "inferenceConfig": {
+      "maxTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

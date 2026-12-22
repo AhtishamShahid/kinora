@@ -48,6 +48,7 @@ area = "api"
 old = "DELETE /api/v1/ppt/images/{id} for an already-deleted image returns 500 (the 404 is swallowed by a broad except)"
 new = "404 Image not found"
 goldens = ["goldens/contract/43-images.json#step7"]
+override = "goldens/new-stack/43-images.json"
 status = "approved"
 
 [[deviation]]

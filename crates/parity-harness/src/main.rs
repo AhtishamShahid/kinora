@@ -37,6 +37,7 @@
 //!   `"pointer|query:<name>"` extracts a query parameter (raw, still percent-encoded).
 
 mod mask;
+mod reqs;
 
 use std::{
     collections::BTreeMap,
@@ -73,6 +74,25 @@ enum Cmd {
         /// Replace this literal (e.g. the app-data dir) with `<NAME>` in snapshots: `NAME=literal`.
         #[arg(long)]
         redact: Vec<String>,
+        /// The mock's record directory: after each scenario, append the line
+        /// ranges of the requests it made to `<dir>/marks.jsonl`.
+        #[arg(long)]
+        rec_dir: Option<PathBuf>,
+    },
+    /// Diff the outbound (LLM + third-party) requests of a run, per
+    /// scenario, against the golden recordings.
+    ReqDiff {
+        /// Golden directory (`llm-requests.jsonl`, `ext-requests.jsonl`, `request-marks.jsonl`).
+        #[arg(long)]
+        golden: PathBuf,
+        /// The run's record directory (`requests.jsonl`, `ext-requests.jsonl`, `marks.jsonl`).
+        #[arg(long)]
+        actual: PathBuf,
+        /// `NAME=literal` replaced by `<NAME>` in the run's recordings.
+        #[arg(long)]
+        redact: Vec<String>,
+        /// Scenario names (default: every scenario of the run).
+        scenarios: Vec<String>,
     },
     /// Diff two snapshot directories.
     Diff { a: PathBuf, b: PathBuf },
@@ -144,7 +164,10 @@ const fn default_poll_timeout() -> u64 {
 #[tokio::main]
 async fn main() -> Result<()> {
     match Cli::parse().cmd {
-        Cmd::Run { base, scenarios, out, vars, redact } => run(&base, &scenarios, &out, &vars, &redact).await,
+        Cmd::Run { base, scenarios, out, vars, redact, rec_dir } => {
+            run(&base, &scenarios, &out, &vars, &redact, rec_dir.as_deref()).await
+        }
+        Cmd::ReqDiff { golden, actual, redact, scenarios } => reqs::reqdiff(&golden, &actual, &redact, &scenarios),
         Cmd::Diff { a, b } => diff(&a, &b),
         Cmd::Remask { files } => {
             for f in files {
@@ -228,7 +251,14 @@ fn parse_sse(text: &str) -> Value {
     Value::Array(events)
 }
 
-async fn run(base: &str, inputs: &[PathBuf], out: &Path, extra: &[String], redact: &[String]) -> Result<()> {
+async fn run(
+    base: &str,
+    inputs: &[PathBuf],
+    out: &Path,
+    extra: &[String],
+    redact: &[String],
+    rec_dir: Option<&Path>,
+) -> Result<()> {
     let redact: Vec<(String, String)> = redact
         .iter()
         .filter_map(|kv| kv.split_once('=').map(|(k, v)| (format!("<{k}>"), v.to_owned())))
@@ -243,6 +273,7 @@ async fn run(base: &str, inputs: &[PathBuf], out: &Path, extra: &[String], redac
         .collect();
     let mut failures = 0usize;
 
+    let mut rec_start = rec_dir.map(reqs::counts);
     for file in scenario_files(inputs)? {
         let sc: Scenario = serde_json::from_str(&std::fs::read_to_string(&file)?)
             .with_context(|| format!("parsing {}", file.display()))?;
@@ -309,6 +340,13 @@ async fn run(base: &str, inputs: &[PathBuf], out: &Path, extra: &[String], redac
         }
         std::fs::write(&out_file, text)?;
         println!("{:<40} {} steps -> {}", sc.name, sc.steps.len(), out_file.display());
+        if let (Some(dir), Some(start)) = (rec_dir, rec_start) {
+            // Let requests made by background work of the last step land.
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            let end = reqs::counts(dir);
+            reqs::write_mark(dir, &sc.name, start, end)?;
+            rec_start = Some(end);
+        }
     }
     if failures > 0 {
         bail!("{failures} step(s) had unexpected status");

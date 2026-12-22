@@ -13,6 +13,8 @@
 #   parity/scenarios-single-user against goldens/single-user.
 #   PORT defaults to 5001, the port the goldens were recorded on (it shows up
 #   in absolute URLs such as template preview links).
+#   Besides the snapshots, the LLM and third-party requests each scenario made
+#   are diffed against the golden recordings (see tools/new-stack/README.md).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
@@ -71,8 +73,11 @@ status=0
   --var PASSWORD=admin-password-1 --var MOCK_LLM=http://127.0.0.1:11999/v1 --var MOCK=http://127.0.0.1:11999 \
   --var FIXTURES="$ROOT/parity/fixtures" --var APPDATA="$WD/appdata" --var TMPDIR="$WD/tmp" \
   --redact APPDATA="$WD/appdata" --redact TMPDIR="$WD/tmp" --redact WORKDIR="$WD" \
-  --redact FIXTURES="$ROOT/parity/fixtures" || status=$?
+  --redact FIXTURES="$ROOT/parity/fixtures" --rec-dir "$WD/rec" || status=$?
 ./target/debug/parity-harness diff "$WD/expected" "$WD/out" || status=1
+# Outbound LLM/third-party requests, per scenario, against the golden recordings.
+./target/debug/parity-harness req-diff --golden "$GOLDENS" --actual "$WD/rec" \
+  --redact APPDATA="$WD/appdata" --redact TMPDIR="$WD/tmp" --redact WORKDIR="$WD" "${names[@]}" || status=1
 [ -n "${SAVE_OUT:-}" ] && { mkdir -p "$SAVE_OUT"; cp "$WD"/out/*.json "$SAVE_OUT"/; }
 [ "$status" = 0 ] && echo "PASS: ${names[*]}"
 exit $status

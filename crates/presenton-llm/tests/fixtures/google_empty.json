@@ -1,0 +1,75 @@
+{
+ "name": "google_empty",
+ "provider": "google",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "candidates": []
+   }
+  }
+ ],
+ "config": {
+  "api_key": "g-key"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMError",
+   "status_code": 400,
+   "message": "No content returned from LLM",
+   "provider": "google",
+   "presenton": {
+    "status": 400,
+    "detail": "The AI provider rejected the request. Check the selected model and provider settings, or try a smaller request.",
+    "code": "provider_request_rejected",
+    "retryable": false
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/mock-model:generateContent",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "x-goog-api-key": "g-key"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You write decks."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "maxOutputTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

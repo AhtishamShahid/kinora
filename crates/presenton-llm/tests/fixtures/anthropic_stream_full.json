@@ -1,0 +1,480 @@
+{
+ "name": "anthropic_stream_full",
+ "provider": "anthropic",
+ "request": {
+  "model": "claude-sonnet-4-5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true,
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer"
+    ]
+   }
+  }
+ },
+ "responses": [
+  {
+   "sse": [
+    {
+     "event": "message_start",
+     "data": {
+      "type": "message_start",
+      "message": {
+       "id": "msg_1",
+       "type": "message",
+       "role": "assistant",
+       "model": "m",
+       "content": [],
+       "stop_reason": null,
+       "stop_sequence": null,
+       "usage": {
+        "input_tokens": 12,
+        "output_tokens": 1
+       }
+      }
+     }
+    },
+    {
+     "event": "content_block_start",
+     "data": {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+       "type": "thinking",
+       "thinking": "",
+       "signature": ""
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+       "type": "thinking_delta",
+       "thinking": "Let me"
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+       "type": "thinking_delta",
+       "thinking": " see"
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+       "type": "signature_delta",
+       "signature": "SIG"
+      }
+     }
+    },
+    {
+     "event": "content_block_stop",
+     "data": {
+      "type": "content_block_stop",
+      "index": 0
+     }
+    },
+    {
+     "event": "content_block_start",
+     "data": {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+       "type": "text",
+       "text": ""
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 1,
+      "delta": {
+       "type": "text_delta",
+       "text": "Calling"
+      }
+     }
+    },
+    {
+     "event": "content_block_stop",
+     "data": {
+      "type": "content_block_stop",
+      "index": 1
+     }
+    },
+    {
+     "event": "content_block_start",
+     "data": {
+      "type": "content_block_start",
+      "index": 2,
+      "content_block": {
+       "type": "tool_use",
+       "id": "toolu_1",
+       "name": "lookup",
+       "input": {}
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+       "type": "input_json_delta",
+       "partial_json": "{\"query\""
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+       "type": "input_json_delta",
+       "partial_json": ": \"tea\"}"
+      }
+     }
+    },
+    {
+     "event": "content_block_stop",
+     "data": {
+      "type": "content_block_stop",
+      "index": 2
+     }
+    },
+    {
+     "event": "content_block_start",
+     "data": {
+      "type": "content_block_start",
+      "index": 3,
+      "content_block": {
+       "type": "tool_use",
+       "id": "toolu_2",
+       "name": "response",
+       "input": {}
+      }
+     }
+    },
+    {
+     "event": "content_block_delta",
+     "data": {
+      "type": "content_block_delta",
+      "index": 3,
+      "delta": {
+       "type": "input_json_delta",
+       "partial_json": "{\"answer\": \"ok\"}"
+      }
+     }
+    },
+    {
+     "event": "content_block_stop",
+     "data": {
+      "type": "content_block_stop",
+      "index": 3
+     }
+    },
+    {
+     "event": "message_delta",
+     "data": {
+      "type": "message_delta",
+      "delta": {
+       "stop_reason": "end_turn",
+       "stop_sequence": null
+      },
+      "usage": {
+       "output_tokens": 15
+      }
+     }
+    },
+    {
+     "event": "message_stop",
+     "data": {
+      "type": "message_stop"
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": true,
+   "budget_tokens": 2048
+  }
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "thinking",
+    "chunk": "Let me",
+    "thinking_tokens": 2
+   },
+   {
+    "type": "thinking",
+    "chunk": " see",
+    "thinking_tokens": 1
+   },
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "start",
+    "tool": "lookup"
+   },
+   {
+    "id": "toolu_1",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": "{\"query\""
+   },
+   {
+    "id": "toolu_1",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": ": \"tea\"}"
+   },
+   {
+    "id": "toolu_1",
+    "type": "tool_complete",
+    "tool": "lookup",
+    "arguments": "{\"query\": \"tea\"}"
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "end",
+    "tool": "lookup"
+   },
+   {
+    "type": "completion",
+    "content": {
+     "answer": "ok"
+    },
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "Let me see"
+      ],
+      "encrypted_content": null,
+      "signature": "SIG",
+      "redacted_content": null,
+      "provider": "anthropic"
+     }
+    ],
+    "tool_calls": [
+     {
+      "id": "toolu_1",
+      "name": "lookup",
+      "arguments": "{\"query\": \"tea\"}",
+      "thought_signature": null
+     }
+    ],
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 15,
+     "total_tokens": 27,
+     "details": {},
+     "reasoning": {
+      "billed_tokens": null,
+      "visible_tokens": 3,
+      "billed_estimated": false,
+      "visible_estimated": true,
+      "source": "estimated_visible"
+     }
+    },
+    "finish_reason": null,
+    "reasoning_state": {
+     "provider": "anthropic",
+     "blocks": [
+      {
+       "id": null,
+       "encrypted_content": null,
+       "signature": "SIG",
+       "redacted_content": null,
+       "raw": {
+        "signature": "SIG",
+        "thinking": "Let me see",
+        "type": "thinking"
+       }
+      }
+     ],
+     "signatures": []
+    },
+    "messages_len": 3,
+    "last_message": {
+     "id": null,
+     "content": [
+      {
+       "type": "text",
+       "text": "Calling"
+      }
+     ],
+     "thinking": [
+      {
+       "id": null,
+       "summary": [
+        "Let me see"
+       ],
+       "encrypted_content": null,
+       "signature": "SIG",
+       "redacted_content": null,
+       "provider": "anthropic"
+      }
+     ],
+     "tool_calls": [
+      {
+       "id": "toolu_1",
+       "name": "lookup",
+       "arguments": "{\"query\": \"tea\"}",
+       "thought_signature": null
+      }
+     ]
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 32768,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "claude-sonnet-4-5",
+     "system": "You write decks.",
+     "tools": [
+      {
+       "name": "lookup",
+       "description": "Look something up",
+       "strict": false,
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       }
+      },
+      {
+       "name": "response",
+       "description": "Provide the final response to the user",
+       "strict": false,
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "answer": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "answer"
+        ]
+       }
+      }
+     ],
+     "thinking": {
+      "type": "enabled",
+      "budget_tokens": 2048
+     },
+     "tool_choice": {
+      "type": "tool",
+      "name": "response"
+     },
+     "stream": true
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "name": "chatgpt_list_models",
+ "provider": "chatgpt",
+ "request": null,
+ "responses": [
+  {
+   "status": 400,
+   "json": {
+    "detail": "bad version"
+   }
+  },
+  {
+   "json": {
+    "models": [
+     {
+      "slug": "b",
+      "priority": 2
+     },
+     {
+      "slug": "a",
+      "priority": 1
+     },
+     {
+      "slug": "h",
+      "visibility": "hide"
+     },
+     {
+      "slug": "z"
+     }
+    ]
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "access_token": "cg-token",
+  "account_id": "acct-1",
+  "session_id": "sess-1"
+ },
+ "expected": {
+  "models": [
+   "a",
+   "b",
+   "z"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://chatgpt.com/backend-api/codex/models?client_version=99.0.0",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer cg-token",
+     "openai-beta": "responses=experimental",
+     "originator": "pi",
+     "x-opencode-session": "sess-1",
+     "chatgpt-account-id": "acct-1"
+    },
+    "body": null
+   },
+   {
+    "method": "GET",
+    "url": "https://chatgpt.com/backend-api/codex/models?client_version=0.0.0",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer cg-token",
+     "openai-beta": "responses=experimental",
+     "originator": "pi",
+     "x-opencode-session": "sess-1",
+     "chatgpt-account-id": "acct-1"
+    },
+    "body": null
+   }
+  ]
+ }
+}

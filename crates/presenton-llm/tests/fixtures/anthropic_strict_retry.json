@@ -1,0 +1,523 @@
+{
+ "name": "anthropic_strict_retry",
+ "provider": "anthropic",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": true,
+   "json_schema": {
+    "type": "object",
+    "title": "Outline",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "Title",
+      "minLength": 3,
+      "maxLength": 80
+     },
+     "when": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "site": {
+      "type": "string",
+      "format": "uri"
+     },
+     "kind": {
+      "const": "deck"
+     },
+     "choice": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "$ref": "#/$defs/Slide"
+      }
+     },
+     "meta": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Meta"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "title",
+     "slides"
+    ],
+    "$defs": {
+     "Slide": {
+      "type": "object",
+      "title": "Slide",
+      "properties": {
+       "heading": {
+        "type": "string"
+       },
+       "level": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "enum": [
+           1
+          ]
+         },
+         {
+          "type": "integer",
+          "enum": [
+           2
+          ]
+         }
+        ]
+       },
+       "note": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null
+       }
+      },
+      "required": [
+       "heading"
+      ],
+      "additionalProperties": true
+     },
+     "Meta": {
+      "type": "object",
+      "properties": {
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  ]
+ },
+ "responses": [
+  {
+   "status": 400,
+   "json": {
+    "type": "error",
+    "error": {
+     "type": "invalid_request_error",
+     "message": "The compiled grammar is too large"
+    }
+   }
+  },
+  {
+   "json": {
+    "id": "msg_1",
+    "type": "message",
+    "role": "assistant",
+    "model": "m",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "t1",
+      "name": "response",
+      "input": {
+       "title": "x"
+      }
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 6,
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {
+    "title": "x"
+   },
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 17,
+    "output_tokens": 6,
+    "total_tokens": 23,
+    "details": {
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    },
+    "reasoning": null
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": null,
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 8192,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "system": "You write decks.",
+     "tool_choice": {
+      "type": "tool",
+      "name": "response"
+     },
+     "tools": [
+      {
+       "name": "lookup",
+       "description": "Look something up",
+       "strict": false,
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       }
+      },
+      {
+       "name": "response",
+       "description": "Provide the final response to the user",
+       "strict": true,
+       "input_schema": {
+        "type": "object",
+        "title": "Outline",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Title"
+         },
+         "when": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "site": {
+          "type": "string",
+          "format": "uri"
+         },
+         "kind": {},
+         "choice": {},
+         "slides": {
+          "type": "array",
+          "items": {
+           "$ref": "#/$defs/Slide"
+          }
+         },
+         "meta": {
+          "allOf": [
+           {
+            "$ref": "#/$defs/Meta"
+           }
+          ]
+         }
+        },
+        "required": [
+         "title",
+         "slides"
+        ],
+        "$defs": {
+         "Slide": {
+          "type": "object",
+          "title": "Slide",
+          "properties": {
+           "heading": {
+            "type": "string"
+           },
+           "level": {
+            "anyOf": [
+             {
+              "type": "integer",
+              "enum": [
+               1
+              ]
+             },
+             {
+              "type": "integer",
+              "enum": [
+               2
+              ]
+             }
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "heading"
+          ],
+          "additionalProperties": false
+         },
+         "Meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 8192,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "system": "You write decks.",
+     "tool_choice": {
+      "type": "tool",
+      "name": "response"
+     },
+     "tools": [
+      {
+       "name": "lookup",
+       "description": "Look something up",
+       "strict": false,
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       }
+      },
+      {
+       "name": "response",
+       "description": "Provide the final response to the user",
+       "strict": false,
+       "input_schema": {
+        "type": "object",
+        "title": "Outline",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Title",
+          "minLength": 3,
+          "maxLength": 80
+         },
+         "when": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "site": {
+          "type": "string",
+          "format": "uri"
+         },
+         "kind": {
+          "const": "deck"
+         },
+         "choice": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ]
+         },
+         "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+           "$ref": "#/$defs/Slide"
+          }
+         },
+         "meta": {
+          "allOf": [
+           {
+            "$ref": "#/$defs/Meta"
+           }
+          ],
+          "default": null
+         }
+        },
+        "required": [
+         "title",
+         "slides"
+        ],
+        "$defs": {
+         "Slide": {
+          "type": "object",
+          "title": "Slide",
+          "properties": {
+           "heading": {
+            "type": "string"
+           },
+           "level": {
+            "anyOf": [
+             {
+              "type": "integer",
+              "enum": [
+               1
+              ]
+             },
+             {
+              "type": "integer",
+              "enum": [
+               2
+              ]
+             }
+            ]
+           },
+           "note": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null
+           }
+          },
+          "required": [
+           "heading"
+          ],
+          "additionalProperties": true
+         },
+         "Meta": {
+          "type": "object",
+          "properties": {
+           "author": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

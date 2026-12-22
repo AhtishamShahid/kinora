@@ -1,0 +1,41 @@
+{
+ "name": "google_list_models",
+ "provider": "google",
+ "request": null,
+ "responses": [
+  {
+   "json": {
+    "models": [
+     {
+      "name": "models/gemini-a"
+     },
+     {
+      "name": "models/gemini-b"
+     }
+    ]
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "g-key"
+ },
+ "expected": {
+  "models": [
+   "models/gemini-a",
+   "models/gemini-b"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "x-goog-api-key": "g-key"
+    },
+    "body": null
+   }
+  ]
+ }
+}

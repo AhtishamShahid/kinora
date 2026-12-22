@@ -46,6 +46,12 @@ impl ApiError {
         }
     }
 
+    /// `HTTPException(status, detail)` with a non-string detail (e.g. a dict).
+    #[must_use]
+    pub fn http_detail(status: u16, detail: Value) -> Self {
+        Self::Http { status: StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), detail }
+    }
+
     #[must_use]
     pub fn raw(status: u16, body: Value) -> Self {
         Self::Raw { status: StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), body }
@@ -87,15 +93,37 @@ fn status_code_name(status: u16) -> &'static str {
     }
 }
 
+/// A structured application detail (`{code, message, retryable}`, e.g. the
+/// Community errors): kept even on 5xx, and its code/retryable win.
+fn is_structured(detail: &Value) -> bool {
+    detail.as_object().is_some_and(|m| {
+        m.len() == 3
+            && m.get("code").is_some_and(Value::is_string)
+            && m.get("message").is_some_and(Value::is_string)
+            && m.get("retryable").is_some_and(Value::is_boolean)
+    })
+}
+
 /// `api_error_payload` for an `HTTPException` raised by server code.
 #[must_use]
 pub fn envelope(status: u16, detail: &Value) -> Value {
-    let detail = if status < 500 { detail.clone() } else { Value::String(SERVER_ERROR_MESSAGE.into()) };
+    let detail =
+        if status < 500 || is_structured(detail) { detail.clone() } else { Value::String(SERVER_ERROR_MESSAGE.into()) };
+    let nested = detail.as_object();
+    let code = nested
+        .and_then(|m| m.get("code"))
+        .and_then(Value::as_str)
+        .filter(|c| !c.is_empty() && c.chars().count() <= 100)
+        .unwrap_or_else(|| status_code_name(status));
+    let retryable = match nested.and_then(|m| m.get("retryable")) {
+        Some(v) => !matches!(v, Value::Null | Value::Bool(false)) && v != &json!(0) && v != &json!(""),
+        None => matches!(status, 408 | 425 | 429 | 500 | 502 | 503 | 504),
+    };
     json!({
         "detail": detail,
-        "code": status_code_name(status),
+        "code": code,
         "status_code": status,
-        "retryable": matches!(status, 408 | 425 | 429 | 500 | 502 | 503 | 504),
+        "retryable": retryable,
         "source": "server",
     })
 }

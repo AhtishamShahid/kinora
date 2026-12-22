@@ -1,0 +1,54 @@
+{
+ "name": "openai_list_models",
+ "provider": "openai",
+ "request": null,
+ "responses": [
+  {
+   "json": {
+    "object": "list",
+    "data": [
+     {
+      "id": "b-model",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x"
+     },
+     {
+      "id": "a-model",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x"
+     },
+     {
+      "id": "b-model",
+      "object": "model",
+      "created": 0,
+      "owned_by": "x"
+     }
+    ]
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "models": [
+   "b-model",
+   "a-model"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://mock.local/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,181 @@
+{
+ "name": "google_images",
+ "provider": "google",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Describe images."
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "What is in these?"
+     },
+     {
+      "type": "image",
+      "url": "https://example.com/a.png",
+      "mime_type": "image/png"
+     },
+     {
+      "type": "image",
+      "data_b64": "iVBORw0KGgpmYWtl",
+      "mime_type": "image/png"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "image",
+      "url": "data:image/png;base64,iVBORw0KGgpmYWtl"
+     },
+     {
+      "type": "image",
+      "url": "gs://bucket/x.jpg",
+      "mime_type": "image/jpeg"
+     }
+    ]
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "candidates": [
+     {
+      "content": {
+       "role": "model",
+       "parts": [
+        {
+         "text": "x"
+        }
+       ]
+      },
+      "finishReason": "STOP",
+      "index": 0
+     }
+    ],
+    "modelVersion": "gemini",
+    "usageMetadata": {
+     "promptTokenCount": 8,
+     "candidatesTokenCount": 5,
+     "totalTokenCount": 20,
+     "thoughtsTokenCount": 7
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "g-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "x"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 8,
+    "output_tokens": 12,
+    "total_tokens": 20,
+    "details": {
+     "thoughts_token_count": 7
+    },
+    "reasoning": {
+     "billed_tokens": 7,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 4,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "x"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/mock-model:generateContent",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "x-goog-api-key": "g-key"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "What is in these?"
+        },
+        {
+         "fileData": {
+          "fileUri": "https://example.com/a.png",
+          "mimeType": "image/png"
+         }
+        },
+        {
+         "inlineData": {
+          "data": "iVBORw0KGgpmYWtl",
+          "mimeType": "image/png"
+         }
+        }
+       ],
+       "role": "user"
+      },
+      {
+       "parts": [
+        {
+         "inlineData": {
+          "data": "iVBORw0KGgpmYWtl",
+          "mimeType": "image/png"
+         }
+        },
+        {
+         "fileData": {
+          "fileUri": "gs://bucket/x.jpg",
+          "mimeType": "image/jpeg"
+         }
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "Describe images."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "maxOutputTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

@@ -16,7 +16,7 @@ pub const REVISION_KEY: &str = "_codex_credentials_revision";
 pub const CONFIG_REVISION_KEY: &str = "_provider_settings_revision";
 pub const PRESENTON_ISSUER: &str = "https://api.presenton.ai";
 
-const CODEX_MANAGED: &[&str] = &[
+pub const CODEX_MANAGED: &[&str] = &[
     "CODEX_ACCESS_TOKEN",
     "CODEX_REFRESH_TOKEN",
     "CODEX_TOKEN_EXPIRES",
@@ -153,7 +153,7 @@ async fn store(db: &Db, config: &Settings, insert: bool) -> Result<()> {
 
 /// Mirror DB settings into `userConfig.json`, never clobbering newer
 /// credentials written by another process or the `AUTH_*` recovery copy.
-fn mirror_to_file(path: &Path, config: &Settings) -> Result<()> {
+pub fn mirror_to_file(path: &Path, config: &Settings) -> Result<()> {
     user_config::update(path, |existing| {
         if as_int(existing.get(CONFIG_REVISION_KEY)) > as_int(config.get(CONFIG_REVISION_KEY)) {
             return existing;
@@ -208,18 +208,55 @@ pub async fn migrate_from_file(db: &Db, config_path: &Path) -> Result<Settings> 
 
 /// Apply a settings patch; returns the stored settings.
 pub async fn save(db: &Db, config_path: &Path, incoming: &Settings) -> Result<Settings> {
+    save_checked(db, config_path, incoming, None, None).await.map_err(|e| anyhow::anyhow!("{e:?}"))
+}
+
+/// The stored row as is (empty before the first save).
+pub async fn raw(db: &Db) -> Result<Settings> {
+    Ok(load_row(db).await?.unwrap_or_default())
+}
+
+/// `save_provider_settings` after an out-of-transaction Codex validation:
+/// 409 when the settings (`expected`, OAuth-managed fields aside) or the
+/// validated credentials (`(revision, access_token)`) changed meanwhile.
+pub async fn save_checked(
+    db: &Db,
+    config_path: &Path,
+    incoming: &Settings,
+    expected: Option<&Settings>,
+    credentials: Option<(i64, &str)>,
+) -> crate::error::ApiResult<Settings> {
+    use crate::error::ApiError;
     let mut incoming = incoming.clone();
     incoming.shift_remove(REVISION_KEY);
     incoming.shift_remove(CONFIG_REVISION_KEY);
     let latest = load_row(db).await?;
     let base = latest.clone().unwrap_or_default();
-    // TODO(phase 2): validate ChatGPT (Codex) configuration changes against the
-    // provider before saving, as the old stack did.
+    if let Some(expected) = expected {
+        let ignored = |k: &String| {
+            CODEX_MANAGED.contains(&k.as_str())
+                || PRESENTON_STATUS.contains(&k.as_str())
+                || k == REVISION_KEY
+                || k == CONFIG_REVISION_KEY
+        };
+        let strip = |c: &Settings| -> std::collections::BTreeMap<String, Value> {
+            c.iter().filter(|(k, _)| !ignored(k)).map(|(k, v)| (k.clone(), v.clone())).collect()
+        };
+        if strip(&base) != strip(expected) {
+            return Err(ApiError::http(409, "Provider settings changed. Reload Settings and retry."));
+        }
+    }
+    if let Some((revision, token)) = credentials {
+        let stored_token = base.get("CODEX_ACCESS_TOKEN").and_then(Value::as_str).unwrap_or("");
+        if as_int(base.get(REVISION_KEY)) != revision || stored_token != token {
+            return Err(ApiError::http(409, "ChatGPT credentials changed. Retry the operation."));
+        }
+    }
     let mut config = merge(&base, &incoming);
     config.insert(CONFIG_REVISION_KEY.into(), Value::from(as_int(base.get(CONFIG_REVISION_KEY)) + 1));
     store(db, &config, latest.is_none()).await?;
     let (path, c) = (config_path.to_path_buf(), config.clone());
-    tokio::task::spawn_blocking(move || mirror_to_file(&path, &c)).await??;
+    tokio::task::spawn_blocking(move || mirror_to_file(&path, &c)).await.map_err(anyhow::Error::from)??;
     Ok(config)
 }
 

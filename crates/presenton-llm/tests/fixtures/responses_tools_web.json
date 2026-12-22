@@ -1,0 +1,198 @@
+{
+ "name": "responses_tools_web",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "type": "web_search"
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "resp_1",
+    "object": "response",
+    "created_at": 1,
+    "status": "completed",
+    "model": "m",
+    "output": [
+     {
+      "id": "fc_1",
+      "type": "function_call",
+      "call_id": "call_r",
+      "name": "lookup",
+      "arguments": "{\"query\":\"tea\"}",
+      "status": "completed"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "tool_choice": "auto",
+    "tools": [],
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 20,
+     "total_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     },
+     "input_tokens_details": {
+      "cached_tokens": 0
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1",
+  "api_type": "responses"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": null,
+   "thinking": null,
+   "tool_calls": [
+    {
+     "id": "call_r",
+     "name": "lookup",
+     "arguments": "{\"query\":\"tea\"}",
+     "thought_signature": null
+    }
+   ],
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 20,
+    "total_tokens": 30,
+    "details": {
+     "input_tokens_details": {
+      "cached_tokens": 0
+     },
+     "output_tokens_details": {
+      "reasoning_tokens": 4
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 4,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": null,
+    "thinking": null,
+    "tool_calls": [
+     {
+      "id": "call_r",
+      "name": "lookup",
+      "arguments": "{\"query\":\"tea\"}",
+      "thought_signature": null
+     }
+    ]
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/responses",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "input": [
+      {
+       "type": "message",
+       "role": "system",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "You write decks."
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "max_output_tokens": 8192,
+     "model": "mock-model",
+     "reasoning": {
+      "summary": "auto"
+     },
+     "tools": [
+      {
+       "type": "function",
+       "name": "lookup",
+       "description": "Look something up",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "query"
+        ]
+       },
+       "strict": false
+      },
+      {
+       "type": "web_search"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

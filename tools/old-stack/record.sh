@@ -22,9 +22,11 @@ status=0
   --var PASSWORD=admin-password-1 --var MOCK_LLM=http://127.0.0.1:11999/v1 --var MOCK=http://127.0.0.1:11999 \
   --var FIXTURES="$ROOT/parity/fixtures" --var APPDATA="$WD/appdata" --var TMPDIR="$WD/tmp" \
   --redact APPDATA="$WD/appdata" --redact TMPDIR="$WD/tmp" --redact WORKDIR="$WD" \
-  --redact FIXTURES="$ROOT/parity/fixtures" --redact UPSTREAM="$(realpath "$UP")" || status=$?
+  --redact FIXTURES="$ROOT/parity/fixtures" --redact UPSTREAM="$(realpath "$UP")" --rec-dir "$WD/rec" || status=$?
 
-# Outbound traffic the old stack produced, normalised the same way as snapshots.
+# Outbound traffic the old stack produced, normalised the same way as snapshots,
+# and which scenario made which requests (line ranges, see parity-harness req-diff).
+[ -f "$WD/rec/marks.jsonl" ] && cp "$WD/rec/marks.jsonl" "$OUT/request-marks.jsonl"
 for f in requests ext-requests; do
   [ -f "$WD/rec/$f.jsonl" ] || continue
   sed -e "s#$WD/appdata#<APPDATA>#g" -e "s#$WD/tmp#<TMPDIR>#g" -e "s#$WD#<WORKDIR>#g" \

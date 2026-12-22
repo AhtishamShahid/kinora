@@ -1,0 +1,154 @@
+{
+ "name": "openai_reasoning_model",
+ "provider": "openai",
+ "request": {
+  "model": "o3",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "max_tokens": 5000
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": "x",
+       "reasoning_content": "hmm"
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": true,
+   "effort": "xhigh"
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "x"
+    }
+   ],
+   "thinking": [
+    {
+     "id": null,
+     "summary": [
+      "hmm"
+     ],
+     "encrypted_content": null,
+     "signature": null,
+     "redacted_content": null,
+     "provider": "openai"
+    }
+   ],
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": 1,
+     "billed_estimated": false,
+     "visible_estimated": true,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": "stop",
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "x"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "hmm"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": "openai"
+     }
+    ],
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "o3",
+     "max_completion_tokens": 5000,
+     "reasoning_effort": "high"
+    }
+   }
+  ]
+ }
+}

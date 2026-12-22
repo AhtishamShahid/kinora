@@ -5,6 +5,11 @@
 30-api-keys
 40-presentations
 42-fonts
+43-images
+44-provider-discovery
+45-codex-auth
+46-presenton-cloud
+47-community
 48-auth-admin-extras
 90-logout
 # 60-templates and 80-tasks-webhooks match except their first step, which lists
@@ -12,5 +17,5 @@
 # 59-next-static matches except the provider config left by scenarios 50-58
 # (Codex, image provider). 70-icons-fonts: icon search matches; the font
 # lists include fonts uploaded by 57 (phase 2); step 4 is deviation
-# static-404-body (proposed). 43-images: steps 0-7 match; search, provider
-# tests and generation come with the image providers (phase 2).
+# static-404-body (proposed). 43-images: step 7 is deviation
+# image-delete-missing-500 (override golden goldens/new-stack/43-images.json).

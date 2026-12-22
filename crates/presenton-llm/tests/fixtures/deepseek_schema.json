@@ -1,0 +1,168 @@
+{
+ "name": "deepseek_schema",
+ "provider": "deepseek",
+ "request": {
+  "model": "deepseek-chat",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "response_format": {
+   "type": "json_schema",
+   "name": "response",
+   "strict": false,
+   "json_schema": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer"
+    ]
+   }
+  }
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": [
+     {
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "content": null,
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "response",
+          "arguments": "{\"answer\": \"x\"}"
+         }
+        }
+       ]
+      },
+      "finish_reason": "stop"
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 11,
+     "completion_tokens": 7,
+     "total_tokens": 18,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "ds-key"
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": {
+    "answer": "x"
+   },
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7,
+    "total_tokens": 18,
+    "details": {
+     "completion_tokens_details": {
+      "reasoning_tokens": 3
+     }
+    },
+    "reasoning": {
+     "billed_tokens": 3,
+     "visible_tokens": null,
+     "billed_estimated": false,
+     "visible_estimated": false,
+     "source": "provider_details"
+    }
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": null,
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.deepseek.com/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer ds-key"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "deepseek-chat",
+     "max_completion_tokens": 8192,
+     "temperature": null,
+     "tool_choice": {
+      "type": "function",
+      "function": {
+       "name": "response"
+      }
+     },
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "response",
+        "description": "Provide the final response to the user",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "answer": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "answer"
+         ]
+        },
+        "strict": false
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

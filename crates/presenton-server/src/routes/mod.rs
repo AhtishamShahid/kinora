@@ -2,12 +2,16 @@
 
 pub mod admin;
 pub mod auth;
+pub mod codex;
+pub mod community;
 pub mod files;
 pub mod fonts;
 pub mod icons;
 pub mod images;
+pub mod llm;
 pub mod next_api;
 pub mod ppt;
+pub mod presenton_cloud;
 pub mod tasks;
 pub mod templates;
 
@@ -27,8 +31,12 @@ pub fn app(state: AppState) -> Router {
         .merge(fonts::router())
         .merge(icons::router())
         .merge(images::router())
+        .merge(llm::router())
         .merge(files::router())
         .merge(next_api::router())
+        .merge(codex::router())
+        .merge(community::router())
+        .merge(presenton_cloud::router())
         .layer(middleware::from_fn_with_state(state.clone(), crate::auth::principal::gate))
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)

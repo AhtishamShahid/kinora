@@ -1,0 +1,119 @@
+{
+ "name": "anthropic_disabled",
+ "provider": "anthropic",
+ "request": {
+  "model": "claude-sonnet-4-5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "max_tokens": 2000
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "msg_1",
+    "type": "message",
+    "role": "assistant",
+    "model": "m",
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 6,
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "generation": {
+  "reasoning": {
+   "enabled": false
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "content",
+   "content": [
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "thinking": null,
+   "tool_calls": [],
+   "usage": {
+    "input_tokens": 17,
+    "output_tokens": 6,
+    "total_tokens": 23,
+    "details": {
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    },
+    "reasoning": null
+   },
+   "finish_reason": null,
+   "reasoning_state": null,
+   "messages_len": 3,
+   "last_message": {
+    "id": null,
+    "content": [
+     {
+      "type": "text",
+      "text": "ok"
+     }
+    ],
+    "thinking": null,
+    "tool_calls": []
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "x-api-key": "an-key",
+     "anthropic-version": "2023-06-01"
+    },
+    "body": {
+     "max_tokens": 2000,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "claude-sonnet-4-5",
+     "system": "You write decks.",
+     "thinking": {
+      "type": "enabled",
+      "budget_tokens": 1024
+     }
+    }
+   }
+  ]
+ }
+}

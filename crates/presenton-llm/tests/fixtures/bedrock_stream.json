@@ -1,0 +1,358 @@
+{
+ "name": "bedrock_stream",
+ "provider": "bedrock",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true,
+  "tools": [
+   {
+    "name": "lookup",
+    "description": "Look something up",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  ]
+ },
+ "responses": [
+  {
+   "eventstream": [
+    {
+     "event_type": "messageStart",
+     "payload": {
+      "role": "assistant"
+     }
+    },
+    {
+     "event_type": "contentBlockDelta",
+     "payload": {
+      "contentBlockIndex": 0,
+      "delta": {
+       "reasoningContent": {
+        "text": "think"
+       }
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockStop",
+     "payload": {
+      "contentBlockIndex": 0
+     }
+    },
+    {
+     "event_type": "contentBlockDelta",
+     "payload": {
+      "contentBlockIndex": 1,
+      "delta": {
+       "text": "Hel"
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockDelta",
+     "payload": {
+      "contentBlockIndex": 1,
+      "delta": {
+       "text": "lo"
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockStop",
+     "payload": {
+      "contentBlockIndex": 1
+     }
+    },
+    {
+     "event_type": "contentBlockStart",
+     "payload": {
+      "contentBlockIndex": 2,
+      "start": {
+       "toolUse": {
+        "toolUseId": "tu1",
+        "name": "lookup"
+       }
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockDelta",
+     "payload": {
+      "contentBlockIndex": 2,
+      "delta": {
+       "toolUse": {
+        "input": "{\"query\":"
+       }
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockDelta",
+     "payload": {
+      "contentBlockIndex": 2,
+      "delta": {
+       "toolUse": {
+        "input": "\"q\"}"
+       }
+      }
+     }
+    },
+    {
+     "event_type": "contentBlockStop",
+     "payload": {
+      "contentBlockIndex": 2
+     }
+    },
+    {
+     "event_type": "messageStop",
+     "payload": {
+      "stopReason": "tool_use"
+     }
+    },
+    {
+     "event_type": "metadata",
+     "payload": {
+      "usage": {
+       "inputTokens": 3,
+       "outputTokens": 4,
+       "totalTokens": 7
+      },
+      "metrics": {
+       "latencyMs": 1
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "region": "us-east-1",
+  "api_key": "br-key"
+ },
+ "expected": {
+  "events": [
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "thinking",
+    "chunk": "think",
+    "thinking_tokens": 2
+   },
+   {
+    "type": "event",
+    "chunk_type": "thinking",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "start",
+    "tool": null
+   },
+   {
+    "type": "content",
+    "chunk": "Hel"
+   },
+   {
+    "type": "content",
+    "chunk": "lo"
+   },
+   {
+    "type": "event",
+    "chunk_type": "content",
+    "event": "end",
+    "tool": null
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "start",
+    "tool": "lookup"
+   },
+   {
+    "id": "tu1",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": "{\"query\":"
+   },
+   {
+    "id": "tu1",
+    "type": "tool",
+    "tool": "lookup",
+    "chunk": "\"q\"}"
+   },
+   {
+    "id": "tu1",
+    "type": "tool_complete",
+    "tool": "lookup",
+    "arguments": "{\"query\":\"q\"}"
+   },
+   {
+    "type": "event",
+    "chunk_type": "tool",
+    "event": "end",
+    "tool": "lookup"
+   },
+   {
+    "type": "completion",
+    "content": [
+     {
+      "type": "text",
+      "text": "Hello"
+     }
+    ],
+    "thinking": [
+     {
+      "id": null,
+      "summary": [
+       "think"
+      ],
+      "encrypted_content": null,
+      "signature": null,
+      "redacted_content": null,
+      "provider": null
+     }
+    ],
+    "tool_calls": [
+     {
+      "id": "tu1",
+      "name": "lookup",
+      "arguments": "{\"query\":\"q\"}",
+      "thought_signature": null
+     }
+    ],
+    "usage": {
+     "input_tokens": 3,
+     "output_tokens": 4,
+     "total_tokens": 7,
+     "details": {},
+     "reasoning": {
+      "billed_tokens": null,
+      "visible_tokens": 2,
+      "billed_estimated": false,
+      "visible_estimated": true,
+      "source": "estimated_visible"
+     }
+    },
+    "finish_reason": null,
+    "reasoning_state": null,
+    "messages_len": 3,
+    "last_message": {
+     "id": null,
+     "content": [
+      {
+       "type": "text",
+       "text": "Hello"
+      }
+     ],
+     "thinking": [
+      {
+       "id": null,
+       "summary": [
+        "think"
+       ],
+       "encrypted_content": null,
+       "signature": null,
+       "redacted_content": null,
+       "provider": null
+      }
+     ],
+     "tool_calls": [
+      {
+       "id": "tu1",
+       "name": "lookup",
+       "arguments": "{\"query\":\"q\"}",
+       "thought_signature": null
+      }
+     ]
+    }
+   }
+  ],
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/mock-model/converse-stream",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "authorization": "AWS4-HMAC-SHA256 Credential=proxy-injected/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=d01541e20247f8c6cbf9f5371b401d92caeded0034333f4906e95fff9b8affe4"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You write decks."
+      }
+     ],
+     "inferenceConfig": {
+      "maxTokens": 8192
+     },
+     "toolConfig": {
+      "tools": [
+       {
+        "toolSpec": {
+         "name": "lookup",
+         "description": "Look something up",
+         "inputSchema": {
+          "json": {
+           "type": "object",
+           "properties": {
+            "query": {
+             "type": "string"
+            },
+            "limit": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "query"
+           ],
+           "additionalProperties": false
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

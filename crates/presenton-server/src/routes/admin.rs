@@ -38,7 +38,7 @@ async fn admin(state: &AppState, headers: &HeaderMap) -> ApiResult<User> {
 }
 
 /// `require_settings_admin` (also allowed in single-user mode).
-async fn settings_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
+pub async fn settings_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
     if state.config.disable_auth {
         return Ok(());
     }
@@ -119,8 +119,42 @@ async fn update_settings(State(state): State<AppState>, headers: HeaderMap, Json
     save_settings(&state, &incoming).await.map(Json)
 }
 
+/// Fields whose change re-validates a ChatGPT (Codex) configuration.
+const CODEX_VALIDATION_FIELDS: [&str; 10] = [
+    "LLM",
+    "CODEX_MODEL",
+    "LLM_REASONING_MODE",
+    "LLM_REASONING_EFFORT",
+    "LLM_REASONING_BUDGET_TOKENS",
+    "LLM_GENERATION_PROFILE",
+    "DISABLE_THINKING",
+    "EXTENDED_REASONING",
+    "LLM_MAX_OUTPUT_TOKENS",
+    "LLM_CONTEXT_WINDOW",
+];
+
 pub async fn save_settings(state: &AppState, incoming: &serde_json::Map<String, Value>) -> ApiResult<Value> {
-    let saved = provider_settings::save(&state.db, &state.user_config_path, incoming).await?;
+    let mut incoming = incoming.clone();
+    incoming.shift_remove(provider_settings::REVISION_KEY);
+    incoming.shift_remove(provider_settings::CONFIG_REVISION_KEY);
+    let existing = provider_settings::raw(&state.db).await?;
+    let candidate = provider_settings::merge(&existing, &incoming);
+    let is_codex = matches!(candidate.get("LLM").and_then(Value::as_str), Some("codex" | "chatgpt"));
+    let needs_validation = is_codex && CODEX_VALIDATION_FIELDS.iter().any(|k| existing.get(*k) != candidate.get(*k));
+    let credentials = if needs_validation {
+        let (_, credentials) = crate::llm::configured::validate_codex_configuration(state, &candidate).await?;
+        Some(credentials)
+    } else {
+        None
+    };
+    let saved = provider_settings::save_checked(
+        &state.db,
+        &state.user_config_path,
+        &incoming,
+        Some(&existing),
+        credentials.as_ref().map(|c| (c.revision, c.access_token.as_str())),
+    )
+    .await?;
     Ok(Value::Object(provider_settings::public(&saved)))
 }
 
