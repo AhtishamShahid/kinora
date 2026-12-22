@@ -263,26 +263,56 @@ fn text_body(tx: Option<&El>) -> Value {
                     .unwrap_or(Value::Null);
                 put(&mut pm, "bullet", bullet);
             }
-            let runs: Vec<Value> = p
-                .children
-                .iter()
-                .filter(|c| matches!(c.local(), "r" | "br" | "fld"))
-                .map(|r| {
-                    if r.local() == "br" {
-                        return json!({ "br": true });
-                    }
-                    let mut rm = Map::new();
-                    rm.insert("t".into(), json!(r.child("t").map(|t| t.text.as_str()).unwrap_or_default()));
-                    put(&mut rm, "props", run_props(r.child("rPr")));
-                    Value::Object(rm)
-                })
-                .collect();
-            put(&mut pm, "runs", Value::Array(runs));
+            put(&mut pm, "runs", Value::Array(runs(p)));
             Value::Object(pm)
         })
         .collect();
     put(&mut m, "paragraphs", Value::Array(paras));
     Value::Object(m)
+}
+
+/// Text runs of a paragraph. A line break (`a:br`) is folded into the text as
+/// `"\n"`, and adjacent runs with identical properties are merged, so a writer
+/// that emits `a:br` and one that puts a literal newline into `a:t` normalise
+/// to the same runs.
+fn runs(p: &El) -> Vec<Value> {
+    let mut out: Vec<(String, Value)> = Vec::new();
+    for r in p.children.iter().filter(|c| matches!(c.local(), "r" | "br" | "fld")) {
+        let props = run_props(r.child("rPr"));
+        let text = if r.local() == "br" { "\n" } else { r.child("t").map(|t| t.text.as_str()).unwrap_or_default() };
+        match out.last_mut() {
+            Some((t, last)) if r.local() == "br" || *last == props => t.push_str(text),
+            _ => out.push((text.to_owned(), props)),
+        }
+    }
+    out.into_iter()
+        .map(|(t, props)| {
+            let mut rm = Map::new();
+            rm.insert("t".into(), json!(t));
+            put(&mut rm, "props", props);
+            Value::Object(rm)
+        })
+        .collect()
+}
+
+/// Speaker-notes text: paragraphs joined with `"\n"`, line breaks as `"\n"`.
+fn notes_text(root: &El) -> String {
+    let mut paras = Vec::new();
+    root.find_all("p", &mut paras);
+    paras
+        .iter()
+        .map(|p| {
+            p.children
+                .iter()
+                .map(|c| match c.local() {
+                    "br" => "\n",
+                    "r" | "fld" => c.child("t").map(|t| t.text.as_str()).unwrap_or_default(),
+                    _ => "",
+                })
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn table(tbl: &El) -> Value {
@@ -453,9 +483,7 @@ pub fn inspect<R: Read + Seek>(reader: R) -> Result<Value> {
         let notes_text = match notes {
             Some(n) => {
                 let nroot = pkg.xml(&n)?;
-                let mut ts = Vec::new();
-                nroot.find_all("t", &mut ts);
-                Value::String(ts.iter().map(|t| t.text.as_str()).collect::<Vec<_>>().join(""))
+                Value::String(notes_text(&nroot))
             }
             None => Value::Null,
         };

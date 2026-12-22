@@ -1,0 +1,42 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "chart",
+     "type": "line",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "A",
+       "values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "color": "#3B82F6",
+       "show_markers": false,
+       "border_width": 4
+      }
+     ],
+     "show_legend": true,
+     "legend_position": "bottom",
+     "transparent_background": true
+    }
+   ]
+  }
+ ]
+}

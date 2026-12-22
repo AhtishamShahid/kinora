@@ -1,0 +1,269 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 20,
+      "top": 20,
+      "width": 600,
+      "height": 330
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "top"
+    },
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 640,
+      "top": 20,
+      "width": 600,
+      "height": 330
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "left"
+    },
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 20,
+      "top": 370,
+      "width": 600,
+      "height": 330
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "right"
+    },
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 640,
+      "top": 370,
+      "width": 600,
+      "height": 330
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "center"
+    }
+   ]
+  }
+ ]
+}

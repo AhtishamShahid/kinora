@@ -1,0 +1,19 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "3B82F6",
+          "alpha": 50000.0
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": []
+    }
+  ],
+  "embedded_fonts": []
+}

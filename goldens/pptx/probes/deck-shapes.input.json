@@ -1,0 +1,66 @@
+{
+ "name": "probe",
+ "shapes": [
+  {
+   "shape_type": "textbox",
+   "position": {
+    "left": 40,
+    "top": 40,
+    "width": 600,
+    "height": 120
+   },
+   "text_wrap": true,
+   "paragraphs": [
+    {
+     "text_runs": [
+      {
+       "text": "deck level",
+       "font": {
+        "name": "Poppins",
+        "size": 24,
+        "font_weight": 400,
+        "italic": false,
+        "color": "#111827"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 300,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "slide 1",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shapes": []
+  }
+ ]
+}

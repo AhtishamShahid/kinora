@@ -1,0 +1,54 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        null,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "color_opacity": 0.5,
+       "border_width": 3,
+       "hide_legend_entry": true,
+       "data_label_show_percentage": true,
+       "data_label_show_category_name": true,
+       "data_label_position": "inside"
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "bottom",
+     "title_color": "#EF4444",
+     "legend_color": "#10B981",
+     "background_color": "#F3F4F6",
+     "x_axis_label_color": "#111827",
+     "y_axis_label_color": "#3B82F6",
+     "x_axis_labels_visible": false,
+     "y_axis_visible": false,
+     "bar_gap_width": 40
+    }
+   ]
+  }
+ ]
+}

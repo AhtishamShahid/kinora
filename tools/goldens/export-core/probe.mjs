@@ -13,26 +13,53 @@
 //
 // Usage:
 //   node probe.mjs --export-core <dir containing node_modules/@presenton/export-core>
-//                  --assets <upstream>/servers/fastapi/static --out <dir>
+//                  --assets <upstream>/servers/fastapi/static --out <dir> [--only name,name]
 // Writes <out>/<probe>.input.json and <out>/<probe>.pptx (or <probe>.error.txt).
+// Each probe runs in its own child process (see --run-one below).
 
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const { values: args } = parseArgs({
   options: {
     "export-core": { type: "string" },
     assets: { type: "string" },
     out: { type: "string" },
+    only: { type: "string" },
+    "run-one": { type: "string" },
   },
 });
-const require = createRequire(path.join(path.resolve(args["export-core"]), "package.json"));
-const { runTask } = await import(require.resolve("@presenton/export-core"));
+
+// Export-core keeps some id counters (e.g. `Shape N`, `Table 1024+N`, `Chart 2048+N`)
+// process-global, so shape names depend on what ran earlier in the same process.
+// Every probe therefore runs in a fresh child process (`--run-one <name>`), which
+// makes each golden a function of its own input only.
+if (args["run-one"]) {
+  const require = createRequire(path.join(path.resolve(args["export-core"]), "package.json"));
+  const { runTask } = await import(require.resolve("@presenton/export-core"));
+  const out = path.resolve(args.out);
+  const name = args["run-one"];
+  const data = JSON.parse(await fs.readFile(path.join(out, `${name}.input.json`), "utf8"));
+  const tmp = path.join(out, `.tmp-${name}`);
+  try {
+    const res = await runTask({ type: "pptx-from-json", data, author: "Presenton" }, { outputDirectory: tmp, tempDirectory: tmp });
+    await fs.copyFile(res.filePath, path.join(out, `${name}.pptx`));
+  } finally {
+    await fs.rm(tmp, { recursive: true, force: true });
+  }
+  process.exit(0);
+}
 
 const IMG = path.join(path.resolve(args.assets), "images/replaceable_template_image.png");
 const SVG = path.join(path.resolve(args.assets), "icons/bold/chart-bar-bold.svg");
+const SVG_FILL = path.join(path.resolve(args.assets), "icons/fill/chart-bar-fill.svg");
+const SVG_DUOTONE = path.join(path.resolve(args.assets), "icons/duotone/chart-bar-duotone.svg");
+const SVG_REGULAR = path.join(path.resolve(args.assets), "icons/regular/airplane.svg");
+const JPG = path.join(path.resolve(args.assets), "images/placeholder.jpg");
 const out = path.resolve(args.out);
 await fs.mkdir(out, { recursive: true });
 
@@ -167,22 +194,98 @@ const probes = {
     background: { color: "#0F172A", opacity: 1 }, note: "Speaker note line one.\nLine two." }),
   "slide-background-gradient": deck([], { background: { color: "#000000", opacity: 1,
     gradient: { angle: 135, stops: [{ position: 0, color: "#3B82F6" }, { position: 100, color: "#111827" }] } } }),
+  // --- added in phase 3 (presenton-pptx): behaviours the first corpus left open ---
+  "naming-mixed": { name: "probe", slides: [
+    { shapes: [
+      textbox([para("first")]),
+      autoshape({ fill: { color: "#FFFFFF", opacity: 1 }, shadow: { radius: 4, offset: 2, color: "#000000", opacity: 0.2, angle: 90 } }),
+      { shape_type: "connector", position: pos(100, 300, 600, 0), thickness: 2, color: "#111827", opacity: 1 },
+      { shape_type: "connector", position: pos(100, 320, 600, 0), thickness: 2, color: "#111827", opacity: 0.5 },
+      picture(),
+      picture({ opacity: 0.5 }),
+      picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: SVG, svg_color: "#3B82F6" } }),
+      { shape_type: "table", position: pos(80, 80, 600, 160), rows: 1, cols: 1, cells: [cell(0, 0, "t")] },
+      chart("bar"),
+      autoshape({ fill: { color: "#3B82F6", opacity: 1 } }),
+    ] },
+    { shapes: [
+      textbox([para("second")]),
+      { shape_type: "table", position: pos(80, 80, 600, 160), rows: 1, cols: 1, cells: [cell(0, 0, "t")] },
+      chart("line"),
+      picture(),
+      autoshape({ fill: { color: "#FFFFFF", opacity: 1 }, shadow: { radius: 4, offset: 2, color: "#000000", opacity: 0.2, angle: 90 } }),
+    ], note: "only the second slide has a note" },
+  ] },
+  "naming-pictures": { name: "probe", slides: [{ shapes: [
+    picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: SVG, svg_color: "#3B82F6" } }),
+    picture(), picture({ position: pos(300, 100, 96, 96), picture: { is_network: false, path: SVG, svg_color: "#3B82F6" } }),
+    picture({ opacity: 0.5 }), picture(),
+  ] }, { shapes: [picture({ position: pos(500, 100, 96, 96), picture: { is_network: false, path: SVG, svg_color: "#3B82F6" } }), picture({ rotation: 10 })] }] },
+  "naming-connectors": { name: "probe", slides: [{ shapes: [
+    textbox([para("t")]),
+    { shape_type: "connector", position: pos(100, 300, 600, 0), thickness: 2, color: "#111827", opacity: 1 },
+    { shape_type: "connector", position: pos(100, 320, 600, 0), thickness: 2, color: "#111827", opacity: 0.5 },
+    { shape_type: "connector", position: pos(100, 340, 600, 0), thickness: 2, color: "#111827", opacity: 1 },
+    autoshape({ fill: { color: "#3B82F6", opacity: 1 } }),
+    { shape_type: "connector", position: pos(100, 360, 600, 0), thickness: 2, color: "#111827", opacity: 0.5 },
+    { shape_type: "connector", position: pos(100, 380, 0, 100), thickness: 2, color: "#111827", opacity: 1, rotation: 30 },
+  ] }, { shapes: [
+    { shape_type: "connector", position: pos(100, 300, 600, 0), thickness: 2, color: "#111827", opacity: 1 },
+    autoshape({ fill: { color: "#3B82F6", opacity: 0.5 } }),
+    autoshape({ stroke: { color: "#111827", thickness: 2, opacity: 0.5 } }),
+    textbox([para("t")], { stroke: { color: "#111827", thickness: 2, opacity: 0.5 } }),
+  ] }] },
+  "picture-svg-fallback": deck([picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: IMG, svg_fallback_path: SVG, svg_color: "#EF4444" } })]),
+  "picture-default-aspect": deck([picture({ position: pos(100, 100, 480, 160) })]),
+  "picture-raster-cover": deck([picture({ position: pos(100, 100, 480, 160), border_radius: [16, 16, 16, 16], object_fit: { fit: "cover" } })]),
+  "picture-jpeg": deck([picture({ picture: { is_network: false, path: JPG } })]),
+  "picture-missing": deck([picture({ picture: { is_network: false, path: "/nonexistent/missing.png" } })]),
+  "picture-svg-nocolor": deck([picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: SVG } })]),
+  "picture-svg-fill": deck([picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: SVG_FILL, svg_color: "#10B981" } })]),
+  "picture-svg-duotone": deck([picture({ position: pos(100, 100, 96, 96), picture: { is_network: false, path: SVG_DUOTONE, svg_color: "#10B981" } })]),
+  "picture-svg-regular": deck([picture({ position: pos(100, 100, 192, 96), picture: { is_network: false, path: SVG_REGULAR, svg_color: "#111827" } })]),
+  "text-font-inherit": deck([textbox([
+    { font: font({ size: 32, color: "#EF4444" }), text_runs: [{ text: "para font" }, { text: " run font", font: font({ font_weight: 700 }) }] },
+    { text: "no font at all" },
+    { text_runs: [] },
+    { font: font({ size: 16 }), text: "plain text with para font", letter_spacing: 2, line_height: 30 },
+  ])]),
+  "text-newlines": deck([textbox([para("line one\nline two"), { text: "plain\nfield", font: font() },
+    { text_runs: [{ text: "a\n", font: font() }, { text: "b\tc", font: font({ font_weight: 700 }) }] }])]),
+  "text-empty-paragraphs": deck([textbox([])]),
+  "autoshape-text-options": deck([autoshape({ fill: { color: "#3B82F6", opacity: 1 }, text_wrap: false, vertical_alignment: 3,
+    margin: { top: 4, bottom: 6, left: 8, right: 10 }, paragraphs: [para("opts", { alignment: 2 })] })]),
+  "slide-background-opacity": deck([], { background: { color: "#3B82F6", opacity: 0.5 } }),
+  "deck-shapes": { name: "probe", shapes: [textbox([para("deck level")])], slides: [{ shapes: [textbox([para("slide 1")], { position: pos(40, 300, 600, 120) })] }, { shapes: [] }] },
+  "chart-default-colors": deck([chart("bar", { datasets: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ name: `S${n}`, values: [n, n + 1, n + 2, n + 3] })) })]),
+  "chart-legend-positions": deck(["top", "left", "right", "center"].map((p, i) => chart("bar", {
+    position: pos(20 + (i % 2) * 620, 20 + Math.floor(i / 2) * 350, 600, 330), legend_position: p }))),
+  "chart-styling": deck([chart("bar", { title_color: "#EF4444", legend_color: "#10B981", background_color: "#F3F4F6",
+    x_axis_label_color: "#111827", y_axis_label_color: "#3B82F6", x_axis_labels_visible: false, y_axis_visible: false,
+    bar_gap_width: 40, datasets: [{ name: "Revenue", values: [10, null, 15, 30], color: "#3B82F6", color_opacity: 0.5, border_width: 3,
+      hide_legend_entry: true, data_label_show_percentage: true, data_label_show_category_name: true, data_label_position: "inside" }] })]),
+  "chart-transparent-notitle": deck([chart("line", { title: undefined, transparent_background: true,
+    datasets: [{ name: "A", values: [1, 2, 3, 4], color: "#3B82F6", show_markers: false, border_width: 4 }] })]),
+  "chart-pie-labels": deck([chart("pie", { datasets: [{ name: "Share", values: [40, 30, 20, 10],
+    data_label_show_value: true, data_label_show_percentage: true, data_label_texts: ["a", null, "c", "d"] }] })]),
   "multi-slide": { name: "probe", slides: [1, 2, 3].map((n) => ({ shapes: [textbox([para(`slide ${n}`)])], note: `note ${n}` })) },
 };
 
 let ok = 0, failed = 0;
-const tmp = path.join(out, ".tmp");
+const only = args.only ? new Set(args.only.split(",")) : null;
+const self = fileURLToPath(import.meta.url);
 for (const [name, data] of Object.entries(probes)) {
+  if (only && !only.has(name)) continue;
   await fs.writeFile(path.join(out, `${name}.input.json`), JSON.stringify(data, null, 1) + "\n");
   try {
-    const res = await runTask({ type: "pptx-from-json", data, author: "Presenton" }, { outputDirectory: tmp, tempDirectory: tmp });
-    await fs.copyFile(res.filePath, path.join(out, `${name}.pptx`));
+    execFileSync(process.execPath, [self, "--export-core", args["export-core"], "--assets", args.assets, "--out", out, "--run-one", name],
+      { stdio: ["ignore", "ignore", "pipe"] });
     await fs.rm(path.join(out, `${name}.error.txt`), { force: true });
     ok++;
   } catch (e) {
-    await fs.writeFile(path.join(out, `${name}.error.txt`), String(e?.message ?? e) + "\n");
+    const msg = String(e?.stderr ?? e?.message ?? e).split("\n").find((l) => /Error/.test(l)) ?? String(e?.message ?? e);
+    await fs.writeFile(path.join(out, `${name}.error.txt`), msg.trim() + "\n");
     failed++;
   }
 }
-await fs.rm(tmp, { recursive: true, force: true });
 console.log(`probes: ${ok} ok, ${failed} rejected`);

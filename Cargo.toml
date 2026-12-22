@@ -5,7 +5,7 @@ members = ["xtask", "crates/*"]
 [workspace.package]
 edition = "2024"
 license = "Apache-2.0"
-rust-version = "1.90"
+rust-version = "1.92"
 publish = false
 
 [workspace.lints.rust]
@@ -24,8 +24,8 @@ doc_markdown = "allow"
 anyhow = "1"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "fs", "time"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "fs", "time", "process"] }
 axum = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "cookies", "stream", "multipart"] }
 clap = { version = "4", features = ["derive", "env"] }

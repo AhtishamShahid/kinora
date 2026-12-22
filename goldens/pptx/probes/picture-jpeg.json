@@ -1,0 +1,36 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 400.0,
+            "h": 300.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "jpg",
+            "srcRect": {
+              "t": 12500.0,
+              "b": 12500.0
+            },
+            "stretch": true
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

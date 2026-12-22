@@ -1,0 +1,47 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "chart",
+     "type": "pie",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Share",
+       "values": [
+        40,
+        30,
+        20,
+        10
+       ],
+       "data_label_show_value": true,
+       "data_label_show_percentage": true,
+       "data_label_texts": [
+        "a",
+        null,
+        "c",
+        "d"
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "bottom"
+    }
+   ]
+  }
+ ]
+}

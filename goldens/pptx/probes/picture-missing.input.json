@@ -1,0 +1,23 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/nonexistent/missing.png"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,404 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "first",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 4,
+      "offset": 2,
+      "color": "#000000",
+      "opacity": 0.2,
+      "angle": 90
+     }
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 300,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 320,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 0.5
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     }
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     },
+     "opacity": 0.5
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 96,
+      "height": 96
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/icons/bold/chart-bar-bold.svg",
+      "svg_color": "#3B82F6"
+     }
+    },
+    {
+     "shape_type": "table",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 600,
+      "height": 160
+     },
+     "rows": 1,
+     "cols": 1,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "t",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "shape_type": "chart",
+     "type": "bar",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "bottom"
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#3B82F6",
+      "opacity": 1
+     }
+    }
+   ]
+  },
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "second",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "shape_type": "table",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 600,
+      "height": 160
+     },
+     "rows": 1,
+     "cols": 1,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "row_span": 1,
+       "col_span": 1,
+       "paragraphs": [
+        {
+         "text_runs": [
+          {
+           "text": "t",
+           "font": {
+            "name": "Poppins",
+            "size": 24,
+            "font_weight": 400,
+            "italic": false,
+            "color": "#111827"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "shape_type": "chart",
+     "type": "line",
+     "position": {
+      "left": 80,
+      "top": 80,
+      "width": 640,
+      "height": 400
+     },
+     "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "datasets": [
+      {
+       "name": "Revenue",
+       "values": [
+        10,
+        22,
+        15,
+        30
+       ],
+       "color": "#3B82F6",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        3,
+        5,
+        2,
+        6
+       ]
+      },
+      {
+       "name": "Cost",
+       "values": [
+        8,
+        12,
+        11,
+        18
+       ],
+       "color": "#EF4444",
+       "x_values": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "bubble_sizes": [
+        2,
+        2,
+        4,
+        3
+       ]
+      }
+     ],
+     "title": "Revenue vs cost",
+     "show_legend": true,
+     "legend_position": "bottom"
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     }
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#FFFFFF",
+      "opacity": 1
+     },
+     "shadow": {
+      "radius": 4,
+      "offset": 2,
+      "color": "#000000",
+      "opacity": 0.2,
+      "angle": 90
+     }
+    }
+   ],
+   "note": "only the second slide has a note"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 192,
+      "height": 96
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/icons/regular/airplane.svg",
+      "svg_color": "#111827"
+     }
+    }
+   ]
+  }
+ ]
+}

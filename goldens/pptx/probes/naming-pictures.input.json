@@ -1,0 +1,116 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 96,
+      "height": 96
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/icons/bold/chart-bar-bold.svg",
+      "svg_color": "#3B82F6"
+     }
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     }
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 300,
+      "top": 100,
+      "width": 96,
+      "height": 96
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/icons/bold/chart-bar-bold.svg",
+      "svg_color": "#3B82F6"
+     }
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     },
+     "opacity": 0.5
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     }
+    }
+   ]
+  },
+  {
+   "shapes": [
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 500,
+      "top": 100,
+      "width": 96,
+      "height": 96
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/icons/bold/chart-bar-bold.svg",
+      "svg_color": "#3B82F6"
+     }
+    },
+    {
+     "shape_type": "picture",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 400,
+      "height": 300
+     },
+     "clip": true,
+     "picture": {
+      "is_network": false,
+      "path": "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/static/images/replaceable_template_image.png"
+     },
+     "rotation": 10
+    }
+   ]
+  }
+ ]
+}

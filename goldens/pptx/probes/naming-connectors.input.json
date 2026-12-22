@@ -1,0 +1,186 @@
+{
+ "name": "probe",
+ "slides": [
+  {
+   "shapes": [
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "t",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 300,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 320,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 0.5
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 340,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#3B82F6",
+      "opacity": 1
+     }
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 360,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 0.5
+    },
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 380,
+      "width": 0,
+      "height": 100
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1,
+     "rotation": 30
+    }
+   ]
+  },
+  {
+   "shapes": [
+    {
+     "shape_type": "connector",
+     "position": {
+      "left": 100,
+      "top": 300,
+      "width": 600,
+      "height": 0
+     },
+     "thickness": 2,
+     "color": "#111827",
+     "opacity": 1
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "fill": {
+      "color": "#3B82F6",
+      "opacity": 0.5
+     }
+    },
+    {
+     "shape_type": "autoshape",
+     "position": {
+      "left": 100,
+      "top": 100,
+      "width": 300,
+      "height": 200
+     },
+     "text_wrap": true,
+     "stroke": {
+      "color": "#111827",
+      "thickness": 2,
+      "opacity": 0.5
+     }
+    },
+    {
+     "shape_type": "textbox",
+     "position": {
+      "left": 40,
+      "top": 40,
+      "width": 600,
+      "height": 120
+     },
+     "text_wrap": true,
+     "paragraphs": [
+      {
+       "text_runs": [
+        {
+         "text": "t",
+         "font": {
+          "name": "Poppins",
+          "size": 24,
+          "font_weight": 400,
+          "italic": false,
+          "color": "#111827"
+         }
+        }
+       ]
+      }
+     ],
+     "stroke": {
+      "color": "#111827",
+      "thickness": 2,
+      "opacity": 0.5
+     }
+    }
+   ]
+  }
+ ]
+}

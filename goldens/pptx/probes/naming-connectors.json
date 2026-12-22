@@ -1,0 +1,325 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 2",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "t",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Connector 2",
+          "xfrm": {
+            "x": 100.0,
+            "y": 300.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Presenton Outline Shape 1",
+          "xfrm": {
+            "x": 100.0,
+            "y": 320.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827",
+                "alpha": 50000.0
+              }
+            }
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Connector 4",
+          "xfrm": {
+            "x": 100.0,
+            "y": 340.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 3",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "3B82F6"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Presenton Outline Shape 2",
+          "xfrm": {
+            "x": 100.0,
+            "y": 360.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827",
+                "alpha": 50000.0
+              }
+            }
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Connector 6",
+          "xfrm": {
+            "x": 100.0,
+            "y": 380.0,
+            "w": 0.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "cxnSp",
+          "name": "Connector 7",
+          "xfrm": {
+            "x": 100.0,
+            "y": 300.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 4",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "3B82F6",
+              "alpha": 50000.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Outline Shape 3",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827",
+                "alpha": 50000.0
+              }
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Outline Shape 4",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827",
+                "alpha": 50000.0
+              }
+            }
+          },
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "t",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}

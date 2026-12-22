@@ -1,0 +1,576 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 2",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "first",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Shadow Shape 1",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FFFFFF"
+            }
+          },
+          "effects": [
+            {
+              "type": "outerShdw",
+              "blurRad": 4.0,
+              "dist": 2.0,
+              "dir": 5400000.0,
+              "rotWithShape": 0.0,
+              "color": {
+                "srgbClr": "000000",
+                "alpha": 20000.0
+              }
+            }
+          ],
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Connector 2",
+          "xfrm": {
+            "x": 100.0,
+            "y": 300.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827"
+              }
+            }
+          }
+        },
+        {
+          "kind": "cxnSp",
+          "name": "Presenton Outline Shape 1",
+          "xfrm": {
+            "x": 100.0,
+            "y": 320.0,
+            "w": 600.0,
+            "h": 0.0
+          },
+          "geom": {
+            "preset": "line"
+          },
+          "line": {
+            "w": 2.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "111827",
+                "alpha": 50000.0
+              }
+            }
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 400.0,
+            "h": 300.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 2",
+          "descr": "",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 400.0,
+            "h": 300.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 2",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 96.0,
+            "h": 96.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 12
+            }
+          },
+          "fill": "none",
+          "line": {
+            "w": 9.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "3B82F6"
+              }
+            },
+            "cap": "rnd"
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "graphicFrame",
+          "name": "Table 1024",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 600.0,
+            "h": 160.0
+          },
+          "table": {
+            "cols": [
+              600.0
+            ],
+            "rows": [
+              {
+                "h": 0.0,
+                "cells": [
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {
+                          "algn": "l",
+                          "bullet": "none",
+                          "runs": [
+                            {
+                              "t": "t",
+                              "props": {
+                                "sz": 18.0,
+                                "b": "0",
+                                "i": "0",
+                                "latin": "Poppins",
+                                "fill": {
+                                  "solid": {
+                                    "srgbClr": "111827"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "anchor": "t"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "graphicFrame",
+          "name": "Chart 2048",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 640.0,
+            "h": 400.0
+          },
+          "chart": {
+            "plots": [
+              {
+                "type": "barChart",
+                "barDir": "col",
+                "grouping": "clustered",
+                "series": [
+                  {
+                    "name": "Revenue",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "3B82F6"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "Cost",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "EF4444"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  }
+                ]
+              }
+            ],
+            "axes": [
+              {
+                "type": "catAx",
+                "pos": "b",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              },
+              {
+                "type": "valAx",
+                "pos": "l",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              }
+            ],
+            "legend": {
+              "pos": "b"
+            },
+            "title": true,
+            "embedded_workbook": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 5",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "3B82F6"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 6",
+          "xfrm": {
+            "x": 40.0,
+            "y": 40.0,
+            "w": 600.0,
+            "h": 120.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "square",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "second",
+                    "props": {
+                      "sz": 18.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Poppins",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "111827"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "graphicFrame",
+          "name": "Table 1025",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 600.0,
+            "h": 160.0
+          },
+          "table": {
+            "cols": [
+              600.0
+            ],
+            "rows": [
+              {
+                "h": 0.0,
+                "cells": [
+                  {
+                    "text": {
+                      "body": {
+                        "tIns": 0.0,
+                        "bIns": 0.0,
+                        "lIns": 0.0,
+                        "rIns": 0.0
+                      },
+                      "paragraphs": [
+                        {
+                          "algn": "l",
+                          "bullet": "none",
+                          "runs": [
+                            {
+                              "t": "t",
+                              "props": {
+                                "sz": 18.0,
+                                "b": "0",
+                                "i": "0",
+                                "latin": "Poppins",
+                                "fill": {
+                                  "solid": {
+                                    "srgbClr": "111827"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fill": "none",
+                    "lnL": "none",
+                    "lnR": "none",
+                    "lnT": "none",
+                    "lnB": "none",
+                    "anchor": "t"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "graphicFrame",
+          "name": "Chart 2049",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 640.0,
+            "h": 400.0
+          },
+          "chart": {
+            "plots": [
+              {
+                "type": "lineChart",
+                "grouping": "standard",
+                "series": [
+                  {
+                    "name": "Revenue",
+                    "points": 9,
+                    "fill": "none",
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "Cost",
+                    "points": 9,
+                    "fill": "none",
+                    "dPt": 0,
+                    "dLbls": false
+                  }
+                ]
+              }
+            ],
+            "axes": [
+              {
+                "type": "catAx",
+                "pos": "b",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              },
+              {
+                "type": "valAx",
+                "pos": "l",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              }
+            ],
+            "legend": {
+              "pos": "b"
+            },
+            "title": true,
+            "embedded_workbook": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 3",
+          "descr": "",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 400.0,
+            "h": 300.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Shadow Shape 2",
+          "xfrm": {
+            "x": 100.0,
+            "y": 100.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FFFFFF"
+            }
+          },
+          "effects": [
+            {
+              "type": "outerShdw",
+              "blurRad": 4.0,
+              "dist": 2.0,
+              "dir": 5400000.0,
+              "rotWithShape": 0.0,
+              "color": {
+                "srgbClr": "000000",
+                "alpha": 20000.0
+              }
+            }
+          ],
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        }
+      ],
+      "notes": "only the second slide has a note"
+    }
+  ],
+  "embedded_fonts": []
+}

@@ -1,0 +1,155 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "graphicFrame",
+          "name": "Chart 2048",
+          "xfrm": {
+            "x": 80.0,
+            "y": 80.0,
+            "w": 640.0,
+            "h": 400.0
+          },
+          "chart": {
+            "plots": [
+              {
+                "type": "barChart",
+                "barDir": "col",
+                "grouping": "clustered",
+                "series": [
+                  {
+                    "name": "S1",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "7C3AED"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S2",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "06B6D4"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S3",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "F97316"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S4",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "EC4899"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S5",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "22C55E"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S6",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "EAB308"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S7",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "3B82F6"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S8",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "A855F7"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  },
+                  {
+                    "name": "S9",
+                    "points": 9,
+                    "fill": {
+                      "solid": {
+                        "srgbClr": "7C3AED"
+                      }
+                    },
+                    "dPt": 0,
+                    "dLbls": false
+                  }
+                ]
+              }
+            ],
+            "axes": [
+              {
+                "type": "catAx",
+                "pos": "b",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              },
+              {
+                "type": "valAx",
+                "pos": "l",
+                "delete": "0",
+                "gridlines": true,
+                "title": false
+              }
+            ],
+            "legend": {
+              "pos": "b"
+            },
+            "title": true,
+            "embedded_workbook": true
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": []
+}
