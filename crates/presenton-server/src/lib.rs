@@ -17,6 +17,7 @@ pub mod icons;
 pub mod image_generation;
 pub mod images;
 pub mod llm;
+pub mod mcp;
 pub mod migrations;
 pub mod outbound;
 pub mod presenton_cloud;

@@ -117,3 +117,35 @@ old = "export-core: no complex-script (cs) typeface; table cell insets only in b
 new = "presenton-pptx also writes cs typeface (Arabic/Devanagari render with the chosen font), cell margins in tcPr, a:br line breaks and one paragraph per note line, bullets coloured like their run, hidden axes without line/labels, schema-complete data labels. Normalised probe output (pptx-inspect) is identical on all 99 probes."
 goldens = ["goldens/pptx/probes"]
 status = "proposed"
+
+[[deviation]]
+id = "export-preview-raster"
+area = "export"
+old = "template preview PNGs rendered by export-core in Chromium; byte-exact goldens (57 step 4 sha256, image parts in 57/58 LLM requests)"
+new = "native rasteriser; compared by dimensions plus perceptual similarity, base64 image parts masked as <png WxH> in request diffs"
+goldens = ["goldens/contract/57-template-create.json", "goldens/contract/58-mcp.json"]
+status = "approved"
+
+[[deviation]]
+id = "export-geometry-tolerance"
+area = "export"
+old = "PPTX shape geometry from Chromium layout, compared at 0.01 px"
+new = "native layout for standard slides; position and size compared with 0.5 px tolerance"
+goldens = ["goldens/contract/51-generate-ui-standard.json", "goldens/contract/52-generate-api-sync.json"]
+status = "approved"
+
+[[deviation]]
+id = "export-native-charts"
+area = "export"
+old = "charts written to PPTX as PNG pictures"
+new = "native editable PowerPoint charts with embedded workbook"
+goldens = ["goldens/contract/51-generate-ui-standard.json", "goldens/contract/52-generate-api-sync.json"]
+status = "approved"
+
+[[deviation]]
+id = "export-smart-chromium"
+area = "export"
+old = "every export spawns Node + full Chromium + export-core"
+new = "standard slides exported natively; Smart slides via an on-demand chrome-headless-shell (bundled in Docker) with a clean-room snapshot script; no Node"
+goldens = []
+status = "approved"

@@ -71,6 +71,10 @@ futures-core = "0.3"
 # LLM provider clients (src/llm, routes/llm.rs).
 presenton-llm = { path = "../presenton-llm" }
 futures.workspace = true
+# WebRouter port (src/generation/webrouter): UTS #46 host mapping for URL
+# matching, and charset decoding of backend answers. Both already in the build via reqwest/axum.
+idna = "1.1"
+encoding_rs = "0.8"
 
 [dev-dependencies]
 flate2 = "1"

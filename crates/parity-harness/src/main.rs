@@ -455,6 +455,24 @@ fn pdf_summary(bytes: &[u8]) -> Value {
     json!({ "pages": page_re.find_iter(&text).count(), "media_boxes": boxes })
 }
 
+/// Apply [`mask::normalize_mcp_text`] to both snapshots; re-render them only
+/// when it changed either, so other snapshots are compared byte for byte.
+fn normalized_pair(left: String, right: String) -> (String, String) {
+    let (Ok(mut l), Ok(mut r)) = (serde_json::from_str::<Value>(&left), serde_json::from_str::<Value>(&right)) else {
+        return (left, right);
+    };
+    let changed_l = mask::normalize_mcp_text(&mut l);
+    let changed_r = mask::normalize_mcp_text(&mut r);
+    if !(changed_l || changed_r) {
+        return (left, right);
+    }
+    let render = |v: &Value| serde_json::to_string_pretty(v).map(|t| t + "\n");
+    match (render(&l), render(&r)) {
+        (Ok(a), Ok(b)) => (a, b),
+        _ => (left, right),
+    }
+}
+
 fn diff(a: &Path, b: &Path) -> Result<()> {
     let mut names: Vec<_> = std::fs::read_dir(a)?.filter_map(|e| e.ok().map(|e| e.file_name())).collect();
     names.sort();
@@ -466,6 +484,7 @@ fn diff(a: &Path, b: &Path) -> Result<()> {
             differing += 1;
             continue;
         };
+        let (left, right) = normalized_pair(left, right);
         if left != right {
             differing += 1;
             println!("DIFF {}", name.to_string_lossy());

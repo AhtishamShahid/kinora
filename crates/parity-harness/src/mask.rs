@@ -100,11 +100,78 @@ fn drop_segs(v: &mut Value, segs: &[&str]) {
     }
 }
 
+/// MCP tool results carry the API response twice: as `structuredContent`
+/// and serialised in `content[].text`. The text keeps the API's key order,
+/// which for async-task payloads depends on timing in the old stack (the
+/// queued payload is built by merging dicts). For `POST /mcp` snapshot steps
+/// only, a text that parses to exactly the step's `structuredContent`
+/// (compared as JSON, key order ignored) is rewritten with sorted keys.
+/// Texts that differ in any value, and every other step, are left alone.
+/// Returns whether anything changed.
+pub fn normalize_mcp_text(snapshot: &mut Value) -> bool {
+    let mut changed = false;
+    let Some(steps) = snapshot.as_array_mut() else { return false };
+    for step in steps {
+        if step["method"] != "POST" || step["path"] != "/mcp" {
+            continue;
+        }
+        let Some(events) = step.get_mut("body").and_then(Value::as_array_mut) else { continue };
+        for event in events {
+            let Some(result) = event.get_mut("result").and_then(Value::as_object_mut) else { continue };
+            let Some(structured) = result.get("structuredContent").cloned() else { continue };
+            let Some(content) = result.get_mut("content").and_then(Value::as_array_mut) else { continue };
+            for item in content {
+                let Some(text) = item.get("text").and_then(Value::as_str) else { continue };
+                let Ok(parsed) = serde_json::from_str::<Value>(text) else { continue };
+                if !parsed.is_object() || parsed != structured {
+                    continue;
+                }
+                let canonical = sorted(&parsed).to_string();
+                if canonical != text {
+                    item["text"] = Value::String(canonical);
+                    changed = true;
+                }
+            }
+        }
+    }
+    changed
+}
+
+fn sorted(v: &Value) -> Value {
+    match v {
+        Value::Array(a) => Value::Array(a.iter().map(sorted).collect()),
+        Value::Object(o) => {
+            let mut entries: Vec<(String, Value)> = o.iter().map(|(k, x)| (k.clone(), sorted(x))).collect();
+            entries.sort_by(|a, b| a.0.cmp(&b.0));
+            Value::Object(entries.into_iter().collect())
+        }
+        other => other.clone(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn mcp_text_normalisation_is_narrow() {
+        let step = |path: &str, text: &str| {
+            json!([{"step": 0, "method": "POST", "path": path, "status": 200, "body": [{"result": {
+                "content": [{"text": text, "type": "text"}], "isError": false,
+                "structuredContent": {"a": 1, "b": {"c": null, "d": "x"}}}}]}])
+        };
+        let mut reordered = step("/mcp", r#"{"b":{"d":"x","c":null},"a":1}"#);
+        assert!(normalize_mcp_text(&mut reordered));
+        assert_eq!(reordered[0]["body"][0]["result"]["content"][0]["text"], r#"{"a":1,"b":{"c":null,"d":"x"}}"#);
+        // A different value, or another route, is not touched.
+        for (path, text) in [("/mcp", r#"{"b":{"d":"y","c":null},"a":1}"#), ("/api/x", r#"{"b":{"d":"x","c":null},"a":1}"#)] {
+            let mut v = step(path, text);
+            assert!(!normalize_mcp_text(&mut v));
+            assert_eq!(v[0]["body"][0]["result"]["content"][0]["text"], text);
+        }
+    }
 
     #[test]
     fn masks_and_drops() {

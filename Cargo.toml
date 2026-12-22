@@ -46,3 +46,7 @@ opt-level = 3
 [profile.dev]
 # Line tables keep backtraces useful at a fraction of full debug info's disk use.
 debug = "line-tables-only"
+
+# API-key hashing is deliberately slow; unoptimised it makes debug tests crawl.
+[profile.dev.package.argon2]
+opt-level = 3

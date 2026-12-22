@@ -1,0 +1,820 @@
+{
+ "instructions": "# Presenton MCP\n\nCreate and export presentations with Presenton. Enabled workflows: Standard and template generation.\nFollow the workflows below exactly. Tool results from the current run are the only\nsource of truth for IDs, paths, URLs, job state, and generated assets.\n\n# Hard rules\n\n1. Use only tools returned by tools/list. Never refer to removed or unavailable tools.\n2. Never invent, shorten, edit, decode, or reconstruct an ID, path, or URL returned by\n   a tool. Copy returned values exactly into the next tool call.\n3. A client attachment ID, OpenWebUI UUID, filename, browser blob URL, and local client\n   path are not uploaded Presenton files. If binary bytes are unavailable, stop and\n   explain that the attachment cannot be uploaded.\n4. For every upload, send standard base64 of the raw file bytes only. Do not send a\n   data-URI prefix, Markdown, a filename in place of bytes, or base64 of an attachment ID.\n5. Start one asynchronous job for one requested result. Do not start a duplicate job\n   merely because the first job is still pending.\n6. Never ask the user to paste a Presenton API key into chat.\n\n# Choose the workflow\n\n- Source document or image used as presentation content: upload_files, then use an\n  enabled presentation generation workflow.\n\n# Reference file upload\n\nUse this flow for PDFs, text files, office documents, spreadsheets, presentations, and\nimages that provide source content for a generated deck.\n\n1. Call upload_files once. For each file provide filename and content_base64.\n2. Require a successful result with a non-empty file_paths array.\n3. Pass that exact file_paths array as the files field of\n   start_standard_presentation. Pass the array itself, not the surrounding result object.\n4. If upload_files fails, do not call a generation tool with client-local paths or\n   attachment IDs. Report the upload error.\n\nWhen no source files are needed, omit files or use null according to the tool schema.\nDo not invent an empty placeholder path.\n\n# Standard and template workflow selection\n\n- upload_files and upload_template_assets are different operations. Never substitute\n  the output of one for an input expected from the other.\n- Custom visual template from a PPTX: upload_template_assets, then\n  start_template_generation, then get_job_status.\n- Browse built-in or completed custom templates: list_templates.\n- Layout-based editable deck: start_standard_presentation, then get_job_status.\n\n# Template listing\n\n- Call list_templates with default=true for built-in templates only.\n- Call list_templates with default=false for the authenticated user's completed custom\n  templates only.\n- Omit default only when both groups are wanted.\n- Use the exact returned template id as the template field for Standard generation.\n- Use preview_url only for viewing or sharing the template preview; never use it as a\n  template id, upload path, or generation input.\n\n# Custom template generation\n\nUse this flow only when the user wants to turn a PPTX into a reusable custom template.\n\n1. Call upload_template_assets with pptx.filename and pptx.content_base64. Include fonts\n   only when replacement font bytes are actually available.\n2. Require all three upload outputs: non-empty pptx_url, non-empty slide_image_urls, and\n   fonts. The fonts mapping may be empty, but pass it unchanged.\n3. Call start_template_generation exactly once with pptx_url, slide_image_urls, and fonts\n   copied unchanged from upload_template_assets. Add name, description, and icon_type\n   only when known.\n4. Poll get_job_status with the returned task id until completed or error.\n5. After completion, call list_templates with default=false and verify the returned\n   template id. Share its preview_url when the user wants to inspect it.\n\nNever pass upload_files.file_paths as pptx_url. Never pass a source PPTX directly to\nstart_template_generation. Never call start_template_generation with an empty\nslide_image_urls array.\n\n# Standard generation\n\n1. Resolve the template before generation. Use an exact id returned by list_templates,\n   or use the documented tool default when the user did not choose a template.\n2. If source files are requested, complete Reference file upload first and pass the\n   returned file_paths array unchanged as files.\n3. Call start_standard_presentation exactly once with the requested content and settings.\n4. Poll get_job_status with its returned task id until completed or error.\n\n# Job polling and completion\n\n1. Read the task id from the start tool result and pass it unchanged as id to\n   get_job_status.\n2. While status is pending, wait 10-15 seconds and poll the same task id again. Progress\n   messages and increasing created slide/layout counts mean the job is working.\n3. completed is success. For presentation jobs, use data.path as the exported file URL\n   and data.edit_path as the editor URL.\n4. error is terminal failure. Report the returned error detail. Do not retry the same\n   arguments blindly and do not claim success.\n5. Do not stop polling solely because generation takes several minutes. First-run model\n   downloads and larger decks can legitimately take longer.\n\n# Final response\n\nClaim success only after a tool reports completed or an immediate listing/upload call\nreturns the required fields. Give the user the relevant exported path, edit path, or\ntemplate preview URL. Keep internal task details brief unless troubleshooting is needed.\n",
+ "tools": [
+  {
+   "name": "upload_files",
+   "title": "Upload Files",
+   "description": "Upload reference files through clients that cannot send multipart bodies.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "files": {
+      "items": {
+       "properties": {
+        "filename": {
+         "type": "string",
+         "maxLength": 255,
+         "minLength": 1,
+         "title": "Filename"
+        },
+        "content_base64": {
+         "type": "string",
+         "maxLength": 139810264,
+         "minLength": 1,
+         "title": "Content Base64",
+         "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content."
+        }
+       },
+       "type": "object",
+       "required": [
+        "filename",
+        "content_base64"
+       ],
+       "title": "McpEncodedFileUpload"
+      },
+      "type": "array",
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Files",
+      "description": "Reference documents or images to upload for presentation generation."
+     }
+    },
+    "required": [
+     "files"
+    ]
+   },
+   "outputSchema": {
+    "properties": {
+     "file_paths": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "File Paths",
+      "description": "Presenton-owned file paths. Pass this exact array as files to Standard or Smart presentation generation."
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_paths"
+    ],
+    "title": "McpFilesUploadResponse",
+    "x-fastmcp-top-level-schema": "McpFilesUploadResponse"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Files"
+     ]
+    }
+   }
+  },
+  {
+   "name": "start_standard_presentation",
+   "title": "Start Standard Presentation",
+   "description": "Generate Presentation Async",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "content": {
+      "type": "string",
+      "title": "Content",
+      "description": "The content for generating the presentation"
+     },
+     "slides_markdown": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slides Markdown",
+      "description": "The markdown for the slides"
+     },
+     "instructions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructions",
+      "description": "The instruction for generating the presentation"
+     },
+     "tone": {
+      "type": "string",
+      "enum": [
+       "default",
+       "casual",
+       "professional",
+       "funny",
+       "educational",
+       "sales_pitch"
+      ],
+      "title": "Tone",
+      "description": "The tone to use for the text",
+      "default": "default"
+     },
+     "verbosity": {
+      "type": "string",
+      "enum": [
+       "concise",
+       "standard",
+       "text-heavy"
+      ],
+      "title": "Verbosity",
+      "description": "How verbose the presentation should be",
+      "default": "standard"
+     },
+     "web_search": {
+      "type": "boolean",
+      "title": "Web Search",
+      "description": "Whether to enable web search",
+      "default": false
+     },
+     "n_slides": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Slides",
+      "description": "Number of slides to generate. If omitted, model auto-detects slide count."
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language",
+      "description": "Language for the presentation. If omitted, model auto-detects language."
+     },
+     "template": {
+      "type": "string",
+      "title": "Template",
+      "description": "Template to use for the presentation",
+      "default": "general"
+     },
+     "include_table_of_contents": {
+      "type": "boolean",
+      "title": "Include Table Of Contents",
+      "description": "Whether to include a table of contents",
+      "default": false
+     },
+     "include_title_slide": {
+      "type": "boolean",
+      "title": "Include Title Slide",
+      "description": "Whether to include a title slide",
+      "default": true
+     },
+     "files": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Files",
+      "description": "Files to use for the presentation"
+     },
+     "export_as": {
+      "type": "string",
+      "enum": [
+       "pptx",
+       "pdf"
+      ],
+      "title": "Export As",
+      "description": "Export format",
+      "default": "pptx"
+     },
+     "trigger_webhook": {
+      "type": "boolean",
+      "title": "Trigger Webhook",
+      "description": "Whether to trigger subscribed webhooks",
+      "default": false
+     }
+    },
+    "required": [
+     "content"
+    ]
+   },
+   "outputSchema": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "status": {
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "status",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "AsyncTaskModel",
+    "x-fastmcp-top-level-schema": "AsyncTaskModel"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Presentation"
+     ]
+    }
+   }
+  },
+  {
+   "name": "list_templates",
+   "title": "List Templates",
+   "description": "List Templates",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Page",
+      "default": 1
+     },
+     "page_size": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Page Size",
+      "default": 20
+     },
+     "default": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default",
+      "description": "Only include default templates when true, custom templates when false."
+     }
+    },
+    "required": []
+   },
+   "outputSchema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "id": {
+         "type": "string",
+         "title": "Id"
+        },
+        "name": {
+         "type": "string",
+         "title": "Name"
+        },
+        "description": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Description"
+        },
+        "layout_count": {
+         "type": "integer",
+         "title": "Layout Count",
+         "default": 0
+        },
+        "thumbnail": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Thumbnail"
+        },
+        "preview_url": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Preview Url",
+         "description": "Absolute URL for viewing this template in the Presenton UI"
+        },
+        "is_default": {
+         "type": "boolean",
+         "title": "Is Default",
+         "default": false
+        },
+        "created_at": {
+         "type": "string",
+         "format": "date-time",
+         "title": "Created At"
+        },
+        "updated_at": {
+         "type": "string",
+         "format": "date-time",
+         "title": "Updated At"
+        }
+       },
+       "type": "object",
+       "required": [
+        "id",
+        "name",
+        "created_at",
+        "updated_at"
+       ],
+       "title": "TemplateListItem"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "TemplateListResponse",
+    "x-fastmcp-top-level-schema": "TemplateListResponse"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Templates"
+     ]
+    }
+   }
+  },
+  {
+   "name": "upload_template_assets",
+   "title": "Upload Template Assets",
+   "description": "Upload a template PPTX and replacement fonts in one remote MCP call.\n\nThe browser keeps using the existing multipart endpoint and is unaffected.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pptx": {
+      "properties": {
+       "filename": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Filename"
+       },
+       "content_base64": {
+        "type": "string",
+        "maxLength": 139810264,
+        "minLength": 1,
+        "title": "Content Base64",
+        "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content."
+       },
+       "original_font_name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Original Font Name",
+        "description": "For fonts, the family name in the source PPTX being replaced"
+       }
+      },
+      "type": "object",
+      "required": [
+       "filename",
+       "content_base64"
+      ],
+      "title": "McpEncodedUpload",
+      "description": "The attached PPTX filename and binary contents encoded as base64. Do not send an OpenWebUI or other host attachment UUID."
+     },
+     "fonts": {
+      "items": {
+       "properties": {
+        "filename": {
+         "type": "string",
+         "maxLength": 255,
+         "minLength": 1,
+         "title": "Filename"
+        },
+        "content_base64": {
+         "type": "string",
+         "maxLength": 139810264,
+         "minLength": 1,
+         "title": "Content Base64",
+         "description": "Standard base64-encoded file contents. A host application's attachment ID or filename is not file content."
+        },
+        "original_font_name": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Original Font Name",
+         "description": "For fonts, the family name in the source PPTX being replaced"
+        }
+       },
+       "type": "object",
+       "required": [
+        "filename",
+        "content_base64"
+       ],
+       "title": "McpEncodedUpload"
+      },
+      "type": "array",
+      "maxItems": 32,
+      "title": "Fonts"
+     }
+    },
+    "required": [
+     "pptx"
+    ]
+   },
+   "outputSchema": {
+    "properties": {
+     "pptx_url": {
+      "type": "string",
+      "title": "Pptx Url",
+      "description": "Ready-to-use Presenton PPTX URL. Pass this exact value to start_template_generation."
+     },
+     "slide_image_urls": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Slide Image Urls",
+      "description": "Generated slide previews. Pass this exact array to start_template_generation."
+     },
+     "fonts": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Fonts",
+      "description": "Uploaded replacement fonts to pass to the template operation."
+     }
+    },
+    "type": "object",
+    "required": [
+     "pptx_url",
+     "slide_image_urls"
+    ],
+    "title": "McpTemplateUploadResponse",
+    "x-fastmcp-top-level-schema": "McpTemplateUploadResponse"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Templates"
+     ]
+    }
+   }
+  },
+  {
+   "name": "start_template_generation",
+   "title": "Start Template Generation",
+   "description": "Create Template",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pptx_url": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Pptx Url",
+      "description": "Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid."
+     },
+     "slide_image_urls": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Slide Image Urls",
+      "description": "Non-empty slide_image_urls returned by upload_template_assets; pass the array unchanged."
+     },
+     "fonts": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Fonts"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "icon_type": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "bold",
+         "duotone",
+         "fill",
+         "light",
+         "regular",
+         "thin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Type",
+      "default": "bold"
+     }
+    },
+    "required": [
+     "pptx_url",
+     "slide_image_urls"
+    ]
+   },
+   "outputSchema": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "status": {
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "status",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "AsyncTaskModel",
+    "x-fastmcp-top-level-schema": "AsyncTaskModel"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Templates"
+     ]
+    }
+   }
+  },
+  {
+   "name": "get_job_status",
+   "title": "Get Job Status",
+   "description": "Check Async Task Status",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "ID of the async task"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "outputSchema": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "status": {
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "status",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "AsyncTaskModel",
+    "x-fastmcp-top-level-schema": "AsyncTaskModel"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": [
+      "Async Tasks"
+     ]
+    }
+   }
+  }
+ ]
+}

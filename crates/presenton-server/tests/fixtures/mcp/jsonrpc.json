@@ -1,0 +1,461 @@
+{
+ "bodies": [
+  {
+   "body": "{not json",
+   "parse_error": "Parse error: key must be a string at line 1 column 2"
+  },
+  {
+   "body": "",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 0"
+  },
+  {
+   "body": "{\"a\":1} x",
+   "parse_error": "Parse error: trailing characters at line 1 column 9"
+  },
+  {
+   "body": "{\"a\":",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 5"
+  },
+  {
+   "body": "{",
+   "parse_error": "Parse error: EOF while parsing an object at line 1 column 1"
+  },
+  {
+   "body": "[",
+   "parse_error": "Parse error: EOF while parsing a list at line 1 column 1"
+  },
+  {
+   "body": "nul",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 3"
+  },
+  {
+   "body": "tru",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 3"
+  },
+  {
+   "body": "\"abc",
+   "parse_error": "Parse error: EOF while parsing a string at line 1 column 4"
+  },
+  {
+   "body": "{\"a\" 1}",
+   "parse_error": "Parse error: expected `:` at line 1 column 6"
+  },
+  {
+   "body": "{\"a\":1,}",
+   "parse_error": "Parse error: trailing comma at line 1 column 8"
+  },
+  {
+   "body": "[1,]",
+   "parse_error": "Parse error: trailing comma at line 1 column 4"
+  },
+  {
+   "body": "  ",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 2"
+  },
+  {
+   "body": "\n{\"a\":\n",
+   "parse_error": "Parse error: EOF while parsing a value at line 3 column 0"
+  },
+  {
+   "body": "{\"a\":1}\n\n x",
+   "parse_error": "Parse error: trailing characters at line 3 column 2"
+  },
+  {
+   "body": "01",
+   "parse_error": "Parse error: invalid number at line 1 column 2"
+  },
+  {
+   "body": "-",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 1"
+  },
+  {
+   "body": "1e",
+   "parse_error": "Parse error: EOF while parsing a value at line 1 column 2"
+  },
+  {
+   "body": "\"\\x\"",
+   "parse_error": "Parse error: invalid escape at line 1 column 3"
+  },
+  {
+   "body": "{\"a\":\"\\ud800\"}",
+   "parse_error": "Parse error: unexpected end of hex escape at line 1 column 13"
+  },
+  {
+   "body": "é",
+   "parse_error": "Parse error: expected value at line 1 column 1"
+  },
+  {
+   "body": "{\"a\":1}{",
+   "parse_error": "Parse error: trailing characters at line 1 column 8"
+  },
+  {
+   "body": "[]",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "1",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "null",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "\"x\"",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "true",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "1.5",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "[1,2]",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "{}",
+   "validation_error": "Validation error: 11 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.method\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.jsonrpc\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.jsonrpc\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"foo\":1}",
+   "validation_error": "Validation error: 11 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.id\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.jsonrpc\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.jsonrpc\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.id\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'foo': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"1.0\",\"id\":1,\"method\":\"ping\"}",
+   "validation_error": "Validation error: 6 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value='1.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCNotification.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value='1.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCResponse.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value='1.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '1.0', 'id': 1, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value='1.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '1.0', 'id': 1, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1.5,\"method\":\"ping\"}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":true,\"method\":\"ping\"}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":[1],\"method\":\"ping\"}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":5}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCNotification.method\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'method': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'method': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":[1]}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.params\n  Input should be a valid dictionary [type=dict_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCNotification.params\n  Input should be a valid dictionary [type=dict_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ...tialize', 'params': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ...tialize', 'params': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"x\",\"params\":null}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"x\",\"params\":null}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"x\",\"params\":\"p\"}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.params\n  Input should be a valid dictionary [type=dict_type, input_value='p', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCNotification.params\n  Input should be a valid dictionary [type=dict_type, input_value='p', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ...od': 'x', 'params': 'p'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ...od': 'x', 'params': 'p'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"idx\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+   "validation_error": "Validation error: 7 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'idx':...aaaaaaaaaaaaaaaaaaaaaa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":2,\"id\":1,\"method\":\"ping\"}",
+   "validation_error": "Validation error: 6 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCNotification.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCResponse.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': 2, 'id': 1, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': 2, 'id': 1, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":5}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'result': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'result': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Input should be a valid dictionary [type=dict_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'result': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}",
+   "kind": "response",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"error\":{\"code\":1,\"message\":\"m\"}}",
+   "kind": "error",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"error\":{\"code\":1,\"message\":\"m\"}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":1,\"message\":\"m\"}}",
+   "kind": "error",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":1,\"message\":\"m\"}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":\"x\"}}",
+   "validation_error": "Validation error: 5 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 'error': {'code': 'x'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 'error': {'code': 'x'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 'error': {'code': 'x'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error.code\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing\nJSONRPCError.error.message\n  Field required [type=missing, input_value={'code': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":5}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'error': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'error': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': 1, 'error': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Input should be a valid dictionary or instance of ErrorData [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"method\":\"n\",\"params\":{\"a\":[1,2.5,true,null,\"s'q\"]}}",
+   "kind": "notification",
+   "dump": "{\"jsonrpc\":\"2.0\",\"method\":\"n\",\"params\":{\"a\":[1,2.5,true,null,\"s'q\"]}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"method\":7,\"id\":\"x\",\"extra\":{\"k\":\"v\"}}",
+   "validation_error": "Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.method\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCNotification.method\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'metho...x', 'extra': {'k': 'v'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'metho...x', 'extra': {'k': 'v'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":null}",
+   "validation_error": "Validation error: 11 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCRequest.id\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.method\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCNotification.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCNotification.method\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCResponse.id\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.jsonrpc\n  Input should be '2.0' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nJSONRPCError.id\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":12345678901234567890,\"method\":\"ping\"}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":12345678901234567890,\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":-3,\"method\":\"ping\"}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":-3,\"method\":\"ping\"}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":\"\",\"method\":\"\"}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":\"\",\"method\":\"\"}"
+  },
+  {
+   "body": "{\"method\":\"ping\",\"id\":1,\"jsonrpc\":\"2.0\",\"params\":{}}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\",\"params\":{}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\",\"params\":{\"_meta\":{\"progressToken\":1}}}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\",\"params\":{\"_meta\":{\"progressToken\":1}}}"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"method\":\"x\",\"params\":[]}",
+   "validation_error": "Validation error: 7 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'method': 'x', 'params': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCRequest.params\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCNotification.params\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nJSONRPCResponse.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'method': 'x', 'params': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'method': 'x', 'params': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'method': 'x', 'params': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'method': 'x', 'params': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":{\"a\":1},\"method\":{\"b\":2}}",
+   "validation_error": "Validation error: 10 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.id.int\n  Input should be a valid integer [type=int_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nJSONRPCRequest.id.str\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCRequest.method\n  Input should be a valid string [type=string_type, input_value={'b': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCNotification.method\n  Input should be a valid string [type=string_type, input_value={'b': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCResponse.id.int\n  Input should be a valid integer [type=int_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nJSONRPCResponse.id.str\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 1}, 'method': {'b': 2}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nJSONRPCError.id.int\n  Input should be a valid integer [type=int_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nJSONRPCError.id.str\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nJSONRPCError.error\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 1}, 'method': {'b': 2}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+  },
+  {
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":\"q\\\"uote's\",\"method\":\"x\\n\\ty\\u0001\\u00e9\\u2603\"}",
+   "kind": "request",
+   "dump": "{\"jsonrpc\":\"2.0\",\"id\":\"q\\\"uote's\",\"method\":\"x\\n\\ty\\u0001é☃\"}"
+  }
+ ],
+ "values": [
+  {
+   "json": "1.0",
+   "pydantic": "1.0",
+   "repr": "1.0"
+  },
+  {
+   "json": "1e+16",
+   "pydantic": "1e+16",
+   "repr": "1e+16"
+  },
+  {
+   "json": "1000000000000000.0",
+   "pydantic": "1000000000000000.0",
+   "repr": "1000000000000000.0"
+  },
+  {
+   "json": "1e-05",
+   "pydantic": "0.00001",
+   "repr": "1e-05"
+  },
+  {
+   "json": "1e-06",
+   "pydantic": "1e-6",
+   "repr": "1e-06"
+  },
+  {
+   "json": "0.0001",
+   "pydantic": "0.0001",
+   "repr": "0.0001"
+  },
+  {
+   "json": "2.5e-05",
+   "pydantic": "0.000025",
+   "repr": "2.5e-05"
+  },
+  {
+   "json": "1.5e+300",
+   "pydantic": "1.5e+300",
+   "repr": "1.5e+300"
+  },
+  {
+   "json": "0.1",
+   "pydantic": "0.1",
+   "repr": "0.1"
+  },
+  {
+   "json": "-0.0",
+   "pydantic": "-0.0",
+   "repr": "-0.0"
+  },
+  {
+   "json": "5e-324",
+   "pydantic": "5e-324",
+   "repr": "5e-324"
+  },
+  {
+   "json": "1.2345678901234568e+17",
+   "pydantic": "1.2345678901234568e+17",
+   "repr": "1.2345678901234568e+17"
+  },
+  {
+   "json": "1.7976931348623157e+308",
+   "pydantic": "1.7976931348623157e+308",
+   "repr": "1.7976931348623157e+308"
+  },
+  {
+   "json": "9999000000000000.0",
+   "pydantic": "9999000000000000.0",
+   "repr": "9999000000000000.0"
+  },
+  {
+   "json": "1e+21",
+   "pydantic": "1e+21",
+   "repr": "1e+21"
+  },
+  {
+   "json": "0.00030000000000000003",
+   "pydantic": "0.00030000000000000003",
+   "repr": "0.00030000000000000003"
+  },
+  {
+   "json": "-1.5e-07",
+   "pydantic": "-1.5e-7",
+   "repr": "-1.5e-07"
+  },
+  {
+   "json": "3e-310",
+   "pydantic": "3e-310",
+   "repr": "3e-310"
+  },
+  {
+   "json": "0",
+   "pydantic": "0",
+   "repr": "0"
+  },
+  {
+   "json": "-1",
+   "pydantic": "-1",
+   "repr": "-1"
+  },
+  {
+   "json": "9223372036854775807",
+   "pydantic": "9223372036854775807",
+   "repr": "9223372036854775807"
+  },
+  {
+   "json": "18446744073709551615",
+   "pydantic": "18446744073709551615",
+   "repr": "18446744073709551615"
+  },
+  {
+   "json": "true",
+   "pydantic": "true",
+   "repr": "True"
+  },
+  {
+   "json": "false",
+   "pydantic": "false",
+   "repr": "False"
+  },
+  {
+   "json": "null",
+   "pydantic": "null",
+   "repr": "None"
+  },
+  {
+   "json": "\"\"",
+   "pydantic": "\"\"",
+   "repr": "''"
+  },
+  {
+   "json": "\"a'b\"",
+   "pydantic": "\"a'b\"",
+   "repr": "\"a'b\""
+  },
+  {
+   "json": "\"a\\\"b\"",
+   "pydantic": "\"a\\\"b\"",
+   "repr": "'a\"b'"
+  },
+  {
+   "json": "\"a'b\\\"c\"",
+   "pydantic": "\"a'b\\\"c\"",
+   "repr": "'a\\'b\"c'"
+  },
+  {
+   "json": "\"\\\\\"",
+   "pydantic": "\"\\\\\"",
+   "repr": "'\\\\'"
+  },
+  {
+   "json": "\"\\n\\t\\r\"",
+   "pydantic": "\"\\n\\t\\r\"",
+   "repr": "'\\n\\t\\r'"
+  },
+  {
+   "json": "\"\\u0000\\u001f\\u007f\\u0080\\u009f\\u00a0\"",
+   "pydantic": "\"\\u0000\\u001f \"",
+   "repr": "'\\x00\\x1f\\x7f\\x80\\x9f\\xa0'"
+  },
+  {
+   "json": "\"\\u00e9\\u2603\\ud83d\\ude00\"",
+   "pydantic": "\"é☃😀\"",
+   "repr": "'é☃😀'"
+  },
+  {
+   "json": "\"\\u2028\\u0085\\ufeff\"",
+   "pydantic": "\" ﻿\"",
+   "repr": "'\\u2028\\x85\\ufeff'"
+  },
+  {
+   "json": "\"\\ud7ff\\ue000\"",
+   "pydantic": "\"퟿\"",
+   "repr": "'\\ud7ff\\ue000'"
+  },
+  {
+   "json": "[]",
+   "pydantic": "[]",
+   "repr": "[]"
+  },
+  {
+   "json": "{}",
+   "pydantic": "{}",
+   "repr": "{}"
+  },
+  {
+   "json": "[1, \"x\", null, [true]]",
+   "pydantic": "[1,\"x\",null,[true]]",
+   "repr": "[1, 'x', None, [True]]"
+  },
+  {
+   "json": "{\"k\": {\"n\": [1.5]}, \"b\": false}",
+   "pydantic": "{\"k\":{\"n\":[1.5]},\"b\":false}",
+   "repr": "{'k': {'n': [1.5]}, 'b': False}"
+  }
+ ]
+}

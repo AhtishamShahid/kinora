@@ -23,6 +23,17 @@ An approved deviation is compared with `goldens/new-stack/<name>.json`
 instead. `stepdiff.py <golden> <actual>` gives a per-step summary of a
 difference.
 
+One semantic normalisation is applied to both sides before the comparison
+(`mask::normalize_mcp_text`). An MCP tool result carries the API response
+twice: as `structuredContent` (key-sorted by the snapshot masks) and
+serialised as a JSON string in `content[].text`, which keeps the API's key
+order. In the old stack, that order inside async-task payloads (`status` and
+`message` around `data`) depends on timing. So for `POST /mcp` steps only,
+a `text` that parses to exactly the same JSON as its sibling
+`structuredContent` is rewritten with sorted keys. A text that differs in
+any value is left as it is and still diffs, and so is every other step.
+Snapshots it does not change are still compared byte for byte.
+
 ## 2. Outbound requests
 
 The mock appends every request it receives to two files in the run's record

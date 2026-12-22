@@ -12,6 +12,7 @@ pub mod generation_v2;
 pub mod icons;
 pub mod images;
 pub mod llm;
+pub mod mcp;
 pub mod next_api;
 pub mod outlines;
 pub mod presentation_gen;
@@ -51,6 +52,7 @@ pub fn app(state: AppState) -> Router {
         .merge(chat::router())
         .merge(community::router())
         .merge(presenton_cloud::router())
+        .merge(mcp::router())
         .layer(middleware::from_fn_with_state(state.clone(), crate::auth::principal::gate))
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)

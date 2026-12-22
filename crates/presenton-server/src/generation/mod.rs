@@ -29,6 +29,7 @@ pub mod structure;
 pub mod text;
 pub mod tv2;
 pub mod web_search;
+pub mod webrouter;
 
 use serde_json::{Value, json};
 
