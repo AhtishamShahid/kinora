@@ -26,7 +26,7 @@ const GLOBAL_PROVIDER_ID: i64 = 1;
 /// Timeout of the OAuth endpoints (`httpx.Timeout(15.0)`).
 pub const OAUTH_TIMEOUT: Duration = Duration::from_secs(15);
 /// Timeout of proxied cloud API calls (generation streams run long).
-pub const API_TIMEOUT: Duration = Duration::from_secs(15 * 60);
+pub const API_TIMEOUT: Duration = Duration::from_mins(15);
 
 /// `PresentonCloudError(status, detail)`.
 #[derive(Debug, Clone)]

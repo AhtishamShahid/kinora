@@ -1,0 +1,787 @@
+[
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": "growth"
+  },
+  "ok": false,
+  "error": "1 validation error for SearchSlidesInput\nlimit\n  Field required [type=missing, input_value={'query': 'growth'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+ },
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": "growth",
+   "limit": 3
+  },
+  "ok": true,
+  "dump": {
+   "query": "growth",
+   "limit": 3
+  }
+ },
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+   "limit": "x",
+   "zz": [
+    1,
+    2,
+    {
+     "a": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  "ok": false,
+  "error": "2 validation errors for SearchSlidesInput\nlimit\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nzz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=[1, 2, {'a': 'bbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbb'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+ },
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": "",
+   "limit": 0
+  },
+  "ok": false,
+  "error": "2 validation errors for SearchSlidesInput\nquery\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short\nlimit\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+ },
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": "x",
+   "limit": 11
+  },
+  "ok": false,
+  "error": "1 validation error for SearchSlidesInput\nlimit\n  Input should be less than or equal to 10 [type=less_than_equal, input_value=11, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal"
+ },
+ {
+  "model": "SearchSlidesInput",
+  "args": {
+   "query": null,
+   "limit": null
+  },
+  "ok": false,
+  "error": "2 validation errors for SearchSlidesInput\nquery\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nlimit\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 0
+  },
+  "ok": false,
+  "error": "1 validation error for GetSlideAtIndexInput\nincludeFullContent\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 0,
+   "includeFullContent": false
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "include_full_content": false,
+   "element_path": null,
+   "component_id": null,
+   "element_offset": null,
+   "element_limit": null
+  }
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 0,
+   "include_full_content": true,
+   "element_path": "components[0]"
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "include_full_content": true,
+   "element_path": "components[0]",
+   "component_id": null,
+   "element_offset": null,
+   "element_limit": null
+  }
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 0,
+   "includeFullContent": false,
+   "elementPath": "a",
+   "componentId": "b"
+  },
+  "ok": false,
+  "error": "1 validation error for GetSlideAtIndexInput\n  Value error, Use either elementPath or componentId, not both. [type=value_error, input_value={'index': 0, 'includeFull...'a', 'componentId': 'b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": true,
+   "includeFullContent": 1
+  },
+  "ok": false,
+  "error": "2 validation errors for GetSlideAtIndexInput\nindex\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nincludeFullContent\n  Input should be a valid boolean [type=bool_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 1.0,
+   "includeFullContent": "true"
+  },
+  "ok": false,
+  "error": "2 validation errors for GetSlideAtIndexInput\nindex\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\nincludeFullContent\n  Input should be a valid boolean [type=bool_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 2000,
+   "includeFullContent": false,
+   "elementLimit": 0,
+   "elementOffset": -1
+  },
+  "ok": false,
+  "error": "3 validation errors for GetSlideAtIndexInput\nindex\n  Input should be less than or equal to 1000 [type=less_than_equal, input_value=2000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal\nelementOffset\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal\nelementLimit\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": {
+   "index": 0,
+   "includeFullContent": false,
+   "elementPath": ""
+  },
+  "ok": false,
+  "error": "1 validation error for GetSlideAtIndexInput\nelementPath\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short"
+ },
+ {
+  "model": "GetSlideAtIndexInput",
+  "args": "notadict",
+  "ok": false,
+  "error": "1 validation error for GetSlideAtIndexInput\n  Input should be a valid dictionary or instance of GetSlideAtIndexInput [type=model_type, input_value='notadict', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+ },
+ {
+  "model": "GetSmartPresentationContextInput",
+  "args": {},
+  "ok": true,
+  "dump": {
+   "include_slide_html": false,
+   "max_html_chars_per_slide": 0
+  }
+ },
+ {
+  "model": "GetSmartPresentationContextInput",
+  "args": {
+   "includeSlideHtml": true,
+   "maxHtmlCharsPerSlide": 100
+  },
+  "ok": true,
+  "dump": {
+   "include_slide_html": true,
+   "max_html_chars_per_slide": 100
+  }
+ },
+ {
+  "model": "GetSmartPresentationContextInput",
+  "args": {
+   "include_slide_html": true,
+   "max_html_chars_per_slide": 99999
+  },
+  "ok": false,
+  "error": "1 validation error for GetSmartPresentationContextInput\nmax_html_chars_per_slide\n  Input should be less than or equal to 50000 [type=less_than_equal, input_value=99999, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal"
+ },
+ {
+  "model": "DeleteSlideInput",
+  "args": {
+   "index": 1
+  },
+  "ok": true,
+  "dump": {
+   "index": 1
+  }
+ },
+ {
+  "model": "DeleteSlideInput",
+  "args": {
+   "index": -1
+  },
+  "ok": false,
+  "error": "1 validation error for DeleteSlideInput\nindex\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+ },
+ {
+  "model": "DeleteSlideInput",
+  "args": {},
+  "ok": false,
+  "error": "1 validation error for DeleteSlideInput\nindex\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+ },
+ {
+  "model": "NoArgsInput",
+  "args": {},
+  "ok": true,
+  "dump": {}
+ },
+ {
+  "model": "NoArgsInput",
+  "args": {
+   "x": 1
+  },
+  "ok": false,
+  "error": "1 validation error for NoArgsInput\nx\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+ },
+ {
+  "model": "GenerateAssetsInput",
+  "args": {
+   "assets": [
+    {
+     "kind": "x",
+     "prompt": ""
+    }
+   ]
+  },
+  "ok": false,
+  "error": "2 validation errors for GenerateAssetsInput\nassets.0.kind\n  Input should be 'image' or 'icon' [type=literal_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nassets.0.prompt\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short"
+ },
+ {
+  "model": "GenerateAssetsInput",
+  "args": {
+   "assets": []
+  },
+  "ok": false,
+  "error": "1 validation error for GenerateAssetsInput\nassets\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+ },
+ {
+  "model": "GenerateAssetsInput",
+  "args": {
+   "assets": [
+    {
+     "kind": "image",
+     "prompt": "cat"
+    },
+    "bad"
+   ]
+  },
+  "ok": false,
+  "error": "1 validation error for GenerateAssetsInput\nassets.1\n  Input should be a valid dictionary or instance of GenerateAssetItemInput [type=model_type, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+ },
+ {
+  "model": "SaveSlideInput",
+  "args": {
+   "content": "[1]",
+   "layoutId": "x",
+   "index": 0,
+   "replaceOldSlideAtIndex": false
+  },
+  "ok": false,
+  "error": "1 validation error for SaveSlideInput\ncontent\n  Value error, 'content' must be a JSON object. [type=value_error, input_value='[1]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+ },
+ {
+  "model": "SaveSlideInput",
+  "args": {
+   "content": "{bad",
+   "layoutId": "x",
+   "index": 0,
+   "replaceOldSlideAtIndex": false
+  },
+  "ok": false,
+  "error": "1 validation error for SaveSlideInput\ncontent\n  Value error, Expecting property name enclosed in double quotes: line 1 column 2 (char 1) [type=value_error, input_value='{bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+ },
+ {
+  "model": "SaveSlideInput",
+  "args": {
+   "content": "{'a': 1}",
+   "layoutId": "x",
+   "index": 0,
+   "replaceOldSlideAtIndex": false
+  },
+  "ok": true,
+  "dump": {
+   "content": "{'a': 1}",
+   "layout_id": "x",
+   "index": 0,
+   "replace_old_slide_at_index": false
+  }
+ },
+ {
+  "model": "SaveSmartSlideInput",
+  "args": {
+   "html": "<section></section>",
+   "index": 0,
+   "replaceOldSlideAtIndex": true
+  },
+  "ok": true,
+  "dump": {
+   "html": "<section></section>",
+   "index": 0,
+   "replace_old_slide_at_index": true,
+   "speaker_note": null,
+   "edit_prompt": null
+  }
+ },
+ {
+  "model": "AddOutlineInput",
+  "args": {
+   "content": "# Hi"
+  },
+  "ok": true,
+  "dump": {
+   "content": "# Hi",
+   "index": null
+  }
+ },
+ {
+  "model": "AddOutlineInput",
+  "args": {
+   "content": "# Hi",
+   "index": 2
+  },
+  "ok": true,
+  "dump": {
+   "content": "# Hi",
+   "index": 2
+  }
+ },
+ {
+  "model": "ReadSourceDocumentsInput",
+  "args": {},
+  "ok": true,
+  "dump": {
+   "query": null,
+   "max_chars": null
+  }
+ },
+ {
+  "model": "ReadSourceDocumentsInput",
+  "args": {
+   "maxChars": 500
+  },
+  "ok": false,
+  "error": "1 validation error for ReadSourceDocumentsInput\nmaxChars\n  Input should be greater than or equal to 1000 [type=greater_than_equal, input_value=500, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+ },
+ {
+  "model": "GetAvailableBlocksInput",
+  "args": {
+   "elementType": "chart"
+  },
+  "ok": true,
+  "dump": {
+   "query": null,
+   "layout_id": null,
+   "element_type": "chart",
+   "block_id": null,
+   "include_full_content": null,
+   "max_results": null
+  }
+ },
+ {
+  "model": "GetAvailableInfographicsInput",
+  "args": {
+   "infographicType": "nope"
+  },
+  "ok": false,
+  "error": "1 validation error for GetAvailableInfographicsInput\ninfographicType\n  Input should be 'progress_bar', 'gauge', 'gantt', 'timeline', 'roadmap', 'milestone_timeline', 'staircase', 'supply_chain', 'stair_step_blocks', 'maturity_model', 'pillar_framework', 'transformation_hub', 'diagonal_circles', 'risk_matrix', 'chevron_process', 'radial_cycle', 'conversion_funnel', 'vertical_funnel', 'pyramid', 'segmented_wheel', 'customer_journey', 'before_after', 'impact_effort_matrix', 'comparison_matrix', 'org_chart', 'decision_tree' or 'mind_map' [type=literal_error, input_value='nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "components[0].elements[0]",
+   "text": "Hi",
+   "fontSize": 20,
+   "fontColor": "#fff",
+   "textAlign": "center",
+   "backgroundColor": "#000"
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "element_path": "components[0].elements[0]",
+   "text": "Hi",
+   "items": null,
+   "table_cell": null,
+   "chart": null,
+   "vector": null,
+   "infographic": null,
+   "table": null,
+   "element": null,
+   "font": {
+    "family": null,
+    "size": 20.0,
+    "color": "#fff",
+    "bold": null,
+    "italic": null,
+    "underline": null,
+    "line_height": null,
+    "letter_spacing": null,
+    "wrap": null,
+    "opacity": null
+   },
+   "alignment": {
+    "horizontal": "center",
+    "vertical": null
+   },
+   "fill": {
+    "color": "#000",
+    "opacity": null
+   },
+   "stroke": null,
+   "color": null,
+   "opacity": null,
+   "position": null,
+   "size": null
+  }
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "chartType": "bar",
+   "categories": [
+    "a",
+    "b"
+   ],
+   "series": [
+    {
+     "name": "s",
+     "data": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "element_path": "p",
+   "text": null,
+   "items": null,
+   "table_cell": null,
+   "chart": {
+    "chart_type": "bar",
+    "title": null,
+    "title_color": null,
+    "legend_color": null,
+    "categories": [
+     "a",
+     "b"
+    ],
+    "series": [
+     {
+      "name": "s",
+      "values": [
+       1.0,
+       2.0
+      ]
+     }
+    ],
+    "colors": null,
+    "axis_color": null,
+    "grid_color": null,
+    "x_axis": null,
+    "y_axis": null,
+    "x_axis_grid": null,
+    "y_axis_grid": null,
+    "x_axis_title": null,
+    "y_axis_title": null,
+    "data_labels": null,
+    "legend": null
+   },
+   "vector": null,
+   "infographic": null,
+   "table": null,
+   "element": null,
+   "font": null,
+   "alignment": null,
+   "fill": null,
+   "stroke": null,
+   "color": null,
+   "opacity": null,
+   "position": null,
+   "size": null
+  }
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "position": {
+    "x": 1,
+    "y": 2
+   },
+   "size": {
+    "width": 3,
+    "height": 4
+   }
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "element_path": "p",
+   "text": null,
+   "items": null,
+   "table_cell": null,
+   "chart": null,
+   "vector": null,
+   "infographic": null,
+   "table": null,
+   "element": null,
+   "font": null,
+   "alignment": null,
+   "fill": null,
+   "stroke": null,
+   "color": null,
+   "opacity": null,
+   "position": {
+    "x": 1.0,
+    "y": 2.0
+   },
+   "size": {
+    "width": 3.0,
+    "height": 4.0
+   }
+  }
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "table": {
+    "rows": [
+     [
+      "a",
+      1,
+      2.5,
+      true,
+      null,
+      {
+       "text": "t"
+      }
+     ]
+    ]
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateSlideElementInput\ntable\n  Value error, columns or headers is required. [type=value_error, input_value={'rows': [['a', 1, 2.5, T..., None, {'text': 't'}]]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "table": {
+    "columns": [
+     "a"
+    ],
+    "rows": [
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   }
+  },
+  "ok": false,
+  "error": "5 validation errors for UpdateSlideElementInput\ntable.rows.0.0.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ntable.rows.0.0.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type\ntable.rows.0.0.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_type\ntable.rows.0.0.bool\n  Input should be a valid boolean [type=bool_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_type\ntable.rows.0.0.SlideElementTableValueInput\n  Input should be a valid dictionary or instance of SlideElementTableValueInput [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "tableCell": {
+    "section": "rows",
+    "columnIndex": 0,
+    "text": "x"
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateSlideElementInput\ntableCell\n  Value error, rowIndex is required when section is rows. [type=value_error, input_value={'section': 'rows', 'columnIndex': 0, 'text': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "infographic": {
+    "data": {
+     "a": 1
+    },
+    "colors": [
+     "a"
+    ]
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateSlideElementInput\ninfographic.colors\n  List should have at least 2 items after validation, not 1 [type=too_short, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short"
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "vector": {
+    "points": [
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 1,
+      "y": 1
+     }
+    ],
+    "curve": {
+     "type": "smooth"
+    }
+   }
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "element_path": "p",
+   "text": null,
+   "items": null,
+   "table_cell": null,
+   "chart": null,
+   "vector": {
+    "shape": null,
+    "points": [
+     {
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "x": 1.0,
+      "y": 1.0
+     }
+    ],
+    "closed": null,
+    "curve": {
+     "type": "smooth",
+     "tension": null,
+     "segments": null
+    },
+    "corner_radii": null,
+    "start_marker": null,
+    "end_marker": null
+   },
+   "infographic": null,
+   "table": null,
+   "element": null,
+   "font": null,
+   "alignment": null,
+   "fill": null,
+   "stroke": null,
+   "color": null,
+   "opacity": null,
+   "position": null,
+   "size": null
+  }
+ },
+ {
+  "model": "UpdateSlideElementInput",
+  "args": {
+   "index": 0,
+   "elementPath": "p",
+   "font": {
+    "fontFamily": "Inter",
+    "size": 0
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateSlideElementInput\nfont.size\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+ },
+ {
+  "model": "AddInfographicInput",
+  "args": {
+   "infographicType": "funnel",
+   "target": "existing_slide",
+   "data": {}
+  },
+  "ok": false,
+  "error": "1 validation error for AddInfographicInput\ninfographicType\n  Input should be 'progress_bar', 'gauge', 'gantt', 'timeline', 'roadmap', 'milestone_timeline', 'staircase', 'supply_chain', 'stair_step_blocks', 'maturity_model', 'pillar_framework', 'transformation_hub', 'diagonal_circles', 'risk_matrix', 'chevron_process', 'radial_cycle', 'conversion_funnel', 'vertical_funnel', 'pyramid', 'segmented_wheel', 'customer_journey', 'before_after', 'impact_effort_matrix', 'comparison_matrix', 'org_chart', 'decision_tree' or 'mind_map' [type=literal_error, input_value='funnel', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+ },
+ {
+  "model": "AddInfographicInput",
+  "args": {
+   "infographicType": "funnel",
+   "target": "new_slide",
+   "data": {},
+   "componentId": "x",
+   "position": {
+    "x": 1,
+    "y": 2
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for AddInfographicInput\ninfographicType\n  Input should be 'progress_bar', 'gauge', 'gantt', 'timeline', 'roadmap', 'milestone_timeline', 'staircase', 'supply_chain', 'stair_step_blocks', 'maturity_model', 'pillar_framework', 'transformation_hub', 'diagonal_circles', 'risk_matrix', 'chevron_process', 'radial_cycle', 'conversion_funnel', 'vertical_funnel', 'pyramid', 'segmented_wheel', 'customer_journey', 'before_after', 'impact_effort_matrix', 'comparison_matrix', 'org_chart', 'decision_tree' or 'mind_map' [type=literal_error, input_value='funnel', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+ },
+ {
+  "model": "UpdateComponentInput",
+  "args": {
+   "index": 0,
+   "componentId": "c",
+   "action": "move",
+   "position": {
+    "x": 10,
+    "y": 20
+   }
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateComponentInput\naction\n  Input should be 'update', 'group', 'ungroup', 'duplicate', 'bring-to-front', 'bring-forward', 'send-backward', 'send-to-back', 'bringToFront', 'bringForward', 'sendBackward' or 'sendToBack' [type=literal_error, input_value='move', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+ },
+ {
+  "model": "UpdateComponentInput",
+  "args": {
+   "index": 0,
+   "componentId": "c",
+   "action": "fly"
+  },
+  "ok": false,
+  "error": "1 validation error for UpdateComponentInput\naction\n  Input should be 'update', 'group', 'ungroup', 'duplicate', 'bring-to-front', 'bring-forward', 'send-backward', 'send-to-back', 'bringToFront', 'bringForward', 'sendBackward' or 'sendToBack' [type=literal_error, input_value='fly', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+ },
+ {
+  "model": "AddSlideComponentInput",
+  "args": {
+   "index": 0,
+   "component": "{}"
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "component": "{}",
+   "source_block_id": null,
+   "insert_index": null
+  }
+ },
+ {
+  "model": "AddElementInput",
+  "args": {
+   "index": 0,
+   "element": "{\"type\": \"text\"}",
+   "componentId": null
+  },
+  "ok": true,
+  "dump": {
+   "index": 0,
+   "element": "{\"type\": \"text\"}",
+   "component_id": null,
+   "insert_index": null
+  }
+ },
+ {
+  "model": "MoveOutlineInput",
+  "args": {
+   "fromIndex": 0,
+   "to_index": 1
+  },
+  "ok": true,
+  "dump": {
+   "from_index": 0,
+   "to_index": 1
+  }
+ }
+]

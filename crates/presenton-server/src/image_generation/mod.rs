@@ -517,7 +517,7 @@ impl ImageGenerator {
                 .post(outbound::url(&url).as_ref())
                 .bearer_auth(key)
                 .json(body)
-                .timeout(Duration::from_secs(600))
+                .timeout(Duration::from_mins(10))
                 .send()
                 .await;
             let retry_delay = Duration::from_millis(500 * 2u64.pow(attempt)).min(Duration::from_secs(8));
@@ -596,7 +596,7 @@ impl ImageGenerator {
             let relative = url.starts_with('/');
             let url = if relative { format!("{origin}{url}") } else { url.to_owned() };
             let same_origin = relative || self::origin(&url) == origin;
-            let mut req = self.http.get(outbound::url(&url).as_ref()).timeout(Duration::from_secs(120));
+            let mut req = self.http.get(outbound::url(&url).as_ref()).timeout(Duration::from_mins(2));
             if same_origin {
                 req = req.bearer_auth(&key);
             }
@@ -635,7 +635,7 @@ impl ImageGenerator {
             .post(outbound::url(&url).as_ref())
             .header("x-goog-api-key", key)
             .json(&body)
-            .timeout(Duration::from_secs(600))
+            .timeout(Duration::from_mins(10))
             .send()
             .await
             .map_err(|e| transport(&e, "image provider"))?;
@@ -681,7 +681,7 @@ impl ImageGenerator {
         let origin = origin(&base);
         tracing::info!("Open WebUI image API size: {DEFAULT_IMAGE_SIZE}");
         let payload = json!({ "prompt": prompt, "n": 1, "size": DEFAULT_IMAGE_SIZE });
-        let mut req = self.http.post(outbound::url(&format!("{base}/images/generations")).as_ref()).json(&payload).timeout(Duration::from_secs(300));
+        let mut req = self.http.post(outbound::url(&format!("{base}/images/generations")).as_ref()).json(&payload).timeout(Duration::from_mins(5));
         if !key.is_empty() {
             req = req.bearer_auth(&key);
         }
@@ -712,7 +712,7 @@ impl ImageGenerator {
             write_file(&path, &bytes).await?;
         } else if let Some(url) = item.get("url").and_then(Value::as_str).filter(|s| !s.is_empty()) {
             let url = if url.starts_with('/') { format!("{origin}{url}") } else { url.to_owned() };
-            let mut req = self.http.get(outbound::url(&url).as_ref()).timeout(Duration::from_secs(120));
+            let mut req = self.http.get(outbound::url(&url).as_ref()).timeout(Duration::from_mins(2));
             if !key.is_empty() {
                 req = req.bearer_auth(&key);
             }

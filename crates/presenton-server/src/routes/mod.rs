@@ -2,17 +2,24 @@
 
 pub mod admin;
 pub mod auth;
+pub mod chat;
 pub mod codex;
 pub mod community;
+pub mod documents;
 pub mod files;
 pub mod fonts;
+pub mod generation_v2;
 pub mod icons;
 pub mod images;
 pub mod llm;
 pub mod next_api;
+pub mod outlines;
+pub mod presentation_gen;
 pub mod ppt;
 pub mod presenton_cloud;
+pub mod slide;
 pub mod tasks;
+pub mod template_v2;
 pub mod templates;
 
 use axum::Router;
@@ -26,15 +33,22 @@ pub fn app(state: AppState) -> Router {
         .merge(auth::router())
         .merge(admin::router())
         .merge(ppt::router())
+        .merge(outlines::router())
+        .merge(presentation_gen::router())
+        .merge(slide::router())
+        .merge(generation_v2::router())
         .merge(tasks::router())
         .merge(templates::router())
+        .merge(template_v2::router())
         .merge(fonts::router())
         .merge(icons::router())
         .merge(images::router())
         .merge(llm::router())
         .merge(files::router())
+        .merge(documents::router())
         .merge(next_api::router())
         .merge(codex::router())
+        .merge(chat::router())
         .merge(community::router())
         .merge(presenton_cloud::router())
         .layer(middleware::from_fn_with_state(state.clone(), crate::auth::principal::gate))

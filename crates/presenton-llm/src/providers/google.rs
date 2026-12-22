@@ -254,7 +254,7 @@ impl GoogleClient {
                 r = r.header("x-goog-user-project", q);
             }
         }
-        Ok(r.timeout(Duration::from_secs(600)))
+        Ok(r.timeout(Duration::from_mins(10)))
     }
 
     async fn send(&self, inner: &Inner, request: HttpRequest) -> Result<HttpResponse> {
@@ -1074,7 +1074,7 @@ async fn access_token(
             let request = HttpRequest::new("POST", token_uri.to_owned())
                 .header("content-type", "application/x-www-form-urlencoded")
                 .body(body.into_bytes())
-                .timeout(Duration::from_secs(120));
+                .timeout(Duration::from_mins(2));
             fetch_token(inner, request).await?
         }
         Some("authorized_user") => {
@@ -1090,7 +1090,7 @@ async fn access_token(
             let request = HttpRequest::new("POST", token_uri)
                 .header("content-type", "application/x-www-form-urlencoded")
                 .body(body.into_bytes())
-                .timeout(Duration::from_secs(120));
+                .timeout(Duration::from_mins(2));
             fetch_token(inner, request).await?
         }
         Some(other) => {

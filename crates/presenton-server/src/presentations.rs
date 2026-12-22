@@ -449,3 +449,98 @@ pub async fn delete(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<bool>
         .await?;
     Ok(r.rows_affected() > 0)
 }
+
+/// Write every column of `p` (`session.add(presentation); commit()`),
+/// bumping `updated_at`.
+pub async fn save(db: &Db, p: &mut Presentation) -> sqlx::Result<()> {
+    p.updated_at = time::now();
+    sqlx::query(
+        "UPDATE presentations SET content = ?, n_slides = ?, language = ?, title = ?, file_paths = ?, outlines = ?, \
+         updated_at = ?, layout = ?, structure = ?, instructions = ?, tone = ?, verbosity = ?, \
+         include_table_of_contents = ?, include_title_slide = ?, web_search = ?, theme = ?, version = ?, fonts = ?, \
+         generation_mode = ?, community_design_ids = ? WHERE id = ?",
+    )
+    .bind(&p.content)
+    .bind(p.n_slides)
+    .bind(&p.language)
+    .bind(&p.title)
+    .bind(json_bind(&p.file_paths))
+    .bind(json_bind(&p.outlines))
+    .bind(time::to_db(p.updated_at))
+    .bind(json_bind(&p.layout))
+    .bind(json_bind(&p.structure))
+    .bind(&p.instructions)
+    .bind(&p.tone)
+    .bind(&p.verbosity)
+    .bind(p.include_table_of_contents)
+    .bind(p.include_title_slide)
+    .bind(p.web_search)
+    .bind(json_bind(&p.theme))
+    .bind(&p.version)
+    .bind(json_bind(&p.fonts))
+    .bind(&p.generation_mode)
+    .bind(json_bind(&p.community_design_ids))
+    .bind(uuid_db(p.id))
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Insert a new presentation row without slides.
+pub async fn insert(db: &Db, p: &Presentation) -> sqlx::Result<()> {
+    create(db, p, &[]).await
+}
+
+/// Delete every slide of a presentation (no owner filter, as the
+/// `delete(SlideModel).where(SlideModel.presentation == id)` statements).
+pub async fn delete_slides(db: &Db, presentation: uuid::Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM slides WHERE presentation = ?").bind(uuid_db(presentation)).execute(db).await?;
+    Ok(())
+}
+
+/// Insert slides.
+pub async fn insert_slides(db: &Db, slides: &[Slide]) -> sqlx::Result<()> {
+    let mut tx = db.begin().await?;
+    for s in slides {
+        insert_slide(&mut tx, s).await?;
+    }
+    tx.commit().await
+}
+
+/// One slide by id (owner-scoped).
+pub async fn get_slide(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<Option<Slide>> {
+    let row = sqlx::query(&format!("SELECT * FROM slides WHERE id = ? AND {OWNER}"))
+        .bind(uuid_db(id))
+        .bind(owner.db())
+        .bind(owner.db())
+        .fetch_optional(db)
+        .await?;
+    Ok(row.as_ref().and_then(Slide::from_row))
+}
+
+/// Write every column of a slide row.
+pub async fn save_slide(db: &Db, s: &Slide) -> sqlx::Result<()> {
+    sqlx::query(
+        "UPDATE slides SET presentation = ?, layout_group = ?, layout = ?, \"index\" = ?, content = ?, html_content = ?, \
+         speaker_note = ?, properties = ?, ui = ? WHERE id = ?",
+    )
+    .bind(uuid_db(s.presentation))
+    .bind(&s.layout_group)
+    .bind(&s.layout)
+    .bind(s.index)
+    .bind(json_bind(&s.content))
+    .bind(&s.html_content)
+    .bind(&s.speaker_note)
+    .bind(json_bind(&s.properties))
+    .bind(json_bind(&s.ui))
+    .bind(uuid_db(s.id))
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Delete one slide row.
+pub async fn delete_slide(db: &Db, id: uuid::Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM slides WHERE id = ?").bind(uuid_db(id)).execute(db).await?;
+    Ok(())
+}

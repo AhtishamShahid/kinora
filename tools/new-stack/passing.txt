@@ -4,6 +4,7 @@
 20-admin-users
 30-api-keys
 40-presentations
+41-files-documents
 42-fonts
 43-images
 44-provider-discovery
@@ -11,6 +12,7 @@
 46-presenton-cloud
 47-community
 48-auth-admin-extras
+50-outline-stream
 90-logout
 # 60-templates and 80-tasks-webhooks match except their first step, which lists
 # templates/tasks created by the generation scenarios (phase 2).

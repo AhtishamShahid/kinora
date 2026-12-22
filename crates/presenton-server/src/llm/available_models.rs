@@ -14,9 +14,9 @@ use crate::llm::errors::{Failure, safe_provider_error_detail};
 use crate::llm::urls::{checked_base_url, discovery_url_re, has_forbidden_chars, urlsplit};
 
 /// The listing timeout of the OpenAI SDK.
-const SDK_TIMEOUT: Duration = Duration::from_secs(600);
+const SDK_TIMEOUT: Duration = Duration::from_mins(10);
 /// aiohttp's default total timeout.
-const AIOHTTP_TIMEOUT: Duration = Duration::from_secs(300);
+const AIOHTTP_TIMEOUT: Duration = Duration::from_mins(5);
 
 /// `ModelAvailabilityError`.
 #[derive(Debug, Clone)]

@@ -167,6 +167,10 @@ async fn create(State(state): State<AppState>, owner: Owner, OptJsonBody(body): 
     p.generation_mode = mode;
     p.community_design_ids = if community.is_empty() { Value::Null } else { json!(community) };
     pres::create(&state.db, &p, &[]).await?;
+    // Upstream resolves the search route only for its log line, after the
+    // commit: an unsupported provider is a 400 with the presentation saved.
+    crate::generation::web_search::web_search_route(&crate::generation::web_search::request_env(&state).await)
+        .map_err(ApiError::from)?;
     Ok(Json(p.model()))
 }
 

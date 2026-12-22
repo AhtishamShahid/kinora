@@ -25,7 +25,7 @@ pub use names::{
 pub use pptx::{
     EMBEDDED_FONT_PLACEHOLDER_URL, FONT_CHECK_UPLOAD_SIZE_ERROR, FontAvailability, FontCheckError,
     INVALID_FILE_TYPE_ERROR, INVALID_PPTX_UPLOAD_ERROR, MAX_FONT_CHECK_UPLOAD_SIZE_BYTES, PptxFontAnalysis,
-    analyze_pptx, check_response, check_upload_filename, check_upload_size, match_uploads_by_variant,
+    PptxPreviewScan, analyze_pptx, check_response, font_name_style_variant, font_style_variant_from_flags, preview_scan, check_upload_filename, check_upload_size, match_uploads_by_variant,
     upload_lookup_groups,
 };
 pub use sfnt::{FontDetail, extract_font_from_eot, extract_font_name_from_file, font_details, font_details_from_bytes};

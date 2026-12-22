@@ -1,0 +1,2769 @@
+[
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "dump": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": null
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false,
+     "is_icon": null,
+     "color": null,
+     "icon_type": null
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null,
+     "color": null,
+     "icon_type": null
+    }
+   ]
+  }
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {},
+  "errors": [
+   {
+    "type": "missing",
+    "loc": [
+     "id"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "description"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "components"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "annotations"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": [],
+  "errors": [
+   {
+    "type": "model_type",
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of SemanticSlideManifest",
+    "ctx": {
+     "class_name": "SemanticSlideManifest"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/model_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": "x",
+  "errors": [
+   {
+    "type": "model_type",
+    "loc": [],
+    "msg": "Input should be a valid dictionary or instance of SemanticSlideManifest",
+    "ctx": {
+     "class_name": "SemanticSlideManifest"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/model_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ],
+   "extra": 1,
+   "zzz": 2
+  },
+  "errors": [
+   {
+    "type": "extra_forbidden",
+    "loc": [
+     "extra"
+    ],
+    "msg": "Extra inputs are not permitted",
+    "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+   },
+   {
+    "type": "extra_forbidden",
+    "loc": [
+     "zzz"
+    ],
+    "msg": "Extra inputs are not permitted",
+    "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "Bad Id",
+   "description": "short",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "id"
+    ],
+    "msg": "String should match pattern '^[a-z][a-z0-9_]*$'",
+    "ctx": {
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   },
+   {
+    "type": "string_too_short",
+    "loc": [
+     "description"
+    ],
+    "msg": "String should have at least 10 characters",
+    "ctx": {
+     "min_length": 10
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_short"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "",
+   "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_too_short",
+    "loc": [
+     "id"
+    ],
+    "msg": "String should have at least 1 character",
+    "ctx": {
+     "min_length": 1
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_short"
+   },
+   {
+    "type": "string_too_long",
+    "loc": [
+     "description"
+    ],
+    "msg": "String should have at most 300 characters",
+    "ctx": {
+     "max_length": 300
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_long"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": 5,
+   "description": null,
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_type",
+    "loc": [
+     "id"
+    ],
+    "msg": "Input should be a valid string",
+    "url": "https://errors.pydantic.dev/2.13/v/string_type"
+   },
+   {
+    "type": "string_type",
+    "loc": [
+     "description"
+    ],
+    "msg": "Input should be a valid string",
+    "url": "https://errors.pydantic.dev/2.13/v/string_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "too_short",
+    "loc": [
+     "components"
+    ],
+    "msg": "List should have at least 1 item after validation, not 0",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 1,
+     "actual_length": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": {},
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "list_type",
+    "loc": [
+     "components"
+    ],
+    "msg": "Input should be a valid list",
+    "url": "https://errors.pydantic.dev/2.13/v/list_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    1,
+    "a",
+    null
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "model_type",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Input should be a valid dictionary or instance of SemanticComponentManifest",
+    "ctx": {
+     "class_name": "SemanticComponentManifest"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/model_type"
+   },
+   {
+    "type": "model_type",
+    "loc": [
+     "components",
+     1
+    ],
+    "msg": "Input should be a valid dictionary or instance of SemanticComponentManifest",
+    "ctx": {
+     "class_name": "SemanticComponentManifest"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/model_type"
+   },
+   {
+    "type": "model_type",
+    "loc": [
+     "components",
+     2
+    ],
+    "msg": "Input should be a valid dictionary or instance of SemanticComponentManifest",
+    "ctx": {
+     "class_name": "SemanticComponentManifest"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/model_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": []
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "too_short",
+    "loc": [
+     "components",
+     0,
+     "element_indices"
+    ],
+    "msg": "List should have at least 1 item after validation, not 0",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 1,
+     "actual_length": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      "1",
+      2.0,
+      2.5,
+      true,
+      null,
+      "x",
+      " 3 "
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "int_from_float",
+    "loc": [
+     "components",
+     0,
+     "element_indices",
+     2
+    ],
+    "msg": "Input should be a valid integer, got a number with a fractional part",
+    "url": "https://errors.pydantic.dev/2.13/v/int_from_float"
+   },
+   {
+    "type": "int_type",
+    "loc": [
+     "components",
+     0,
+     "element_indices",
+     4
+    ],
+    "msg": "Input should be a valid integer",
+    "url": "https://errors.pydantic.dev/2.13/v/int_type"
+   },
+   {
+    "type": "int_parsing",
+    "loc": [
+     "components",
+     0,
+     "element_indices",
+     5
+    ],
+    "msg": "Input should be a valid integer, unable to parse string as an integer",
+    "url": "https://errors.pydantic.dev/2.13/v/int_parsing"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      1,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Value error, component element indices must be unique",
+    "ctx": {
+     "error": "component element indices must be unique"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      -1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Value error, component element indices must be non-negative",
+    "ctx": {
+     "error": "component element indices must be non-negative"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": [
+      [
+       0
+      ]
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Value error, repeated_items must contain at least two items",
+    "ctx": {
+     "error": "repeated_items must contain at least two items"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": [
+      [
+       0
+      ],
+      []
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Value error, repeated_items cannot contain an empty item",
+    "ctx": {
+     "error": "repeated_items cannot contain an empty item"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": [
+      [
+       0
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "components",
+     0
+    ],
+    "msg": "Value error, repeated_items must partition the component element indices",
+    "ctx": {
+     "error": "repeated_items must partition the component element indices"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": [
+      [
+       0
+      ],
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "dump": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": [
+      [
+       0
+      ],
+      [
+       1
+      ]
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false,
+     "is_icon": null,
+     "color": null,
+     "icon_type": null
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null,
+     "color": null,
+     "icon_type": null
+    }
+   ]
+  }
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": "x"
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "list_type",
+    "loc": [
+     "components",
+     0,
+     "repeated_items"
+    ],
+    "msg": "Input should be a valid list",
+    "url": "https://errors.pydantic.dev/2.13/v/list_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      0
+     ]
+    },
+    {
+     "id": "a",
+     "description": "0123456789",
+     "element_indices": [
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "title",
+     "decorative": false
+    },
+    {
+     "path": "elements.1",
+     "name": "subtitle",
+     "decorative": false,
+     "is_icon": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [],
+    "msg": "Value error, semantic component ids must be unique",
+    "ctx": {
+     "error": "semantic component ids must be unique"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "t",
+     "decorative": false
+    },
+    {
+     "path": "elements.0",
+     "name": "u",
+     "decorative": true
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [],
+    "msg": "Value error, semantic annotation paths must be unique",
+    "ctx": {
+     "error": "semantic annotation paths must be unique"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "Path market",
+     "name": "Name",
+     "decorative": "yes",
+     "is_icon": "no",
+     "color": "red",
+     "icon_type": "heavy",
+     "x": 1
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "annotations",
+     0,
+     "path"
+    ],
+    "msg": "String should match pattern '^elements\\.\\d+(?:\\.(?:child|children\\.\\d+))*$'",
+    "ctx": {
+     "pattern": "^elements\\.\\d+(?:\\.(?:child|children\\.\\d+))*$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   },
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "annotations",
+     0,
+     "name"
+    ],
+    "msg": "String should match pattern '^[a-z][a-z0-9_]*$'",
+    "ctx": {
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   },
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "annotations",
+     0,
+     "color"
+    ],
+    "msg": "String should match pattern '^#[0-9A-Fa-f]{6}$'",
+    "ctx": {
+     "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   },
+   {
+    "type": "literal_error",
+    "loc": [
+     "annotations",
+     0,
+     "icon_type"
+    ],
+    "msg": "Input should be 'bold', 'duotone', 'fill', 'light', 'regular' or 'thin'",
+    "ctx": {
+     "expected": "'bold', 'duotone', 'fill', 'light', 'regular' or 'thin'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/literal_error"
+   },
+   {
+    "type": "extra_forbidden",
+    "loc": [
+     "annotations",
+     0,
+     "x"
+    ],
+    "msg": "Extra inputs are not permitted",
+    "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "t",
+     "decorative": 2,
+     "is_icon": 1,
+     "color": "#ABCDEF",
+     "icon_type": "bold"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "bool_parsing",
+    "loc": [
+     "annotations",
+     0,
+     "decorative"
+    ],
+    "msg": "Input should be a valid boolean, unable to interpret input",
+    "url": "https://errors.pydantic.dev/2.13/v/bool_parsing"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "t",
+     "decorative": "off",
+     "is_icon": 0.0,
+     "color": null,
+     "icon_type": null
+    }
+   ]
+  },
+  "dump": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ],
+     "repeated_items": null
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "t",
+     "decorative": false,
+     "is_icon": false,
+     "color": null,
+     "icon_type": null
+    }
+   ]
+  }
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "elements.0",
+     "name": "t",
+     "decorative": 1.5
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "bool_type",
+    "loc": [
+     "annotations",
+     0,
+     "decorative"
+    ],
+    "msg": "Input should be a valid boolean",
+    "url": "https://errors.pydantic.dev/2.13/v/bool_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "name": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+     "decorative": null
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_too_long",
+    "loc": [
+     "annotations",
+     0,
+     "path"
+    ],
+    "msg": "String should have at most 240 characters",
+    "ctx": {
+     "max_length": 240
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_long"
+   },
+   {
+    "type": "string_too_long",
+    "loc": [
+     "annotations",
+     0,
+     "name"
+    ],
+    "msg": "String should have at most 80 characters",
+    "ctx": {
+     "max_length": 80
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_long"
+   },
+   {
+    "type": "bool_type",
+    "loc": [
+     "annotations",
+     0,
+     "decorative"
+    ],
+    "msg": "Input should be a valid boolean",
+    "url": "https://errors.pydantic.dev/2.13/v/bool_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "title_slide",
+   "description": "A title slide with a subtitle.",
+   "components": [
+    {
+     "id": "heading",
+     "description": "Heading block text",
+     "element_indices": [
+      0,
+      1
+     ]
+    }
+   ],
+   "annotations": null
+  },
+  "errors": [
+   {
+    "type": "list_type",
+    "loc": [
+     "annotations"
+    ],
+    "msg": "Input should be a valid list",
+    "url": "https://errors.pydantic.dev/2.13/v/list_type"
+   }
+  ]
+ },
+ {
+  "model": "SemanticSlideManifest",
+  "input": {
+   "id": "id_1_0",
+   "description": "Description",
+   "components": [
+    {
+     "id": "id_4_0",
+     "description": "Description",
+     "element_indices": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "path": "Path market",
+     "name": "Name",
+     "decorative": false
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "annotations",
+     0,
+     "path"
+    ],
+    "msg": "String should match pattern '^elements\\.\\d+(?:\\.(?:child|children\\.\\d+))*$'",
+    "ctx": {
+     "pattern": "^elements\\.\\d+(?:\\.(?:child|children\\.\\d+))*$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   },
+   {
+    "type": "string_pattern_mismatch",
+    "loc": [
+     "annotations",
+     0,
+     "name"
+    ],
+    "msg": "String should match pattern '^[a-z][a-z0-9_]*$'",
+    "ctx": {
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+   }
+  ]
+ },
+ {
+  "model": "ThemeRoleSelection",
+  "input": {
+   "primary": "c0",
+   "background": "c0",
+   "card": "c0",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c0"
+   ]
+  },
+  "dump": {
+   "primary": "c0",
+   "background": "c0",
+   "card": "c0",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c0"
+   ],
+   "text_font": null
+  }
+ },
+ {
+  "model": "ThemeRoleSelection",
+  "input": {
+   "primary": "c0",
+   "background": "c0",
+   "card": "c0",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [],
+   "text_font": 3
+  },
+  "errors": [
+   {
+    "type": "too_short",
+    "loc": [
+     "graph_colors"
+    ],
+    "msg": "List should have at least 1 item after validation, not 0",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 1,
+     "actual_length": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   },
+   {
+    "type": "string_type",
+    "loc": [
+     "text_font"
+    ],
+    "msg": "Input should be a valid string",
+    "url": "https://errors.pydantic.dev/2.13/v/string_type"
+   }
+  ]
+ },
+ {
+  "model": "ThemeRoleSelection",
+  "input": {
+   "primary": "c0",
+   "graph_colors": [
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c",
+    "c"
+   ],
+   "zz": 1
+  },
+  "errors": [
+   {
+    "type": "missing",
+    "loc": [
+     "background"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "card"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "stroke"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "background_text"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "primary_text"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "too_long",
+    "loc": [
+     "graph_colors"
+    ],
+    "msg": "List should have at most 10 items after validation, not 11",
+    "ctx": {
+     "field_type": "List",
+     "max_length": 10,
+     "actual_length": 11
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_long"
+   },
+   {
+    "type": "extra_forbidden",
+    "loc": [
+     "zz"
+    ],
+    "msg": "Extra inputs are not permitted",
+    "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+   }
+  ]
+ },
+ {
+  "model": "ThemeRoleSelection",
+  "input": {
+   "primary": "Primary market",
+   "background": "Background",
+   "card": "Card",
+   "stroke": "Stroke",
+   "background_text": "Background Text",
+   "primary_text": "Primary Text",
+   "graph_colors": [
+    "Graph Colors market"
+   ],
+   "text_font": "Text Font"
+  },
+  "dump": {
+   "primary": "Primary market",
+   "background": "Background",
+   "card": "Card",
+   "stroke": "Stroke",
+   "background_text": "Background Text",
+   "primary_text": "Primary Text",
+   "graph_colors": [
+    "Graph Colors market"
+   ],
+   "text_font": "Text Font"
+  }
+ },
+ {
+  "model": "SimilarComponentsList",
+  "input": {
+   "similar_components": [
+    {
+     "indices": [
+      0
+     ]
+    },
+    {
+     "indices": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "dump": {
+   "similar_components": [
+    {
+     "indices": [
+      0
+     ]
+    },
+    {
+     "indices": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "model": "SimilarComponentsList",
+  "input": {
+   "similar_components": [
+    {
+     "indices": []
+    },
+    {
+     "indices": [
+      1,
+      1
+     ]
+    },
+    {
+     "indices": [
+      -1
+     ]
+    },
+    {}
+   ]
+  },
+  "errors": [
+   {
+    "type": "too_short",
+    "loc": [
+     "similar_components",
+     0,
+     "indices"
+    ],
+    "msg": "List should have at least 1 item after validation, not 0",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 1,
+     "actual_length": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   },
+   {
+    "type": "value_error",
+    "loc": [
+     "similar_components",
+     1
+    ],
+    "msg": "Value error, similar component indices must be unique",
+    "ctx": {
+     "error": "similar component indices must be unique"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   },
+   {
+    "type": "value_error",
+    "loc": [
+     "similar_components",
+     2
+    ],
+    "msg": "Value error, similar component indices must be non-negative",
+    "ctx": {
+     "error": "similar component indices must be non-negative"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "similar_components",
+     3,
+     "indices"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   }
+  ]
+ },
+ {
+  "model": "SimilarComponentsList",
+  "input": {
+   "similar_components": null
+  },
+  "errors": [
+   {
+    "type": "list_type",
+    "loc": [
+     "similar_components"
+    ],
+    "msg": "Input should be a valid list",
+    "url": "https://errors.pydantic.dev/2.13/v/list_type"
+   }
+  ]
+ },
+ {
+  "model": "TextCapacityPlan",
+  "input": {
+   "adjustments": []
+  },
+  "dump": {
+   "adjustments": []
+  }
+ },
+ {
+  "model": "TextCapacityPlan",
+  "input": {
+   "adjustments": [
+    {
+     "path": "elements.0",
+     "left_characters": 0,
+     "right_characters": 0,
+     "top_lines": 0,
+     "bottom_lines": 0,
+     "horizontal_alignment": "preserve",
+     "vertical_alignment": "preserve"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "adjustments",
+     0
+    ],
+    "msg": "Value error, text capacity adjustment must request growth or alignment",
+    "ctx": {
+     "error": "text capacity adjustment must request growth or alignment"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "TextCapacityPlan",
+  "input": {
+   "adjustments": [
+    {
+     "path": "elements.0",
+     "left_characters": 201,
+     "right_characters": -1,
+     "top_lines": 13,
+     "bottom_lines": 1.5,
+     "horizontal_alignment": "x",
+     "vertical_alignment": "middle"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "less_than_equal",
+    "loc": [
+     "adjustments",
+     0,
+     "left_characters"
+    ],
+    "msg": "Input should be less than or equal to 200",
+    "ctx": {
+     "le": 200
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/less_than_equal"
+   },
+   {
+    "type": "greater_than_equal",
+    "loc": [
+     "adjustments",
+     0,
+     "right_characters"
+    ],
+    "msg": "Input should be greater than or equal to 0",
+    "ctx": {
+     "ge": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/greater_than_equal"
+   },
+   {
+    "type": "less_than_equal",
+    "loc": [
+     "adjustments",
+     0,
+     "top_lines"
+    ],
+    "msg": "Input should be less than or equal to 12",
+    "ctx": {
+     "le": 12
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/less_than_equal"
+   },
+   {
+    "type": "int_from_float",
+    "loc": [
+     "adjustments",
+     0,
+     "bottom_lines"
+    ],
+    "msg": "Input should be a valid integer, got a number with a fractional part",
+    "url": "https://errors.pydantic.dev/2.13/v/int_from_float"
+   },
+   {
+    "type": "literal_error",
+    "loc": [
+     "adjustments",
+     0,
+     "horizontal_alignment"
+    ],
+    "msg": "Input should be 'preserve', 'left', 'center', 'right' or 'justify'",
+    "ctx": {
+     "expected": "'preserve', 'left', 'center', 'right' or 'justify'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/literal_error"
+   }
+  ]
+ },
+ {
+  "model": "TextCapacityPlan",
+  "input": {
+   "adjustments": [
+    {
+     "path": "elements.0",
+     "expand": [
+      "left",
+      "top"
+     ],
+     "max_lines": 3
+    }
+   ]
+  },
+  "dump": {
+   "adjustments": [
+    {
+     "path": "elements.0",
+     "left_characters": 200,
+     "right_characters": 0,
+     "top_lines": 3,
+     "bottom_lines": 0,
+     "horizontal_alignment": "preserve",
+     "vertical_alignment": "preserve"
+    }
+   ]
+  }
+ },
+ {
+  "model": "TextCapacityPlan",
+  "input": {
+   "adjustments": [
+    {
+     "path": "elements.0",
+     "left_characters": 1,
+     "right_characters": 0,
+     "top_lines": 0,
+     "bottom_lines": 0,
+     "horizontal_alignment": "left",
+     "vertical_alignment": "top"
+    },
+    {
+     "path": "elements.0",
+     "left_characters": 1,
+     "right_characters": 0,
+     "top_lines": 0,
+     "bottom_lines": 0,
+     "horizontal_alignment": "left",
+     "vertical_alignment": "top"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [],
+    "msg": "Value error, a text box can have at most one capacity adjustment",
+    "ctx": {
+     "error": "a text box can have at most one capacity adjustment"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "FlexibleSlidePlan",
+  "input": {
+   "regions": []
+  },
+  "dump": {
+   "regions": []
+  }
+ },
+ {
+  "model": "FlexibleSlidePlan",
+  "input": {
+   "regions": [
+    {
+     "component_id": "a",
+     "root_flow_id": "r",
+     "flows": [
+      {
+       "id": "r",
+       "name": "row",
+       "mode": "row",
+       "items": [
+        {
+         "indices": [
+          0
+         ],
+         "flow_id": null
+        },
+        {
+         "indices": [
+          1
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "dump": {
+   "regions": [
+    {
+     "component_id": "a",
+     "root_flow_id": "r",
+     "flows": [
+      {
+       "id": "r",
+       "name": "row",
+       "mode": "row",
+       "items": [
+        {
+         "indices": [
+          0
+         ],
+         "flow_id": null
+        },
+        {
+         "indices": [
+          1
+         ],
+         "flow_id": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "model": "FlexibleSlidePlan",
+  "input": {
+   "regions": [
+    {
+     "component_id": "a",
+     "root_flow_id": "q",
+     "flows": [
+      {
+       "id": "r",
+       "name": "row",
+       "mode": "zig",
+       "items": [
+        {
+         "indices": [
+          0
+         ],
+         "flow_id": "x"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "literal_error",
+    "loc": [
+     "regions",
+     0,
+     "flows",
+     0,
+     "mode"
+    ],
+    "msg": "Input should be 'row', 'column', 'grid' or 'group'",
+    "ctx": {
+     "expected": "'row', 'column', 'grid' or 'group'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/literal_error"
+   },
+   {
+    "type": "value_error",
+    "loc": [
+     "regions",
+     0,
+     "flows",
+     0,
+     "items",
+     0
+    ],
+    "msg": "Value error, flow item must contain either indices or flow_id",
+    "ctx": {
+     "error": "flow item must contain either indices or flow_id"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "FlexibleSlidePlan",
+  "input": {
+   "regions": [
+    {
+     "component_id": "a",
+     "root_flow_id": "q",
+     "flows": [
+      {
+       "id": "r",
+       "name": "row",
+       "mode": "row",
+       "items": [
+        {
+         "indices": [
+          0
+         ]
+        },
+        {
+         "flow_id": "x"
+        }
+       ]
+      },
+      {
+       "id": "r",
+       "name": "row",
+       "mode": "row",
+       "items": [
+        {
+         "indices": []
+        },
+        {}
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "regions",
+     0,
+     "flows",
+     1,
+     "items",
+     0
+    ],
+    "msg": "Value error, flow item indices cannot be empty",
+    "ctx": {
+     "error": "flow item indices cannot be empty"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   },
+   {
+    "type": "value_error",
+    "loc": [
+     "regions",
+     0,
+     "flows",
+     1,
+     "items",
+     1
+    ],
+    "msg": "Value error, flow item must contain either indices or flow_id",
+    "ctx": {
+     "error": "flow item must contain either indices or flow_id"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": []
+  },
+  "dump": {
+   "replacements": []
+  }
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "nope"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "union_tag_invalid",
+    "loc": [
+     "replacements",
+     0
+    ],
+    "msg": "Input tag 'nope' found using 'kind' does not match any of the expected tags: 'chart', 'infographic', 'table', 'text-list'",
+    "ctx": {
+     "discriminator": "'kind'",
+     "tag": "nope",
+     "expected_tags": "'chart', 'infographic', 'table', 'text-list'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/union_tag_invalid"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {}
+   ]
+  },
+  "errors": [
+   {
+    "type": "union_tag_not_found",
+    "loc": [
+     "replacements",
+     0
+    ],
+    "msg": "Unable to extract tag using discriminator 'kind'",
+    "ctx": {
+     "discriminator": "'kind'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/union_tag_not_found"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "text-list",
+     "path": "elements.0",
+     "marker": "none",
+     "font": null,
+     "gap": 1,
+     "marker_gap": 2,
+     "items": [
+      "a"
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "replacements",
+     0,
+     "text-list"
+    ],
+    "msg": "Value error, an unmarked text list must have marker_gap=0",
+    "ctx": {
+     "error": "an unmarked text list must have marker_gap=0"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "text-list",
+     "path": "elements.0",
+     "marker": "bullet",
+     "font": {
+      "size": 12
+     },
+     "gap": 1,
+     "marker_gap": 2,
+     "items": [
+      "a",
+      ""
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "string_too_short",
+    "loc": [
+     "replacements",
+     0,
+     "text-list",
+     "items",
+     1
+    ],
+    "msg": "String should have at least 1 character",
+    "ctx": {
+     "min_length": 1
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/string_too_short"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "chart",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "chart_type": "bar",
+     "title": null,
+     "title_color": null,
+     "legend_color": null,
+     "text_color": null,
+     "colors": [
+      "#000000"
+     ],
+     "x_axis": true,
+     "y_axis": true,
+     "x_axis_title": null,
+     "y_axis_title": null,
+     "axis_color": null,
+     "categories": [
+      "a",
+      "b"
+     ],
+     "series": [
+      {
+       "name": "s",
+       "values": [
+        1,
+        2
+       ]
+      }
+     ],
+     "data_labels": null,
+     "legend": false,
+     "x_axis_grid": false,
+     "y_axis_grid": false,
+     "grid_color": null,
+     "source": null
+    }
+   ]
+  },
+  "dump": {
+   "replacements": [
+    {
+     "position": {
+      "x": 1.0,
+      "y": 2.0
+     },
+     "size": {
+      "width": 3.0,
+      "height": 4.0
+     },
+     "consumed_paths": [],
+     "kind": "chart",
+     "path": "elements.0",
+     "chart_type": "bar",
+     "title": null,
+     "title_color": null,
+     "legend_color": null,
+     "text_color": null,
+     "colors": [
+      "#000000"
+     ],
+     "x_axis": true,
+     "y_axis": true,
+     "x_axis_title": null,
+     "y_axis_title": null,
+     "axis_color": null,
+     "categories": [
+      "a",
+      "b"
+     ],
+     "series": [
+      {
+       "name": "s",
+       "values": [
+        1.0,
+        2.0
+       ]
+      }
+     ],
+     "data_labels": null,
+     "legend": false,
+     "x_axis_grid": false,
+     "y_axis_grid": false,
+     "grid_color": null,
+     "source": null
+    }
+   ]
+  }
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "chart",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "chart_type": "pie",
+     "colors": [],
+     "categories": [
+      "a"
+     ],
+     "series": [
+      {
+       "name": "s",
+       "values": [
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "title"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "title_color"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "legend_color"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "text_color"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "too_short",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "colors"
+    ],
+    "msg": "List should have at least 1 item after validation, not 0",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 1,
+     "actual_length": 0
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "x_axis"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "y_axis"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "x_axis_title"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "y_axis_title"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "axis_color"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "data_labels"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "legend"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "x_axis_grid"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "y_axis_grid"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "grid_color"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   },
+   {
+    "type": "missing",
+    "loc": [
+     "replacements",
+     0,
+     "chart",
+     "source"
+    ],
+    "msg": "Field required",
+    "url": "https://errors.pydantic.dev/2.13/v/missing"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "infographic",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "data": {
+      "type": "metric",
+      "variant": "gauge",
+      "min_value": 0,
+      "max_value": 10,
+      "value": 5
+     },
+     "colors": [
+      "#000000",
+      "#111111"
+     ],
+     "text_color": null
+    }
+   ]
+  },
+  "dump": {
+   "replacements": [
+    {
+     "position": {
+      "x": 1.0,
+      "y": 2.0
+     },
+     "size": {
+      "width": 3.0,
+      "height": 4.0
+     },
+     "consumed_paths": [],
+     "kind": "infographic",
+     "path": "elements.0",
+     "data": {
+      "type": "metric",
+      "variant": "gauge",
+      "min_value": 0.0,
+      "max_value": 10.0,
+      "value": 5.0
+     },
+     "colors": [
+      "#000000",
+      "#111111"
+     ],
+     "text_color": null
+    }
+   ]
+  }
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "infographic",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "data": {
+      "type": "collection",
+      "variant": "timeline",
+      "items": [
+       {
+        "heading": "a",
+        "icon": "x"
+       },
+       {
+        "icon": {
+         "url": "u"
+        }
+       },
+       {}
+      ]
+     },
+     "colors": [
+      "#000000",
+      "#111111"
+     ],
+     "text_color": "#000000"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "value_error",
+    "loc": [
+     "replacements",
+     0,
+     "infographic",
+     "data",
+     "collection",
+     "items",
+     2
+    ],
+    "msg": "Value error, infographic item must contain visible content",
+    "ctx": {
+     "error": "infographic item must contain visible content"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/value_error"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "infographic",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "data": {
+      "type": "zzz"
+     },
+     "colors": [
+      "#000000"
+     ],
+     "text_color": "#000000"
+    }
+   ]
+  },
+  "errors": [
+   {
+    "type": "union_tag_invalid",
+    "loc": [
+     "replacements",
+     0,
+     "infographic",
+     "data"
+    ],
+    "msg": "Input tag 'zzz' found using 'type' does not match any of the expected tags: 'metric', 'collection', 'graph', 'matrix'",
+    "ctx": {
+     "discriminator": "'type'",
+     "tag": "zzz",
+     "expected_tags": "'metric', 'collection', 'graph', 'matrix'"
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/union_tag_invalid"
+   },
+   {
+    "type": "too_short",
+    "loc": [
+     "replacements",
+     0,
+     "infographic",
+     "colors"
+    ],
+    "msg": "List should have at least 2 items after validation, not 1",
+    "ctx": {
+     "field_type": "List",
+     "min_length": 2,
+     "actual_length": 1
+    },
+    "url": "https://errors.pydantic.dev/2.13/v/too_short"
+   }
+  ]
+ },
+ {
+  "model": "VisualDataReplacementPlan",
+  "input": {
+   "replacements": [
+    {
+     "kind": "table",
+     "path": "elements.0",
+     "position": {
+      "x": 1,
+      "y": 2
+     },
+     "size": {
+      "width": 3,
+      "height": 4
+     },
+     "columns": [
+      {
+       "text": "a",
+       "color": null,
+       "font": null,
+       "alignment": null
+      }
+     ],
+     "rows": [
+      [
+       {
+        "text": "b",
+        "color": {
+         "color": "#fff"
+        },
+        "font": null,
+        "alignment": "left"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "dump": {
+   "replacements": [
+    {
+     "position": {
+      "x": 1.0,
+      "y": 2.0
+     },
+     "size": {
+      "width": 3.0,
+      "height": 4.0
+     },
+     "consumed_paths": [],
+     "kind": "table",
+     "path": "elements.0",
+     "columns": [
+      {
+       "text": "a",
+       "color": null,
+       "font": null,
+       "alignment": null
+      }
+     ],
+     "rows": [
+      [
+       {
+        "text": "b",
+        "color": {
+         "color": "#fff",
+         "opacity": null
+        },
+        "font": null,
+        "alignment": "left"
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -306,7 +306,7 @@ impl AnthropicClient {
 
     async fn post(&self, inner: &Inner, body: &Map<String, Value>, stream: bool) -> Result<HttpResponse> {
         let mut request = self.request("POST", "/v1/messages").json(&Value::Object(body.clone()));
-        request = request.timeout(Duration::from_secs(600));
+        request = request.timeout(Duration::from_mins(10));
         let _ = stream;
         let response = send_with_retries(inner.transport.as_ref(), request, RetryPolicy::Sdk).await?;
         if response.status >= 400 {

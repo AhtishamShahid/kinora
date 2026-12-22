@@ -1,0 +1,4076 @@
+{
+ "unescape": [
+  [
+   "plain text",
+   "plain text"
+  ],
+  [
+   "&amp;&lt;&gt;&quot;&#39;&apos;",
+   "&<>\"''"
+  ],
+  [
+   "&ampfoo &amp;foo &notit; &notin; &not",
+   "&foo &foo ¬it; ∉ ¬"
+  ],
+  [
+   "&#x110000; &#xD800; &#128; &#0; &#13; &#x80; &#1; &#11; &#xFFFE; &#65;&#x41;&#X41;",
+   "� � € � \r €    AAA"
+  ],
+  [
+   "&#99999999999999999999; &#; &#x; & ; &&amp; &copy &COPY; &Copy; &copy;2026",
+   "� &#; &#x; & ; && © © &Copy; ©2026"
+  ],
+  [
+   "&hellip;&mdash;&nbsp;&ThickSpace;&NotEqualTilde;&acE;&fjlig;",
+   "…—   ≂̸∾̳fj"
+  ],
+  [
+   "&aelig &AElig &Aacutex &aacute;x",
+   "æ Æ Áx áx"
+  ],
+  [
+   "&abcdefghijklmnopqrstuvwxyzabcdefghij; &lt&gt &LT;&GT; &unknownentitywithlongname",
+   "&abcdefghijklmnopqrstuvwxyzabcdefghij; <> <> &unknownentitywithlongname"
+  ],
+  [
+   "tab\t&amp\tnew\n&lt\n",
+   "tab\t&\tnew\n<\n"
+  ],
+  [
+   "ümlaut &uuml; 日本&#26085;",
+   "ümlaut ü 日本日"
+  ],
+  [
+   "&#x1F600; &#128512;",
+   "😀 😀"
+  ]
+ ],
+ "html": [
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><h1>Hi</h1></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h1",
+     []
+    ],
+    [
+     "data",
+     "Hi"
+    ],
+    [
+     "end",
+     "h1"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h1",
+     []
+    ],
+    [
+     "data",
+     "Hi"
+    ],
+    [
+     "end",
+     "h1"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    2
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><h1>Hi</h1></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute left-0 top-0 w-[400px] h-[200px]\">A</div><div class=\"absolute left-[100px] top-[100px] w-[400px] h-[200px]\">B</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 top-0 w-[400px] h-[200px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "A"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-[100px] top-[100px] w-[400px] h-[200px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "B"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 top-0 w-[400px] h-[200px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "A"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-[100px] top-[100px] w-[400px] h-[200px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "B"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "Absolutely positioned sibling content boxes overlap; reflow them with flex/grid and explicit gaps."
+   ],
+   "counts": [
+    2,
+    3
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: Absolutely positioned sibling content boxes overlap; reflow them with flex/grid and explicit gaps."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p class=\"overflow-hidden\">clip</p><p style=\"overflow: hidden\">x</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "clip"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "style",
+       "overflow: hidden"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "clip"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "style",
+       "overflow: hidden"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "A nested container hides text overflow instead of fitting all text visibly."
+   ],
+   "counts": [
+    2,
+    6
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: A nested container hides text overflow instead of fitting all text visibly."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"-mt-4\">neg</div><div style=\"transform: translateX(-10px)\">t</div><div class=\"-translate-y-[2px]\">u</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "-mt-4"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "neg"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "transform: translateX(-10px)"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "-translate-y-[2px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "u"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "-mt-4"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "neg"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "transform: translateX(-10px)"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "-translate-y-[2px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "u"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "Meaningful content uses a negative margin or translation that can overlap nearby content."
+   ],
+   "counts": [
+    3,
+    7
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: Meaningful content uses a negative margin or translation that can overlap nearby content."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute inset-0\" aria-hidden=\"true\">deco</div><div class=\"absolute right-10 bottom-10 w-20 h-10\">r</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute inset-0"
+      ],
+      [
+       "aria-hidden",
+       "true"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "deco"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute right-10 bottom-10 w-20 h-10"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "r"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute inset-0"
+      ],
+      [
+       "aria-hidden",
+       "true"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "deco"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute right-10 bottom-10 w-20 h-10"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "r"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    6
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute inset-0\" aria-hidden=\"true\">deco</div><div class=\"absolute right-10 bottom-10 w-20 h-10\">r</div></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute left-[1200px] top-0 w-[200px] h-[20px]\">off</div><div class=\"absolute top-[700px] left-0 w-[20px] h-[50px]\">low</div><div class=\"absolute\">nobox</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-[1200px] top-0 w-[200px] h-[20px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "off"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute top-[700px] left-0 w-[20px] h-[50px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "low"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "nobox"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-[1200px] top-0 w-[200px] h-[20px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "off"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute top-[700px] left-0 w-[20px] h-[50px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "low"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "nobox"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "Positioned meaningful content crosses the right slide/container boundary.",
+    "Positioned meaningful content crosses the bottom slide/container boundary.",
+    "Absolutely positioned meaningful content is missing a complete pixel box; use flex/grid or provide left/top/width/height."
+   ],
+   "counts": [
+    3,
+    13
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: Positioned meaningful content crosses the right slide/container boundary. Positioned meaningful content crosses the bottom slide/container boundary. Absolutely positioned meaningful content is missing a complete pixel box; use flex/grid or provide left/top/width/height."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"relative w-full h-full\"><div class=\"absolute left-0 right-0 top-0 bottom-0\">fill</div></div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "relative w-full h-full"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 right-0 top-0 bottom-0"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "fill"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "relative w-full h-full"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 right-0 top-0 bottom-0"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "fill"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    4
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"relative w-full h-full\"><div class=\"absolute left-0 right-0 top-0 bottom-0\">fill</div></div></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div style=\"position:absolute; left: 10px; top:10px; width:100px; height: 50px\">s</div><div style=\"position: ABSOLUTE;left:-5px;top:0;width:10px;height:10px\">neg</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "position:absolute; left: 10px; top:10px; width:100px; height: 50px"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "s"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "position: ABSOLUTE;left:-5px;top:0;width:10px;height:10px"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "neg"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "position:absolute; left: 10px; top:10px; width:100px; height: 50px"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "s"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "style",
+       "position: ABSOLUTE;left:-5px;top:0;width:10px;height:10px"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "neg"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "Absolutely positioned meaningful content is missing a complete pixel box; use flex/grid or provide left/top/width/height."
+   ],
+   "counts": [
+    2,
+    5
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: Absolutely positioned meaningful content is missing a complete pixel box; use flex/grid or provide left/top/width/height."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><img src=x><svg><rect/></svg><canvas id=\"chart-a1b2c3\" width=\"10\" height=\"10\"></canvas><script>(() => { new Chart(document.querySelector(\"#chart-a1b2c3\"), {}); })();</script></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "img",
+     [
+      [
+       "src",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "svg",
+     []
+    ],
+    [
+     "startend",
+     "rect",
+     []
+    ],
+    [
+     "end",
+     "svg"
+    ],
+    [
+     "start",
+     "canvas",
+     [
+      [
+       "id",
+       "chart-a1b2c3"
+      ],
+      [
+       "width",
+       "10"
+      ],
+      [
+       "height",
+       "10"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "canvas"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "(() => { new Chart(document.querySelector(\"#chart-a1b2c3\"), {}); })();"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "img",
+     [
+      [
+       "src",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "svg",
+     []
+    ],
+    [
+     "startend",
+     "rect",
+     []
+    ],
+    [
+     "end",
+     "svg"
+    ],
+    [
+     "start",
+     "canvas",
+     [
+      [
+       "id",
+       "chart-a1b2c3"
+      ],
+      [
+       "width",
+       "10"
+      ],
+      [
+       "height",
+       "10"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "canvas"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "(() => { new Chart(document.querySelector(\"#chart-a1b2c3\"), {}); })();"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    0,
+    0
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><img src=x><svg><rect/></svg><canvas id=\"chart-a1b2c3\" width=\"10\" height=\"10\"></canvas><script>(() => { new Chart(document.querySelector(\"#chart-a1b2c3\"), {}); })();</script></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><canvas id=\"chart-ffffff\"></canvas></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "canvas",
+     [
+      [
+       "id",
+       "chart-ffffff"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "canvas"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "canvas",
+     [
+      [
+       "id",
+       "chart-ffffff"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "canvas"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    0,
+    0
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide chart canvas is missing its inline Chart.js initialization script: chart-ffffff"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><script src=\"x.js\">new Chart(1)</script><script>fetch(\"/x\"); new Chart(1)</script><script>new Function(\"x\"); new Chart(2)</script><p onclick=\"x()\" onmouseover='y' onload=z>t</p><a href=\"javascript:alert(1)\">j</a></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "script",
+     [
+      [
+       "src",
+       "x.js"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "new Chart(1)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "fetch(\"/x\"); new Chart(1)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "new Function(\"x\"); new Chart(2)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "onclick",
+       "x()"
+      ],
+      [
+       "onmouseover",
+       "y"
+      ],
+      [
+       "onload",
+       "z"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "a",
+     [
+      [
+       "href",
+       "javascript:alert(1)"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "j"
+    ],
+    [
+     "end",
+     "a"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "script",
+     [
+      [
+       "src",
+       "x.js"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "new Chart(1)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "fetch(\"/x\"); new Chart(1)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "new Function(\"x\"); new Chart(2)"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "onclick",
+       "x()"
+      ],
+      [
+       "onmouseover",
+       "y"
+      ],
+      [
+       "onload",
+       "z"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "a",
+     [
+      [
+       "href",
+       "javascript:alert(1)"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "j"
+    ],
+    [
+     "end",
+     "a"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    3
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>t</p><a>j</a></section>"
+   }
+  },
+  {
+   "input": "```html\n<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><html><body><style>p{}</style><p>fenced</p></body></html></section>\n```",
+   "events": [
+    [
+     "data",
+     "```html\n"
+    ],
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "html",
+     []
+    ],
+    [
+     "start",
+     "body",
+     []
+    ],
+    [
+     "start",
+     "style",
+     []
+    ],
+    [
+     "data",
+     "p{}"
+    ],
+    [
+     "end",
+     "style"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "fenced"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "body"
+    ],
+    [
+     "end",
+     "html"
+    ],
+    [
+     "end",
+     "section"
+    ],
+    [
+     "data",
+     "\n```"
+    ]
+   ],
+   "events_closed": [
+    [
+     "data",
+     "```html\n"
+    ],
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "html",
+     []
+    ],
+    [
+     "start",
+     "body",
+     []
+    ],
+    [
+     "start",
+     "style",
+     []
+    ],
+    [
+     "data",
+     "p{}"
+    ],
+    [
+     "end",
+     "style"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "fenced"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "body"
+    ],
+    [
+     "end",
+     "html"
+    ],
+    [
+     "end",
+     "section"
+    ],
+    [
+     "data",
+     "\n```"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    4,
+    22
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\">p{}<p>fenced</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"h-[720px] w-[1280px] overflow-hidden\"><p>missing relative</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "missing relative"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "missing relative"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    16
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned a Smart slide with an invalid canvas"
+    ]
+   }
+  },
+  {
+   "input": "<div>not a section</div>",
+   "events": [
+    [
+     "start",
+     "div",
+     []
+    ],
+    [
+     "data",
+     "not a section"
+    ],
+    [
+     "end",
+     "div"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "div",
+     []
+    ],
+    [
+     "data",
+     "not a section"
+    ],
+    [
+     "end",
+     "div"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    3,
+    13
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned an invalid Smart slide"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p class=\"truncate\">t</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "truncate"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "truncate"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    1
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide uses scrolling or text clipping. Refit the content inside the 1280x720 canvas without scrollbars, clamps, truncation, or ellipses."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p style=\"overflow-y: auto\">t</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "style",
+       "overflow-y: auto"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "style",
+       "overflow-y: auto"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "t"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    1
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide uses scrolling or text clipping. Refit the content inside the 1280x720 canvas without scrollbars, clamps, truncation, or ellipses."
+    ]
+   }
+  },
+  {
+   "input": "<section data-slide-type=\"title\" class=\"relative h-[720px] w-[1280px] overflow-hidden\"><h1>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </h1></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "data-slide-type",
+       "title"
+      ],
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h1",
+     []
+    ],
+    [
+     "data",
+     "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    ],
+    [
+     "end",
+     "h1"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "data-slide-type",
+       "title"
+      ],
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h1",
+     []
+    ],
+    [
+     "data",
+     "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    ],
+    [
+     "end",
+     "h1"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    85,
+    424
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart title slide is too text-dense for its 1280x720 composition (85 words, 424 characters). Shorten or reflow the copy, or redistribute it across the fixed deck without dropping important content."
+    ]
+   }
+  },
+  {
+   "input": "<section data-slide-type=\"TOC\" class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w </p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "data-slide-type",
+       "TOC"
+      ],
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w "
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "data-slide-type",
+       "TOC"
+      ],
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w "
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    200,
+    399
+   ],
+   "normalize": {
+    "html": "<section data-slide-type=\"TOC\" class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w </p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;</p><img src=\"a\"></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "img",
+     [
+      [
+       "src",
+       "a"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "img",
+     [
+      [
+       "src",
+       "a"
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    150,
+    749
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;word&nbsp;</p><img src=\"a\"></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    1750
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart content slide is too text-dense for its 1280x720 composition (1 words, 1750 characters). Shorten or reflow the copy, or redistribute it across the fixed deck without dropping important content."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><!-- a comment with <p>tags</p> --><p>a &lt;b&gt; c</p><![CDATA[ raw ]]><!doctype html><?pi x?></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "comment",
+     " a comment with <p>tags</p> "
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "a <b> c"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "unknown_decl",
+     "CDATA[ raw "
+    ],
+    [
+     "decl",
+     "doctype html"
+    ],
+    [
+     "pi",
+     "pi x?"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "comment",
+     " a comment with <p>tags</p> "
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "a <b> c"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "unknown_decl",
+     "CDATA[ raw "
+    ],
+    [
+     "decl",
+     "doctype html"
+    ],
+    [
+     "pi",
+     "pi x?"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    3,
+    7
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><!-- a comment with <p>tags</p> --><p>a &lt;b&gt; c</p><![CDATA[ raw ]]><!doctype html><?pi x?></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>unclosed <b>bold<i>it</b> after</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "unclosed "
+    ],
+    [
+     "start",
+     "b",
+     []
+    ],
+    [
+     "data",
+     "bold"
+    ],
+    [
+     "start",
+     "i",
+     []
+    ],
+    [
+     "data",
+     "it"
+    ],
+    [
+     "end",
+     "b"
+    ],
+    [
+     "data",
+     " after"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "unclosed "
+    ],
+    [
+     "start",
+     "b",
+     []
+    ],
+    [
+     "data",
+     "bold"
+    ],
+    [
+     "start",
+     "i",
+     []
+    ],
+    [
+     "data",
+     "it"
+    ],
+    [
+     "end",
+     "b"
+    ],
+    [
+     "data",
+     " after"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    4,
+    22
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>unclosed <b>bold<i>it</b> after</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><P CLASS=\"A\">upper</P><br/><br /><img/><input disabled></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "A"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "upper"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "startend",
+     "br",
+     []
+    ],
+    [
+     "startend",
+     "br",
+     []
+    ],
+    [
+     "startend",
+     "img",
+     []
+    ],
+    [
+     "start",
+     "input",
+     [
+      [
+       "disabled",
+       null
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "A"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "upper"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "startend",
+     "br",
+     []
+    ],
+    [
+     "startend",
+     "br",
+     []
+    ],
+    [
+     "startend",
+     "img",
+     []
+    ],
+    [
+     "start",
+     "input",
+     [
+      [
+       "disabled",
+       null
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    5
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><P CLASS=\"A\">upper</P><br/><br /><img/><input disabled></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p a=1 b=\"2\" c='3' d e = \"5\" f=&amp;g>attrs</p><p x=\"a&quot;b&lt;\">q</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "a",
+       "1"
+      ],
+      [
+       "b",
+       "2"
+      ],
+      [
+       "c",
+       "3"
+      ],
+      [
+       "d",
+       null
+      ],
+      [
+       "e",
+       "5"
+      ],
+      [
+       "f",
+       "&g"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "attrs"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "x",
+       "a\"b<"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "q"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "a",
+       "1"
+      ],
+      [
+       "b",
+       "2"
+      ],
+      [
+       "c",
+       "3"
+      ],
+      [
+       "d",
+       null
+      ],
+      [
+       "e",
+       "5"
+      ],
+      [
+       "f",
+       "&g"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "attrs"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "x",
+       "a\"b<"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "q"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    7
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p a=1 b=\"2\" c='3' d e = \"5\" f=&amp;g>attrs</p><p x=\"a&quot;b&lt;\">q</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>a < b and c<d</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "a "
+    ],
+    [
+     "data",
+     "<"
+    ],
+    [
+     "data",
+     " b and c"
+    ],
+    [
+     "start",
+     "d<",
+     [
+      [
+       "p",
+       null
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "a "
+    ],
+    [
+     "data",
+     "<"
+    ],
+    [
+     "data",
+     " b and c"
+    ],
+    [
+     "start",
+     "d<",
+     [
+      [
+       "p",
+       null
+      ]
+     ]
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    1
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>a < b and c<d</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>x</p></section> trailing &amp",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ],
+    [
+     "data",
+     " trailing &"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    3,
+    12
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned an invalid Smart slide"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>x</p></section> trailing &amp; done",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ],
+    [
+     "data",
+     " trailing & done"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ],
+    [
+     "data",
+     " trailing & done"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    4,
+    17
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned an invalid Smart slide"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><style>.a{content:\"</p>\"}</style><script>if (a</b) {}</script><textarea>&lt;raw&gt; <b>x</b></textarea><title>T &amp; t</title><xmp><b>xmp</b></xmp></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "style",
+     []
+    ],
+    [
+     "data",
+     ".a{content:\"</p>\"}"
+    ],
+    [
+     "end",
+     "style"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "if (a</b) {}"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "textarea",
+     []
+    ],
+    [
+     "data",
+     "<raw> <b>x</b>"
+    ],
+    [
+     "end",
+     "textarea"
+    ],
+    [
+     "start",
+     "title",
+     []
+    ],
+    [
+     "data",
+     "T & t"
+    ],
+    [
+     "end",
+     "title"
+    ],
+    [
+     "start",
+     "xmp",
+     []
+    ],
+    [
+     "data",
+     "<b>xmp</b>"
+    ],
+    [
+     "end",
+     "xmp"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "style",
+     []
+    ],
+    [
+     "data",
+     ".a{content:\"</p>\"}"
+    ],
+    [
+     "end",
+     "style"
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "if (a</b) {}"
+    ],
+    [
+     "end",
+     "script"
+    ],
+    [
+     "start",
+     "textarea",
+     []
+    ],
+    [
+     "data",
+     "<raw> <b>x</b>"
+    ],
+    [
+     "end",
+     "textarea"
+    ],
+    [
+     "start",
+     "title",
+     []
+    ],
+    [
+     "data",
+     "T & t"
+    ],
+    [
+     "end",
+     "title"
+    ],
+    [
+     "start",
+     "xmp",
+     []
+    ],
+    [
+     "data",
+     "<b>xmp</b>"
+    ],
+    [
+     "end",
+     "xmp"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    8,
+    33
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\">.a{content:\"</p>\"}<textarea>&lt;raw&gt; <b>x</b></textarea><title>T &amp; t</title><xmp><b>xmp</b></xmp></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><script>never closed",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "script",
+     []
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "script",
+     []
+    ],
+    [
+     "data",
+     "never closed"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    12
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned an invalid Smart slide"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>x</p></  p><p>y</p></></p><//p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "  p"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "y"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "/p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "x"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "  p"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "y"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "/p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    3
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>x</p></  p><p>y</p></></p><//p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><!--unterminated",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "comment",
+     "unterminated"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    16
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The model returned an invalid Smart slide"
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><!---><p>a</p><!--->--><p>b</p><!--x--!></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "comment",
+     "-><p>a</p><!-"
+    ],
+    [
+     "data",
+     "-->"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "b"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "x"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "comment",
+     "-><p>a</p><!-"
+    ],
+    [
+     "data",
+     "-->"
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "b"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "comment",
+     "x"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    5
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><!---><p>a</p><!--->--><p>b</p><!--x--!></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute left-0 top-0 w-10 h-10 w-[300px]\">dup</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 top-0 w-10 h-10 w-[300px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "dup"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-0 top-0 w-10 h-10 w-[300px]"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "dup"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    1,
+    3
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute left-0 top-0 w-10 h-10 w-[300px]\">dup</div></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><plaintext><p>all text</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "plaintext",
+     []
+    ],
+    [
+     "data",
+     "<p>all text</p></section>"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "plaintext",
+     []
+    ],
+    [
+     "data",
+     "<p>all text</p></section>"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    8
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><plaintext><p>all text</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p\tclass=\"a\"\nid=b/>slash</p><p/ x>y</p><p \"q\">z</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "a"
+      ],
+      [
+       "id",
+       "b/"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "slash"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "x",
+       null
+      ]
+     ]
+    ],
+    [
+     "data",
+     "y"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "\"q\"",
+       null
+      ]
+     ]
+    ],
+    [
+     "data",
+     "z"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "class",
+       "a"
+      ],
+      [
+       "id",
+       "b/"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "slash"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "x",
+       null
+      ]
+     ]
+    ],
+    [
+     "data",
+     "y"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "start",
+     "p",
+     [
+      [
+       "\"q\"",
+       null
+      ]
+     ]
+    ],
+    [
+     "data",
+     "z"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    3,
+    9
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p\tclass=\"a\"\nid=b/>slash</p><p/ x>y</p><p \"q\">z</p></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\" data-slide-title=\" Spaced &amp; Title \"><h2>Heading <b>bold</b></h2></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ],
+      [
+       "data-slide-title",
+       " Spaced & Title "
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h2",
+     []
+    ],
+    [
+     "data",
+     "Heading "
+    ],
+    [
+     "start",
+     "b",
+     []
+    ],
+    [
+     "data",
+     "bold"
+    ],
+    [
+     "end",
+     "b"
+    ],
+    [
+     "end",
+     "h2"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ],
+      [
+       "data-slide-title",
+       " Spaced & Title "
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h2",
+     []
+    ],
+    [
+     "data",
+     "Heading "
+    ],
+    [
+     "start",
+     "b",
+     []
+    ],
+    [
+     "data",
+     "bold"
+    ],
+    [
+     "end",
+     "b"
+    ],
+    [
+     "end",
+     "h2"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    2,
+    12
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\" data-slide-title=\" Spaced &amp; Title \"><h2>Heading <b>bold</b></h2></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><h3>\u001cctrl\u001fwords nbsp em</h3></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h3",
+     []
+    ],
+    [
+     "data",
+     "\u001cctrl\u001fwords nbsp em"
+    ],
+    [
+     "end",
+     "h3"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "h3",
+     []
+    ],
+    [
+     "data",
+     "\u001cctrl\u001fwords nbsp em"
+    ],
+    [
+     "end",
+     "h3"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    4,
+    18
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><h3>\u001cctrl\u001fwords nbsp em</h3></section>"
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><div class=\"absolute left-2.5 top-1.5 w-full h-12\">frac</div></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-2.5 top-1.5 w-full h-12"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "frac"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "div",
+     [
+      [
+       "class",
+       "absolute left-2.5 top-1.5 w-full h-12"
+      ]
+     ]
+    ],
+    [
+     "data",
+     "frac"
+    ],
+    [
+     "end",
+     "div"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [
+    "Positioned meaningful content crosses the right slide/container boundary."
+   ],
+   "counts": [
+    1,
+    4
+   ],
+   "normalize": {
+    "error": [
+     400,
+     "The Smart slide has overflow or overlap risks: Positioned meaningful content crosses the right slide/container boundary."
+    ]
+   }
+  },
+  {
+   "input": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>emoji 😀 &#x1F600; 日本語</p></section>",
+   "events": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "emoji 😀 😀 日本語"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "events_closed": [
+    [
+     "start",
+     "section",
+     [
+      [
+       "class",
+       "relative h-[720px] w-[1280px] overflow-hidden"
+      ]
+     ]
+    ],
+    [
+     "start",
+     "p",
+     []
+    ],
+    [
+     "data",
+     "emoji 😀 😀 日本語"
+    ],
+    [
+     "end",
+     "p"
+    ],
+    [
+     "end",
+     "section"
+    ]
+   ],
+   "inspect": [],
+   "counts": [
+    4,
+    13
+   ],
+   "normalize": {
+    "html": "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\"><p>emoji 😀 &#x1F600; 日本語</p></section>"
+   }
+  }
+ ]
+}

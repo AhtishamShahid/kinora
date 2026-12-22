@@ -91,3 +91,29 @@ old = "a missing /static or /app_data file gets nginx's HTML error page ('404 No
 new = "same status (404, or 401/403 for protected app_data), empty body; there is no nginx any more"
 goldens = ["goldens/contract/70-icons-fonts.json#step4"]
 status = "proposed"
+
+[[deviation]]
+id = "documents-ocr-engine"
+area = "documents"
+old = "LiteParse OCR: pdfium renders the whole page (text, vector art, images) at the LiteParse DPI and tesseract.js 5 (WASM, LSTM) reads it"
+new = "the page's top-level images are composited onto white (bilinear) and the system tesseract CLI (--oem 1 --psm 6) reads it; vector art and text are not drawn"
+goldens = ["goldens/contract/41-files-documents.json"]
+status = "proposed"
+evidence = "41-files-documents steps 4-5 (scanned.pdf), 31-32 (memo.png), 34-35 (photo.jpg) are byte-identical. Measured against upstream LiteParse (tools/documents/gen_image_cases.py, gen_ocr_cases.py): 59/64 images in every Pillow mode identical; 11/15 extra PDFs/images identical (upright scans, text page with a captioned figure, vector-only lettering, threshold pages). Differences only on rotated content: 3 EXIF-rotated photos of noise (text similarity 0.61-0.89, both outputs garbage) and 90/180/270-degree rotated scans, where neither side recovers the text (tesseract.js does not auto-rotate either; similarity 0.26-0.46, both garbage). Words OCR finds on pages with drawn text are dropped anyway when they overlap pdf.js items."
+
+[[deviation]]
+id = "documents-scanned-probe"
+area = "documents"
+old = "pdfplumber/pdfminer: len(page.extract_text().strip()) summed over the first 5 pages; < 50 means OCR at 300 dpi"
+new = "the same count computed from the pdf.js text items laid out like pdfplumber's extract_text (lines by top within 3 pt, words split at whitespace or gaps > 3 pt, single spaces and newlines counted)"
+goldens = []
+status = "proposed"
+evidence = "count identical to pdfplumber on 17 of 33 test PDFs: the fixtures, threshold pages at 10/45/49/50/55 characters incl. spaced text, scans, a figure page. It differs where pdfminer and pdf.js decode text differently: pdfminer prints '(cid:N)' (7+ characters) for glyphs it cannot map, which affects 15 of the 19 synthetic font edge-case PDFs and flips the decision on 8 of them. A clipped text run counts 28 vs 20. A flip only changes the OCR dpi (300 vs the default)."
+
+[[deviation]]
+id = "pptx-writer-improvements"
+area = "export"
+old = "export-core: no complex-script (cs) typeface; table cell insets only in bodyPr (ignored by PowerPoint); raw newlines inside run text; default bullet colour black; hidden chart axes keep line and labels; minimal data-label XML"
+new = "presenton-pptx also writes cs typeface (Arabic/Devanagari render with the chosen font), cell margins in tcPr, a:br line breaks and one paragraph per note line, bullets coloured like their run, hidden axes without line/labels, schema-complete data labels. Normalised probe output (pptx-inspect) is identical on all 99 probes."
+goldens = ["goldens/pptx/probes"]
+status = "proposed"

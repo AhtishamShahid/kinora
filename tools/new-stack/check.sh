@@ -13,6 +13,8 @@
 #   parity/scenarios-single-user against goldens/single-user.
 #   PORT defaults to 5001, the port the goldens were recorded on (it shows up
 #   in absolute URLs such as template preview links).
+#   Each run gets a private network namespace (its own 127.0.0.1), so runs in
+#   parallel can all use the recorded ports; NO_NETNS=1 disables this.
 #   Besides the snapshots, the LLM and third-party requests each scenario made
 #   are diffed against the golden recordings (see tools/new-stack/README.md).
 set -euo pipefail
@@ -20,6 +22,12 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 PORT=${PORT:-5001}
 [ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
+if [ "${PRESENTON_CHECK_NETNS:-0}" != 1 ]; then
+  cargo build -q -p presenton-server -p parity-harness -p parity-mock-llm
+  if [ "${NO_NETNS:-0}" != 1 ] && unshare -n true 2>/dev/null; then
+    exec unshare -n env PRESENTON_CHECK_NETNS=1 bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
+  fi
+fi
 UPSTREAM=$(cd "$TEMPLATES_DIR/.." && pwd)  # bundled static assets: $UPSTREAM/servers/fastapi/static
 WD=$(mktemp -d "${TMPDIR:-/tmp}/presenton-check.XXXXXX")
 SCENARIOS=parity/scenarios GOLDENS=goldens/contract PASSING=tools/new-stack/passing.txt
@@ -30,7 +38,6 @@ fi
 names=("$@")
 [ ${#names[@]} -eq 0 ] && mapfile -t names < <(grep -v '^\s*#' "$PASSING" | grep -v '^\s*$')
 
-cargo build -q -p presenton-server -p parity-harness -p parity-mock-llm
 mkdir -p "$WD/appdata" "$WD/tmp" "$WD/out" "$WD/expected" "$WD/rec"
 for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mkdir -p "$WD/appdata/$d"; done
 
@@ -45,6 +52,7 @@ APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.
   PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
   PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
   PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
+  EXPORT_PACKAGE_ROOT="$UPSTREAM/presentation-export" PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
   PARITY_EXT_BASE="http://127.0.0.1:11999/_ext" \
   PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com" \
   ./target/debug/presenton >"$WD/server.log" 2>&1 &

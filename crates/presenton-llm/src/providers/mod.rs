@@ -109,7 +109,8 @@ pub(crate) fn final_content(text: Option<&str>, parts: Option<Vec<ContentPart>>,
 
 /// `json.loads` (errors map to an LLM error like `raise_llm_error` does).
 pub(crate) fn parse_json_output(text: &str) -> Result<Value> {
-    serde_json::from_str(text).map_err(|e| LlmError::llm(500, py_json_error(&e)).with_detection(text.to_owned()))
+    // `raise ... from JSONDecodeError`: the cause marks an invalid response.
+    serde_json::from_str(text).map_err(|e| LlmError::llm(500, py_json_error(&e)).with_cause(crate::error::Cause::Decode).with_detection(text.to_owned()))
 }
 
 /// Python `json.JSONDecodeError` message shape (best effort).

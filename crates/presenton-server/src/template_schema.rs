@@ -31,6 +31,21 @@ pub fn normalize_slide_layouts(v: &Value) -> Result<Value, String> {
     normalize::<SlideLayouts>(v)
 }
 
+/// `SlideLayout.model_validate(v).model_dump(mode="json", exclude_none=True)`.
+pub fn normalize_slide_layout(v: &Value) -> Result<Value, String> {
+    normalize::<SlideLayout>(v)
+}
+
+/// `RawSlideLayout.model_validate(v).model_dump(mode="json", exclude_none=True)`.
+pub fn normalize_raw_slide_layout(v: &Value) -> Result<Value, String> {
+    normalize::<RawSlideLayout>(v)
+}
+
+/// `Component.model_validate(v).model_dump(mode="json", exclude_none=True)`.
+pub fn normalize_component(v: &Value) -> Result<Value, String> {
+    normalize::<Component>(v)
+}
+
 /// `MergedComponents.model_validate(v).model_dump(mode="json", exclude_none=True)`.
 pub fn normalize_merged_components(v: &Value) -> Result<Value, String> {
     normalize::<MergedComponents>(v)

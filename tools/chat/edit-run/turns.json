@@ -1,0 +1,33 @@
+[
+ {
+  "message": "EDIT_READ show the reusable chart and table blocks"
+ },
+ {
+  "message": "EDIT_TEXT rewrite the title"
+ },
+ {
+  "message": "EDIT_IMAGE swap the pictures"
+ },
+ {
+  "message": "EDIT_COMPONENTS rearrange slide three"
+ },
+ {
+  "message": "EDIT_CHART add a bar chart titled \"Sales\" with North 10, South 20, East 30.5"
+ },
+ {
+  "message": "EDIT_TABLE make a table with headers Name, Score data: Alice, 90; Bob, 85"
+ },
+ {
+  "message": "EDIT_INFOGRAPHIC add a gauge"
+ },
+ {
+  "message": "EDIT_DATA tweak the inserted visuals"
+ },
+ {
+  "message": "EDIT_SLIDES add and replace slides"
+ },
+ {
+  "message": "SMART_SAVE add an html slide",
+  "deck": "smart"
+ }
+]

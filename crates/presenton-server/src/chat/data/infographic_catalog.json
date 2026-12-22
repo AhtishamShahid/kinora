@@ -1,0 +1,747 @@
+[
+ {
+  "type": "progress_bar",
+  "name": "Progress bar",
+  "category": "metric",
+  "best_for": "One value measured against a minimum and maximum.",
+  "required_data": [
+   "min_value:number",
+   "max_value:number",
+   "value:number"
+  ],
+  "default_size": {
+   "width": 420,
+   "height": 74
+  },
+  "example_data": {
+   "min_value": 0,
+   "max_value": 100,
+   "value": 68
+  }
+ },
+ {
+  "type": "gauge",
+  "name": "Gauge",
+  "category": "metric",
+  "best_for": "A single KPI, score, or completion percentage.",
+  "required_data": [
+   "min_value:number",
+   "max_value:number",
+   "value:number"
+  ],
+  "default_size": {
+   "width": 320,
+   "height": 190
+  },
+  "example_data": {
+   "min_value": 0,
+   "max_value": 100,
+   "value": 76
+  }
+ },
+ {
+  "type": "gantt",
+  "name": "Gantt chart",
+  "category": "plan",
+  "best_for": "Tasks scheduled across named time periods.",
+  "required_data": [
+   "columns: array of {label}",
+   "rows: array of {label, items:[{name,start:{column,offset},end:{column,offset}}]}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 300
+  },
+  "example_data": {
+   "columns": [
+    {
+     "label": "Q1"
+    },
+    {
+     "label": "Q2"
+    },
+    {
+     "label": "Q3"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Product",
+     "items": [
+      {
+       "name": "Build",
+       "start": {
+        "column": 0,
+        "offset": 0
+       },
+       "end": {
+        "column": 1,
+        "offset": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "Timeline",
+  "category": "sequence",
+  "best_for": "A chronological sequence of events or phases.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 260
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Discover",
+     "description": "Research the opportunity."
+    },
+    {
+     "heading": "Launch",
+     "description": "Release to customers."
+    }
+   ]
+  }
+ },
+ {
+  "type": "roadmap",
+  "name": "Roadmap",
+  "category": "plan",
+  "best_for": "A product or strategy plan progressing through phases.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 252
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Now",
+     "description": "Validate demand."
+    },
+    {
+     "heading": "Next",
+     "description": "Scale delivery."
+    }
+   ]
+  }
+ },
+ {
+  "type": "milestone_timeline",
+  "name": "Milestone timeline",
+  "category": "sequence",
+  "best_for": "Important dated achievements and checkpoints.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 260
+  },
+  "example_data": {
+   "items": [
+    {
+     "label": "Jan",
+     "heading": "Kickoff"
+    },
+    {
+     "label": "Apr",
+     "heading": "Launch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "staircase",
+  "name": "Staircase",
+  "category": "progression",
+  "best_for": "Increasing levels, outcomes, or sequential advancement.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 340
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Start",
+     "description": "Build the foundation."
+    },
+    {
+     "heading": "Scale",
+     "description": "Expand repeatably."
+    }
+   ]
+  }
+ },
+ {
+  "type": "supply_chain",
+  "name": "Supply chain",
+  "category": "process",
+  "best_for": "A flow of materials, information, or value between stages.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 300
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Source",
+     "description": "Secure inputs."
+    },
+    {
+     "heading": "Deliver",
+     "description": "Reach customers."
+    }
+   ]
+  }
+ },
+ {
+  "type": "stair_step_blocks",
+  "name": "Stair-step blocks",
+  "category": "progression",
+  "best_for": "A stepped capability or execution journey.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 350
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Foundation",
+     "description": "Standardize."
+    },
+    {
+     "heading": "Optimize",
+     "description": "Automate."
+    }
+   ]
+  }
+ },
+ {
+  "type": "maturity_model",
+  "name": "Maturity model",
+  "category": "progression",
+  "best_for": "Capability levels from early-stage to advanced.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 390
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Reactive",
+     "description": "Ad hoc practices."
+    },
+    {
+     "heading": "Leading",
+     "description": "Continuously optimized."
+    }
+   ]
+  }
+ },
+ {
+  "type": "pillar_framework",
+  "name": "Pillar framework",
+  "category": "framework",
+  "best_for": "Several strategic pillars supporting one shared ambition.",
+  "required_data": [
+   "title: string",
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 380
+  },
+  "example_data": {
+   "title": "Growth Framework",
+   "items": [
+    {
+     "heading": "Customer",
+     "description": "Earn loyalty.",
+     "focus": "Experience"
+    },
+    {
+     "heading": "Product",
+     "description": "Create value.",
+     "focus": "Innovation"
+    }
+   ]
+  }
+ },
+ {
+  "type": "transformation_hub",
+  "name": "Transformation hub",
+  "category": "framework",
+  "best_for": "Related workstreams orbiting a central transformation theme.",
+  "required_data": [
+   "center_label: string",
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 300
+  },
+  "example_data": {
+   "center_label": "Transformation",
+   "items": [
+    {
+     "heading": "People"
+    },
+    {
+     "heading": "Process"
+    },
+    {
+     "heading": "Technology"
+    }
+   ]
+  }
+ },
+ {
+  "type": "diagonal_circles",
+  "name": "Diagonal circles",
+  "category": "sequence",
+  "best_for": "A bold rising sequence of connected ideas.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 430
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Signal",
+     "description": "See the change."
+    },
+    {
+     "heading": "Action",
+     "description": "Respond quickly."
+    }
+   ]
+  }
+ },
+ {
+  "type": "risk_matrix",
+  "name": "Risk matrix",
+  "category": "framework",
+  "best_for": "A four-part risk-management cycle around a central label.",
+  "required_data": [
+   "center_label: string",
+   "items: exactly four phase items"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 370
+  },
+  "example_data": {
+   "center_label": "RISK",
+   "items": [
+    {
+     "heading": "Identify"
+    },
+    {
+     "heading": "Prioritize"
+    },
+    {
+     "heading": "Assess"
+    },
+    {
+     "heading": "Respond"
+    }
+   ]
+  }
+ },
+ {
+  "type": "chevron_process",
+  "name": "Chevron process",
+  "category": "process",
+  "best_for": "A directional multi-step operating process.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 340
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Plan",
+     "description": "Set direction."
+    },
+    {
+     "heading": "Deliver",
+     "description": "Execute the work."
+    }
+   ]
+  }
+ },
+ {
+  "type": "radial_cycle",
+  "name": "Radial cycle",
+  "category": "cycle",
+  "best_for": "Recurring stages around an optional central image.",
+  "required_data": [
+   "center_image?: URL",
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 620,
+   "height": 520
+  },
+  "example_data": {
+   "center_image": null,
+   "items": [
+    {
+     "heading": "Learn"
+    },
+    {
+     "heading": "Build"
+    },
+    {
+     "heading": "Measure"
+    }
+   ]
+  }
+ },
+ {
+  "type": "conversion_funnel",
+  "name": "Conversion funnel",
+  "category": "funnel",
+  "best_for": "Stage-by-stage conversion values that usually narrow over time.",
+  "required_data": [
+   "items: array of {value:number, heading:string, description?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 380
+  },
+  "example_data": {
+   "items": [
+    {
+     "value": 100,
+     "heading": "Visitors"
+    },
+    {
+     "value": 38,
+     "heading": "Qualified"
+    },
+    {
+     "value": 12,
+     "heading": "Customers"
+    }
+   ]
+  }
+ },
+ {
+  "type": "vertical_funnel",
+  "name": "Vertical funnel",
+  "category": "funnel",
+  "best_for": "Vertically stacked funnel stages whose widths follow percentage values.",
+  "required_data": [
+   "items: array of {value:number, heading:string, description?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 480
+  },
+  "example_data": {
+   "items": [
+    {
+     "value": 100,
+     "heading": "Awareness"
+    },
+    {
+     "value": 60,
+     "heading": "Interest"
+    },
+    {
+     "value": 20,
+     "heading": "Conversion"
+    }
+   ]
+  }
+ },
+ {
+  "type": "pyramid",
+  "name": "Pyramid",
+  "category": "hierarchy",
+  "best_for": "Layered priorities or foundations building toward an apex.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 430
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Foundation"
+    },
+    {
+     "heading": "Efficiency"
+    },
+    {
+     "heading": "Innovation"
+    }
+   ]
+  }
+ },
+ {
+  "type": "segmented_wheel",
+  "name": "Segmented wheel",
+  "category": "cycle",
+  "best_for": "Equal, connected dimensions of one operating model.",
+  "required_data": [
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 520
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Strategy"
+    },
+    {
+     "heading": "People"
+    },
+    {
+     "heading": "Systems"
+    }
+   ]
+  }
+ },
+ {
+  "type": "customer_journey",
+  "name": "Customer journey",
+  "category": "journey",
+  "best_for": "Customer stages, touchpoints, or experience moments.",
+  "required_data": [
+   "start_color?: color",
+   "items: array of {heading?, description?, label?, focus?, icon?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 420
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Discover",
+     "description": "Find the offer."
+    },
+    {
+     "heading": "Adopt",
+     "description": "Realize value."
+    }
+   ]
+  }
+ },
+ {
+  "type": "before_after",
+  "name": "Before and after",
+  "category": "comparison",
+  "best_for": "Paired current-state and future-state comparisons.",
+  "required_data": [
+   "before_label: string",
+   "after_label: string",
+   "items: an even number of paired items"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 390
+  },
+  "example_data": {
+   "before_label": "Before",
+   "after_label": "After",
+   "items": [
+    {
+     "heading": "Manual",
+     "description": "Slow handoffs."
+    },
+    {
+     "heading": "Automated",
+     "description": "Fast workflows."
+    }
+   ]
+  }
+ },
+ {
+  "type": "impact_effort_matrix",
+  "name": "Impact-effort matrix",
+  "category": "matrix",
+  "best_for": "Prioritizing initiatives by impact and effort.",
+  "required_data": [
+   "x_axis_label, y_axis_label, low_label, high_label: strings",
+   "items: exactly four quadrant items"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 420
+  },
+  "example_data": {
+   "x_axis_label": "Impact",
+   "y_axis_label": "Effort",
+   "low_label": "Low",
+   "high_label": "High",
+   "items": [
+    {
+     "heading": "Quick wins"
+    },
+    {
+     "heading": "Strategic"
+    },
+    {
+     "heading": "Deprioritize"
+    },
+    {
+     "heading": "Fill-ins"
+    }
+   ]
+  }
+ },
+ {
+  "type": "comparison_matrix",
+  "name": "Comparison matrix",
+  "category": "comparison",
+  "best_for": "Comparing options consistently across named criteria.",
+  "required_data": [
+   "criteria: array of strings",
+   "items: array of {heading, values:string[]}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 360
+  },
+  "example_data": {
+   "criteria": [
+    "Cost",
+    "Speed"
+   ],
+   "items": [
+    {
+     "heading": "Option A",
+     "values": [
+      "Low",
+      "Fast"
+     ]
+    },
+    {
+     "heading": "Option B",
+     "values": [
+      "High",
+      "Moderate"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "org_chart",
+  "name": "Organization chart",
+  "category": "hierarchy",
+  "best_for": "Reporting lines and organizational structure.",
+  "required_data": [
+   "items: array of {id, parent_id?, heading, description?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 420
+  },
+  "example_data": {
+   "items": [
+    {
+     "id": "ceo",
+     "parent_id": null,
+     "heading": "CEO"
+    },
+    {
+     "id": "product",
+     "parent_id": "ceo",
+     "heading": "Product"
+    }
+   ]
+  }
+ },
+ {
+  "type": "decision_tree",
+  "name": "Decision tree",
+  "category": "hierarchy",
+  "best_for": "Branching decisions, options, and outcomes.",
+  "required_data": [
+   "items: array of {id, parent_id?, heading, description?}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 430
+  },
+  "example_data": {
+   "items": [
+    {
+     "id": "start",
+     "parent_id": null,
+     "heading": "Proceed?"
+    },
+    {
+     "id": "yes",
+     "parent_id": "start",
+     "heading": "Launch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "mind_map",
+  "name": "Mind map",
+  "category": "hierarchy",
+  "best_for": "Nested ideas branching from a central theme.",
+  "required_data": [
+   "items: recursive array of {heading?, description?, items:[]}"
+  ],
+  "default_size": {
+   "width": 720,
+   "height": 430
+  },
+  "example_data": {
+   "items": [
+    {
+     "heading": "Growth",
+     "items": [
+      {
+       "heading": "Product",
+       "items": []
+      },
+      {
+       "heading": "Market",
+       "items": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

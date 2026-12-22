@@ -1,0 +1,3368 @@
+{
+ "StrictSchemaModel": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": []
+ },
+ "OpenAIStrictSchemaModel": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": []
+ },
+ "NoArgsInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": []
+ },
+ "AddOutlineInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "content",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 20000
+    }
+   },
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "UpdateOutlineInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "content",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 20000
+    }
+   }
+  ]
+ },
+ "DeleteOutlineInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "MoveOutlineInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "from_index",
+    "alias": "fromIndex",
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "to_index",
+    "alias": "toIndex",
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "GetSlideAtIndexInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "include_full_content",
+    "alias": "includeFullContent",
+    "required": true,
+    "type": {
+     "k": "bool"
+    },
+    "constraints": {}
+   },
+   {
+    "name": "element_path",
+    "alias": "elementPath",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 1000
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "element_offset",
+    "alias": "elementOffset",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 10000
+    }
+   },
+   {
+    "name": "element_limit",
+    "alias": "elementLimit",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 50
+    }
+   }
+  ]
+ },
+ "GetSmartPresentationContextInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "include_slide_html",
+    "alias": "includeSlideHtml",
+    "required": false,
+    "type": {
+     "k": "bool"
+    },
+    "constraints": {},
+    "default": false
+   },
+   {
+    "name": "max_html_chars_per_slide",
+    "alias": "maxHtmlCharsPerSlide",
+    "required": false,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 50000
+    },
+    "default": 0
+   }
+  ]
+ },
+ "SearchSlidesInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "query",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 1000
+    }
+   },
+   {
+    "name": "limit",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 10
+    }
+   }
+  ]
+ },
+ "ReadSourceDocumentsInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "query",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 1000
+    }
+   },
+   {
+    "name": "max_chars",
+    "alias": "maxChars",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 1000,
+     "le": 30000
+    }
+   }
+  ]
+ },
+ "GetContentSchemaFromLayoutIdInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "layout_id",
+    "alias": "layoutId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   }
+  ]
+ },
+ "GetAvailableBlocksInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "query",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 1000
+    }
+   },
+   {
+    "name": "layout_id",
+    "alias": "layoutId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "element_type",
+    "alias": "elementType",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 80
+    }
+   },
+   {
+    "name": "block_id",
+    "alias": "blockId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 300
+    }
+   },
+   {
+    "name": "include_full_content",
+    "alias": "includeFullContent",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "max_results",
+    "alias": "maxResults",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 50
+    }
+   }
+  ]
+ },
+ "GetAvailableInfographicsInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "infographic_type",
+    "alias": "infographicType",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "progress_bar",
+        "gauge",
+        "gantt",
+        "timeline",
+        "roadmap",
+        "milestone_timeline",
+        "staircase",
+        "supply_chain",
+        "stair_step_blocks",
+        "maturity_model",
+        "pillar_framework",
+        "transformation_hub",
+        "diagonal_circles",
+        "risk_matrix",
+        "chevron_process",
+        "radial_cycle",
+        "conversion_funnel",
+        "vertical_funnel",
+        "pyramid",
+        "segmented_wheel",
+        "customer_journey",
+        "before_after",
+        "impact_effort_matrix",
+        "comparison_matrix",
+        "org_chart",
+        "decision_tree",
+        "mind_map"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "query",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 300
+    }
+   }
+  ]
+ },
+ "GenerateImageInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "prompt",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 4000
+    }
+   }
+  ]
+ },
+ "GenerateIconInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "query",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 1000
+    }
+   }
+  ]
+ },
+ "GenerateAssetItemInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "kind",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "literal",
+     "values": [
+      "image",
+      "icon"
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "prompt",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 4000
+    }
+   }
+  ]
+ },
+ "GenerateAssetsInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "assets",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "list",
+     "item": {
+      "k": "model",
+      "name": "GenerateAssetItemInput"
+     }
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 12
+    }
+   }
+  ]
+ },
+ "AddNewSlideInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "SaveSlideInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "content",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200000
+    }
+   },
+   {
+    "name": "layout_id",
+    "alias": "layoutId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "replace_old_slide_at_index",
+    "alias": "replaceOldSlideAtIndex",
+    "required": true,
+    "type": {
+     "k": "bool"
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SaveSmartSlideInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "html",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 500000
+    }
+   },
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "replace_old_slide_at_index",
+    "alias": "replaceOldSlideAtIndex",
+    "required": true,
+    "type": {
+     "k": "bool"
+    },
+    "constraints": {}
+   },
+   {
+    "name": "speaker_note",
+    "alias": "speakerNote",
+    "required": false,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "max_length": 10000
+    },
+    "default": null
+   },
+   {
+    "name": "edit_prompt",
+    "alias": "editPrompt",
+    "required": false,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "max_length": 4000
+    },
+    "default": null
+   }
+  ]
+ },
+ "AddNewSlideLayoutInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "content",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200000
+    }
+   },
+   {
+    "name": "layout_id",
+    "alias": "layoutId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "UpdateSlideInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "content",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200000
+    }
+   },
+   {
+    "name": "layout_id",
+    "alias": "layoutId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "DeleteSlideInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "GetSlideElementsInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "include_full_json",
+    "alias": "includeFullJson",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SlideElementTableCellInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "section",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "literal",
+     "values": [
+      "columns",
+      "rows"
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "column_index",
+    "alias": "columnIndex",
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 100
+    }
+   },
+   {
+    "name": "row_index",
+    "alias": "rowIndex",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 100
+    }
+   },
+   {
+    "name": "text",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 5000
+    }
+   }
+  ]
+ },
+ "SlideElementChartSeriesInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "name",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "values",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "list",
+     "item": {
+      "k": "float"
+     }
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   }
+  ]
+ },
+ "SlideElementChartInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "chart_type",
+    "alias": "chartType",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "area",
+        "bar",
+        "bubble",
+        "donut",
+        "horizontal_bar",
+        "horizontal_stacked_bar",
+        "line",
+        "pie",
+        "polar_area",
+        "radar",
+        "scatter",
+        "stacked_bar"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "title",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 500
+    }
+   },
+   {
+    "name": "title_color",
+    "alias": "titleColor",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 32
+    }
+   },
+   {
+    "name": "legend_color",
+    "alias": "legendColor",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 32
+    }
+   },
+   {
+    "name": "categories",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   },
+   {
+    "name": "series",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "model",
+        "name": "SlideElementChartSeriesInput"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 20
+    }
+   },
+   {
+    "name": "colors",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 12
+    }
+   },
+   {
+    "name": "axis_color",
+    "alias": "axisColor",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 32
+    }
+   },
+   {
+    "name": "grid_color",
+    "alias": "gridColor",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 32
+    }
+   },
+   {
+    "name": "x_axis",
+    "alias": "xAxis",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "y_axis",
+    "alias": "yAxis",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "x_axis_grid",
+    "alias": "xAxisGrid",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "y_axis_grid",
+    "alias": "yAxisGrid",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "x_axis_title",
+    "alias": "xAxisTitle",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "y_axis_title",
+    "alias": "yAxisTitle",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "data_labels",
+    "alias": "dataLabels",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "base",
+        "mid",
+        "top",
+        "outside"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "legend",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SlideElementInfographicDataInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "type",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "progress_bar",
+        "gauge"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "min_value",
+    "alias": "minValue",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "max_value",
+    "alias": "maxValue",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "value",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SlideElementInfographicInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "data",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "dict"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "colors",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 12
+    }
+   }
+  ]
+ },
+ "SlideElementTableValueInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "text",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 5000
+    }
+   }
+  ]
+ },
+ "SlideElementTableInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "columns",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "union",
+        "choices": [
+         {
+          "k": "str"
+         },
+         {
+          "k": "int"
+         },
+         {
+          "k": "float"
+         },
+         {
+          "k": "bool"
+         },
+         {
+          "k": "none"
+         },
+         {
+          "k": "model",
+          "name": "SlideElementTableValueInput"
+         }
+        ]
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   },
+   {
+    "name": "headers",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "union",
+        "choices": [
+         {
+          "k": "str"
+         },
+         {
+          "k": "int"
+         },
+         {
+          "k": "float"
+         },
+         {
+          "k": "bool"
+         },
+         {
+          "k": "none"
+         },
+         {
+          "k": "model",
+          "name": "SlideElementTableValueInput"
+         }
+        ]
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   },
+   {
+    "name": "rows",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "list",
+     "item": {
+      "k": "list",
+      "item": {
+       "k": "union",
+       "choices": [
+        {
+         "k": "str"
+        },
+        {
+         "k": "int"
+        },
+        {
+         "k": "float"
+        },
+        {
+         "k": "bool"
+        },
+        {
+         "k": "none"
+        },
+        {
+         "k": "model",
+         "name": "SlideElementTableValueInput"
+        }
+       ]
+      }
+     }
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   }
+  ]
+ },
+ "SlideElementPositionInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "x",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "float"
+    },
+    "constraints": {
+     "ge": -10000,
+     "le": 10000
+    }
+   },
+   {
+    "name": "y",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "float"
+    },
+    "constraints": {
+     "ge": -10000,
+     "le": 10000
+    }
+   }
+  ]
+ },
+ "SlideElementSizeInput": {
+  "openai_fill": false,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "width",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "float"
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 10000
+    }
+   },
+   {
+    "name": "height",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "float"
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 10000
+    }
+   }
+  ]
+ },
+ "AddInfographicInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "infographic_type",
+    "alias": "infographicType",
+    "required": true,
+    "type": {
+     "k": "literal",
+     "values": [
+      "progress_bar",
+      "gauge",
+      "gantt",
+      "timeline",
+      "roadmap",
+      "milestone_timeline",
+      "staircase",
+      "supply_chain",
+      "stair_step_blocks",
+      "maturity_model",
+      "pillar_framework",
+      "transformation_hub",
+      "diagonal_circles",
+      "risk_matrix",
+      "chevron_process",
+      "radial_cycle",
+      "conversion_funnel",
+      "vertical_funnel",
+      "pyramid",
+      "segmented_wheel",
+      "customer_journey",
+      "before_after",
+      "impact_effort_matrix",
+      "comparison_matrix",
+      "org_chart",
+      "decision_tree",
+      "mind_map"
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "target",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "literal",
+     "values": [
+      "existing_slide",
+      "new_slide"
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "slide_index",
+    "alias": "slideIndex",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "data",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "dict"
+    },
+    "constraints": {}
+   },
+   {
+    "name": "position",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementPositionInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "size",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementSizeInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "colors",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 12
+    }
+   },
+   {
+    "name": "text_color",
+    "alias": "textColor",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 64
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 120
+    }
+   },
+   {
+    "name": "insert_index",
+    "alias": "insertIndex",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "SlideElementVectorCurveInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "type",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "literal",
+     "values": [
+      "smooth"
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "tension",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1
+    }
+   },
+   {
+    "name": "segments",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 96
+    }
+   }
+  ]
+ },
+ "SlideElementVectorInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "shape",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "polygon",
+        "ellipse"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "points",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "model",
+        "name": "SlideElementPositionInput"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "closed",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "curve",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementVectorCurveInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "corner_radii",
+    "alias": "cornerRadii",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "float"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "start_marker",
+    "alias": "startMarker",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "none",
+        "arrow",
+        "stealth",
+        "triangle",
+        "circle",
+        "square",
+        "diamond"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "end_marker",
+    "alias": "endMarker",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "none",
+        "arrow",
+        "stealth",
+        "triangle",
+        "circle",
+        "square",
+        "diamond"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SlideElementFontInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "family",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 200
+    }
+   },
+   {
+    "name": "size",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 1,
+     "le": 512
+    }
+   },
+   {
+    "name": "color",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 64
+    }
+   },
+   {
+    "name": "bold",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "italic",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "underline",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "bool"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "line_height",
+    "alias": "lineHeight",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0.1,
+     "le": 10
+    }
+   },
+   {
+    "name": "letter_spacing",
+    "alias": "letterSpacing",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": -100,
+     "le": 100
+    }
+   },
+   {
+    "name": "wrap",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "word",
+        "char",
+        "none"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "opacity",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1
+    }
+   }
+  ]
+ },
+ "SlideElementAlignmentInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "horizontal",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "left",
+        "center",
+        "right",
+        "justify"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "vertical",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "top",
+        "middle",
+        "bottom"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "SlideElementFillInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "color",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 64
+    }
+   },
+   {
+    "name": "opacity",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1
+    }
+   }
+  ]
+ },
+ "SlideElementStrokeInput": {
+  "openai_fill": true,
+  "populate_by_name": false,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "color",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 64
+    }
+   },
+   {
+    "name": "opacity",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1
+    }
+   },
+   {
+    "name": "width",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 100
+    }
+   },
+   {
+    "name": "dash",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "float"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 12
+    }
+   }
+  ]
+ },
+ "UpdateSlideElementInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "element_path",
+    "alias": "elementPath",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 500
+    }
+   },
+   {
+    "name": "text",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 0,
+     "max_length": 20000
+    }
+   },
+   {
+    "name": "items",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 100
+    }
+   },
+   {
+    "name": "table_cell",
+    "alias": "tableCell",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementTableCellInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "chart",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementChartInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "vector",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementVectorInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "infographic",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementInfographicInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "table",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementTableInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "element",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 120000
+    }
+   },
+   {
+    "name": "font",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementFontInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "alignment",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementAlignmentInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "fill",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementFillInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "stroke",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementStrokeInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "color",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 64
+    }
+   },
+   {
+    "name": "opacity",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "float"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1
+    }
+   },
+   {
+    "name": "position",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementPositionInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "size",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementSizeInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "UpdateSlideComponentInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 120
+    }
+   },
+   {
+    "name": "position",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementPositionInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "size",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementSizeInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   }
+  ]
+ },
+ "DeleteSlideComponentInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 120
+    }
+   }
+  ]
+ },
+ "DeleteSlideElementInput": {
+  "openai_fill": false,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "element_path",
+    "alias": "elementPath",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 500
+    }
+   }
+  ]
+ },
+ "AddElementInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "element",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 120000
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 120
+    }
+   },
+   {
+    "name": "insert_index",
+    "alias": "insertIndex",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "AddSlideComponentInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "component",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200000
+    }
+   },
+   {
+    "name": "source_block_id",
+    "alias": "sourceBlockId",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 300
+    }
+   },
+   {
+    "name": "insert_index",
+    "alias": "insertIndex",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "int"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   }
+  ]
+ },
+ "UpdateComponentInput": {
+  "openai_fill": true,
+  "populate_by_name": true,
+  "extra": "forbid",
+  "strict": true,
+  "fields": [
+   {
+    "name": "index",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "int"
+    },
+    "constraints": {
+     "ge": 0,
+     "le": 1000
+    }
+   },
+   {
+    "name": "component_id",
+    "alias": "componentId",
+    "required": true,
+    "type": {
+     "k": "str"
+    },
+    "constraints": {
+     "min_length": 1,
+     "max_length": 120
+    }
+   },
+   {
+    "name": "action",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "literal",
+       "values": [
+        "update",
+        "group",
+        "ungroup",
+        "duplicate",
+        "bring-to-front",
+        "bring-forward",
+        "send-backward",
+        "send-to-back",
+        "bringToFront",
+        "bringForward",
+        "sendBackward",
+        "sendToBack"
+       ]
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "component_ids",
+    "alias": "componentIds",
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "list",
+       "item": {
+        "k": "str"
+       }
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 20
+    }
+   },
+   {
+    "name": "position",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementPositionInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "size",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "model",
+       "name": "SlideElementSizeInput"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {}
+   },
+   {
+    "name": "component",
+    "alias": null,
+    "required": true,
+    "type": {
+     "k": "union",
+     "choices": [
+      {
+       "k": "str"
+      },
+      {
+       "k": "none"
+      }
+     ]
+    },
+    "constraints": {
+     "min_length": 2,
+     "max_length": 200000
+    }
+   }
+  ]
+ }
+}

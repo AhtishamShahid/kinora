@@ -42,3 +42,7 @@ codegen-units = 1
 panic = "abort"
 strip = true
 opt-level = 3
+
+[profile.dev]
+# Line tables keep backtraces useful at a fraction of full debug info's disk use.
+debug = "line-tables-only"

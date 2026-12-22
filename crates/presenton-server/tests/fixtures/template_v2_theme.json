@@ -1,0 +1,893 @@
+{
+ "civic": {
+  "fonts": {
+   "Montserrat Semi-Bold": "static/Montserrat SemiBold.ttf",
+   "Montserrat Bold": "static/Montserrat Bold.ttf",
+   "Montserrat Medium": "static/Montserrat Medium.ttf",
+   "Arimo Bold": "static/Arimo Bold.ttf",
+   "Montserrat": "static/Montserrat Regular.ttf",
+   "Proxima Nova Bold": "static/Proxima Nova Bold.otf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#000000\",\"fill_count\":8,\"fill_area\":0.0,\"text_count\":446,\"stroke_count\":6,\"chart_count\":4,\"infographic_count\":0,\"slide_count\":29,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#FFFFFF\",\"fill_count\":16,\"fill_area\":0.0,\"text_count\":209,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":2,\"slide_count\":16,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#191919\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":99,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.098,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#ECECEC\",\"fill_count\":21,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":21,\"lightness\":0.925,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#8E8E8E\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":17,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.557,\"saturation\":0.0},{\"id\":\"c5\",\"hex\":\"#DDDDDD\",\"fill_count\":15,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.867,\"saturation\":0.0},{\"id\":\"c6\",\"hex\":\"#999999\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":2,\"slide_count\":2,\"lightness\":0.6,\"saturation\":0.0},{\"id\":\"c7\",\"hex\":\"#BDBDBD\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":2,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.741,\"saturation\":0.0},{\"id\":\"c8\",\"hex\":\"#777777\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.467,\"saturation\":0.0},{\"id\":\"c9\",\"hex\":\"#121212\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.071,\"saturation\":0.0},{\"id\":\"c10\",\"hex\":\"#384351\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.269,\"saturation\":0.182},{\"id\":\"c11\",\"hex\":\"#333333\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":1,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.2,\"saturation\":0.0},{\"id\":\"c12\",\"hex\":\"#C5C5C5\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.773,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":335,\"contrast\":17.78},{\"foreground\":\"c1\",\"background\":\"c3\",\"count\":199,\"contrast\":1.18},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":99,\"contrast\":14.88},{\"foreground\":\"c7\",\"background\":\"c3\",\"count\":2,\"contrast\":1.59}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Montserrat\",\"usage_count\":242,\"average_size\":12.7},{\"id\":\"f1\",\"family\":\"Montserrat Bold\",\"usage_count\":229,\"average_size\":21.7},{\"id\":\"f2\",\"family\":\"Montserrat Medium\",\"usage_count\":114,\"average_size\":14.0},{\"id\":\"f3\",\"family\":\"Montserrat Semi-Bold\",\"usage_count\":103,\"average_size\":15.2},{\"id\":\"f4\",\"family\":\"Arimo Bold\",\"usage_count\":58,\"average_size\":49.2}]}",
+  "selection": {
+   "primary": "c6",
+   "background": "c0",
+   "card": "c3",
+   "stroke": "c4",
+   "background_text": "c1",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c6",
+    "c1",
+    "c10",
+    "c3",
+    "c5",
+    "c8",
+    "c9",
+    "c2",
+    "c11",
+    "c12"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#999999",
+    "background": "#000000",
+    "card": "#ECECEC",
+    "stroke": "#8E8E8E",
+    "background_text": "#FFFFFF",
+    "primary_text": "#000000",
+    "graph_0": "#999999",
+    "graph_1": "#FFFFFF",
+    "graph_2": "#384351",
+    "graph_3": "#ECECEC",
+    "graph_4": "#DDDDDD",
+    "graph_5": "#777777",
+    "graph_6": "#121212",
+    "graph_7": "#191919",
+    "graph_8": "#333333",
+    "graph_9": "#C5C5C5"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Montserrat",
+     "url": "static/Montserrat Regular.ttf"
+    }
+   }
+  }
+ },
+ "dynamic": {
+  "fonts": {
+   "Montserrat Medium": "static/Montserrat Medium.ttf",
+   "Montserrat Semi-Bold": "static/Montserrat SemiBold.ttf",
+   "Montserrat": "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#FFFFFF\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":160,\"stroke_count\":17,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":32,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#E6E6E6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":68,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":16,\"lightness\":0.902,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#D9D9D9\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":47,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":16,\"lightness\":0.851,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#FD7536\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":22,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":8,\"lightness\":0.602,\"saturation\":0.98},{\"id\":\"c4\",\"hex\":\"#000000\",\"fill_count\":12,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":12,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c5\",\"hex\":\"#C24D12\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.416,\"saturation\":0.83},{\"id\":\"c6\",\"hex\":\"#171717\",\"fill_count\":3,\"fill_area\":0.096,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.09,\"saturation\":0.0},{\"id\":\"c7\",\"hex\":\"#111111\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.067,\"saturation\":0.0},{\"id\":\"c8\",\"hex\":\"#983608\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.314,\"saturation\":0.9},{\"id\":\"c9\",\"hex\":\"#E26C2C\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.529,\"saturation\":0.758},{\"id\":\"c10\",\"hex\":\"#F4511E\",\"fill_count\":5,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.537,\"saturation\":0.907},{\"id\":\"c11\",\"hex\":\"#FF9257\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.671,\"saturation\":1.0},{\"id\":\"c12\",\"hex\":\"#333333\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.2,\"saturation\":0.0},{\"id\":\"c13\",\"hex\":\"#242424\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.141,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c4\",\"count\":58,\"contrast\":21.0},{\"foreground\":\"c1\",\"background\":\"c4\",\"count\":24,\"contrast\":16.83},{\"foreground\":\"c2\",\"background\":\"c4\",\"count\":20,\"contrast\":14.88},{\"foreground\":\"c0\",\"background\":\"c7\",\"count\":16,\"contrast\":18.88},{\"foreground\":\"c3\",\"background\":\"c4\",\"count\":10,\"contrast\":7.77},{\"foreground\":\"c1\",\"background\":\"c7\",\"count\":8,\"contrast\":15.13},{\"foreground\":\"c0\",\"background\":\"c13\",\"count\":6,\"contrast\":15.52},{\"foreground\":\"c1\",\"background\":\"c0\",\"count\":6,\"contrast\":1.25}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Montserrat\",\"usage_count\":129,\"average_size\":23.5},{\"id\":\"f1\",\"family\":\"Montserrat Medium\",\"usage_count\":86,\"average_size\":51.7},{\"id\":\"f2\",\"family\":\"Montserrat Semi-Bold\",\"usage_count\":76,\"average_size\":24.6},{\"id\":\"f3\",\"family\":\"Montserrat Italics\",\"usage_count\":4,\"average_size\":19.5}]}",
+  "selection": {
+   "primary": "c5",
+   "background": "c6",
+   "card": "c4",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c5",
+    "c11",
+    "c8",
+    "c9",
+    "c7",
+    "c3",
+    "c10",
+    "c4",
+    "c0",
+    "c13"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#C24D12",
+    "background": "#171717",
+    "card": "#000000",
+    "stroke": "#FFFFFF",
+    "background_text": "#FFFFFF",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#C24D12",
+    "graph_1": "#FF9257",
+    "graph_2": "#983608",
+    "graph_3": "#E26C2C",
+    "graph_4": "#111111",
+    "graph_5": "#FD7536",
+    "graph_6": "#F4511E",
+    "graph_7": "#000000",
+    "graph_8": "#FFFFFF",
+    "graph_9": "#242424"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Montserrat",
+     "url": "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;1,400&display=swap"
+    }
+   }
+  }
+ },
+ "editorial": {
+  "fonts": {
+   "Playfair Display Bold": "static/Playfair Display Bold Italic.ttf",
+   "DM Sans Bold": "static/DM Sans Bold.ttf",
+   "DM Sans": "static/DM Sans Regular.ttf",
+   "Playfair Display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#FFFFFF\",\"fill_count\":19,\"fill_area\":0.001,\"text_count\":323,\"stroke_count\":36,\"chart_count\":2,\"infographic_count\":1,\"slide_count\":24,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#1D242D\",\"fill_count\":8,\"fill_area\":1.38,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.145,\"saturation\":0.216},{\"id\":\"c2\",\"hex\":\"#2075BC\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":12,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.431,\"saturation\":0.709},{\"id\":\"c3\",\"hex\":\"#B9C0CA\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":10,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.759,\"saturation\":0.138},{\"id\":\"c4\",\"hex\":\"#1DA1F2\",\"fill_count\":8,\"fill_area\":0.007,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.531,\"saturation\":0.891},{\"id\":\"c5\",\"hex\":\"#44AFFF\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":6,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.633,\"saturation\":1.0},{\"id\":\"c6\",\"hex\":\"#0F92F4\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":2,\"stroke_count\":1,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.508,\"saturation\":0.912},{\"id\":\"c7\",\"hex\":\"#448BCA\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":2,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.529,\"saturation\":0.558},{\"id\":\"c8\",\"hex\":\"#49A8F4\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":9,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.622,\"saturation\":0.886},{\"id\":\"c9\",\"hex\":\"#D9D9D9\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.851,\"saturation\":0.0},{\"id\":\"c10\",\"hex\":\"#155F99\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.341,\"saturation\":0.759},{\"id\":\"c11\",\"hex\":\"#1FA8FF\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.561,\"saturation\":1.0},{\"id\":\"c12\",\"hex\":\"#9DCAEA\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.767,\"saturation\":0.647},{\"id\":\"c13\",\"hex\":\"#A0A4A8\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.643,\"saturation\":0.044}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c1\",\"count\":42,\"contrast\":15.64},{\"foreground\":\"c2\",\"background\":\"c0\",\"count\":12,\"contrast\":4.85},{\"foreground\":\"c0\",\"background\":\"c4\",\"count\":2,\"contrast\":2.83},{\"foreground\":\"c3\",\"background\":\"c1\",\"count\":2,\"contrast\":8.53},{\"foreground\":\"c5\",\"background\":\"c1\",\"count\":2,\"contrast\":6.57},{\"foreground\":\"c7\",\"background\":\"c1\",\"count\":2,\"contrast\":4.31}],\"fonts\":[{\"id\":\"f0\",\"family\":\"DM Sans Bold\",\"usage_count\":157,\"average_size\":20.6},{\"id\":\"f1\",\"family\":\"DM Sans\",\"usage_count\":142,\"average_size\":16.5},{\"id\":\"f2\",\"family\":\"Playfair Display Semi-Bold Italics\",\"usage_count\":46,\"average_size\":53.3},{\"id\":\"f3\",\"family\":\"Playfair Display Bold\",\"usage_count\":8,\"average_size\":17.8},{\"id\":\"f4\",\"family\":\"Playfair Display Bold Italics\",\"usage_count\":4,\"average_size\":47.1}]}",
+  "selection": {
+   "primary": "c0",
+   "background": "c1",
+   "card": "c4",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c2",
+   "graph_colors": [
+    "c0",
+    "c10",
+    "c2",
+    "c12",
+    "c7",
+    "c6",
+    "c4",
+    "c11",
+    "c5",
+    "c8"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#FFFFFF",
+    "background": "#1D242D",
+    "card": "#1DA1F2",
+    "stroke": "#FFFFFF",
+    "background_text": "#FFFFFF",
+    "primary_text": "#2075BC",
+    "graph_0": "#FFFFFF",
+    "graph_1": "#155F99",
+    "graph_2": "#2075BC",
+    "graph_3": "#9DCAEA",
+    "graph_4": "#448BCA",
+    "graph_5": "#0F92F4",
+    "graph_6": "#1DA1F2",
+    "graph_7": "#1FA8FF",
+    "graph_8": "#44AFFF",
+    "graph_9": "#49A8F4"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "DM Sans Bold",
+     "url": "static/DM Sans Bold.ttf"
+    }
+   }
+  }
+ },
+ "executive": {
+  "fonts": {
+   "DM Sans Bold": "static/DM Sans Bold.ttf",
+   "Montserrat Medium": "static/Montserrat Medium.ttf",
+   "Montserrat Bold": "static/Montserrat Bold.ttf",
+   "Anton": "static/Anton Regular.ttf",
+   "Montserrat Semi-Bold": "static/Montserrat SemiBold.ttf",
+   "Montserrat": "static/Montserrat Regular.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#000000\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":404,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":32,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#F8F7FB\",\"fill_count\":23,\"fill_area\":2.832,\"text_count\":0,\"stroke_count\":5,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":18,\"lightness\":0.976,\"saturation\":0.333},{\"id\":\"c2\",\"hex\":\"#5F4F9B\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":21,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":13,\"lightness\":0.459,\"saturation\":0.325},{\"id\":\"c3\",\"hex\":\"#FFFFFF\",\"fill_count\":6,\"fill_area\":0.06,\"text_count\":12,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#8958F4\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":12,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.651,\"saturation\":0.876},{\"id\":\"c5\",\"hex\":\"#9081C8\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":19,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.645,\"saturation\":0.392},{\"id\":\"c6\",\"hex\":\"#F0EEF8\",\"fill_count\":6,\"fill_area\":0.31,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":5,\"lightness\":0.953,\"saturation\":0.417},{\"id\":\"c7\",\"hex\":\"#8554EB\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.625,\"saturation\":0.791},{\"id\":\"c8\",\"hex\":\"#A386EA\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.722,\"saturation\":0.704},{\"id\":\"c9\",\"hex\":\"#6354A3\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.484,\"saturation\":0.32},{\"id\":\"c10\",\"hex\":\"#8F84BE\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.631,\"saturation\":0.309},{\"id\":\"c11\",\"hex\":\"#8074B4\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.58,\"saturation\":0.299},{\"id\":\"c12\",\"hex\":\"#E8E6EF\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":2,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.92,\"saturation\":0.22},{\"id\":\"c13\",\"hex\":\"#F4F0FF\",\"fill_count\":2,\"fill_area\":0.166,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.971,\"saturation\":1.0}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c1\",\"count\":194,\"contrast\":19.69},{\"foreground\":\"c0\",\"background\":\"c6\",\"count\":48,\"contrast\":18.29},{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":39,\"contrast\":21.0},{\"foreground\":\"c2\",\"background\":\"c1\",\"count\":14,\"contrast\":6.4},{\"foreground\":\"c3\",\"background\":\"c1\",\"count\":12,\"contrast\":1.07},{\"foreground\":\"c0\",\"background\":\"c13\",\"count\":9,\"contrast\":18.75},{\"foreground\":\"c4\",\"background\":\"c6\",\"count\":8,\"contrast\":3.84},{\"foreground\":\"c4\",\"background\":\"c1\",\"count\":4,\"contrast\":4.13}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Montserrat Bold\",\"usage_count\":134,\"average_size\":23.9},{\"id\":\"f1\",\"family\":\"Montserrat\",\"usage_count\":122,\"average_size\":14.3},{\"id\":\"f2\",\"family\":\"Anton\",\"usage_count\":86,\"average_size\":56.2},{\"id\":\"f3\",\"family\":\"Montserrat Medium\",\"usage_count\":85,\"average_size\":16.4},{\"id\":\"f4\",\"family\":\"Montserrat Semi-Bold\",\"usage_count\":20,\"average_size\":27.9}]}",
+  "selection": {
+   "primary": "c7",
+   "background": "c1",
+   "card": "c6",
+   "stroke": "c5",
+   "background_text": "c0",
+   "primary_text": "c3",
+   "graph_colors": [
+    "c7",
+    "c8",
+    "c4",
+    "c2",
+    "c9",
+    "c10",
+    "c11",
+    "c13",
+    "c6",
+    "c5"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#8554EB",
+    "background": "#F8F7FB",
+    "card": "#F0EEF8",
+    "stroke": "#9081C8",
+    "background_text": "#000000",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#8554EB",
+    "graph_1": "#A386EA",
+    "graph_2": "#8958F4",
+    "graph_3": "#5F4F9B",
+    "graph_4": "#6354A3",
+    "graph_5": "#8F84BE",
+    "graph_6": "#8074B4",
+    "graph_7": "#F4F0FF",
+    "graph_8": "#F0EEF8",
+    "graph_9": "#9081C8"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Montserrat Bold",
+     "url": "static/Montserrat Bold.ttf"
+    }
+   }
+  }
+ },
+ "general": {
+  "fonts": {
+   "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,700;1,400&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#4B5563\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":112,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":10,\"lightness\":0.341,\"saturation\":0.138},{\"id\":\"c1\",\"hex\":\"#111827\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":81,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":12,\"lightness\":0.11,\"saturation\":0.393},{\"id\":\"c2\",\"hex\":\"#FFFFFF\",\"fill_count\":29,\"fill_area\":0.0,\"text_count\":50,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":12,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#9333EA\",\"fill_count\":37,\"fill_area\":0.0,\"text_count\":10,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":12,\"lightness\":0.559,\"saturation\":0.813},{\"id\":\"c4\",\"hex\":\"#E5E7EB\",\"fill_count\":13,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.91,\"saturation\":0.13},{\"id\":\"c5\",\"hex\":\"#F3F4F6\",\"fill_count\":8,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.959,\"saturation\":0.143},{\"id\":\"c6\",\"hex\":\"#000000\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c7\",\"hex\":\"#10B981\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.394,\"saturation\":0.841},{\"id\":\"c8\",\"hex\":\"#3B82F6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.598,\"saturation\":0.912},{\"id\":\"c9\",\"hex\":\"#EF4444\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.602,\"saturation\":0.842},{\"id\":\"c10\",\"hex\":\"#C084FC\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.753,\"saturation\":0.952},{\"id\":\"c11\",\"hex\":\"#6B7280\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.461,\"saturation\":0.089},{\"id\":\"c12\",\"hex\":\"#A855F7\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.651,\"saturation\":0.91},{\"id\":\"c13\",\"hex\":\"#F8F9FA\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.976,\"saturation\":0.167}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":58,\"contrast\":1.4},{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":54,\"contrast\":7.56},{\"foreground\":\"c1\",\"background\":\"c2\",\"count\":48,\"contrast\":17.74},{\"foreground\":\"c1\",\"background\":\"c3\",\"count\":32,\"contrast\":3.3},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":20,\"contrast\":5.38},{\"foreground\":\"c3\",\"background\":\"c2\",\"count\":10,\"contrast\":5.38}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Poppins\",\"usage_count\":252,\"average_size\":24.0}]}",
+  "selection": {
+   "primary": "c8",
+   "background": "c3",
+   "card": "c2",
+   "stroke": "c4",
+   "background_text": "c2",
+   "primary_text": "c1",
+   "graph_colors": [
+    "c8",
+    "c9",
+    "c7",
+    "c10",
+    "c12",
+    "c1",
+    "c13",
+    "c5",
+    "c0",
+    "c4"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#3B82F6",
+    "background": "#9333EA",
+    "card": "#FFFFFF",
+    "stroke": "#E5E7EB",
+    "background_text": "#FFFFFF",
+    "primary_text": "#111827",
+    "graph_0": "#3B82F6",
+    "graph_1": "#EF4444",
+    "graph_2": "#10B981",
+    "graph_3": "#C084FC",
+    "graph_4": "#A855F7",
+    "graph_5": "#111827",
+    "graph_6": "#F8F9FA",
+    "graph_7": "#F3F4F6",
+    "graph_8": "#4B5563",
+    "graph_9": "#E5E7EB"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Poppins",
+     "url": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,700;1,400&display=swap"
+    }
+   }
+  }
+ },
+ "horizon": {
+  "fonts": {
+   "Poppins": "static/Poppins Regular.ttf",
+   "Poppins Medium": "static/Poppins Medium.ttf",
+   "Poppins Light": "static/Poppins Light.ttf",
+   "Montserrat Bold": "static/Montserrat Bold.ttf",
+   "Archivo Black": "static/Archivo Black Regular.ttf",
+   "Poppins Bold": "static/Poppins Bold.ttf",
+   "Poppins Semi-Bold": "static/Poppins SemiBold.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#FFFFFF\",\"fill_count\":19,\"fill_area\":0.0,\"text_count\":398,\"stroke_count\":4,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":22,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#321A00\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":319,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":28,\"lightness\":0.098,\"saturation\":1.0},{\"id\":\"c2\",\"hex\":\"#191919\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":52,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.098,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#F8FAFC\",\"fill_count\":28,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":28,\"lightness\":0.98,\"saturation\":0.4},{\"id\":\"c4\",\"hex\":\"#C49A6C\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":11,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.596,\"saturation\":0.427},{\"id\":\"c5\",\"hex\":\"#A65300\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":5,\"slide_count\":3,\"lightness\":0.325,\"saturation\":1.0},{\"id\":\"c6\",\"hex\":\"#F0DFCC\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":5,\"slide_count\":3,\"lightness\":0.871,\"saturation\":0.545},{\"id\":\"c7\",\"hex\":\"#954D00\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":6,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.292,\"saturation\":1.0},{\"id\":\"c8\",\"hex\":\"#B27838\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.459,\"saturation\":0.521},{\"id\":\"c9\",\"hex\":\"#B8894F\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.516,\"saturation\":0.425},{\"id\":\"c10\",\"hex\":\"#EDF0E9\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.927,\"saturation\":0.189},{\"id\":\"c11\",\"hex\":\"#4A4A4A\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.29,\"saturation\":0.0},{\"id\":\"c12\",\"hex\":\"#A8661D\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.386,\"saturation\":0.706},{\"id\":\"c13\",\"hex\":\"#AD5D0E\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.367,\"saturation\":0.85}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":388,\"contrast\":1.05},{\"foreground\":\"c1\",\"background\":\"c3\",\"count\":319,\"contrast\":15.64},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":52,\"contrast\":16.8},{\"foreground\":\"c10\",\"background\":\"c3\",\"count\":4,\"contrast\":1.1}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Poppins\",\"usage_count\":353,\"average_size\":13.9},{\"id\":\"f1\",\"family\":\"Poppins Semi-Bold\",\"usage_count\":202,\"average_size\":23.2},{\"id\":\"f2\",\"family\":\"Archivo Black\",\"usage_count\":69,\"average_size\":59.6},{\"id\":\"f3\",\"family\":\"Poppins Bold\",\"usage_count\":68,\"average_size\":16.2},{\"id\":\"f4\",\"family\":\"Poppins Medium\",\"usage_count\":57,\"average_size\":16.7}]}",
+  "selection": {
+   "primary": "c4",
+   "background": "c3",
+   "card": "c0",
+   "stroke": "c7",
+   "background_text": "c1",
+   "primary_text": "c1",
+   "graph_colors": [
+    "c4",
+    "c6",
+    "c5",
+    "c8",
+    "c9",
+    "c0",
+    "c12",
+    "c7",
+    "c1",
+    "c13"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#C49A6C",
+    "background": "#F8FAFC",
+    "card": "#E3EBF3",
+    "stroke": "#954D00",
+    "background_text": "#321A00",
+    "primary_text": "#321A00",
+    "graph_0": "#C49A6C",
+    "graph_1": "#F0DFCC",
+    "graph_2": "#A65300",
+    "graph_3": "#B27838",
+    "graph_4": "#B8894F",
+    "graph_5": "#FFFFFF",
+    "graph_6": "#A8661D",
+    "graph_7": "#954D00",
+    "graph_8": "#321A00",
+    "graph_9": "#AD5D0E"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Poppins",
+     "url": "static/Poppins Regular.ttf"
+    }
+   }
+  }
+ },
+ "landmark": {
+  "fonts": {
+   "Poppins": "static/Poppins Regular.ttf",
+   "Montserrat Ultra-Bold": "static/Montserrat ExtraBold.ttf",
+   "Poppins Semi-Bold": "static/Poppins SemiBold.ttf",
+   "Poppins Medium": "static/Poppins Medium.ttf",
+   "Poppins Bold": "static/Poppins Bold.ttf",
+   "Montserrat Semi-Bold": "static/Montserrat SemiBold.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#FFFFFF\",\"fill_count\":10,\"fill_area\":0.0,\"text_count\":375,\"stroke_count\":9,\"chart_count\":9,\"infographic_count\":0,\"slide_count\":22,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#000000\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":208,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":1,\"slide_count\":23,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#F7F5F3\",\"fill_count\":25,\"fill_area\":0.0,\"text_count\":9,\"stroke_count\":2,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":25,\"lightness\":0.961,\"saturation\":0.2},{\"id\":\"c3\",\"hex\":\"#191919\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":42,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.098,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#E60904\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":4,\"infographic_count\":8,\"slide_count\":2,\"lightness\":0.459,\"saturation\":0.966},{\"id\":\"c5\",\"hex\":\"#D90B03\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.431,\"saturation\":0.973},{\"id\":\"c6\",\"hex\":\"#EAF7F7\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":3,\"slide_count\":1,\"lightness\":0.943,\"saturation\":0.448},{\"id\":\"c7\",\"hex\":\"#D9E1E1\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":1,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.867,\"saturation\":0.118},{\"id\":\"c8\",\"hex\":\"#5B0501\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.18,\"saturation\":0.978},{\"id\":\"c9\",\"hex\":\"#940D06\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.302,\"saturation\":0.922},{\"id\":\"c10\",\"hex\":\"#E86666\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.655,\"saturation\":0.739},{\"id\":\"c11\",\"hex\":\"#132A13\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":1,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.12,\"saturation\":0.377},{\"id\":\"c12\",\"hex\":\"#243033\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.171,\"saturation\":0.172},{\"id\":\"c13\",\"hex\":\"#A83A35\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.433,\"saturation\":0.52}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":302,\"contrast\":1.09},{\"foreground\":\"c1\",\"background\":\"c2\",\"count\":198,\"contrast\":19.31},{\"foreground\":\"c3\",\"background\":\"c2\",\"count\":42,\"contrast\":16.17},{\"foreground\":\"c5\",\"background\":\"c2\",\"count\":4,\"contrast\":4.83}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Poppins\",\"usage_count\":332,\"average_size\":13.2},{\"id\":\"f1\",\"family\":\"Poppins Bold\",\"usage_count\":166,\"average_size\":22.0},{\"id\":\"f2\",\"family\":\"Montserrat Ultra-Bold\",\"usage_count\":58,\"average_size\":53.2},{\"id\":\"f3\",\"family\":\"Poppins Semi-Bold\",\"usage_count\":44,\"average_size\":15.5},{\"id\":\"f4\",\"family\":\"Poppins Medium\",\"usage_count\":18,\"average_size\":18.6}]}",
+  "selection": {
+   "primary": "c4",
+   "background": "c2",
+   "card": "c0",
+   "stroke": "c0",
+   "background_text": "c1",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c4",
+    "c0",
+    "c6",
+    "c8",
+    "c9",
+    "c10",
+    "c1",
+    "c5",
+    "c13",
+    "c11"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#E60904",
+    "background": "#F7F5F3",
+    "card": "#FFFFFF",
+    "stroke": "#FFFFFF",
+    "background_text": "#000000",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#E60904",
+    "graph_1": "#FFFFFF",
+    "graph_2": "#EAF7F7",
+    "graph_3": "#5B0501",
+    "graph_4": "#940D06",
+    "graph_5": "#E86666",
+    "graph_6": "#000000",
+    "graph_7": "#D90B03",
+    "graph_8": "#A83A35",
+    "graph_9": "#132A13"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Poppins",
+     "url": "static/Poppins Regular.ttf"
+    }
+   }
+  }
+ },
+ "modern": {
+  "fonts": {
+   "Montserrat": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#234CD9\",\"fill_count\":28,\"fill_area\":0.017,\"text_count\":132,\"stroke_count\":1,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":10,\"lightness\":0.494,\"saturation\":0.722},{\"id\":\"c1\",\"hex\":\"#FFFFFF\",\"fill_count\":15,\"fill_area\":0.032,\"text_count\":24,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":10,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#334155\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":32,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.267,\"saturation\":0.25},{\"id\":\"c3\",\"hex\":\"#F5F8FE\",\"fill_count\":24,\"fill_area\":0.429,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":7,\"lightness\":0.978,\"saturation\":0.818},{\"id\":\"c4\",\"hex\":\"#E5E7EB\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.91,\"saturation\":0.13},{\"id\":\"c5\",\"hex\":\"#3182BD\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.467,\"saturation\":0.588},{\"id\":\"c6\",\"hex\":\"#3B82F6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.598,\"saturation\":0.912},{\"id\":\"c7\",\"hex\":\"#F59E0B\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.502,\"saturation\":0.921},{\"id\":\"c8\",\"hex\":\"#CBE3CC\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.843,\"saturation\":0.3},{\"id\":\"c9\",\"hex\":\"#6B7280\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.461,\"saturation\":0.089},{\"id\":\"c10\",\"hex\":\"#E4EAF3\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.924,\"saturation\":0.385}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":68,\"contrast\":6.35},{\"foreground\":\"c0\",\"background\":\"c1\",\"count\":54,\"contrast\":6.76},{\"foreground\":\"c2\",\"background\":\"c1\",\"count\":30,\"contrast\":10.35},{\"foreground\":\"c1\",\"background\":\"c0\",\"count\":20,\"contrast\":6.76},{\"foreground\":\"c2\",\"background\":\"c0\",\"count\":2,\"contrast\":1.53}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Montserrat\",\"usage_count\":188,\"average_size\":19.3}]}",
+  "selection": {
+   "primary": "c7",
+   "background": "c3",
+   "card": "c1",
+   "stroke": "c4",
+   "background_text": "c0",
+   "primary_text": "c2",
+   "graph_colors": [
+    "c7",
+    "c6",
+    "c0",
+    "c5",
+    "c10",
+    "c8",
+    "c2",
+    "c4",
+    "c9",
+    "c1"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#F59E0B",
+    "background": "#F5F8FE",
+    "card": "#FFFFFF",
+    "stroke": "#E5E7EB",
+    "background_text": "#234CD9",
+    "primary_text": "#334155",
+    "graph_0": "#F59E0B",
+    "graph_1": "#3B82F6",
+    "graph_2": "#234CD9",
+    "graph_3": "#3182BD",
+    "graph_4": "#E4EAF3",
+    "graph_5": "#CBE3CC",
+    "graph_6": "#334155",
+    "graph_7": "#E5E7EB",
+    "graph_8": "#6B7280",
+    "graph_9": "#FFFFFF"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Montserrat",
+     "url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+    }
+   }
+  }
+ },
+ "momentum": {
+  "fonts": {
+   "Lato Bold": "static/Lato Bold.ttf",
+   "Lato Heavy": "static/Lato Black.ttf",
+   "Lato": "static/Lato Regular.ttf",
+   "Anton": "static/Anton Regular.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#000000\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":312,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":28,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#FFFFFF\",\"fill_count\":15,\"fill_area\":0.807,\"text_count\":112,\"stroke_count\":14,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":16,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#F6F7FC\",\"fill_count\":20,\"fill_area\":2.276,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":9,\"lightness\":0.976,\"saturation\":0.5},{\"id\":\"c3\",\"hex\":\"#2E3545\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":26,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":10,\"lightness\":0.225,\"saturation\":0.2},{\"id\":\"c4\",\"hex\":\"#213EBB\",\"fill_count\":22,\"fill_area\":0.788,\"text_count\":0,\"stroke_count\":0,\"chart_count\":3,\"infographic_count\":0,\"slide_count\":10,\"lightness\":0.431,\"saturation\":0.7},{\"id\":\"c5\",\"hex\":\"#1A3DB3\",\"fill_count\":10,\"fill_area\":0.06,\"text_count\":2,\"stroke_count\":16,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":7,\"lightness\":0.402,\"saturation\":0.746},{\"id\":\"c6\",\"hex\":\"#DDE3F5\",\"fill_count\":3,\"fill_area\":0.334,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.914,\"saturation\":0.545},{\"id\":\"c7\",\"hex\":\"#4F68C4\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.539,\"saturation\":0.498},{\"id\":\"c8\",\"hex\":\"#F6F5F4\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.961,\"saturation\":0.1},{\"id\":\"c9\",\"hex\":\"#1E43C6\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.447,\"saturation\":0.737},{\"id\":\"c10\",\"hex\":\"#2745BF\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.451,\"saturation\":0.661},{\"id\":\"c11\",\"hex\":\"#7D92D8\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.669,\"saturation\":0.538},{\"id\":\"c12\",\"hex\":\"#D1DAF1\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.882,\"saturation\":0.533},{\"id\":\"c13\",\"hex\":\"#111111\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.067,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":122,\"contrast\":19.63},{\"foreground\":\"c1\",\"background\":\"c2\",\"count\":42,\"contrast\":1.07},{\"foreground\":\"c0\",\"background\":\"c4\",\"count\":36,\"contrast\":2.47},{\"foreground\":\"c1\",\"background\":\"c4\",\"count\":24,\"contrast\":8.5},{\"foreground\":\"c0\",\"background\":\"c1\",\"count\":22,\"contrast\":21.0},{\"foreground\":\"c1\",\"background\":\"c6\",\"count\":12,\"contrast\":1.28},{\"foreground\":\"c0\",\"background\":\"c6\",\"count\":6,\"contrast\":16.38},{\"foreground\":\"c0\",\"background\":\"c9\",\"count\":6,\"contrast\":2.67}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Lato\",\"usage_count\":202,\"average_size\":14.6},{\"id\":\"f1\",\"family\":\"Lato Heavy\",\"usage_count\":168,\"average_size\":45.1},{\"id\":\"f2\",\"family\":\"Lato Bold\",\"usage_count\":48,\"average_size\":20.9},{\"id\":\"f3\",\"family\":\"Arial\",\"usage_count\":36,\"average_size\":22.3},{\"id\":\"f4\",\"family\":\"Anton\",\"usage_count\":2,\"average_size\":177.8}]}",
+  "selection": {
+   "primary": "c4",
+   "background": "c2",
+   "card": "c1",
+   "stroke": "c5",
+   "background_text": "c0",
+   "primary_text": "c1",
+   "graph_colors": [
+    "c4",
+    "c7",
+    "c10",
+    "c11",
+    "c12",
+    "c5",
+    "c9",
+    "c6",
+    "c3",
+    "c8"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#213EBB",
+    "background": "#F6F7FC",
+    "card": "#FFFFFF",
+    "stroke": "#1A3DB3",
+    "background_text": "#000000",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#213EBB",
+    "graph_1": "#4F68C4",
+    "graph_2": "#2745BF",
+    "graph_3": "#7D92D8",
+    "graph_4": "#D1DAF1",
+    "graph_5": "#1A3DB3",
+    "graph_6": "#1E43C6",
+    "graph_7": "#DDE3F5",
+    "graph_8": "#2E3545",
+    "graph_9": "#F6F5F4"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Lato",
+     "url": "static/Lato Regular.ttf"
+    }
+   }
+  }
+ },
+ "mosaic": {
+  "fonts": {
+   "Montserrat Bold": "static/Montserrat Bold.ttf",
+   "Montserrat": "static/Montserrat Regular.ttf",
+   "Montserrat Medium": "static/Montserrat Medium.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#000000\",\"fill_count\":11,\"fill_area\":0.0,\"text_count\":265,\"stroke_count\":27,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":27,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#1A1919\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":257,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":31,\"lightness\":0.1,\"saturation\":0.02},{\"id\":\"c2\",\"hex\":\"#FFFFFF\",\"fill_count\":32,\"fill_area\":0.0,\"text_count\":172,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":4,\"slide_count\":28,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#7C6AF4\",\"fill_count\":6,\"fill_area\":0.0,\"text_count\":34,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":3,\"slide_count\":11,\"lightness\":0.686,\"saturation\":0.863},{\"id\":\"c4\",\"hex\":\"#C5E3B4\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":9,\"infographic_count\":3,\"slide_count\":8,\"lightness\":0.798,\"saturation\":0.456},{\"id\":\"c5\",\"hex\":\"#7563ED\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":7,\"infographic_count\":1,\"slide_count\":5,\"lightness\":0.659,\"saturation\":0.793},{\"id\":\"c6\",\"hex\":\"#3F3F3F\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":8,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.247,\"saturation\":0.0},{\"id\":\"c7\",\"hex\":\"#535353\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.325,\"saturation\":0.0},{\"id\":\"c8\",\"hex\":\"#333333\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.2,\"saturation\":0.0},{\"id\":\"c9\",\"hex\":\"#BDE5A8\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":1,\"slide_count\":3,\"lightness\":0.778,\"saturation\":0.54},{\"id\":\"c10\",\"hex\":\"#D9D9D9\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":6,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.851,\"saturation\":0.0},{\"id\":\"c11\",\"hex\":\"#A083ED\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":1,\"slide_count\":2,\"lightness\":0.722,\"saturation\":0.746},{\"id\":\"c12\",\"hex\":\"#EBD167\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.663,\"saturation\":0.767},{\"id\":\"c13\",\"hex\":\"#444444\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":3,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.267,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c2\",\"background\":\"c0\",\"count\":37,\"contrast\":21.0},{\"foreground\":\"c1\",\"background\":\"c0\",\"count\":12,\"contrast\":1.2},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":7,\"contrast\":4.02},{\"foreground\":\"c12\",\"background\":\"c3\",\"count\":2,\"contrast\":2.65}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Montserrat\",\"usage_count\":338,\"average_size\":13.7},{\"id\":\"f1\",\"family\":\"Montserrat Medium\",\"usage_count\":258,\"average_size\":38.8},{\"id\":\"f2\",\"family\":\"Montserrat Bold\",\"usage_count\":134,\"average_size\":14.5}]}",
+  "selection": {
+   "primary": "c4",
+   "background": "c1",
+   "card": "c2",
+   "stroke": "c0",
+   "background_text": "c2",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c4",
+    "c5",
+    "c3",
+    "c2",
+    "c11",
+    "c9",
+    "c12",
+    "c0",
+    "c7",
+    "c10"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#C5E3B4",
+    "background": "#1A1919",
+    "card": "#FFFFFF",
+    "stroke": "#000000",
+    "background_text": "#FFFFFF",
+    "primary_text": "#000000",
+    "graph_0": "#C5E3B4",
+    "graph_1": "#7563ED",
+    "graph_2": "#7C6AF4",
+    "graph_3": "#FFFFFF",
+    "graph_4": "#A083ED",
+    "graph_5": "#BDE5A8",
+    "graph_6": "#EBD167",
+    "graph_7": "#000000",
+    "graph_8": "#535353",
+    "graph_9": "#D9D9D9"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Montserrat",
+     "url": "static/Montserrat Regular.ttf"
+    }
+   }
+  }
+ },
+ "nova": {
+  "fonts": {
+   "Poppins Bold": "static/Poppins Bold.ttf",
+   "Poppins": "static/Poppins Regular.ttf",
+   "Archivo Black": "static/Archivo Black Regular.ttf",
+   "Poppins Medium": "static/Poppins Medium.ttf",
+   "Poppins Semi-Bold": "static/Poppins SemiBold.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#FFFFFF\",\"fill_count\":35,\"fill_area\":0.0,\"text_count\":552,\"stroke_count\":25,\"chart_count\":31,\"infographic_count\":0,\"slide_count\":28,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c1\",\"hex\":\"#6690BB\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":22,\"infographic_count\":2,\"slide_count\":10,\"lightness\":0.567,\"saturation\":0.385},{\"id\":\"c2\",\"hex\":\"#000000\",\"fill_count\":28,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":28,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#F5F6F6\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":6,\"stroke_count\":0,\"chart_count\":8,\"infographic_count\":8,\"slide_count\":6,\"lightness\":0.963,\"saturation\":0.053},{\"id\":\"c4\",\"hex\":\"#2862A2\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":16,\"infographic_count\":3,\"slide_count\":9,\"lightness\":0.396,\"saturation\":0.604},{\"id\":\"c5\",\"hex\":\"#545454\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":24,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.329,\"saturation\":0.0},{\"id\":\"c6\",\"hex\":\"#E6E6E6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":13,\"stroke_count\":4,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":5,\"lightness\":0.902,\"saturation\":0.0},{\"id\":\"c7\",\"hex\":\"#B2C7DD\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":9,\"infographic_count\":0,\"slide_count\":6,\"lightness\":0.782,\"saturation\":0.387},{\"id\":\"c8\",\"hex\":\"#E7EEF6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":4,\"infographic_count\":1,\"slide_count\":5,\"lightness\":0.935,\"saturation\":0.455},{\"id\":\"c9\",\"hex\":\"#D9D9D9\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.851,\"saturation\":0.0},{\"id\":\"c10\",\"hex\":\"#1B49A5\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.376,\"saturation\":0.719},{\"id\":\"c11\",\"hex\":\"#F5F3FF\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.976,\"saturation\":1.0},{\"id\":\"c12\",\"hex\":\"#414141\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.255,\"saturation\":0.0},{\"id\":\"c13\",\"hex\":\"#5C89B7\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":3,\"slide_count\":1,\"lightness\":0.539,\"saturation\":0.387}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":546,\"contrast\":21.0},{\"foreground\":\"c5\",\"background\":\"c2\",\"count\":24,\"contrast\":2.77},{\"foreground\":\"c3\",\"background\":\"c2\",\"count\":6,\"contrast\":19.4},{\"foreground\":\"c10\",\"background\":\"c2\",\"count\":4,\"contrast\":2.54}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Poppins\",\"usage_count\":326,\"average_size\":17.2},{\"id\":\"f1\",\"family\":\"Poppins Bold\",\"usage_count\":138,\"average_size\":20.3},{\"id\":\"f2\",\"family\":\"Poppins Semi-Bold\",\"usage_count\":58,\"average_size\":28.0},{\"id\":\"f3\",\"family\":\"Archivo Black\",\"usage_count\":56,\"average_size\":72.5},{\"id\":\"f4\",\"family\":\"Poppins Medium\",\"usage_count\":4,\"average_size\":12.4}]}",
+  "selection": {
+   "primary": "c1",
+   "background": "c0",
+   "card": "c2",
+   "stroke": "c9",
+   "background_text": "c5",
+   "primary_text": "c2",
+   "graph_colors": [
+    "c1",
+    "c4",
+    "c3",
+    "c7",
+    "c8",
+    "c13",
+    "c6",
+    "c11",
+    "c10",
+    "c2"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#6690BB",
+    "background": "#FFFFFF",
+    "card": "#000000",
+    "stroke": "#D9D9D9",
+    "background_text": "#545454",
+    "primary_text": "#000000",
+    "graph_0": "#6690BB",
+    "graph_1": "#2862A2",
+    "graph_2": "#F5F6F6",
+    "graph_3": "#B2C7DD",
+    "graph_4": "#E7EEF6",
+    "graph_5": "#5C89B7",
+    "graph_6": "#E6E6E6",
+    "graph_7": "#F5F3FF",
+    "graph_8": "#1B49A5",
+    "graph_9": "#000000"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Poppins",
+     "url": "static/Poppins Regular.ttf"
+    }
+   }
+  }
+ },
+ "pulse": {
+  "fonts": {
+   "Inter 1 Bold": "static/Inter 1 Bold.ttf",
+   "Inter 2 Bold": "static/Inter 2 Bold.ttf",
+   "Inter 2": "static/Inter 2 Normal.ttf",
+   "Inter 1": "static/Inter 1 Normal.ttf",
+   "Inter 1 Medium": "static/Inter 1 Medium.ttf",
+   "Inter 1 Semi-Bold": "static/Inter 1 SemiBold.ttf"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#18324A\",\"fill_count\":9,\"fill_area\":0.0,\"text_count\":574,\"stroke_count\":14,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":25,\"lightness\":0.192,\"saturation\":0.51},{\"id\":\"c1\",\"hex\":\"#FFFFFF\",\"fill_count\":24,\"fill_area\":0.0,\"text_count\":238,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":1,\"slide_count\":28,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#71A9FE\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":55,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":23,\"lightness\":0.72,\"saturation\":0.986},{\"id\":\"c3\",\"hex\":\"#000000\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":60,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#C6DDFF\",\"fill_count\":6,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":1,\"slide_count\":4,\"lightness\":0.888,\"saturation\":1.0},{\"id\":\"c5\",\"hex\":\"#151812\",\"fill_count\":6,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.082,\"saturation\":0.143},{\"id\":\"c6\",\"hex\":\"#8DBAFE\",\"fill_count\":5,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.775,\"saturation\":0.983},{\"id\":\"c7\",\"hex\":\"#C8D1D9\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.818,\"saturation\":0.183},{\"id\":\"c8\",\"hex\":\"#D9E7F7\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.91,\"saturation\":0.652},{\"id\":\"c9\",\"hex\":\"#4B6175\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.376,\"saturation\":0.219},{\"id\":\"c10\",\"hex\":\"#171C46\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":2,\"slide_count\":1,\"lightness\":0.182,\"saturation\":0.505},{\"id\":\"c11\",\"hex\":\"#D0E2FC\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.902,\"saturation\":0.88},{\"id\":\"c12\",\"hex\":\"#EAF3F2\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":2,\"slide_count\":1,\"lightness\":0.935,\"saturation\":0.273},{\"id\":\"c13\",\"hex\":\"#5B6B7A\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.418,\"saturation\":0.146}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c6\",\"count\":19,\"contrast\":6.64},{\"foreground\":\"c1\",\"background\":\"c6\",\"count\":8,\"contrast\":1.98},{\"foreground\":\"c2\",\"background\":\"c6\",\"count\":2,\"contrast\":1.2}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Inter 1\",\"usage_count\":413,\"average_size\":19.7},{\"id\":\"f1\",\"family\":\"Inter 1 Bold\",\"usage_count\":259,\"average_size\":34.9},{\"id\":\"f2\",\"family\":\"Inter 1 Semi-Bold\",\"usage_count\":141,\"average_size\":15.1},{\"id\":\"f3\",\"family\":\"Inter 2 Bold\",\"usage_count\":68,\"average_size\":16.1},{\"id\":\"f4\",\"family\":\"Inter 2\",\"usage_count\":43,\"average_size\":12.6}]}",
+  "selection": {
+   "primary": "c10",
+   "background": "c1",
+   "card": "c0",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c1",
+   "graph_colors": [
+    "c10",
+    "c12",
+    "c9",
+    "c4",
+    "c11",
+    "c0",
+    "c2",
+    "c6",
+    "c8",
+    "c7"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#171C46",
+    "background": "#FFFFFF",
+    "card": "#18324A",
+    "stroke": "#18324A",
+    "background_text": "#18324A",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#171C46",
+    "graph_1": "#EAF3F2",
+    "graph_2": "#4B6175",
+    "graph_3": "#C6DDFF",
+    "graph_4": "#D0E2FC",
+    "graph_5": "#18324A",
+    "graph_6": "#71A9FE",
+    "graph_7": "#8DBAFE",
+    "graph_8": "#D9E7F7",
+    "graph_9": "#C8D1D9"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Inter 1",
+     "url": "static/Inter 1 Normal.ttf"
+    }
+   }
+  }
+ },
+ "signal": {
+  "fonts": {
+   "Inter 1 Semi-Bold": "static/Inter 1 SemiBold.ttf",
+   "Inter 1": "static/Inter 1 Normal.ttf",
+   "Inter 1 Ultra-Bold": "static/Inter 1 ExtraBold.ttf",
+   "Inter 1 Heavy": "static/Inter 1 Black.ttf",
+   "Inter 1 Bold": "static/Inter 1 Bold.ttf",
+   "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:wght@100..900&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#1D1311\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":277,\"stroke_count\":17,\"chart_count\":7,\"infographic_count\":1,\"slide_count\":19,\"lightness\":0.09,\"saturation\":0.261},{\"id\":\"c1\",\"hex\":\"#E1BB80\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":165,\"stroke_count\":0,\"chart_count\":4,\"infographic_count\":14,\"slide_count\":18,\"lightness\":0.692,\"saturation\":0.618},{\"id\":\"c2\",\"hex\":\"#FFFFFF\",\"fill_count\":24,\"fill_area\":0.0,\"text_count\":43,\"stroke_count\":4,\"chart_count\":1,\"infographic_count\":4,\"slide_count\":24,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#3E2723\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":24,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.19,\"saturation\":0.278},{\"id\":\"c4\",\"hex\":\"#F4C9D6\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.873,\"saturation\":0.662},{\"id\":\"c5\",\"hex\":\"#6D5955\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.38,\"saturation\":0.124},{\"id\":\"c6\",\"hex\":\"#9A8288\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.557,\"saturation\":0.106},{\"id\":\"c7\",\"hex\":\"#AD949C\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":2,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.629,\"saturation\":0.132},{\"id\":\"c8\",\"hex\":\"#B8A49A\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.663,\"saturation\":0.174},{\"id\":\"c9\",\"hex\":\"#66513E\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":3,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.322,\"saturation\":0.244},{\"id\":\"c10\",\"hex\":\"#5D6059\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.363,\"saturation\":0.038},{\"id\":\"c11\",\"hex\":\"#B8C7E5\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":1,\"slide_count\":1,\"lightness\":0.81,\"saturation\":0.464},{\"id\":\"c12\",\"hex\":\"#FBC43D\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.612,\"saturation\":0.96},{\"id\":\"c13\",\"hex\":\"#FBE9EF\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":1,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.949,\"saturation\":0.692}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":268,\"contrast\":18.21},{\"foreground\":\"c1\",\"background\":\"c2\",\"count\":164,\"contrast\":1.81},{\"foreground\":\"c3\",\"background\":\"c2\",\"count\":24,\"contrast\":13.82},{\"foreground\":\"c4\",\"background\":\"c2\",\"count\":4,\"contrast\":1.48}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Inter 1\",\"usage_count\":190,\"average_size\":14.8},{\"id\":\"f1\",\"family\":\"Inter 1 Semi-Bold\",\"usage_count\":130,\"average_size\":18.7},{\"id\":\"f2\",\"family\":\"Inter 1 Bold\",\"usage_count\":112,\"average_size\":23.8},{\"id\":\"f3\",\"family\":\"Inter 1 Heavy\",\"usage_count\":48,\"average_size\":74.1},{\"id\":\"f4\",\"family\":\"Inter 1 Ultra-Bold\",\"usage_count\":18,\"average_size\":15.0}]}",
+  "selection": {
+   "primary": "c1",
+   "background": "c2",
+   "card": "c8",
+   "stroke": "c0",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c1",
+    "c0",
+    "c7",
+    "c5",
+    "c6",
+    "c11",
+    "c10",
+    "c12",
+    "c13",
+    "c4"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#E1BB80",
+    "background": "#FFFFFF",
+    "card": "#B8A49A",
+    "stroke": "#1D1311",
+    "background_text": "#1D1311",
+    "primary_text": "#1D1311",
+    "graph_0": "#E1BB80",
+    "graph_1": "#1D1311",
+    "graph_2": "#AD949C",
+    "graph_3": "#6D5955",
+    "graph_4": "#9A8288",
+    "graph_5": "#B8C7E5",
+    "graph_6": "#5D6059",
+    "graph_7": "#FBC43D",
+    "graph_8": "#FBE9EF",
+    "graph_9": "#F4C9D6"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Inter 1",
+     "url": "static/Inter 1 Normal.ttf"
+    }
+   }
+  }
+ },
+ "standard": {
+  "fonts": {
+   "Playfair Display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#111827\",\"fill_count\":8,\"fill_area\":0.0,\"text_count\":110,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":11,\"lightness\":0.11,\"saturation\":0.393},{\"id\":\"c1\",\"hex\":\"#FFFFFF\",\"fill_count\":39,\"fill_area\":0.039,\"text_count\":70,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":11,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#6B7280\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":42,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":10,\"lightness\":0.461,\"saturation\":0.089},{\"id\":\"c3\",\"hex\":\"#1B8C2D\",\"fill_count\":20,\"fill_area\":0.081,\"text_count\":2,\"stroke_count\":10,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":7,\"lightness\":0.327,\"saturation\":0.677},{\"id\":\"c4\",\"hex\":\"#E5E7EB\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":22,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":6,\"lightness\":0.91,\"saturation\":0.13},{\"id\":\"c5\",\"hex\":\"#F3F4F6\",\"fill_count\":2,\"fill_area\":0.054,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.959,\"saturation\":0.143},{\"id\":\"c6\",\"hex\":\"#3182BD\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.467,\"saturation\":0.588},{\"id\":\"c7\",\"hex\":\"#9CA3AF\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.649,\"saturation\":0.106}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c1\",\"count\":88,\"contrast\":17.74},{\"foreground\":\"c2\",\"background\":\"c1\",\"count\":30,\"contrast\":4.83},{\"foreground\":\"c1\",\"background\":\"c3\",\"count\":18,\"contrast\":4.34},{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":12,\"contrast\":4.08},{\"foreground\":\"c0\",\"background\":\"c5\",\"count\":10,\"contrast\":16.12},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":10,\"contrast\":1.11},{\"foreground\":\"c2\",\"background\":\"c5\",\"count\":2,\"contrast\":4.39},{\"foreground\":\"c3\",\"background\":\"c1\",\"count\":2,\"contrast\":4.34}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Playfair Display\",\"usage_count\":224,\"average_size\":26.2}]}",
+  "selection": {
+   "primary": "c6",
+   "background": "c3",
+   "card": "c5",
+   "stroke": "c4",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c6",
+    "c0",
+    "c5",
+    "c4",
+    "c7",
+    "c2",
+    "c1"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#3182BD",
+    "background": "#1B8C2D",
+    "card": "#F3F4F6",
+    "stroke": "#E5E7EB",
+    "background_text": "#000000",
+    "primary_text": "#000000",
+    "graph_0": "#3182BD",
+    "graph_1": "#111827",
+    "graph_2": "#F3F4F6",
+    "graph_3": "#E5E7EB",
+    "graph_4": "#9CA3AF",
+    "graph_5": "#6B7280",
+    "graph_6": "#FFFFFF",
+    "graph_7": "#6F50D2",
+    "graph_8": "#9D2995",
+    "graph_9": "#D2505E"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Playfair Display",
+     "url": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap"
+    }
+   }
+  }
+ },
+ "swift": {
+  "fonts": {
+   "Albert Sans": "https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#111827\",\"fill_count\":49,\"fill_area\":0.013,\"text_count\":106,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":9,\"lightness\":0.11,\"saturation\":0.393},{\"id\":\"c1\",\"hex\":\"#6B7280\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":134,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":9,\"lightness\":0.461,\"saturation\":0.089},{\"id\":\"c2\",\"hex\":\"#BFF4FF\",\"fill_count\":30,\"fill_area\":0.056,\"text_count\":20,\"stroke_count\":5,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":7,\"lightness\":0.875,\"saturation\":1.0},{\"id\":\"c3\",\"hex\":\"#FFFFFF\",\"fill_count\":21,\"fill_area\":0.0,\"text_count\":8,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":9,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#E5E7EB\",\"fill_count\":12,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.91,\"saturation\":0.13},{\"id\":\"c5\",\"hex\":\"#F3F4F6\",\"fill_count\":4,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.959,\"saturation\":0.143},{\"id\":\"c6\",\"hex\":\"#BDEFF8\",\"fill_count\":3,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.857,\"saturation\":0.808},{\"id\":\"c7\",\"hex\":\"#000000\",\"fill_count\":1,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.0,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c1\",\"background\":\"c0\",\"count\":122,\"contrast\":3.67},{\"foreground\":\"c2\",\"background\":\"c0\",\"count\":20,\"contrast\":14.87},{\"foreground\":\"c1\",\"background\":\"c2\",\"count\":12,\"contrast\":4.05},{\"foreground\":\"c0\",\"background\":\"c2\",\"count\":10,\"contrast\":14.87},{\"foreground\":\"c3\",\"background\":\"c0\",\"count\":8,\"contrast\":17.74}],\"fonts\":[{\"id\":\"f0\",\"family\":\"Albert Sans\",\"usage_count\":268,\"average_size\":21.3}]}",
+  "selection": {
+   "primary": "c6",
+   "background": "c2",
+   "card": "c0",
+   "stroke": "c4",
+   "background_text": "c0",
+   "primary_text": "c0",
+   "graph_colors": [
+    "c6",
+    "c0",
+    "c5",
+    "c4",
+    "c1",
+    "c3",
+    "c7"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#BDEFF8",
+    "background": "#BFF4FF",
+    "card": "#111827",
+    "stroke": "#E5E7EB",
+    "background_text": "#111827",
+    "primary_text": "#111827",
+    "graph_0": "#BDEFF8",
+    "graph_1": "#111827",
+    "graph_2": "#F3F4F6",
+    "graph_3": "#E5E7EB",
+    "graph_4": "#6B7280",
+    "graph_5": "#FFFFFF",
+    "graph_6": "#000000",
+    "graph_7": "#9A9CF4",
+    "graph_8": "#E198F4",
+    "graph_9": "#F49ABC"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "Albert Sans",
+     "url": "https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400&display=swap"
+    }
+   }
+  }
+ },
+ "verdant": {
+  "fonts": {
+   "DM Sans": "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap",
+   "Tinos": "static/Tinos.ttf",
+   "Tinos Bold": "static/Tinos Bold.ttf",
+   "DM Sans Bold": "static/DM Sans Bold.ttf",
+   "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap"
+  },
+  "prompt": "{\"colors\":[{\"id\":\"c0\",\"hex\":\"#03362D\",\"fill_count\":33,\"fill_area\":0.0,\"text_count\":270,\"stroke_count\":3,\"chart_count\":4,\"infographic_count\":2,\"slide_count\":26,\"lightness\":0.112,\"saturation\":0.895},{\"id\":\"c1\",\"hex\":\"#000000\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":233,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":25,\"lightness\":0.0,\"saturation\":0.0},{\"id\":\"c2\",\"hex\":\"#FFFFFF\",\"fill_count\":5,\"fill_area\":0.0,\"text_count\":57,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":3,\"slide_count\":9,\"lightness\":1.0,\"saturation\":0.0},{\"id\":\"c3\",\"hex\":\"#F4F4F4\",\"fill_count\":27,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":1,\"infographic_count\":7,\"slide_count\":27,\"lightness\":0.957,\"saturation\":0.0},{\"id\":\"c4\",\"hex\":\"#245D1C\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":16,\"infographic_count\":8,\"slide_count\":13,\"lightness\":0.237,\"saturation\":0.537},{\"id\":\"c5\",\"hex\":\"#22223B\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":30,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.182,\"saturation\":0.269},{\"id\":\"c6\",\"hex\":\"#282D49\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":16,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":3,\"lightness\":0.222,\"saturation\":0.292},{\"id\":\"c7\",\"hex\":\"#164C43\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":6,\"stroke_count\":4,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":5,\"lightness\":0.192,\"saturation\":0.551},{\"id\":\"c8\",\"hex\":\"#719269\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":4,\"infographic_count\":1,\"slide_count\":5,\"lightness\":0.492,\"saturation\":0.163},{\"id\":\"c9\",\"hex\":\"#A4B59F\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":1,\"chart_count\":3,\"infographic_count\":2,\"slide_count\":4,\"lightness\":0.667,\"saturation\":0.129},{\"id\":\"c10\",\"hex\":\"#548448\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":0,\"chart_count\":4,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.4,\"saturation\":0.294},{\"id\":\"c11\",\"hex\":\"#C7D5C2\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":0,\"stroke_count\":6,\"chart_count\":1,\"infographic_count\":0,\"slide_count\":4,\"lightness\":0.798,\"saturation\":0.184},{\"id\":\"c12\",\"hex\":\"#B8CBAA\",\"fill_count\":2,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":0,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":2,\"lightness\":0.731,\"saturation\":0.241},{\"id\":\"c13\",\"hex\":\"#252525\",\"fill_count\":0,\"fill_area\":0.0,\"text_count\":4,\"stroke_count\":2,\"chart_count\":0,\"infographic_count\":0,\"slide_count\":1,\"lightness\":0.145,\"saturation\":0.0}],\"color_pairs\":[{\"foreground\":\"c0\",\"background\":\"c3\",\"count\":262,\"contrast\":12.17},{\"foreground\":\"c1\",\"background\":\"c3\",\"count\":232,\"contrast\":19.09},{\"foreground\":\"c2\",\"background\":\"c3\",\"count\":54,\"contrast\":1.1},{\"foreground\":\"c5\",\"background\":\"c3\",\"count\":26,\"contrast\":14.04},{\"foreground\":\"c6\",\"background\":\"c3\",\"count\":14,\"contrast\":12.23},{\"foreground\":\"c12\",\"background\":\"c3\",\"count\":4,\"contrast\":1.57}],\"fonts\":[{\"id\":\"f0\",\"family\":\"DM Sans\",\"usage_count\":256,\"average_size\":13.9},{\"id\":\"f1\",\"family\":\"DM Sans Bold\",\"usage_count\":222,\"average_size\":19.6},{\"id\":\"f2\",\"family\":\"Tinos\",\"usage_count\":78,\"average_size\":66.6},{\"id\":\"f3\",\"family\":\"Tinos Bold\",\"usage_count\":42,\"average_size\":28.4},{\"id\":\"f4\",\"family\":\"Poppins\",\"usage_count\":4,\"average_size\":16.9}]}",
+  "selection": {
+   "primary": "c4",
+   "background": "c3",
+   "card": "c0",
+   "stroke": "c11",
+   "background_text": "c0",
+   "primary_text": "c2",
+   "graph_colors": [
+    "c4",
+    "c0",
+    "c8",
+    "c9",
+    "c10",
+    "c2",
+    "c11",
+    "c7",
+    "c6",
+    "c5"
+   ],
+   "text_font": "f0"
+  },
+  "theme": {
+   "colors": {
+    "primary": "#245D1C",
+    "background": "#F4F4F4",
+    "card": "#03362D",
+    "stroke": "#C7D5C2",
+    "background_text": "#03362D",
+    "primary_text": "#FFFFFF",
+    "graph_0": "#245D1C",
+    "graph_1": "#03362D",
+    "graph_2": "#719269",
+    "graph_3": "#A4B59F",
+    "graph_4": "#548448",
+    "graph_5": "#FFFFFF",
+    "graph_6": "#C7D5C2",
+    "graph_7": "#164C43",
+    "graph_8": "#282D49",
+    "graph_9": "#22223B"
+   },
+   "fonts": {
+    "textFont": {
+     "name": "DM Sans",
+     "url": "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap"
+    }
+   }
+  }
+ }
+}

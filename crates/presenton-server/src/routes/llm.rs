@@ -252,7 +252,7 @@ async fn get_json(env: &LlmEnv, api_key: &str, url: &str) -> ApiResult<(u16, Opt
     let response = crate::outbound::no_redirect_client()
         .get(crate::outbound::url(&destination).as_ref())
         .header("authorization", format!("Bearer {api_key}"))
-        .timeout(Duration::from_secs(300))
+        .timeout(Duration::from_mins(5))
         .send()
         .await
         .map_err(|e| unhandled(&e))?;

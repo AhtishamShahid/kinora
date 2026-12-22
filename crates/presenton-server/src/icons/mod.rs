@@ -36,7 +36,7 @@ pub const DEFAULT_ICON_WEIGHT: &str = "bold";
 pub const ALLOWED_ICON_WEIGHTS: [&str; 6] = ["bold", "duotone", "fill", "light", "regular", "thin"];
 
 /// How long the model stays loaded after the last search.
-pub const DEFAULT_IDLE_UNLOAD: Duration = Duration::from_secs(10 * 60);
+pub const DEFAULT_IDLE_UNLOAD: Duration = Duration::from_mins(10);
 
 /// Bundled vector store path relative to the crate's `data/` directory.
 pub const VECTOR_STORE_ASSET: &str = "icons/icons-vectorstore.bin";

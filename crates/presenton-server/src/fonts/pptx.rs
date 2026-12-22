@@ -473,6 +473,66 @@ fn font_style_variant(font_name: &str, r_pr: Option<&Element>, defaults: &[&Elem
     variant_name(bold, italic)
 }
 
+/// `_font_style_variant(font_name, None, [])`: the variant a font name
+/// alone implies.
+#[must_use]
+pub fn font_name_style_variant(font_name: &str) -> &'static str {
+    font_style_variant(font_name, None, &[])
+}
+
+/// `_font_style_variant` over nodes given by their `(b, i)` attributes, in
+/// lookup order.
+#[must_use]
+pub fn font_style_variant_from_flags(font_name: &str, nodes: &[(Option<&str>, Option<&str>)]) -> &'static str {
+    let mut bold = nodes.iter().find_map(|(b, _)| *b).is_some_and(is_truthy_ooxml_flag);
+    let mut italic = nodes.iter().find_map(|(_, i)| *i).is_some_and(is_truthy_ooxml_flag);
+    if extract_weight_from_name(font_name) == Some("bold") {
+        bold = true;
+    }
+    let compact = normalize_compact(font_name);
+    if compact.contains("italic") || compact.contains("oblique") {
+        italic = true;
+    }
+    variant_name(bold, italic)
+}
+
+/// What the template slide preview reads from a PPTX
+/// (`extract_raw_fonts_and_embedded_details` and
+/// `extract_used_font_variants_from_pptx`).
+#[derive(Debug, Default)]
+pub struct PptxPreviewScan {
+    /// Font name -> variants, in discovery order (its keys are upstream's
+    /// `raw_fonts`).
+    pub font_variants: Vec<(String, Vec<&'static str>)>,
+    /// Embedded `ppt/fonts/*.fntdata` parts (only read when the deck uses
+    /// fonts): part name, bytes and `get_font_details`.
+    pub embedded: Vec<(String, Vec<u8>, FontDetail)>,
+}
+
+/// `_validate_pptx_package` + the preview's font scan.
+pub fn preview_scan(bytes: &[u8]) -> Result<PptxPreviewScan, FontCheckError> {
+    let mut archive = validate_pptx_package(bytes)?;
+    let font_variants: Vec<(String, Vec<&'static str>)> = extract_used_font_variants(&mut archive)
+        .into_iter()
+        .map(|(name, bits)| (name, VARIANT_BITS.iter().filter(|(b, _)| bits & b != 0).map(|(_, v)| *v).collect()))
+        .collect();
+    let mut embedded = Vec::new();
+    if !font_variants.is_empty() {
+        let names: Vec<String> = archive
+            .file_names()
+            .filter(|n| n.starts_with("ppt/fonts/") && n.ends_with(".fntdata"))
+            .map(str::to_owned)
+            .collect();
+        for name in names {
+            if let Some(data) = read_bytes(&mut archive, &name) {
+                let detail = font_details_from_bytes(&name, &data);
+                embedded.push((name, data, detail));
+            }
+        }
+    }
+    Ok(PptxPreviewScan { font_variants, embedded })
+}
+
 /// `(ph type, idx)` of a placeholder shape.
 type PlaceholderKey = (String, Option<String>);
 /// Per placeholder: paragraph level -> inherited `defRPr` nodes.

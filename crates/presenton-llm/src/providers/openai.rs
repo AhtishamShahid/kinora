@@ -558,7 +558,7 @@ pub(crate) struct OpenAiClient {
     pub litellm_extra: Map<String, Value>,
 }
 
-const SDK_TIMEOUT: Duration = Duration::from_secs(600);
+const SDK_TIMEOUT: Duration = Duration::from_mins(10);
 
 impl OpenAiClient {
     pub fn new(flavor: Flavor, api_key: String, base_url: String, api_type: ApiType, instructions: bool) -> Self {

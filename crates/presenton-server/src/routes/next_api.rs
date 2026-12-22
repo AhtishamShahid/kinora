@@ -134,7 +134,7 @@ async fn telemetry_status(State(state): State<AppState>) -> Response {
 
 const GITHUB_REPOSITORY_API_URL: &str = "https://api.github.com/repos/presenton/presenton";
 /// `export const revalidate = 3600`.
-const STARS_TTL: Duration = Duration::from_secs(3600);
+const STARS_TTL: Duration = Duration::from_hours(1);
 
 async fn github_stars(State(state): State<AppState>) -> Response {
     static CACHE: Mutex<Option<(Instant, u64)>> = Mutex::new(None);

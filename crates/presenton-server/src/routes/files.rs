@@ -135,7 +135,16 @@ async fn app_data_file(State(state): State<AppState>, headers: HeaderMap, req: R
         _ => return status(StatusCode::NOT_FOUND),
     }
     match resolve(&state.config.app_data_dir, &rel, false) {
-        Some(p) => serve(&p, "private, max-age=31536000", req).await,
+        Some(p) => {
+            let mut res = serve(&p, "private, max-age=31536000", req).await;
+            // Preview fonts are fetched from an opaque origin by the export
+            // runtime (`_OwnerScopedStaticFiles.get_response`).
+            let parts: Vec<String> = rel.split('/').map(str::to_owned).collect();
+            if crate::app_data::is_public_font(&parts) {
+                res.headers_mut().insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
+            }
+            res
+        }
         None => status(StatusCode::NOT_FOUND),
     }
 }

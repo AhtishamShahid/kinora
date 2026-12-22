@@ -275,7 +275,7 @@ impl BedrockClient {
                 }
             }
         }
-        Ok(request.body(bytes).timeout(Duration::from_secs(600)))
+        Ok(request.body(bytes).timeout(Duration::from_mins(10)))
     }
 
     async fn send(&self, inner: &Inner, operation: &str, model: &str, body: &Value) -> Result<HttpResponse> {

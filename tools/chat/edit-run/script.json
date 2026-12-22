@@ -1,0 +1,1032 @@
+{
+ "rules": [
+  {
+   "user": "EDIT_READ",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "getAvailableBlocks",
+      "arguments": {
+       "elementType": "chart"
+      }
+     },
+     {
+      "name": "getContentSchemaFromLayoutId",
+      "arguments": {
+       "layoutId": "title_description_image"
+      }
+     },
+     {
+      "name": "getAvailableInfographics",
+      "arguments": {
+       "query": "funnel"
+      }
+     },
+     {
+      "name": "getAvailableInfographics",
+      "arguments": {
+       "infographicType": "gauge"
+      }
+     },
+     {
+      "name": "getAvailableInfographics",
+      "arguments": {
+       "query": "zzz-nothing"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_READ",
+   "reply": {
+    "text": "EDIT_READ done."
+   }
+  },
+  {
+   "user": "EDIT_TEXT",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[0]",
+       "text": "Coffee Trends 2026"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[2]",
+       "text": "Growth **everywhere**",
+       "font": {
+        "size": 22,
+        "bold": true,
+        "color": "#333333"
+       },
+       "alignment": {
+        "horizontal": "center"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[1].elements[0]",
+       "fill": {
+        "color": "#FF0000",
+        "opacity": 0.5
+       },
+       "stroke": {
+        "width": 2
+       },
+       "position": {
+        "x": 10,
+        "y": 12
+       },
+       "size": {
+        "width": 300,
+        "height": 200
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[0]",
+       "element": "{\"opacity\": 0.8, \"font\": {\"italic\": true}}"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[9].elements[0]",
+       "text": "x"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[0]"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[1].elements[0]",
+       "vector": {
+        "shape": "ellipse"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[1].elements[0]",
+       "text": "bad"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 7,
+       "elementPath": "components[0].elements[0]",
+       "text": "x"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[0]",
+       "color": "#123456",
+       "opacity": 0.9
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_TEXT",
+   "reply": {
+    "text": "EDIT_TEXT done."
+   }
+  },
+  {
+   "user": "EDIT_IMAGE",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "generateAssets",
+      "arguments": {
+       "assets": [
+        {
+         "kind": "image",
+         "prompt": "latte art"
+        },
+        {
+         "kind": "icon",
+         "prompt": "coffee"
+        }
+       ]
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[1].elements[1]",
+       "text": "latte art closeup"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[0].elements[2]",
+       "text": "/static/images/placeholder.jpg"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[2].elements[0].children[0].children[1]",
+       "text": "coffee bean"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[1].elements[1]"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 0,
+       "element": "{\"type\": \"image\", \"position\": {\"x\": 900, \"y\": 40}, \"size\": {\"width\": 120, \"height\": 120}}"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_IMAGE",
+   "reply": {
+    "text": "EDIT_IMAGE done."
+   }
+  },
+  {
+   "user": "EDIT_COMPONENTS",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "position": {
+        "x": 90,
+        "y": 40
+       }
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "left_visual_card",
+       "size": {
+        "width": 400,
+        "height": 300
+       }
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "action": "duplicate"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "action": "bringToFront"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "slide_background",
+       "action": "sendToBack"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "action": "group",
+       "componentIds": [
+        "headline_area_copy"
+       ]
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "action": "group",
+       "componentIds": [
+        "headline_area",
+        "headline_area_copy"
+       ]
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "headline_area",
+       "action": "group",
+       "componentIds": [
+        "headline_area",
+        "ghost"
+       ]
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "right_content_column",
+       "action": "ungroup"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "nope",
+       "position": {
+        "x": 1,
+        "y": 1
+       }
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "left_visual_card"
+      }
+     },
+     {
+      "name": "deleteComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "slide_background"
+      }
+     },
+     {
+      "name": "deleteComponent",
+      "arguments": {
+       "index": 2,
+       "componentId": "nope"
+      }
+     },
+     {
+      "name": "deleteElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[0].elements[1]"
+      }
+     },
+     {
+      "name": "deleteElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[1]"
+      }
+     },
+     {
+      "name": "addComponent",
+      "arguments": {
+       "index": 1,
+       "component": "{\"id\": \"note\", \"position\": {\"x\": 100, \"y\": 600}, \"elements\": [{\"type\": \"text\", \"text\": \"Added note\", \"size\": {\"width\": 400, \"height\": 60}}]}"
+      }
+     },
+     {
+      "name": "createComponent",
+      "arguments": {
+       "index": 1,
+       "insertIndex": 0,
+       "component": "{\"id\": \"note\", \"elements\": [{\"type\": \"text\", \"text\": \"Second note\"}]}"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "element": "{\"type\": \"text\", \"text\": \"Standalone\"}"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "componentId": "note",
+       "insertIndex": 0,
+       "element": "{\"type\": \"text\", \"text\": \"Inner\", \"position\": {\"x\": 0, \"y\": 70}, \"size\": {\"width\": 200, \"height\": 40}}"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "element": "{\"type\": \"vector\", \"shape\": \"polygon\", \"closed\": true, \"points\": [{\"x\": 0, \"y\": 0}, {\"x\": 100, \"y\": 0}, {\"x\": 50, \"y\": 80}], \"fill\": {\"color\": \"#00FF00\"}}"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "element": "[1, 2]"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "componentId": "missing",
+       "element": "{\"type\": \"text\", \"text\": \"x\"}"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 1,
+       "componentId": "note",
+       "component": "{\"elements\": [{\"type\": \"text\", \"text\": \"Replaced\", \"size\": {\"width\": 300, \"height\": 50}}]}"
+      }
+     },
+     {
+      "name": "updateComponent",
+      "arguments": {
+       "index": 1,
+       "componentId": "note",
+       "component": "{\"description\": \"no elements\"}"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_COMPONENTS",
+   "reply": {
+    "text": "EDIT_COMPONENTS done."
+   }
+  },
+  {
+   "user": "EDIT_CHART",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 1,
+       "element": "{\"type\": \"chart\", \"chart_type\": \"bar\"}"
+      }
+     },
+     {
+      "name": "addComponent",
+      "arguments": {
+       "index": 1,
+       "sourceBlockId": "layout:title_description_chart_cards:large_chart_card",
+       "component": "{\"id\": \"large_chart_card\", \"position\": {\"x\": 80, \"y\": 192}, \"elements\": [{\"type\": \"vector\", \"shape\": \"polygon\", \"closed\": true, \"points\": [{\"x\": 0, \"y\": 0}, {\"x\": 768, \"y\": 0}, {\"x\": 768, \"y\": 496}, {\"x\": 0, \"y\": 496}], \"fill\": {\"color\": \"#FFFFFF\"}}, {\"type\": \"chart\", \"position\": {\"x\": 17, \"y\": 17}, \"size\": {\"width\": 734, \"height\": 460}, \"chart_type\": \"bar\", \"colors\": [\"#3B82F6\", \"#EF4444\"], \"name\": \"primary_bar_chart\"}]}"
+      }
+     },
+     {
+      "name": "addComponent",
+      "arguments": {
+       "index": 1,
+       "sourceBlockId": "bogus",
+       "component": "{\"id\": \"large_chart_card\", \"position\": {\"x\": 80, \"y\": 192}, \"elements\": [{\"type\": \"vector\", \"shape\": \"polygon\", \"closed\": true, \"points\": [{\"x\": 0, \"y\": 0}, {\"x\": 768, \"y\": 0}, {\"x\": 768, \"y\": 496}, {\"x\": 0, \"y\": 496}], \"fill\": {\"color\": \"#FFFFFF\"}}, {\"type\": \"chart\", \"position\": {\"x\": 17, \"y\": 17}, \"size\": {\"width\": 734, \"height\": 460}, \"chart_type\": \"bar\", \"colors\": [\"#3B82F6\", \"#EF4444\"], \"name\": \"primary_bar_chart\"}]}"
+      }
+     },
+     {
+      "name": "addComponent",
+      "arguments": {
+       "index": 1,
+       "sourceBlockId": "layout:title_table_description:comparison_table_card",
+       "component": "{\"id\": \"large_chart_card\", \"position\": {\"x\": 80, \"y\": 192}, \"elements\": [{\"type\": \"vector\", \"shape\": \"polygon\", \"closed\": true, \"points\": [{\"x\": 0, \"y\": 0}, {\"x\": 768, \"y\": 0}, {\"x\": 768, \"y\": 496}, {\"x\": 0, \"y\": 496}], \"fill\": {\"color\": \"#FFFFFF\"}}, {\"type\": \"chart\", \"position\": {\"x\": 17, \"y\": 17}, \"size\": {\"width\": 734, \"height\": 460}, \"chart_type\": \"bar\", \"colors\": [\"#3B82F6\", \"#EF4444\"], \"name\": \"primary_bar_chart\"}]}"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_CHART",
+   "reply": {
+    "text": "EDIT_CHART done."
+   }
+  },
+  {
+   "user": "EDIT_TABLE",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "addComponent",
+      "arguments": {
+       "index": 2,
+       "sourceBlockId": "layout:title_table_description:comparison_table_card",
+       "component": "{\"id\": \"comparison_table_card\", \"position\": {\"x\": 192, \"y\": 242}, \"elements\": [{\"type\": \"vector\", \"shape\": \"polygon\", \"closed\": true, \"points\": [{\"x\": 0, \"y\": 0}, {\"x\": 768, \"y\": 0}, {\"x\": 768, \"y\": 496}, {\"x\": 0, \"y\": 496}], \"fill\": {\"color\": \"#FFFFFF\"}}, {\"type\": \"table\", \"position\": {\"x\": 1, \"y\": 1}, \"size\": {\"width\": 894, \"height\": 284}, \"name\": \"comparison_matrix_table\"}]}"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_TABLE",
+   "reply": {
+    "text": "EDIT_TABLE done."
+   }
+  },
+  {
+   "user": "EDIT_INFOGRAPHIC",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "addInfographic",
+      "arguments": {
+       "infographicType": "gauge",
+       "target": "existing_slide",
+       "slideIndex": 0,
+       "data": {
+        "min_value": 0,
+        "max_value": 100,
+        "value": 64
+       }
+      }
+     },
+     {
+      "name": "addInfographic",
+      "arguments": {
+       "infographicType": "conversion_funnel",
+       "target": "new_slide",
+       "slideIndex": 3,
+       "data": {
+        "items": [
+         {
+          "value": 100,
+          "heading": "Visitors"
+         },
+         {
+          "value": 40,
+          "heading": "Leads"
+         }
+        ]
+       },
+       "colors": [
+        "#111111",
+        "#222222"
+       ],
+       "textColor": "333333"
+      }
+     },
+     {
+      "name": "addInfographic",
+      "arguments": {
+       "infographicType": "gauge",
+       "target": "existing_slide",
+       "slideIndex": 0,
+       "data": {
+        "min_value": 10,
+        "max_value": 5,
+        "value": 7
+       }
+      }
+     },
+     {
+      "name": "addInfographic",
+      "arguments": {
+       "infographicType": "progress_bar",
+       "target": "existing_slide",
+       "slideIndex": 0,
+       "componentId": "right_text_stack",
+       "data": {
+        "value": 30
+       }
+      }
+     },
+     {
+      "name": "addInfographic",
+      "arguments": {
+       "infographicType": "gauge",
+       "target": "existing_slide",
+       "data": {
+        "min_value": 0,
+        "max_value": 100,
+        "value": 64
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_INFOGRAPHIC",
+   "reply": {
+    "text": "EDIT_INFOGRAPHIC done."
+   }
+  },
+  {
+   "user": "EDIT_DATA",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[7].elements[1]",
+       "chart": {
+        "chartType": "line",
+        "title": "Sales trend",
+        "categories": [
+         "Q1",
+         "Q2",
+         "Q3"
+        ],
+        "series": [
+         {
+          "name": "2026",
+          "values": [
+           1,
+           2,
+           3.5
+          ]
+         }
+        ],
+        "dataLabels": "top",
+        "legend": false
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[7].elements[1]",
+       "chart": {
+        "categories": [
+         "A"
+        ],
+        "series": [
+         {
+          "name": "S",
+          "data": [
+           4,
+           5
+          ]
+         }
+        ],
+        "colors": [
+         "#FF0000"
+        ]
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[7].elements[1]",
+       "chart": {
+        "chartType": "pie"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[7].elements[1]",
+       "text": "x"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[4].elements[1]",
+       "tableCell": {
+        "section": "rows",
+        "columnIndex": 1,
+        "rowIndex": 0,
+        "text": "95"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[4].elements[1]",
+       "tableCell": {
+        "section": "columns",
+        "columnIndex": 0,
+        "text": "Person"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[4].elements[1]",
+       "tableCell": {
+        "section": "rows",
+        "columnIndex": 0,
+        "rowIndex": 9,
+        "text": "x"
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[4].elements[1]",
+       "table": {
+        "columns": [
+         "A",
+         "B"
+        ],
+        "rows": [
+         [
+          "1",
+          "2"
+         ],
+         [
+          "3",
+          "4"
+         ],
+         [
+          "5",
+          "6"
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 2,
+       "elementPath": "components[4].elements[1]",
+       "table": {
+        "headers": [
+         {
+          "text": "H1"
+         },
+         "H2"
+        ],
+        "rows": [
+         [
+          {
+           "text": "x"
+          },
+          "y"
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[4].elements[0]",
+       "infographic": {
+        "data": {
+         "min_value": 0,
+         "max_value": 200,
+         "value": 150
+        },
+        "colors": [
+         "#000000",
+         "#FFFFFF"
+        ]
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[4].elements[0]",
+       "infographic": {
+        "data": {
+         "min_value": 5,
+         "max_value": 1,
+         "value": 3
+        }
+       }
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[2].elements[0]",
+       "items": [
+        "a",
+        "b"
+       ]
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 0,
+       "element": "{\"type\": \"math\", \"latex\": \"x^2\", \"size\": {\"width\": 200, \"height\": 60}}"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[5].elements[0]",
+       "text": "$$ y = mx + b $$"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 0,
+       "elementPath": "components[5].elements[0]",
+       "text": "$$  $$"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 0,
+       "element": "{\"type\": \"table\", \"columns\": [\"a\"], \"rows\": [[\"b\"]]}"
+      }
+     },
+     {
+      "name": "addElement",
+      "arguments": {
+       "index": 0,
+       "element": "{\"type\": \"chart\", \"chart_type\": \"bar\", \"categories\": [\"a\", \"b\"], \"series\": [{\"name\": \"s\", \"values\": [1, 2]}]}"
+      }
+     },
+     {
+      "name": "updateElement",
+      "arguments": {
+       "index": 1,
+       "elementPath": "components[3].elements[0]",
+       "vector": {
+        "points": [
+         {
+          "x": 0,
+          "y": 0
+         },
+         {
+          "x": 50,
+          "y": 0
+         },
+         {
+          "x": 25,
+          "y": 40
+         }
+        ],
+        "closed": true,
+        "curve": {
+         "type": "smooth",
+         "tension": 0.5
+        },
+        "cornerRadii": [
+         2,
+         2,
+         2
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_DATA",
+   "reply": {
+    "text": "EDIT_DATA done."
+   }
+  },
+  {
+   "user": "EDIT_SLIDES",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "content": "{\"left_visual_card\": {\"main_visual_image\": {\"image_prompt\": \"Steam rising from coffee\"}}, \"right_text_stack\": {\"primary_heading\": \"Bean origins\", \"supporting_paragraph\": \"Coffee grows in a belt around the equator, where altitude, rainfall and volcanic soil shape the flavour of every harvest.\"}, \"__speaker_note__\": \"Talk about origins.\"}",
+       "layoutId": "title_description_image",
+       "index": 1,
+       "replaceOldSlideAtIndex": false
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "content": "{\"right_text_stack\": {\"primary_heading\": 123}}",
+       "layoutId": "title_description_image",
+       "index": 1,
+       "replaceOldSlideAtIndex": false
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "content": "[1]",
+       "layoutId": "title_description_image",
+       "index": 1,
+       "replaceOldSlideAtIndex": false
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "content": "{\"left_visual_card\": {\"main_visual_image\": {\"image_prompt\": \"Steam rising from coffee\"}}, \"right_text_stack\": {\"primary_heading\": \"Bean origins\", \"supporting_paragraph\": \"Coffee grows in a belt around the equator, where altitude, rainfall and volcanic soil shape the flavour of every harvest.\"}, \"__speaker_note__\": \"Talk about origins.\"}",
+       "layoutId": "no_such_layout",
+       "index": 1,
+       "replaceOldSlideAtIndex": false
+      }
+     },
+     {
+      "name": "updateSlide",
+      "arguments": {
+       "content": {
+        "left_visual_card": {
+         "main_visual_image": {
+          "image_prompt": "Roasting drum"
+         }
+        },
+        "right_text_stack": {
+         "primary_heading": "Roasting basics",
+         "supporting_paragraph": "Coffee grows in a belt around the equator, where altitude, rainfall and volcanic soil shape the flavour of every harvest. Roast it."
+        },
+        "__speaker_note__": "Talk about origins."
+       },
+       "layoutId": "title_description_image",
+       "index": 2
+      }
+     },
+     {
+      "name": "updateSlide",
+      "arguments": {
+       "content": "{\"left_visual_card\": {\"main_visual_image\": {\"image_prompt\": \"Steam rising from coffee\"}}, \"right_text_stack\": {\"primary_heading\": \"Bean origins\", \"supporting_paragraph\": \"Coffee grows in a belt around the equator, where altitude, rainfall and volcanic soil shape the flavour of every harvest.\"}, \"__speaker_note__\": \"Talk about origins.\"}",
+       "layoutId": "title_description_image",
+       "index": 40
+      }
+     },
+     {
+      "name": "addNewSlideLayout",
+      "arguments": {
+       "content": "{\"left_visual_card\": {\"main_visual_image\": {\"image_prompt\": \"Steam rising from coffee\"}}, \"right_text_stack\": {\"primary_heading\": \"Bean origins\", \"supporting_paragraph\": \"Coffee grows in a belt around the equator, where altitude, rainfall and volcanic soil shape the flavour of every harvest.\"}, \"__speaker_note__\": \"Talk about origins.\"}",
+       "layoutId": "title_description_image",
+       "index": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "EDIT_SLIDES",
+   "reply": {
+    "text": "EDIT_SLIDES done."
+   }
+  },
+  {
+   "user": "SMART_SAVE",
+   "times": 1,
+   "reply": {
+    "tool_calls": [
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "html": "<section data-slide-type=\"content\" data-slide-title=\"Brewing\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold break-words\">Brewing</h2><p class=\"text-[24px] break-words\">Methods compared.</p></div></section>",
+       "index": 1,
+       "replaceOldSlideAtIndex": false,
+       "speakerNote": "Explain methods."
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "html": "<section data-slide-type=\"content\" data-slide-title=\"Replaced\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold break-words\">Replaced</h2><p class=\"text-[24px] break-words\">New opening.</p></div></section>",
+       "index": 0,
+       "replaceOldSlideAtIndex": true
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "html": "<section data-slide-type=\"content\" data-slide-title=\"Tail\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold break-words\">Tail</h2><p class=\"text-[24px] break-words\">Appended.</p></div></section>",
+       "index": 50,
+       "replaceOldSlideAtIndex": false
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "html": "<script>alert(1)</script>",
+       "index": 0,
+       "replaceOldSlideAtIndex": true
+      }
+     },
+     {
+      "name": "saveSlide",
+      "arguments": {
+       "html": "<div>x</div>",
+       "index": 30,
+       "replaceOldSlideAtIndex": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "user": "SMART_SAVE",
+   "reply": {
+    "text": "SMART_SAVE done."
+   }
+  }
+ ]
+}

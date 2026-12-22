@@ -64,7 +64,7 @@ impl ChatGptClient {
         if let Some(a) = &self.account_id {
             r = r.header("chatgpt-account-id", a.clone());
         }
-        r.timeout(Duration::from_secs(120))
+        r.timeout(Duration::from_mins(2))
     }
 
     fn body(&self, call: &Call) -> Result<Map<String, Value>> {

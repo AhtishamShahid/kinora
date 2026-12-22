@@ -36,6 +36,8 @@ rand = "0.10.5"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
 fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
 regex = "1.13.2"
+# Python `re` lookarounds in the ported generation helpers (outline Markdown repair).
+fancy-regex = "0.14"
 percent-encoding = "2.3.2"
 tower-http = { version = "0.7.1", features = ["fs", "cors", "trace"] }
 tower = "0.5.3"
@@ -55,6 +57,15 @@ libm = "0.2.16"
 unicode_categories = "0.1.1"
 unicode-normalization-alignments = "0.1.12"
 imagesize = "0.14"
+# Document parsing (src/documents): PDF object model + content-stream tokenizer
+# (the pdf.js text-extraction port sits on top), PNG/JPEG decoding for images.
+hayro-syntax = { version = "0.10", default-features = false, features = ["std", "images"] }
+png = "0.18"
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+lzma-rs = "0.3"
+gif = { version = "0.14", default-features = false, features = ["std"] }
+image-webp = "0.2"
+tiff = { version = "0.11", default-features = false, features = ["deflate", "fax", "jpeg", "lzw"] }
 # Streaming proxied Presenton Cloud responses (axum `Body::from_stream`).
 futures-core = "0.3"
 # LLM provider clients (src/llm, routes/llm.rs).

@@ -1,0 +1,398 @@
+{
+ "env": {
+  "LLM": "custom",
+  "CUSTOM_LLM_API_KEY": "x",
+  "CUSTOM_MODEL": "mock-model",
+  "WEB_GROUNDING": "false"
+ },
+ "cases": [
+  {
+   "content": "AI in healthcare & été",
+   "instructions": "Keep it short",
+   "with_objective": false,
+   "reply": {
+    "query": "  latest   AI trends\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    "objective": " Find\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+   },
+   "requests": [
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: AI in healthcare & été\n\nINSTRUCTIONS: Keep it short"
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    },
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: AI in healthcare & été\n\nINSTRUCTIONS: Keep it short"
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    },
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: AI in healthcare & été\n\nINSTRUCTIONS: Keep it short"
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    },
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: AI in healthcare & été\n\nINSTRUCTIONS: Keep it short"
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "The previous JSON response did not match the required response schema.\n\nValidation errors:\n- $: Additional properties are not allowed ('objective' was unexpected)\n- $.query: '  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww' is too long\n\nPrevious invalid JSON:\n```json\n{\n  \"query\": \"  latest   AI trends\\n2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\",\n  \"objective\": \" Find\\tfacts  oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\"\n}\n```\n\nReturn corrected JSON only. Make sure it fully matches the required schema."
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    }
+   ],
+   "result": [
+    "latest AI trends 2026 wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+    null
+   ]
+  },
+  {
+   "content": "AI in healthcare & été",
+   "instructions": null,
+   "with_objective": true,
+   "reply": {
+    "query": "   ",
+    "objective": "x"
+   },
+   "requests": [
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries.\n\n# Objective\n- Also return an optional `objective`: two or three plain sentences on the facts,\n  figures or names a useful page would state, what kinds of sources count, and what\n  the presentation still needs to know.\n- Use only public, task-relevant context. Never include personal, confidential or\n  sensitive details, and never copy the user's text. If the search cannot be\n  described without them, omit `objective`.\n- At most 1,000 characters."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: AI in healthcare & été\n\nINSTRUCTIONS: "
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "objective": {
+           "type": "string",
+           "maxLength": 1000
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    }
+   ],
+   "result": [
+    null,
+    "x"
+   ]
+  },
+  {
+   "content": "Quarterly results",
+   "instructions": "",
+   "with_objective": true,
+   "reply": {
+    "query": "plain query"
+   },
+   "requests": [
+    {
+     "path": "/v1/chat/completions",
+     "body": {
+      "messages": [
+       {
+        "role": "system",
+        "content": "Generate a concise web search query that finds useful factual context for a presentation.\n\n# Steps\n1. Analyze CONTENT and INSTRUCTIONS to identify the presentation topic and information needs.\n2. Consider today's date when the request needs current or time-sensitive information.\n3. Return one search-engine-style query that would add useful factual context.\n\n# Rules\n- Keep the query focused and at most 12 words.\n- Preserve important names, places, dates, products, and technical terms.\n- Include terms such as \"latest\", the relevant year, statistics, trends, or examples when\n  they would improve the presentation.\n- Do not answer the user's request.\n- Do not include explanations, quotation marks, search operators, or multiple queries.\n\n# Objective\n- Also return an optional `objective`: two or three plain sentences on the facts,\n  figures or names a useful page would state, what kinds of sources count, and what\n  the presentation still needs to know.\n- Use only public, task-relevant context. Never include personal, confidential or\n  sensitive details, and never copy the user's text. If the search cannot be\n  described without them, omit `objective`.\n- At most 1,000 characters."
+       },
+       {
+        "role": "user",
+        "content": [
+         {
+          "type": "text",
+          "text": "TODAY'S DATE: 2026-12-22\n\nCONTENT: Quarterly results\n\nINSTRUCTIONS: "
+         }
+        ]
+       }
+      ],
+      "model": "mock-model",
+      "max_completion_tokens": 8192,
+      "response_format": {
+       "type": "json_schema",
+       "json_schema": {
+        "name": "web_search_query",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "objective": {
+           "type": "string",
+           "maxLength": 1000
+          }
+         },
+         "required": [
+          "query"
+         ],
+         "additionalProperties": false
+        },
+        "strict": false
+       }
+      },
+      "stream": true,
+      "stream_options": {
+       "include_usage": true
+      }
+     }
+    }
+   ],
+   "result": [
+    "plain query",
+    null
+   ]
+  }
+ ]
+}

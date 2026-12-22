@@ -285,7 +285,7 @@ async fn test_provider(State(state): State<AppState>, JsonBody(body): JsonBody) 
         }
         generator.generate(&ImagePrompt { prompt: "A mountain lake on a sunny day".into(), ..ImagePrompt::default() }).await
     };
-    let image = match tokio::time::timeout(Duration::from_secs(180), sample).await {
+    let image = match tokio::time::timeout(Duration::from_mins(3), sample).await {
         Err(_) => {
             return Err(ApiError::http(
                 504,

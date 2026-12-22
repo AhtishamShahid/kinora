@@ -15,7 +15,7 @@ const PREFERRED_KEYS: &[&str] = &["text", "value", "prompt", "string", "content"
 const IGNORE_KEYS: &[&str] =
     &["filename_prefix", "ckpt_name", "clip_name", "vae_name", "unet_name", "sampler_name", "scheduler", "type", "device", "model", "lora_name"];
 const POLL_INTERVAL: Duration = Duration::from_secs(4);
-const TIMEOUT: Duration = Duration::from_secs(3000);
+const TIMEOUT: Duration = Duration::from_mins(50);
 
 /// Python `str()` of a JSON scalar used as a node id.
 fn id_str(v: &Value) -> String {
@@ -403,7 +403,7 @@ async fn download(g: &ImageGenerator, url: &str, history: &Value, prompt_id: &st
         let resp = http
             .get(outbound::url(&format!("{url}/view")).as_ref())
             .query(&params)
-            .timeout(Duration::from_secs(60))
+            .timeout(Duration::from_mins(1))
             .send()
             .await
             .map_err(|e| send_err(&e))?;

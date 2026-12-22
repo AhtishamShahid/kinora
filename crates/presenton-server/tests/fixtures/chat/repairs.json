@@ -1,0 +1,476 @@
+{
+ "messages": [
+  {
+   "message": "add a bar chart titled \"Sales\" with North 10, South 20, East 30.5",
+   "chart_rows": [
+    {
+     "label": "with North",
+     "value": 10
+    },
+    {
+     "label": "South",
+     "value": 20
+    },
+    {
+     "label": "East",
+     "value": 30.5
+    }
+   ],
+   "table": null,
+   "title": "Sales"
+  },
+  {
+   "message": "chart: Apples: 3; Pears = 4; Plums - 5",
+   "chart_rows": [
+    {
+     "label": "Apples",
+     "value": 3
+    },
+    {
+     "label": "Pears",
+     "value": 4
+    },
+    {
+     "label": "Plums",
+     "value": 5
+    }
+   ],
+   "table": {
+    "columns": [
+     "chart: Apples: 3"
+    ],
+    "rows": [
+     [
+      "Pears = 4"
+     ],
+     [
+      "Plums - 5"
+     ]
+    ]
+   },
+   "title": "Chart"
+  },
+  {
+   "message": "Revenue has 1,200 and Profit has 300 and Cost with 900",
+   "chart_rows": [
+    {
+     "label": "Revenue",
+     "value": 1
+    },
+    {
+     "label": "Profit",
+     "value": 300
+    },
+    {
+     "label": "Cost",
+     "value": 900
+    }
+   ],
+   "table": null,
+   "title": "Revenue"
+  },
+  {
+   "message": "UI context: slide 2\nUser message: make a chart of Q1 10, Q2 20, Q3 15",
+   "chart_rows": [
+    {
+     "label": "make a chart of Q1",
+     "value": 10
+    },
+    {
+     "label": "Q2",
+     "value": 20
+    },
+    {
+     "label": "Q3",
+     "value": 15
+    }
+   ],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "UI context: no marker here 1, 2",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "only one value 5",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "the alpha 1 | the beta 2 | category gamma 3 | slide 4 | chart 5",
+   "chart_rows": [
+    {
+     "label": "Alpha",
+     "value": 1
+    },
+    {
+     "label": "Beta",
+     "value": 2
+    },
+    {
+     "label": "Gamma",
+     "value": 3
+    }
+   ],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "number of goals by team: Reds 4, Blues 7",
+   "chart_rows": [
+    {
+     "label": "Reds",
+     "value": 4
+    },
+    {
+     "label": "Blues",
+     "value": 7
+    }
+   ],
+   "table": null,
+   "title": "Goals"
+  },
+  {
+   "message": "no. of customers per month Jan 100 Feb 120 Mar 90",
+   "chart_rows": [
+    {
+     "label": "no. of customers per month Jan",
+     "value": 100
+    },
+    {
+     "label": "Feb",
+     "value": 120
+    },
+    {
+     "label": "Mar",
+     "value": 90
+    }
+   ],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "a 1, b 2, c 3, d 4, e 5, f 6, g 7, h 8, i 9, j 10, k 11, l 12, m 13, n 14",
+   "chart_rows": [
+    {
+     "label": "A",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    },
+    {
+     "label": "C",
+     "value": 3
+    },
+    {
+     "label": "D",
+     "value": 4
+    },
+    {
+     "label": "E",
+     "value": 5
+    },
+    {
+     "label": "F",
+     "value": 6
+    },
+    {
+     "label": "G",
+     "value": 7
+    },
+    {
+     "label": "H",
+     "value": 8
+    },
+    {
+     "label": "I",
+     "value": 9
+    },
+    {
+     "label": "J",
+     "value": 10
+    },
+    {
+     "label": "K",
+     "value": 11
+    },
+    {
+     "label": "L",
+     "value": 12
+    }
+   ],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "Age groups: kids 12, teens 30, adults 45.75, seniors -3",
+   "chart_rows": [
+    {
+     "label": "Kids",
+     "value": 12
+    },
+    {
+     "label": "Teens",
+     "value": 30
+    },
+    {
+     "label": "Adults",
+     "value": 45.75
+    },
+    {
+     "label": "Seniors",
+     "value": -3
+    }
+   ],
+   "table": null,
+   "title": "Age"
+  },
+  {
+   "message": "make a table with headers Name, Score data: Alice, 90; Bob, 85",
+   "chart_rows": [],
+   "table": {
+    "columns": [
+     "Name",
+     "Score"
+    ],
+    "rows": [
+     [
+      "Alice",
+      "90"
+     ],
+     [
+      "Bob",
+      "85"
+     ]
+    ]
+   },
+   "title": "Chart"
+  },
+  {
+   "message": "first row with City | Population data: Paris | 2.1M\nLyon | 0.5M",
+   "chart_rows": [],
+   "table": {
+    "columns": [
+     "City",
+     "Population"
+    ],
+    "rows": [
+     [
+      "Paris",
+      "2.1M"
+     ],
+     [
+      "Lyon",
+      "0.5M"
+     ]
+    ]
+   },
+   "title": "Chart"
+  },
+  {
+   "message": "columns are Item, Qty, Price data: Tea, 2, 4.50; Coffee, 1; Cake, 3, 6",
+   "chart_rows": [],
+   "table": {
+    "columns": [
+     "Item",
+     "Qty",
+     "Price"
+    ],
+    "rows": [
+     [
+      "Tea",
+      "2",
+      "4.50"
+     ],
+     [
+      "Cake",
+      "3",
+      "6"
+     ]
+    ]
+   },
+   "title": "Chart"
+  },
+  {
+   "message": "Name, Score\nAlice, 90\nBob, 85\nEve",
+   "chart_rows": [],
+   "table": {
+    "columns": [
+     "Name",
+     "Score"
+    ],
+    "rows": [
+     [
+      "Alice",
+      "90"
+     ],
+     [
+      "Bob",
+      "85"
+     ]
+    ]
+   },
+   "title": "Chart"
+  },
+  {
+   "message": "table data:",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "header: A, B",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "plain text with no data",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "",
+   "chart_rows": [],
+   "table": null,
+   "title": "Chart"
+  },
+  {
+   "message": "Sales by region called 'Regional' with West 5 and East 6",
+   "chart_rows": [
+    {
+     "label": "Sales by region called 'Regional' with West",
+     "value": 5
+    },
+    {
+     "label": "East",
+     "value": 6
+    }
+   ],
+   "table": null,
+   "title": "Regional"
+  },
+  {
+   "message": "Ünïcode Région 5, Ärger 6",
+   "chart_rows": [
+    {
+     "label": "Gion",
+     "value": 5
+    },
+    {
+     "label": "Rger",
+     "value": 6
+    }
+   ],
+   "table": null,
+   "title": "Chart"
+  }
+ ],
+ "infographics": [
+  {
+   "type": "gauge",
+   "data": {
+    "min_value": 0,
+    "max_value": 100,
+    "value": 64
+   },
+   "result": {
+    "ok": {
+     "min_value": 0,
+     "max_value": 100,
+     "value": 64,
+     "type": "gauge"
+    }
+   }
+  },
+  {
+   "type": "gauge",
+   "data": {
+    "min_value": 10,
+    "max_value": 5,
+    "value": 7
+   },
+   "result": {
+    "error": "max_value must be greater than min_value."
+   }
+  },
+  {
+   "type": "progress_bar",
+   "data": {
+    "value": 30
+   },
+   "result": {
+    "error": "progress_bar requires numeric min_value, max_value, and value."
+   }
+  },
+  {
+   "type": "progress_bar",
+   "data": {
+    "minValue": 0,
+    "maxValue": 10,
+    "value": "4"
+   },
+   "result": {
+    "error": "progress_bar requires numeric min_value, max_value, and value."
+   }
+  },
+  {
+   "type": "conversion_funnel",
+   "data": {
+    "items": [
+     {
+      "value": 100,
+      "heading": "Visitors"
+     },
+     {
+      "value": 40,
+      "heading": "Leads"
+     }
+    ]
+   },
+   "result": {
+    "ok": {
+     "items": [
+      {
+       "value": 100,
+       "heading": "Visitors"
+      },
+      {
+       "value": 40,
+       "heading": "Leads"
+      }
+     ],
+     "type": "conversion_funnel"
+    }
+   }
+  },
+  {
+   "type": "conversion_funnel",
+   "data": {
+    "items": [
+     {
+      "value": "x",
+      "heading": "Visitors"
+     }
+    ]
+   },
+   "result": {
+    "error": "Every conversion_funnel item requires a heading and numeric value."
+   }
+  },
+  {
+   "type": "conversion_funnel",
+   "data": {},
+   "result": {
+    "error": "conversion_funnel requires a non-empty items array."
+   }
+  }
+ ]
+}

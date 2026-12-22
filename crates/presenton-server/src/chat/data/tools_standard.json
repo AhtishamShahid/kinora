@@ -1,0 +1,2536 @@
+[
+ {
+  "name": "addOutline",
+  "description": "Insert a new markdown outline item into the outline draft. This edits presentation.outlines only and does not require a layout. Do not exceed 50 outline slides or 100 words in this outline item.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "content": {
+     "description": "Markdown content for the new outline slide. Maximum 100 words.",
+     "maxLength": 20000,
+     "minLength": 1,
+     "title": "Content",
+     "type": "string"
+    },
+    "index": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Zero-based insert index. Use null to append to the end.",
+     "title": "Index"
+    }
+   },
+   "required": [
+    "content",
+    "index"
+   ],
+   "title": "AddOutlineInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "updateOutline",
+  "description": "Replace the markdown content of one outline item by zero-based index. This edits presentation.outlines only and does not require a layout. Keep this outline item within 100 words.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "content": {
+     "description": "Replacement markdown content for this outline slide. Maximum 100 words.",
+     "maxLength": 20000,
+     "minLength": 1,
+     "title": "Content",
+     "type": "string"
+    }
+   },
+   "required": [
+    "index",
+    "content"
+   ],
+   "title": "UpdateOutlineInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "deleteOutline",
+  "description": "Delete one outline item by zero-based index. This edits presentation.outlines only and does not require a layout.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "index"
+   ],
+   "title": "DeleteOutlineInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "addNewSlide",
+  "description": "Add a blank slide to the current presentation at a zero-based index or append when index is null.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Zero-based insert index. Use null to append.",
+     "title": "Index"
+    }
+   },
+   "required": [
+    "index"
+   ],
+   "title": "AddNewSlideInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "addNewSlideLayout",
+  "description": "Add a new slide from an available layout. Use getAvailableLayouts first, then pass content as a JSON-serialized object matching the layout.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "content": {
+     "description": "A JSON-serialized object matching the selected layout schema.",
+     "maxLength": 200000,
+     "minLength": 2,
+     "title": "Content",
+     "type": "string"
+    },
+    "layoutId": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Layoutid",
+     "type": "string"
+    },
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "content",
+    "layoutId",
+    "index"
+   ],
+   "title": "AddNewSlideLayoutInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getAvailableLayouts",
+  "description": "List available slide layout ids, names, and summaries.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "title": "NoArgsInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getAvailableBlocks",
+  "description": "Search reusable template component blocks without fetching a whole layout. Use this before addComponent/createComponent when the user asks to add a styled block such as a title/header/subtitle, table, chart, card, callout, metric, image panel, or repeated content item. For title blocks use elementType=text with title/header/heading query terms. Set includeFullContent=true only when exact component JSON is needed.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "anyOf": [
+      {
+       "maxLength": 1000,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional search text for block id, description, layout, or element types.",
+     "title": "Query"
+    },
+    "layoutId": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional layout id to restrict block candidates.",
+     "title": "Layoutid"
+    },
+    "elementType": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional current element type filter: text, container, image, text-list, table, vector, svg, chart, infographic, flex, grid, or group. For title/header/subtitle blocks, use text with a title/header/subtitle query.",
+     "title": "Elementtype"
+    },
+    "blockId": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional exact block id returned by a previous getAvailableBlocks call.",
+     "title": "Blockid"
+    },
+    "includeFullContent": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Set true only when exact component JSON is needed for addComponent/createComponent.",
+     "title": "Includefullcontent"
+    },
+    "maxResults": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Maximum matching block summaries to return. Use null for the default.",
+     "title": "Maxresults"
+    }
+   },
+   "required": [
+    "query",
+    "layoutId",
+    "elementType",
+    "blockId",
+    "includeFullContent",
+    "maxResults"
+   ],
+   "title": "GetAvailableBlocksInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getAvailableInfographics",
+  "description": "Browse or search the supported editable infographic catalog. Returns exact type names, intended uses, required data shapes, default sizes, and example payloads. Call this before adding or changing a native infographic.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "infographicType": {
+     "anyOf": [
+      {
+       "enum": [
+        "progress_bar",
+        "gauge",
+        "gantt",
+        "timeline",
+        "roadmap",
+        "milestone_timeline",
+        "staircase",
+        "supply_chain",
+        "stair_step_blocks",
+        "maturity_model",
+        "pillar_framework",
+        "transformation_hub",
+        "diagonal_circles",
+        "risk_matrix",
+        "chevron_process",
+        "radial_cycle",
+        "conversion_funnel",
+        "vertical_funnel",
+        "pyramid",
+        "segmented_wheel",
+        "customer_journey",
+        "before_after",
+        "impact_effort_matrix",
+        "comparison_matrix",
+        "org_chart",
+        "decision_tree",
+        "mind_map"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional exact infographic type. Use null to browse or search the catalog.",
+     "title": "Infographictype"
+    },
+    "query": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional search text for a use case, category, type, or name. Use null to return the complete catalog.",
+     "title": "Query"
+    }
+   },
+   "required": [
+    "infographicType",
+    "query"
+   ],
+   "title": "GetAvailableInfographicsInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getContentSchemaFromLayoutId",
+  "description": "Return the exact JSON content schema for one layout id. Use this before addNewSlideLayout or updateSlide when composing a full slide content payload.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "layoutId": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Layoutid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "layoutId"
+   ],
+   "title": "GetContentSchemaFromLayoutIdInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getTemplateSummary",
+  "description": "Read a compact summary of the current presentation template, layouts, current slides, and theme. Use before choosing where/how to edit.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {},
+   "title": "NoArgsInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "readSourceDocuments",
+  "description": "Read parsed text from the source document(s) uploaded for this presentation, including PDFs. Use when the user refers to an uploaded/source PDF, document, file, or the document used to generate the deck. Use before summarizing, quoting, extracting data, or creating slide content from uploaded documents.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "anyOf": [
+      {
+       "maxLength": 1000,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional focus query for retrieving uploaded/source document content. Use null when the user asks for a general summary.",
+     "title": "Query"
+    },
+    "maxChars": {
+     "anyOf": [
+      {
+       "maximum": 30000,
+       "minimum": 1000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Maximum document text characters to return. Use null for the default.",
+     "title": "Maxchars"
+    }
+   },
+   "required": [
+    "query",
+    "maxChars"
+   ],
+   "title": "ReadSourceDocumentsInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "searchSlide",
+  "description": "Search current slides for text/topics and return slide indices and snippets.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "maxLength": 1000,
+     "minLength": 1,
+     "title": "Query",
+     "type": "string"
+    },
+    "limit": {
+     "maximum": 10,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "query",
+    "limit"
+   ],
+   "title": "SearchSlidesInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "getSlideAtIndex",
+  "description": "Live SQL: one slide by index—authoritative for exact current content. Prefer elementPath or componentId to read one complete target before editing. Without a target, returns paginated discovery previews; use elementOffset for more. Set includeFullContent=true only for whole-slide JSON or HTML operations. If user says slide N, use zero-based index N-1.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "includeFullContent": {
+     "title": "Includefullcontent",
+     "type": "boolean"
+    },
+    "elementPath": {
+     "anyOf": [
+      {
+       "maxLength": 1000,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Elementpath"
+    },
+    "componentId": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Componentid"
+    },
+    "elementOffset": {
+     "anyOf": [
+      {
+       "maximum": 10000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Discovery offset; null means 0.",
+     "title": "Elementoffset"
+    },
+    "elementLimit": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Discovery page size; null means 30.",
+     "title": "Elementlimit"
+    }
+   },
+   "required": [
+    "index",
+    "includeFullContent",
+    "elementPath",
+    "componentId",
+    "elementOffset",
+    "elementLimit"
+   ],
+   "title": "GetSlideAtIndexInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "saveSlide",
+  "description": "Save full slide content for a layout. Use for complete slide payloads; visible element/component edits should use element/component tools.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "content": {
+     "description": "A JSON-serialized object for slide content. Example: '{\"title\": \"Q4 Revenue\", \"bullets\": [\"North America +22%\"]}'",
+     "maxLength": 200000,
+     "minLength": 2,
+     "title": "Content",
+     "type": "string"
+    },
+    "layoutId": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Layoutid",
+     "type": "string"
+    },
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "replaceOldSlideAtIndex": {
+     "title": "Replaceoldslideatindex",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "content",
+    "layoutId",
+    "index",
+    "replaceOldSlideAtIndex"
+   ],
+   "title": "SaveSlideInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "updateSlide",
+  "description": "Replace an existing slide's layout/content by zero-based index.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "content": {
+     "description": "A JSON-serialized object matching the selected layout schema.",
+     "maxLength": 200000,
+     "minLength": 2,
+     "title": "Content",
+     "type": "string"
+    },
+    "layoutId": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Layoutid",
+     "type": "string"
+    },
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "content",
+    "layoutId",
+    "index"
+   ],
+   "title": "UpdateSlideInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "deleteSlide",
+  "description": "Delete an existing slide by zero-based index and reindex the rest.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "index"
+   ],
+   "title": "DeleteSlideInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "addElement",
+  "description": "Add one rendered UI element to a slide, either inside a componentId or as a new free component when componentId is null. Do not use this for new table/chart requests when a reusable block exists; use getAvailableBlocks and addComponent/createComponent instead. Chart elements must include numeric data as categories plus series.values, or legacy data rows with label/value. Image elements must include data set to a URL returned by generateAssets. Geometry must use the current vector type; line/rectangle/ellipse/circle/polygon element types were removed. Infographics use a supported nested data.type and the catalog-native meter, sequence, matrix, hierarchy, or framework fields for that type.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "element": {
+     "description": "A JSON-serialized rendered UI element object. Use 1280 x 720 stage pixels and keep new free-component geometry fully inside that window.",
+     "maxLength": 120000,
+     "minLength": 2,
+     "title": "Element",
+     "type": "string"
+    },
+    "componentId": {
+     "anyOf": [
+      {
+       "maxLength": 120,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional target component id. Use null to add as a new free component.",
+     "title": "Componentid"
+    },
+    "insertIndex": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Zero-based insert position. Use null to append.",
+     "title": "Insertindex"
+    }
+   },
+   "required": [
+    "index",
+    "element",
+    "componentId",
+    "insertIndex"
+   ],
+   "title": "AddElementInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "addInfographic",
+  "description": "Add a native editable infographic to an existing slide, or create a new blank slide and add it there. Call getAvailableInfographics first and pass its exact infographicType and matching data contract.",
+  "strict": false,
+  "schema": {
+   "$defs": {
+    "SlideElementPositionInput": {
+     "additionalProperties": false,
+     "properties": {
+      "x": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "X",
+       "type": "number"
+      },
+      "y": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "Y",
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ],
+     "title": "SlideElementPositionInput",
+     "type": "object"
+    },
+    "SlideElementSizeInput": {
+     "additionalProperties": false,
+     "properties": {
+      "width": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Width",
+       "type": "number"
+      },
+      "height": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Height",
+       "type": "number"
+      }
+     },
+     "required": [
+      "width",
+      "height"
+     ],
+     "title": "SlideElementSizeInput",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "infographicType": {
+     "description": "Exact type returned by getAvailableInfographics.",
+     "enum": [
+      "progress_bar",
+      "gauge",
+      "gantt",
+      "timeline",
+      "roadmap",
+      "milestone_timeline",
+      "staircase",
+      "supply_chain",
+      "stair_step_blocks",
+      "maturity_model",
+      "pillar_framework",
+      "transformation_hub",
+      "diagonal_circles",
+      "risk_matrix",
+      "chevron_process",
+      "radial_cycle",
+      "conversion_funnel",
+      "vertical_funnel",
+      "pyramid",
+      "segmented_wheel",
+      "customer_journey",
+      "before_after",
+      "impact_effort_matrix",
+      "comparison_matrix",
+      "org_chart",
+      "decision_tree",
+      "mind_map"
+     ],
+     "title": "Infographictype",
+     "type": "string"
+    },
+    "target": {
+     "enum": [
+      "existing_slide",
+      "new_slide"
+     ],
+     "title": "Target",
+     "type": "string"
+    },
+    "slideIndex": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Required for existing_slide; optional insertion index for new_slide.",
+     "title": "Slideindex"
+    },
+    "data": {
+     "additionalProperties": true,
+     "description": "Infographic content matching the selected catalog entry. The tool adds data.type automatically.",
+     "title": "Data",
+     "type": "object"
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementPositionInput"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "size": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementSizeInput"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "colors": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 12,
+       "minItems": 2,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Colors"
+    },
+    "textColor": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Textcolor"
+    },
+    "componentId": {
+     "anyOf": [
+      {
+       "maxLength": 120,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Componentid"
+    },
+    "insertIndex": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Insertindex"
+    }
+   },
+   "required": [
+    "infographicType",
+    "target",
+    "slideIndex",
+    "data",
+    "position",
+    "size",
+    "colors",
+    "textColor",
+    "componentId",
+    "insertIndex"
+   ],
+   "title": "AddInfographicInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "updateElement",
+  "description": "Update visible element content or geometry using an elementPath returned by getSlideAtIndex. Supports text, lists, table, chart, vector, infographic, image data, position, size, and toolbar-style font, color, fill, stroke, alignment, opacity, and element property patches. For charts, use the chart field for chartType, categories, series.values, colors, axes, dataLabels placement, and legend. Use vector for vector points/shape/curve and infographic for nested data and colors.",
+  "strict": false,
+  "schema": {
+   "$defs": {
+    "SlideElementAlignmentInput": {
+     "additionalProperties": false,
+     "properties": {
+      "horizontal": {
+       "anyOf": [
+        {
+         "enum": [
+          "left",
+          "center",
+          "right",
+          "justify"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Horizontal"
+      },
+      "vertical": {
+       "anyOf": [
+        {
+         "enum": [
+          "top",
+          "middle",
+          "bottom"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vertical"
+      }
+     },
+     "required": [
+      "horizontal",
+      "vertical"
+     ],
+     "title": "SlideElementAlignmentInput",
+     "type": "object"
+    },
+    "SlideElementChartInput": {
+     "additionalProperties": false,
+     "properties": {
+      "chartType": {
+       "anyOf": [
+        {
+         "enum": [
+          "area",
+          "bar",
+          "bubble",
+          "donut",
+          "horizontal_bar",
+          "horizontal_stacked_bar",
+          "line",
+          "pie",
+          "polar_area",
+          "radar",
+          "scatter",
+          "stacked_bar"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Chart type. Supports the same chart types as the editor: bar, horizontal_bar, stacked_bar, horizontal_stacked_bar, line, area, pie, donut, scatter, bubble, radar, and polar_area.",
+       "title": "Charttype"
+      },
+      "title": {
+       "anyOf": [
+        {
+         "maxLength": 500,
+         "minLength": 0,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Title"
+      },
+      "titleColor": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Titlecolor"
+      },
+      "legendColor": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Legendcolor"
+      },
+      "categories": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 100,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Categories"
+      },
+      "series": {
+       "anyOf": [
+        {
+         "items": {
+          "$ref": "#/$defs/SlideElementChartSeriesInput"
+         },
+         "maxItems": 20,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Series"
+      },
+      "colors": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 12,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Optional chart palette. Use user-specified colors when provided; otherwise omit/null so the current theme graph colors are used.",
+       "title": "Colors"
+      },
+      "axisColor": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Axiscolor"
+      },
+      "gridColor": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Gridcolor"
+      },
+      "xAxis": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Xaxis"
+      },
+      "yAxis": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaxis"
+      },
+      "xAxisGrid": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Xaxisgrid"
+      },
+      "yAxisGrid": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaxisgrid"
+      },
+      "xAxisTitle": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "minLength": 0,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Xaxistitle"
+      },
+      "yAxisTitle": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "minLength": 0,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Yaxistitle"
+      },
+      "dataLabels": {
+       "anyOf": [
+        {
+         "enum": [
+          "base",
+          "mid",
+          "top",
+          "outside"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Optional data label placement. Use null to hide labels; otherwise use base, mid, top, or outside.",
+       "title": "Datalabels"
+      },
+      "legend": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Legend"
+      }
+     },
+     "required": [
+      "chartType",
+      "title",
+      "titleColor",
+      "legendColor",
+      "categories",
+      "series",
+      "colors",
+      "axisColor",
+      "gridColor",
+      "xAxis",
+      "yAxis",
+      "xAxisGrid",
+      "yAxisGrid",
+      "xAxisTitle",
+      "yAxisTitle",
+      "dataLabels",
+      "legend"
+     ],
+     "title": "SlideElementChartInput",
+     "type": "object"
+    },
+    "SlideElementChartSeriesInput": {
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "maxLength": 200,
+       "minLength": 1,
+       "title": "Name",
+       "type": "string"
+      },
+      "values": {
+       "items": {
+        "type": "number"
+       },
+       "maxItems": 100,
+       "minItems": 1,
+       "title": "Values",
+       "type": "array"
+      }
+     },
+     "required": [
+      "name",
+      "values"
+     ],
+     "title": "SlideElementChartSeriesInput",
+     "type": "object"
+    },
+    "SlideElementFillInput": {
+     "additionalProperties": false,
+     "properties": {
+      "color": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Color"
+      },
+      "opacity": {
+       "anyOf": [
+        {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Opacity"
+      }
+     },
+     "required": [
+      "color",
+      "opacity"
+     ],
+     "title": "SlideElementFillInput",
+     "type": "object"
+    },
+    "SlideElementFontInput": {
+     "additionalProperties": false,
+     "properties": {
+      "family": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Family"
+      },
+      "size": {
+       "anyOf": [
+        {
+         "maximum": 512,
+         "minimum": 1,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      },
+      "color": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Color"
+      },
+      "bold": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Bold"
+      },
+      "italic": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Italic"
+      },
+      "underline": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Underline"
+      },
+      "lineHeight": {
+       "anyOf": [
+        {
+         "maximum": 10,
+         "minimum": 0.1,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lineheight"
+      },
+      "letterSpacing": {
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": -100,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Letterspacing"
+      },
+      "wrap": {
+       "anyOf": [
+        {
+         "enum": [
+          "word",
+          "char",
+          "none"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Wrap"
+      },
+      "opacity": {
+       "anyOf": [
+        {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Opacity"
+      }
+     },
+     "required": [
+      "family",
+      "size",
+      "color",
+      "bold",
+      "italic",
+      "underline",
+      "lineHeight",
+      "letterSpacing",
+      "wrap",
+      "opacity"
+     ],
+     "title": "SlideElementFontInput",
+     "type": "object"
+    },
+    "SlideElementInfographicInput": {
+     "additionalProperties": false,
+     "properties": {
+      "data": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Partial nested infographic data. Meter updates use type, min_value, max_value, and value; structural updates use the catalog-native items, Gantt, matrix, hierarchy, label, or axis fields. Supplied fields merge into the current data.",
+       "title": "Data"
+      },
+      "colors": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 12,
+         "minItems": 2,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Base and highlight colors, followed by optional extra colors.",
+       "title": "Colors"
+      }
+     },
+     "required": [
+      "data",
+      "colors"
+     ],
+     "title": "SlideElementInfographicInput",
+     "type": "object"
+    },
+    "SlideElementPositionInput": {
+     "additionalProperties": false,
+     "properties": {
+      "x": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "X",
+       "type": "number"
+      },
+      "y": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "Y",
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ],
+     "title": "SlideElementPositionInput",
+     "type": "object"
+    },
+    "SlideElementSizeInput": {
+     "additionalProperties": false,
+     "properties": {
+      "width": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Width",
+       "type": "number"
+      },
+      "height": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Height",
+       "type": "number"
+      }
+     },
+     "required": [
+      "width",
+      "height"
+     ],
+     "title": "SlideElementSizeInput",
+     "type": "object"
+    },
+    "SlideElementStrokeInput": {
+     "additionalProperties": false,
+     "properties": {
+      "color": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Color"
+      },
+      "opacity": {
+       "anyOf": [
+        {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Opacity"
+      },
+      "width": {
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Width"
+      },
+      "dash": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "number"
+         },
+         "maxItems": 12,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Dash"
+      }
+     },
+     "required": [
+      "color",
+      "opacity",
+      "width",
+      "dash"
+     ],
+     "title": "SlideElementStrokeInput",
+     "type": "object"
+    },
+    "SlideElementTableCellInput": {
+     "additionalProperties": false,
+     "properties": {
+      "section": {
+       "enum": [
+        "columns",
+        "rows"
+       ],
+       "title": "Section",
+       "type": "string"
+      },
+      "columnIndex": {
+       "maximum": 100,
+       "minimum": 0,
+       "title": "Columnindex",
+       "type": "integer"
+      },
+      "rowIndex": {
+       "anyOf": [
+        {
+         "maximum": 100,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Required when section is rows; ignored for columns.",
+       "title": "Rowindex"
+      },
+      "text": {
+       "maxLength": 5000,
+       "minLength": 0,
+       "title": "Text",
+       "type": "string"
+      }
+     },
+     "required": [
+      "section",
+      "columnIndex",
+      "rowIndex",
+      "text"
+     ],
+     "title": "SlideElementTableCellInput",
+     "type": "object"
+    },
+    "SlideElementTableInput": {
+     "additionalProperties": false,
+     "properties": {
+      "columns": {
+       "anyOf": [
+        {
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           },
+           {
+            "type": "number"
+           },
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/SlideElementTableValueInput"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "maxItems": 100,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Columns"
+      },
+      "headers": {
+       "anyOf": [
+        {
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           },
+           {
+            "type": "number"
+           },
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/SlideElementTableValueInput"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "maxItems": 100,
+         "minItems": 1,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Headers"
+      },
+      "rows": {
+       "items": {
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "integer"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          },
+          {
+           "$ref": "#/$defs/SlideElementTableValueInput"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "array"
+       },
+       "maxItems": 100,
+       "minItems": 1,
+       "title": "Rows",
+       "type": "array"
+      }
+     },
+     "required": [
+      "columns",
+      "headers",
+      "rows"
+     ],
+     "title": "SlideElementTableInput",
+     "type": "object"
+    },
+    "SlideElementTableValueInput": {
+     "additionalProperties": false,
+     "properties": {
+      "text": {
+       "maxLength": 5000,
+       "minLength": 0,
+       "title": "Text",
+       "type": "string"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "title": "SlideElementTableValueInput",
+     "type": "object"
+    },
+    "SlideElementVectorCurveInput": {
+     "additionalProperties": false,
+     "properties": {
+      "type": {
+       "const": "smooth",
+       "title": "Type",
+       "type": "string"
+      },
+      "tension": {
+       "anyOf": [
+        {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tension"
+      },
+      "segments": {
+       "anyOf": [
+        {
+         "maximum": 96,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Segments"
+      }
+     },
+     "required": [
+      "type",
+      "tension",
+      "segments"
+     ],
+     "title": "SlideElementVectorCurveInput",
+     "type": "object"
+    },
+    "SlideElementVectorInput": {
+     "additionalProperties": false,
+     "properties": {
+      "shape": {
+       "anyOf": [
+        {
+         "enum": [
+          "polygon",
+          "ellipse"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Shape"
+      },
+      "points": {
+       "anyOf": [
+        {
+         "items": {
+          "$ref": "#/$defs/SlideElementPositionInput"
+         },
+         "maxItems": 200,
+         "minItems": 2,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Replacement vector vertices in component-local canvas pixels.",
+       "title": "Points"
+      },
+      "closed": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Closed"
+      },
+      "curve": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/SlideElementVectorCurveInput"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "cornerRadii": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "number"
+         },
+         "maxItems": 200,
+         "minItems": 2,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cornerradii"
+      },
+      "startMarker": {
+       "anyOf": [
+        {
+         "enum": [
+          "none",
+          "arrow",
+          "stealth",
+          "triangle",
+          "circle",
+          "square",
+          "diamond"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Startmarker"
+      },
+      "endMarker": {
+       "anyOf": [
+        {
+         "enum": [
+          "none",
+          "arrow",
+          "stealth",
+          "triangle",
+          "circle",
+          "square",
+          "diamond"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Endmarker"
+      }
+     },
+     "required": [
+      "shape",
+      "points",
+      "closed",
+      "curve",
+      "cornerRadii",
+      "startMarker",
+      "endMarker"
+     ],
+     "title": "SlideElementVectorInput",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "elementPath": {
+     "description": "Element path returned by getSlideAtIndex, for example components[0].elements[1].children[0].",
+     "maxLength": 500,
+     "minLength": 1,
+     "title": "Elementpath",
+     "type": "string"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "maxLength": 20000,
+       "minLength": 0,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Replacement text for a text element or replacement image/icon data.",
+     "title": "Text"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100,
+       "minItems": 1,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Replacement item text for a text-list element.",
+     "title": "Items"
+    },
+    "tableCell": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementTableCellInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "A single table header/body cell update."
+    },
+    "chart": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementChartInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Chart update using the new chart model: chartType, title, categories, series.values, colors, axes, data labels, and legend."
+    },
+    "vector": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementVectorInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Vector update using shape, points, closed, smooth curve, cornerRadii, and optional startMarker/endMarker line endpoints. Use position/size for ordinary vector move and resize requests."
+    },
+    "infographic": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementInfographicInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Infographic update using catalog-native nested data and ordered colors."
+    },
+    "table": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementTableInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Whole table update with columns/headers and rows."
+    },
+    "element": {
+     "anyOf": [
+      {
+       "maxLength": 120000,
+       "minLength": 2,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional JSON-serialized element patch for toolbar-style properties such as fill, stroke, font, alignment, opacity, crop, border_radius, padding, shadow, or line dash. Prefer the chart field for chart data, the vector field for vector structure, and the infographic field for infographic data/colors. Object values are merged into the current element.",
+     "title": "Element"
+    },
+    "font": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementFontInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Toolbar-style text font patch. For text, text-list, and table elements, this updates both the element font and existing text runs."
+    },
+    "alignment": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementAlignmentInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Toolbar-style text alignment patch for text elements."
+    },
+    "fill": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementFillInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Toolbar-style fill/background patch for elements that support fill."
+    },
+    "stroke": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementStrokeInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Toolbar-style stroke/border/line patch."
+    },
+    "color": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Convenience color patch. For text, text-list, and table elements this means font.color; for icons/images it updates element color; for closed vectors it updates fill, for open vectors it updates stroke, and for infographics it updates the highlight color.",
+     "title": "Color"
+    },
+    "opacity": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Toolbar-style element opacity patch.",
+     "title": "Opacity"
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementPositionInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional element position update for move requests."
+    },
+    "size": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementSizeInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional element size update for resize/shrink/grow requests."
+    }
+   },
+   "required": [
+    "index",
+    "elementPath",
+    "text",
+    "items",
+    "tableCell",
+    "chart",
+    "vector",
+    "infographic",
+    "table",
+    "element",
+    "font",
+    "alignment",
+    "fill",
+    "stroke",
+    "color",
+    "opacity",
+    "position",
+    "size"
+   ],
+   "title": "UpdateSlideElementInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "deleteElement",
+  "description": "Delete one rendered UI element by elementPath.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "elementPath": {
+     "maxLength": 500,
+     "minLength": 1,
+     "title": "Elementpath",
+     "type": "string"
+    }
+   },
+   "required": [
+    "index",
+    "elementPath"
+   ],
+   "title": "DeleteSlideElementInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "addComponent",
+  "description": "Add an existing/new rendered UI component block to a slide. Component JSON must include id, description, position, and elements; do not include component size because bounds are inferred from child element bounds. Chart elements must include numeric data as categories plus series.values, or legacy data rows with label/value. Image elements must include data set to a URL returned by generateAssets. For styled title/header, table/chart, card, metric, or callout additions, adapt a component returned by getAvailableBlocks and pass sourceBlockId. Use type=vector for lines and shapes, and nested data for infographics.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "component": {
+     "description": "A JSON-serialized component object to add to the slide: {\"id\": \"...\", \"description\": \"...\", \"position\": {\"x\": 128, \"y\": 120}, \"elements\": [ ... ]}. Do not include component size; child element bounds define the component bounds. Use 1280 x 720 stage pixels, not normalized 0-1 values, and keep position and derived bounds fully inside that visible window. Copy the shape of an existing component from getAvailableBlocks or getSlideAtIndex(includeFullContent=true).",
+     "maxLength": 200000,
+     "minLength": 2,
+     "title": "Component",
+     "type": "string"
+    },
+    "sourceBlockId": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Block id returned by getAvailableBlocks when this component is adapted from a reusable block. Required for table/chart component additions when a matching reusable block exists, and preferred for styled title/header/card/metric/text additions when a matching block exists.",
+     "title": "Sourceblockid"
+    },
+    "insertIndex": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Zero-based position among components. Use null to append at the end.",
+     "title": "Insertindex"
+    }
+   },
+   "required": [
+    "index",
+    "component",
+    "sourceBlockId",
+    "insertIndex"
+   ],
+   "title": "AddSlideComponentInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "createComponent",
+  "description": "Create a grouped rendered UI component from provided component JSON and add it to a slide. Chart elements must include numeric data as categories plus series.values, or legacy data rows with label/value. Image elements must include data set to a URL returned by generateAssets. For styled title/header, table/chart, card, metric, or callout additions adapt a component returned by getAvailableBlocks and pass sourceBlockId. Use type=vector for lines and shapes, and nested data for infographics.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "component": {
+     "description": "A JSON-serialized component object to add to the slide: {\"id\": \"...\", \"description\": \"...\", \"position\": {\"x\": 128, \"y\": 120}, \"elements\": [ ... ]}. Do not include component size; child element bounds define the component bounds. Use 1280 x 720 stage pixels, not normalized 0-1 values, and keep position and derived bounds fully inside that visible window. Copy the shape of an existing component from getAvailableBlocks or getSlideAtIndex(includeFullContent=true).",
+     "maxLength": 200000,
+     "minLength": 2,
+     "title": "Component",
+     "type": "string"
+    },
+    "sourceBlockId": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Block id returned by getAvailableBlocks when this component is adapted from a reusable block. Required for table/chart component additions when a matching reusable block exists, and preferred for styled title/header/card/metric/text additions when a matching block exists.",
+     "title": "Sourceblockid"
+    },
+    "insertIndex": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Zero-based position among components. Use null to append at the end.",
+     "title": "Insertindex"
+    }
+   },
+   "required": [
+    "index",
+    "component",
+    "sourceBlockId",
+    "insertIndex"
+   ],
+   "title": "AddSlideComponentInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "updateComponent",
+  "description": "Move, resize, replace, duplicate, reorder, group, or ungroup rendered UI components by componentId.",
+  "strict": false,
+  "schema": {
+   "$defs": {
+    "SlideElementPositionInput": {
+     "additionalProperties": false,
+     "properties": {
+      "x": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "X",
+       "type": "number"
+      },
+      "y": {
+       "maximum": 10000,
+       "minimum": -10000,
+       "title": "Y",
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ],
+     "title": "SlideElementPositionInput",
+     "type": "object"
+    },
+    "SlideElementSizeInput": {
+     "additionalProperties": false,
+     "properties": {
+      "width": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Width",
+       "type": "number"
+      },
+      "height": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "Height",
+       "type": "number"
+      }
+     },
+     "required": [
+      "width",
+      "height"
+     ],
+     "title": "SlideElementSizeInput",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "componentId": {
+     "maxLength": 120,
+     "minLength": 1,
+     "title": "Componentid",
+     "type": "string"
+    },
+    "action": {
+     "anyOf": [
+      {
+       "enum": [
+        "update",
+        "group",
+        "ungroup",
+        "duplicate",
+        "bring-to-front",
+        "bring-forward",
+        "send-backward",
+        "send-to-back",
+        "bringToFront",
+        "bringForward",
+        "sendBackward",
+        "sendToBack"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Use update for move/resize/replace, group to combine components, ungroup to split one component, duplicate to copy a component, or a layer action to reorder it.",
+     "title": "Action"
+    },
+    "componentIds": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 20,
+       "minItems": 2,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Component ids to group. Include componentId in this list; ignored for update and ungroup.",
+     "title": "Componentids"
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementPositionInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional component position update for move requests."
+    },
+    "size": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SlideElementSizeInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional target bounds for resize/shrink/grow requests. The component's contained elements scale to these bounds; component JSON does not store size."
+    },
+    "component": {
+     "anyOf": [
+      {
+       "maxLength": 200000,
+       "minLength": 2,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional JSON-serialized replacement component.",
+     "title": "Component"
+    }
+   },
+   "required": [
+    "index",
+    "componentId",
+    "action",
+    "componentIds",
+    "position",
+    "size",
+    "component"
+   ],
+   "title": "UpdateComponentInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "deleteComponent",
+  "description": "Remove one whole component (a block such as a numbered point, card, or callout) from a rendered slide by componentId.",
+  "strict": false,
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Index",
+     "type": "integer"
+    },
+    "componentId": {
+     "maxLength": 120,
+     "minLength": 1,
+     "title": "Componentid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "index",
+    "componentId"
+   ],
+   "title": "DeleteSlideComponentInput",
+   "type": "object"
+  }
+ },
+ {
+  "name": "generateAssets",
+  "description": "Generate one or more image/icon assets for slide edits.",
+  "strict": false,
+  "schema": {
+   "$defs": {
+    "GenerateAssetItemInput": {
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "enum": [
+        "image",
+        "icon"
+       ],
+       "title": "Kind",
+       "type": "string"
+      },
+      "prompt": {
+       "description": "Image prompt or icon search query.",
+       "maxLength": 4000,
+       "minLength": 1,
+       "title": "Prompt",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "prompt"
+     ],
+     "title": "GenerateAssetItemInput",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "assets": {
+     "items": {
+      "$ref": "#/$defs/GenerateAssetItemInput"
+     },
+     "maxItems": 12,
+     "minItems": 1,
+     "title": "Assets",
+     "type": "array"
+    }
+   },
+   "required": [
+    "assets"
+   ],
+   "title": "GenerateAssetsInput",
+   "type": "object"
+  }
+ }
+]
