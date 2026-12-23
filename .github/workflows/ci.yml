@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      docker:
+        description: Also build the container image and run the parity suite against it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: test-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the pinned upstream commit
+        id: pin
+        run: grep '^commit=' UPSTREAM >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: presenton/presenton
+          ref: ${{ steps.pin.outputs.commit }}
+          path: .upstream
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: parity-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Fonts and tesseract (the packages of the container image)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu fonts-inter \
+            fonts-crosextra-carlito fonts-crosextra-caladea fonts-wqy-zenhei fonts-unifont \
+            tesseract-ocr tesseract-ocr-eng
+      - name: chrome-headless-shell (version pinned in the Dockerfile)
+        run: |
+          version=$(sed -n 's/^ARG CHROME_VERSION=//p' Dockerfile)
+          sha=$(sed -n 's/^ARG CHROME_SHA256=//p' Dockerfile)
+          curl -fsSL -o "$RUNNER_TEMP/chs.zip" \
+            "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip"
+          echo "$sha  $RUNNER_TEMP/chs.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/chs.zip" -d "$RUNNER_TEMP"
+          echo "PUPPETEER_EXECUTABLE_PATH=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
+      - name: Multi-user suite
+        run: bash tools/new-stack/check.sh
+        env:
+          TEMPLATES_DIR: ${{ github.workspace }}/.upstream/templates
+          PRESENTON_CHROMIUM_NO_SANDBOX: "true"
+      - name: Single-user suite
+        run: bash tools/new-stack/check.sh
+        env:
+          TEMPLATES_DIR: ${{ github.workspace }}/.upstream/templates
+          PRESENTON_CHROMIUM_NO_SANDBOX: "true"
+          SINGLE_USER: "1"
+
+  # Slow (builds the server and the web UI from source), so only on request.
+  docker:
+    if: github.event_name == 'workflow_dispatch' && inputs.docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t presenton-rs:ci .
+      - name: Image size
+        run: |
+          echo "unpacked: $(docker image inspect -f '{{.Size}}' presenton-rs:ci) bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "gzip: $(docker save presenton-rs:ci | gzip -1 | wc -c) bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: Parity suite against the container
+        run: |
+          commit=$(sed -n 's/^commit=//p' UPSTREAM)
+          git clone -q --filter=blob:none https://github.com/presenton/presenton.git "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" checkout -q "$commit"
+          DOCKER_IMAGE=presenton-rs:ci TEMPLATES_DIR="$RUNNER_TEMP/upstream/templates" bash tools/new-stack/check.sh
