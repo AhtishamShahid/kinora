@@ -90,7 +90,7 @@ impl SlideCoverage {
     /// layout (the canvas box); their Chart.js-resolved details are approximated.
     #[must_use]
     pub fn native(&self) -> bool {
-        !self.gaps.iter().any(|g| matches!(g, Gap::Math | Gap::Smart | Gap::WritingMode | Gap::Float | Gap::AtomicInline))
+        !self.gaps.iter().any(|g| matches!(g, Gap::Math | Gap::Smart | Gap::WritingMode | Gap::Float | Gap::AtomicInline | Gap::Table))
     }
 }
 
@@ -344,6 +344,11 @@ mod tests {
         let r = run("<div style=\"float:left;width:10px;height:10px\"></div>");
         assert!(r.coverage[0].gaps.contains(&Gap::Float));
         assert!(!r.coverage[0].native());
+        let r = run("<div style=\"display:table\"><div style=\"display:table-cell\">a</div></div>");
+        assert_eq!(r.coverage[0].gaps, vec![Gap::Table]);
+        assert!(!r.coverage[0].native());
+        let r = run("<div style=\"writing-mode:vertical-rl\">a</div>");
+        assert!(r.coverage[0].gaps.contains(&Gap::WritingMode));
         let r = run("<div data-smart-slide-instance=\"1\"></div>");
         assert_eq!(r.coverage[0].gaps, vec![Gap::Smart]);
         assert!(!r.coverage[0].native());

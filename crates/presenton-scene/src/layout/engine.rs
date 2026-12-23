@@ -92,6 +92,8 @@ pub enum Gap {
     ImageSize,
     /// Charts: resolved Chart.js scales/element styles are not reproduced.
     Chart,
+    /// `display: table` and its parts.
+    Table,
     /// Writing modes other than horizontal-tb.
     WritingMode,
     /// `text-align: justify` (parley's justification is used).
@@ -383,6 +385,12 @@ impl<'r> Engine<'r> {
         let after = compute(&input, i, Some(&s), Some(PseudoElement::After), None);
         self.before[i] = before.filter(|p| !matches!(p.get("content"), "none" | "normal"));
         self.after[i] = after.filter(|p| !matches!(p.get("content"), "none" | "normal"));
+        if s.display().starts_with("table") || s.display() == "inline-table" {
+            self.note_gap(i, Gap::Table);
+        }
+        if !matches!(s.get("writing-mode"), "" | "horizontal-tb") {
+            self.note_gap(i, Gap::WritingMode);
+        }
         self.styles[i] = Some(s);
     }
 

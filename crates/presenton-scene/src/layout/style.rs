@@ -387,13 +387,28 @@ fn fmt_px_f32(v: f32) -> String {
     format!("{v}px")
 }
 
+/// Split a CSS dimension into number and unit. An `e` belongs to the number only when an
+/// exponent follows (`1e3px`), otherwise it starts the unit (`1em`).
 fn split_unit(v: &str) -> Option<(f32, &str)> {
-    let end = v
-        .char_indices()
-        .find(|(i, c)| !(c.is_ascii_digit() || *c == '.' || ((*c == '-' || *c == '+') && *i == 0) || *c == 'e' && *i > 0 && v[..*i].chars().all(|c| c.is_ascii_digit() || c == '.' || c == '-')))
-        .map_or(v.len(), |(i, _)| i);
-    let num: f32 = v[..end].parse().ok()?;
-    Some((num, &v[end..]))
+    let b = v.as_bytes();
+    let digits = |mut i: usize| {
+        while b.get(i).is_some_and(u8::is_ascii_digit) {
+            i += 1;
+        }
+        i
+    };
+    let sign = |i: usize| i + usize::from(matches!(b.get(i), Some(b'+' | b'-')));
+    let mut end = digits(sign(0));
+    if b.get(end) == Some(&b'.') {
+        end = digits(end + 1);
+    }
+    if matches!(b.get(end), Some(b'e' | b'E')) {
+        let exponent = sign(end + 1);
+        if b.get(exponent).is_some_and(u8::is_ascii_digit) {
+            end = digits(exponent);
+        }
+    }
+    Some((v[..end].parse().ok()?, &v[end..]))
 }
 
 fn calc(inner: &str, cx: LenCtx) -> Option<String> {
@@ -953,6 +968,17 @@ fn shadow(v: &str, cx: LenCtx, parent: &Style, box_shadow: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dimensions() {
+        assert_eq!(split_unit("0.5em"), Some((0.5, "em")));
+        assert_eq!(split_unit("-1.25em"), Some((-1.25, "em")));
+        assert_eq!(split_unit("2e1px"), Some((20.0, "px")));
+        assert_eq!(split_unit("1e-1px"), Some((0.1, "px")));
+        assert_eq!(split_unit(".5rem"), Some((0.5, "rem")));
+        assert_eq!(split_unit("12"), Some((12.0, "")));
+        assert_eq!(split_unit("auto"), None);
+    }
 
     #[test]
     fn numbers_and_colors() {

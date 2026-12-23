@@ -33,8 +33,8 @@ fn longhands(name: &str) -> Vec<String> {
         "margin" | "padding" => SIDES.iter().map(|x| format!("{name}-{x}")).collect(),
         "inset" => s(&["top", "right", "bottom", "left"]),
         "border-width" | "border-style" | "border-color" => {
-            let suffix = &name[6..];
-            SIDES.iter().map(|x| format!("border-{x}-{suffix}")).collect()
+            let prop = &name["border-".len()..];
+            SIDES.iter().map(|x| format!("border-{x}-{prop}")).collect()
         }
         "border" => SIDES
             .iter()
@@ -395,6 +395,10 @@ mod tests {
         let b = exp("border", "0 solid #e5e7eb");
         assert!(b.contains(&("border-left-color".into(), "#e5e7eb".into())));
         assert!(b.contains(&("border-top-width".into(), "0".into())));
+        let w = exp("border-width", "1px 2px");
+        assert_eq!(w[1], ("border-right-width".into(), "2px".into()));
+        assert_eq!(exp("border-style", "solid")[0], ("border-top-style".into(), "solid".into()));
+        assert_eq!(exp("border-color", "red")[3], ("border-left-color".into(), "red".into()));
         let f = exp("flex", "1");
         assert_eq!(f[2].1, "0%");
         let bg = exp("background", "#FFFFFF");
