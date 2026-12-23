@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "neo-brutalist zine maker: thick black borders, hard shadows, tilted stickers, loud flat colours",
+ "content": "가상의 웹툰 제작사 '스튜디오 번개' 신인 작가 안내. 주 1회 연재, 회당 60~70컷, 제작 단계: 글콘티 1일, 콘티 1일, 스케치 2일, 채색 2일, 검수 1일. 지원: 어시스턴트, 배경 소스, 건강 휴재 연 4회. 모집 마감 5월 31일.",
+ "n_slides": 4,
+ "language": "한국어",
+ "tone": "활기찬",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Outfit": "/vendor/fonts/sans_serif/outfit/Outfit[wght].ttf"
+ },
+ "imperfect": {
+  "0": "author: a rotated sticker nearly touches the subtitle"
+ }
+}

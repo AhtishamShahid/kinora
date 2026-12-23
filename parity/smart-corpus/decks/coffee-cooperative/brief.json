@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "editorial print designer: asymmetric grids with named areas, oversized numerals, thin rules, two typefaces",
+ "content": "Informe para socios de la cooperativa cafetalera ficticia Alto Nublado (Huila): 214 familias, 1.180 hectáreas, 9.640 sacos exportados, precio medio 412 COP por kilo superior al de referencia, 38% de mujeres productoras. Cosecha por año 2021-2025: 7.100, 7.450, 8.020, 8.900, 9.640 sacos. Proceso: recolección, despulpado, fermentación 36 h, lavado, secado 14 días. Próximos pasos: laboratorio de catación, certificación, fondo de renovación.",
+ "n_slides": 5,
+ "language": "Español",
+ "tone": "cálido",
+ "verbosity": "standard",
+ "instructions": "Estilo revista, tonos tierra.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Fraunces": "/vendor/fonts/serif/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf",
+  "Work Sans": "/vendor/fonts/sans_serif/worksans/WorkSans[wght].ttf"
+ },
+ "imperfect": {
+  "3": "author: columns of the process strip have uneven heights"
+ }
+}

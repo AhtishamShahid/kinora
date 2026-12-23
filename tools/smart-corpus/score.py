@@ -2,12 +2,13 @@
 """Score a layout of the Smart corpus against the Chromium reference, slide by slide.
 
     python3 tools/smart-corpus/score.py --refs <chromium dir> --native <dir of NAME.json>
-        [--ssim <render_corpus output lines>] [--set development|held_out|all] [--slides]
+        [--ssim <render_corpus output lines>] [--batch 1|2|all] [--set development|held_out|all] [--slides]
         [--causes] [--reveal-held-out] [--json <file>]
 
 Boxes, text lines and styles come from tools/scene-layout/diff-snapshots.py, run on one slide
 at a time. Percentages are of the reference's boxes / text nodes, so missing ones count as
-wrong. Held-out slides are only ever printed as totals: --slides and --causes skip them unless
+wrong. Every batch (split.json, split-2.json) and set has its own line; there is no sum over
+batches. Held-out slides are only ever printed as totals: --slides and --causes skip them unless
 --reveal-held-out is given (not for layout work; see parity/smart-corpus/README.md).
 """
 import argparse
@@ -22,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DIFF = ROOT / "tools/scene-layout/diff-snapshots.py"
 TOL = 0.5
+BATCHES = {"1": "split.json", "2": "split-2.json"}
 
 
 def slides_of(path):
@@ -102,14 +104,21 @@ def main():
     ap.add_argument("--refs", required=True)
     ap.add_argument("--native", required=True)
     ap.add_argument("--ssim")
+    ap.add_argument("--batch", default="all", choices=["all", *BATCHES])
     ap.add_argument("--set", default="all", choices=["all", "development", "held_out"])
     ap.add_argument("--slides", action="store_true")
     ap.add_argument("--causes", action="store_true")
     ap.add_argument("--reveal-held-out", action="store_true")
     ap.add_argument("--json")
     a = ap.parse_args()
-    split = json.loads((ROOT / "parity/smart-corpus/split.json").read_text())
-    sets = {s: split[s] for s in ("development", "held_out") if a.set in ("all", s)}
+    sets, held = {}, set()
+    for batch, file in BATCHES.items():
+        split = json.loads((ROOT / "parity/smart-corpus" / file).read_text())
+        for s in ("development", "held_out"):
+            if a.batch in ("all", batch) and a.set in ("all", s):
+                sets[f"batch {batch} {s}"] = split[s]
+                if s == "held_out":
+                    held.add(f"batch {batch} {s}")
     ssim = {}
     if a.ssim:
         for text in Path(a.ssim).read_text().splitlines():
@@ -128,9 +137,7 @@ def main():
     print(HEAD)
     for s, rs in by_set.items():
         print(line(s, rs))
-    if len(by_set) > 1:
-        print(line("all", rows))
-    shown = [s for s in by_set if s != "held_out" or a.reveal_held_out]
+    shown = [s for s in by_set if s not in held or a.reveal_held_out]
     if a.slides:
         for s in shown:
             print(f"\n{s}\n{HEAD}")

@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "dark-mode SaaS designer: RTL, glass cards, glow gradients, bidi text with English product terms, code chips",
+ "content": "הרצאה למייסדים: אבטחת מידע בשנה הראשונה. נושאים: MFA, ניהול סודות, גיבויים 3-2-1, הרשאות מינימליות, תוכנית תגובה. ארגון בדיוני Tavnit Labs: 78% מהאירועים בסקר פנימי דמיוני התחילו בסיסמה גנובה. לוח זמנים 30/60/90 יום.",
+ "n_slides": 5,
+ "language": "עברית",
+ "tone": "מעשי",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Rubik": "/vendor/fonts/sans_serif/rubik/Rubik[wght].ttf",
+  "Fira Code": "/vendor/fonts/monospace/firacode/FiraCode[wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: a chip with an English command flips its punctuation"
+ }
+}

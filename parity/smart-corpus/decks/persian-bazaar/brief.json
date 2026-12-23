@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "architecture lecturer: RTL, plan drawings in SVG, arches via border radius and clip-path, muted plaster tones",
+ "content": "درس معماری درباره بازار سنتی: راسته، چهارسو، تیمچه، سرا؛ نقش نور و تهویه؛ بازار خیالی شهر «نورآباد کهن» به طول ۶۴۰ متر با ۲۱۰ حجره. اجزا، اقلیم، درس‌هایی برای امروز.",
+ "n_slides": 4,
+ "language": "فارسی",
+ "tone": "آموزشی",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Vollkorn": "/vendor/fonts/serif/vollkorn/Vollkorn[wght].ttf"
+ },
+ "imperfect": {
+  "3": "author: Latin and Persian digits are mixed"
+ }
+}

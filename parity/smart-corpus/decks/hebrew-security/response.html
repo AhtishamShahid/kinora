@@ -1,0 +1,50 @@
+<!-- PRESENTATION_TITLE: אבטחת מידע לסטארטאפים -->
+<!-- SLIDE_START -->
+<section data-slide-type="title" data-slide-title="אבטחת מידע בשנה הראשונה" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B0A1A] text-white" style="font-family: Rubik, sans-serif">
+<div class="absolute -top-40 -right-40 h-[620px] w-[620px] rounded-full bg-violet-600/40 blur-3xl" aria-hidden="true"></div><div class="absolute -bottom-52 -left-20 h-[520px] w-[520px] rounded-full bg-cyan-500/30 blur-3xl" aria-hidden="true"></div>
+<div dir="rtl" class="relative flex h-full flex-col justify-center px-24"><span class="w-fit rounded-full border border-white/20 bg-white/5 px-5 py-2 text-lg">Tavnit Labs · מפגש מייסדים</span><h1 class="mt-8 max-w-4xl text-[84px] font-bold leading-[1.1]">אבטחת מידע <span class="bg-gradient-to-l from-violet-400 to-cyan-300 bg-clip-text text-transparent">בשנה הראשונה</span></h1><p class="mt-8 max-w-2xl text-2xl leading-relaxed text-white/70">מה עושים כשיש שישה עובדים, אפס אנשי IT ולקוח ראשון ששואל על SOC 2.</p></div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="הסיסמה היא הדלת" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B0A1A] text-white" style="font-family: Rubik, sans-serif">
+<div dir="rtl" class="grid h-full grid-cols-[5fr_4fr] items-center gap-16 px-20 py-14">
+<div><h2 class="text-5xl font-bold leading-tight">רוב הפריצות מתחילות בסיסמה גנובה</h2><p class="mt-6 text-xl leading-loose text-white/70">בסקר הפנימי שלנו (דמיוני, 40 חברות) 78% מהאירועים התחילו בחשבון ללא MFA. הפתרון זול: מנהל סיסמאות, מפתח חומרה למנהלים ו-SSO לכל השאר.</p><div class="mt-10 flex flex-wrap gap-3">
+<span class="rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-lg">MFA לכולם</span>
+<span class="rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-lg">מנהל סיסמאות</span>
+<span class="rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-lg">SSO (Google או Okta)</span>
+<span class="rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-lg">ביטול גישה תוך 24 שעות</span>
+</div></div>
+<div class="relative mx-auto grid size-[400px] place-items-center rounded-full" style="background: conic-gradient(#8B5CF6 0 78%, rgba(255,255,255,.08) 78% 100%)"><div class="grid size-[300px] place-items-center rounded-full bg-[#0B0A1A] text-center"><div><p class="text-8xl font-bold">78%</p><p class="mt-2 text-lg text-white/60">חשבון ללא MFA</p></div></div></div>
+</div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="סודות לא גרים בקוד" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B0A1A] text-white" style="font-family: Rubik, sans-serif">
+<div dir="rtl" class="flex h-full flex-col px-20 py-14"><h2 class="text-5xl font-bold">סודות לא גרים ב-Git</h2><div class="mt-10 grid flex-1 grid-cols-2 gap-8">
+<div class="flex flex-col rounded-3xl border border-rose-400/30 bg-rose-500/10 p-8"><h3 class="flex items-center gap-3 text-2xl font-semibold"><span class="text-rose-400">✕</span> כך לא</h3><pre dir="ltr" class="mt-6 rounded-2xl bg-black/50 p-6 text-left text-[16px] leading-7 text-rose-200" style="font-family: 'Fira Code', monospace">// config.js
+export const db = {
+  host: "db.internal",
+  password: "example-only",
+};</pre><p class="mt-6 text-lg leading-relaxed text-white/70">גם אחרי מחיקה, הסוד נשאר בהיסטוריה של ה-repository.</p></div>
+<div class="flex flex-col rounded-3xl border border-emerald-400/30 bg-emerald-500/10 p-8"><h3 class="flex items-center gap-3 text-2xl font-semibold"><span class="text-emerald-400">✓</span> כך כן</h3><pre dir="ltr" class="mt-6 rounded-2xl bg-black/50 p-6 text-left text-[16px] leading-7 text-emerald-200" style="font-family: 'Fira Code', monospace">// config.js
+export const db = {
+  host: env.DB_HOST,
+  password: env.DB_PASS,
+};</pre><p class="mt-6 text-lg leading-relaxed text-white/70">הסוד נשמר ב-vault ומוחלף כל 90 יום. מריצים <code class="rounded bg-white/10 px-2 py-0.5 text-base" style="font-family:'Fira Code'">vault rotate --all</code> ורושמים ביומן.</p></div>
+</div></div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="30, 60, 90 יום" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B0A1A] text-white" style="font-family: Rubik, sans-serif">
+<div dir="rtl" class="flex h-full flex-col justify-between px-20 py-14"><h2 class="text-5xl font-bold">תוכנית ל-90 הימים הראשונים</h2><div class="relative"><div class="absolute inset-x-0 top-[27px] h-0.5 bg-gradient-to-l from-violet-500 via-cyan-400 to-transparent" aria-hidden="true"></div><div class="relative grid grid-cols-3 gap-10">
+<div><span class="flex size-14 items-center justify-center rounded-full border-2 border-violet-500 bg-[#0B0A1A] text-xl font-bold">30</span><h3 class="mt-8 text-3xl font-semibold">סוגרים דלתות</h3><ul class="ms-5 mt-4 list-disc space-y-3 text-lg leading-relaxed text-white/75 marker:text-violet-400"><li>MFA בכל החשבונות, כולל רשתות חברתיות</li><li>רשימת נכסים אחת, בגיליון</li></ul></div>
+<div><span class="flex size-14 items-center justify-center rounded-full border-2 border-cyan-400 bg-[#0B0A1A] text-xl font-bold">60</span><h3 class="mt-8 text-3xl font-semibold">מפחיתים נזק</h3><ul class="ms-5 mt-4 list-disc space-y-3 text-lg leading-relaxed text-white/75 marker:text-violet-400"><li>גיבוי 3-2-1 ובדיקת שחזור אמיתית</li><li>הרשאות לפי תפקיד (least privilege)</li></ul></div>
+<div><span class="flex size-14 items-center justify-center rounded-full border-2 border-white/40 bg-[#0B0A1A] text-xl font-bold">90</span><h3 class="mt-8 text-3xl font-semibold">מתרגלים</h3><ul class="ms-5 mt-4 list-disc space-y-3 text-lg leading-relaxed text-white/75 marker:text-violet-400"><li>תרגיל תגובה של 45 דקות עם כל הצוות</li><li>מסמך אחד: מי מתקשר למי</li></ul></div>
+</div></div><p class="text-lg text-white/50">אפשר להתחיל מחר בבוקר. השלב הראשון לא עולה כסף.</p></div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="closing" data-slide-title="תרגיל לסיום" class="relative h-[720px] w-[1280px] overflow-hidden bg-violet-700 text-white" style="font-family: Rubik, sans-serif">
+<div dir="rtl" class="grid h-full place-content-center gap-8 text-center"><p class="text-2xl">שאלה אחת לקחת הביתה</p><h2 class="max-w-5xl text-[64px] font-bold leading-[1.25]">אם ה-laptop של המייסדת נעלם הלילה, מה יקרה עד 9:00 בבוקר?</h2><p class="mx-auto rounded-full bg-white px-8 py-3 text-xl font-semibold text-violet-700">כתבו תשובה בשלושה משפטים</p></div>
+</section>
+<!-- SLIDE_END -->

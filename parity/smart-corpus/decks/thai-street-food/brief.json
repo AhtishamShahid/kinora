@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "bento-grid product designer: rounded tiles of unequal span, soft gradients, big emoji, friendly sans",
+ "content": "คู่มือสำหรับผู้เริ่มขายอาหารริมทางในตลาดสมมติ 'ตลาดบางแสงจันทร์': งบเริ่มต้น 45,000 บาท (รถเข็น 22,000 อุปกรณ์ 13,000 วัตถุดิบ 6,000 ใบอนุญาต 4,000), เมนูยอดนิยม, สุขอนามัย, เวลาขาย 16:00-22:00",
+ "n_slides": 4,
+ "language": "ไทย",
+ "tone": "เป็นกันเอง",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Rubik": "/vendor/fonts/sans_serif/rubik/Rubik[wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: chart labels crowd the small slices"
+ }
+}

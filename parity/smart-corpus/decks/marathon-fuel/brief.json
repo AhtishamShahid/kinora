@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "sports campaign designer: skewed blocks, giant type cropped by layout, diagonal gradients, uppercase italics",
+ "content": "Talk for a running club: fuelling a marathon. Glycogen stores last roughly 90 minutes to two hours at race pace; 30 to 60 g carbohydrate per hour, up to 90 g with glucose and fructose; 400 to 800 ml fluid per hour; practise in training; carb-load 1 to 2 days before at 10 to 12 g per kg. Example plan for a 3:45 runner.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "energetic",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Archivo Black": "/vendor/fonts/display/archivoblack/ArchivoBlack-Regular.ttf",
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "0": "author: the black headline runs into the black block and its end disappears"
+ }
+}

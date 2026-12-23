@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "Chinese industry analyst: information-dense dashboard, gradient headers, many small charts, coloured tags",
+ "content": "虚构研究机构“远川数据室”的电池行业简报：全球装机量（虚构示例）2021-2025：290、510、700、890、1120 GWh；技术路线：磷酸铁锂 58%、三元 37%、其他 5%；电芯价格 2021-2025：105、128、98、76、64 美元/kWh；趋势：快充、固态、回收。",
+ "n_slides": 5,
+ "language": "简体中文",
+ "tone": "专业",
+ "verbosity": "text-heavy",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Montserrat": "/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf"
+ },
+ "imperfect": {
+  "1": "author: three charts on one slide, small axis labels"
+ }
+}

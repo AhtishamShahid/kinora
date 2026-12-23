@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "Japanese book designer: vertical writing, generous white space, single red accent, few words",
+ "content": "初心者向けの茶の湯入門。架空の教室「松風庵」。四つの心（和敬清寂）、お点前の流れ、道具（茶碗、茶筅、棗、茶杓）、客の作法。稽古は毎月第二土曜日。",
+ "n_slides": 4,
+ "language": "日本語",
+ "tone": "静か",
+ "verbosity": "concise",
+ "instructions": "縦書きを生かした落ち着いたデザイン",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Noto Serif": "/vendor/fonts/serif/notoserif/NotoSerif[wdth,wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: Latin digits lie on their side in the vertical text"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "staff engineer: mono captions, code and log excerpts, timeline table, understated greys, nested flex, inline code",
+ "content": "Blameless postmortem for a fictional shop platform. Incident on 9 June: checkout failed for 47 minutes (14:06 to 14:53 UTC). Cause: a config change cut the database connection pool from 200 to 20; retries without backoff multiplied load. 11,400 failed checkouts, 31% error rate at peak. Error rate by 5-minute step: 0.2, 4, 18, 31, 29, 30, 27, 12, 3, 0.3. Actions with owners by team.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "direct",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "DM Sans": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf",
+  "DM Mono": "/vendor/fonts/monospace/dmmono/DMMono-Regular.ttf"
+ },
+ "imperfect": {
+  "3": "author: one log line is wider than its box"
+ }
+}

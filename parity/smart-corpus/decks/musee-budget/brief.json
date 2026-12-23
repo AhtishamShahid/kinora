@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "Parisian luxury consultant: tiny captions, enormous whitespace, flex-basis percentages, hairlines, very light serif display",
+ "content": "Budget 2027 du musée fictif des Traversées (Nantes) : 14,2 M€. Dépenses : personnel 46 %, collections 18 %, expositions 21 %, bâtiment 15 %. Recettes : subventions 7,1 ; billetterie 4,3 ; mécénat 1,9 ; boutique 0,9 M€. Fréquentation 2023-2026 : 212, 238, 251, 274 milliers. Décision : ouvrir en nocturne le jeudi.",
+ "n_slides": 5,
+ "language": "Français",
+ "tone": "sobre",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Cormorant Garamond": "/vendor/fonts/serif/cormorantgaramond/CormorantGaramond[wght].ttf",
+  "DM Sans": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: the smallest column is too narrow for its label"
+ }
+}

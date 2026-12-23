@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "mobile product marketer: phone mock-ups, aspect ratios, ring utilities, pastel gradients, stacked avatars",
+ "content": "Hướng dẫn dùng ví điện tử hư cấu 'Ví Sen' cho người mới: tải ứng dụng, xác minh giấy tờ, liên kết ngân hàng, chuyển tiền, bảo mật. 2,4 triệu người dùng, 96% giao dịch xong dưới 3 giây, phí chuyển 0đ. Người dùng theo quý: 0,9 1,3 1,8 2,4 triệu.",
+ "n_slides": 5,
+ "language": "Tiếng Việt",
+ "tone": "thân thiện",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": true,
+ "fonts": {
+  "Plus Jakarta Sans": "/vendor/fonts/sans_serif/plusjakartasans/PlusJakartaSans[wght].ttf"
+ },
+ "imperfect": {
+  "3": "author: long button label wraps in the phone mock-up"
+ }
+}

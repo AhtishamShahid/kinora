@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "scrapbook maker: handwritten fonts, tilted paper cards, dashed borders, hexagon clip-paths, taped photos",
+ "content": "Pogadanka koła pszczelarskiego (fikcyjna pasieka 'Pod Lipą', 32 ule): kalendarz pszczelarza, ile miodu daje rodzina (lipa 9 kg, rzepak 12 kg, gryka 7 kg, spadź 5 kg), budowa ula, jak pomagać pszczołom w mieście.",
+ "n_slides": 4,
+ "language": "Polski",
+ "tone": "ciepły",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Patrick Hand": "/vendor/fonts/handwritten/patrickhand/PatrickHand-Regular.ttf",
+  "Caveat": "/vendor/fonts/handwritten/caveat/Caveat[wght].ttf"
+ },
+ "imperfect": {
+  "0": "author: decorative tape lies over the paper edge"
+ }
+}

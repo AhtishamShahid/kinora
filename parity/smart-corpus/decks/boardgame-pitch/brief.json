@@ -1,0 +1,21 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "SLOPPY maximalist: mixes Bungee with everything, inconsistent spacing, stray <style> block, unbalanced cards, emoji as icons",
+ "content": "Pitch for a fictional crowdfunding campaign for a board game called Mole Empire: 2-5 players, 45 minutes, ages 10+, 84 wooden moles, tunnel tiles, bluffing. Goal $40,000, base pledge $39, deluxe $69. Prototype tested with 160 players, 87% would play again. Delivery November 2026.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "funny",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Bungee": "/vendor/fonts/display/bungee/Bungee-Regular.ttf",
+  "Nunito Sans": "/vendor/fonts/sans_serif/nunitosans/NunitoSans[YTLC,opsz,wdth,wght].ttf"
+ },
+ "imperfect": {
+  "1": "author: a forbidden <style> block; the server strips the tags, so its rules appear as text and its class does nothing",
+  "3": "author: cards of very different lengths, last pledge overflows its column"
+ }
+}

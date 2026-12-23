@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "SLOPPY tactical HUD maker: monospaced, nested grids, absolute panels, long unbroken strings, too much on screen",
+ "content": "Operational briefing for a fictional wildfire, the Ridge Complex: 4,860 ha, 35% contained, 412 personnel, 9 engines, 3 helicopters. Weather: wind NW 28 km/h gusting 45, humidity 14%, 34 C. Divisions A, B, C, with tasks. Radio channels. Safety: lookouts, communications, escape routes, safety zones. Area by day: 620, 1700, 2900, 3900, 4500, 4860 ha.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "urgent",
+ "verbosity": "text-heavy",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "IBM Plex Mono": "/vendor/fonts/monospace/ibmplexmono/IBMPlexMono-Regular.ttf"
+ },
+ "imperfect": {
+  "1": "author: a long file name runs out of its cell",
+  "4": "author: too much text in the last column"
+ }
+}

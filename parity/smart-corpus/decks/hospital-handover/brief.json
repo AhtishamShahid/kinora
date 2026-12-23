@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "clinical informatics nurse: dense but tidy, tables, status pills with rings, checklists, small type",
+ "content": "Training for nurses at a fictional hospital ward: use of a structured handover (Situation, Background, Assessment, Recommendation). Audit of 120 handovers: allergies mentioned in 71%, escalation plan in 54%, pending tests in 62%, target 95%. Example board for four beds with invented initials. Rules: at the bedside, 3 minutes per patient, read back, no interruptions.",
+ "n_slides": 4,
+ "language": "English",
+ "tone": "instructional",
+ "verbosity": "text-heavy",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Source Sans 3": "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf"
+ },
+ "imperfect": {
+  "2": "renderer: header cells do not line up with body cells"
+ }
+}

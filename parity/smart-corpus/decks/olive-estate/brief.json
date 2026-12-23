@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "classical typographer: centred axis, old-style serif, hairlines, CSS columns, definition lists, small caps",
+ "content": "Παρουσίαση του φανταστικού κτήματος Αργυρό στη Μεσσηνία: 3.200 δέντρα Κορωνέικης ποικιλίας, συγκομιδή Οκτώβριο με Δεκέμβριο, ψυχρή έκθλιψη κάτω από 27°C εντός 6 ωρών, οξύτητα 0,3%, παραγωγή 18 τόνοι. Συσκευασίες 250 ml, 500 ml, 3 l.",
+ "n_slides": 4,
+ "language": "Ελληνικά",
+ "tone": "κομψό",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "EB Garamond": "/vendor/fonts/serif/ebgaramond/EBGaramond[wght].ttf"
+ },
+ "imperfect": {
+  "1": "author: the two text columns end at different heights"
+ }
+}

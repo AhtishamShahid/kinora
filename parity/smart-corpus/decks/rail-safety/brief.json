@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "German technical-standards poster designer: condensed caps, hazard stripes, tables with merged cells, long compound words",
+ "content": "Jährliche Unterweisung für Bauarbeiten im Gleisbereich eines fiktiven Bahnbetreibers (Nordtal-Bahn). Mindestabstände: bis 120 km/h 2,1 m, bis 160 km/h 2,3 m, über 160 km/h 2,7 m. Sicherungsaufsicht, Warnkleidung, Annäherungsstrecke, Verhalten bei Zugwarnung. Beinaheunfälle 2022-2025: 19, 14, 11, 6.",
+ "n_slides": 5,
+ "language": "Deutsch",
+ "tone": "sachlich",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Oswald": "/vendor/fonts/display/oswald/Oswald[wght].ttf",
+  "IBM Plex Mono": "/vendor/fonts/monospace/ibmplexmono/IBMPlexMono-Regular.ttf"
+ },
+ "imperfect": {
+  "1": "renderer: the app's stylesheet turns thead and tr into tables, so the merged header no longer fits the table and rows run off the slide"
+ }
+}

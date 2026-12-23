@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "transit information designer: line diagrams in SVG, coloured route badges, clear signage type, justified grids, percentage widths",
+ "content": "Public consultation deck for a fictional town, Harrowgate Bay: from 23 overlapping routes to 9 clear ones. Core lines every 8 minutes. Residents within 400 m of a frequent stop: 34% today, 61% proposed. Trade-off: average walk 90 m longer. Consultation 3 March to 14 April. Average wait today 14 min, proposed 6.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "neutral, plain",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": true,
+ "fonts": {
+  "Manrope": "/vendor/fonts/sans_serif/manrope/Manrope[wght].ttf"
+ },
+ "imperfect": {
+  "4": "author: the last column is a dangling half row"
+ }
+}

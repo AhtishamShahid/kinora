@@ -1,0 +1,21 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "legal trainer, SLOPPY with length: long paragraphs, decimal and roman lists, CSS columns, blockquotes, uneven cards, line clamp on a card",
+ "content": "Treinamento interno de proteção de dados (LGPD) para a rede fictícia de clínicas Vale Sereno. Princípios: finalidade, necessidade, transparência, segurança. Direitos do titular: acesso, correção, eliminação, portabilidade. O que fazer em caso de incidente: avisar em até 2 horas o encarregado. Erros comuns: planilhas em e-mail pessoal, prontuário na tela, fotos no grupo.",
+ "n_slides": 4,
+ "language": "Português (Brasil)",
+ "tone": "formal",
+ "verbosity": "text-heavy",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Merriweather": "/vendor/fonts/serif/merriweather/Merriweather[opsz,wdth,wght].ttf",
+  "Open Sans": "/vendor/fonts/sans_serif/opensans/OpenSans[wdth,wght].ttf"
+ },
+ "imperfect": {
+  "1": "author: too much text, balanced columns break a paragraph",
+  "3": "author: a card text is clamped to three lines with inline CSS"
+ }
+}

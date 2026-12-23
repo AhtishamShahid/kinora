@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "science communicator: near-black canvas, hand-drawn SVG diagrams, mono captions, off-centre compositions",
+ "content": "Lecture on orbital debris for first-year engineering students: low Earth orbit 160 to 2,000 km, speed about 7.8 km/s, geostationary at 35,786 km; decay from 400 km takes about a year or more, from 800 km a century or more; collision cascade concept; mitigation: passivation, 25-year (now often 5-year) disposal rule, active removal.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "curious",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Syne": "/vendor/fonts/sans_serif/syne/Syne[wght].ttf",
+  "Space Mono": "/vendor/fonts/monospace/spacemono/SpaceMono-Regular.ttf"
+ },
+ "imperfect": {
+  "3": "author: the wide font makes the heading three lines, which touch the top edge"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "pattern designer: SVG pattern fills, repeating gradients, circular medallions, bordered frames, inline-block layouts and floats",
+ "content": "Kurgusal 'Turkuaz Avlu' atölyesinin çini kursu tanıtımı: 6 hafta, haftada 3 saat, 10 kişi, 4.800 ₺. Aşamalar: hamur, astar, tahrir, boyama, sır, 920 derecede fırın. Renkler: kobalt mavisi, turkuaz, mercan kırmızısı, zümrüt yeşili. Motifler: lale, karanfil, saz yaprağı.",
+ "n_slides": 4,
+ "language": "Türkçe",
+ "tone": "zarif",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Cardo": "/vendor/fonts/serif/cardo/Cardo-Regular.ttf",
+  "Mulish": "/vendor/fonts/sans_serif/mulish/Mulish[wght].ttf"
+ },
+ "imperfect": {
+  "3": "renderer: the app's stylesheet stretches the table to the frame"
+ }
+}

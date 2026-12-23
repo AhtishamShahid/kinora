@@ -1,0 +1,70 @@
+<!-- PRESENTATION_TITLE: Cooperativa Alto Nublado: cosecha 2025 -->
+<!-- SLIDE_START -->
+<section data-slide-type="title" data-slide-title="Cosecha 2025" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F3ECE1] text-[#2C1A12]" style="font-family:'Work Sans',sans-serif">
+<div class="grid h-full w-full" style="grid-template-columns: 7fr 5fr; grid-template-rows: auto 1fr auto; grid-template-areas: 'mast mast' 'head art' 'foot art';">
+<header style="grid-area: mast" class="flex items-baseline justify-between border-b border-[#2C1A12] mx-14 pt-10 pb-3 text-[15px] tracking-wide"><span>Cooperativa Alto Nublado</span><span>Informe a los socios · N.º 12</span></header>
+<div style="grid-area: head" class="self-center pl-14 pr-8">
+<h1 style="font-family:'Fraunces',serif; font-variation-settings:'SOFT' 80, 'WONK' 1" class="text-[104px] font-light leading-[0.92] tracking-[-0.03em]">La cosecha<br><em class="font-semibold text-[#A4481F]">más alta</em></h1>
+<p class="mt-8 max-w-[30ch] text-[22px] leading-snug">Lo que 214 familias lograron entre la niebla del Huila durante 2025.</p>
+</div>
+<div style="grid-area: art" class="m-14 ml-0 mt-6 rounded-tl-[160px] bg-[#A4481F] p-10 flex items-end justify-end"><svg viewBox="0 0 200 260" class="h-full w-full" fill="none" stroke="#F3ECE1" stroke-width="2"><ellipse cx="100" cy="150" rx="62" ry="88" transform="rotate(24 100 150)"/><path d="M66 72 C 130 120, 70 180, 134 228"/><ellipse cx="100" cy="150" rx="44" ry="66" transform="rotate(24 100 150)" stroke-dasharray="3 6"/></svg></div>
+<footer style="grid-area: foot" class="pb-14 pl-14 text-[15px]">Asamblea general, marzo de 2026</footer>
+</div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="El año en cifras" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F3ECE1] text-[#2C1A12]" style="font-family:'Work Sans',sans-serif">
+<div class="h-full px-14 py-12 grid grid-cols-12 gap-x-6 content-between">
+<h2 class="col-span-7 text-[46px] leading-[1.05] tracking-tight" style="font-family:'Fraunces',serif">Más sacos, mejor precio y más mujeres al frente</h2>
+<p class="col-span-4 col-start-9 self-end border-t border-current pt-3 text-[16px] leading-relaxed">Las cifras incluyen a todos los asociados activos al cierre de diciembre de 2025.</p>
+<div class="col-span-12 grid grid-cols-[2.2fr_1fr_1fr] border-y border-[#2C1A12]">
+<div class="py-8 pr-8"><b class="block text-[168px] font-light leading-[0.85] tracking-[-0.05em] text-[#A4481F]" style="font-family:'Fraunces',serif">9.640</b><span class="mt-4 inline-block text-lg">sacos exportados de 60 kg</span></div>
+<div class="border-l border-[#2C1A12] p-8 flex flex-col justify-end"><b class="text-6xl font-light" style="font-family:'Fraunces',serif">1.180</b><span class="mt-2 text-lg leading-tight">hectáreas cultivadas</span></div>
+<div class="border-l border-[#2C1A12] p-8 flex flex-col justify-end"><b class="text-6xl font-light" style="font-family:'Fraunces',serif">38<sup class="text-2xl align-super">%</sup></b><span class="mt-2 text-lg leading-tight">de fincas lideradas por mujeres</span></div>
+</div>
+<p class="col-span-6 text-[19px] leading-[1.5]"><span class="font-semibold">+412 COP por kilo</span> frente al precio de referencia: la diferencia se reparte entre pago directo y fondo común.</p>
+<p class="col-span-3 col-start-10 text-right text-sm self-end">Fuente: registros internos</p>
+</div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Cinco cosechas" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#2C1A12] text-[#F3ECE1]" style="font-family:'Work Sans',sans-serif">
+<div class="flex h-full">
+<aside class="flex w-[34%] shrink-0 flex-col justify-between bg-[#A4481F] p-12">
+<h2 class="text-[42px] leading-[1.08]" style="font-family:'Fraunces',serif">Cinco cosechas al alza</h2>
+<div class="space-y-5 text-lg leading-snug"><p>Desde 2021 el volumen creció un 36%.</p><p>El salto de 2024 coincide con los primeros lotes renovados.</p><p class="text-sm opacity-80">Sacos de 60 kg por año, 2021–2025. Registros de la cooperativa.</p></div>
+</aside>
+<div class="grid min-w-0 grow place-items-center">
+<canvas id="chart-c0ffe1" width="740" height="540"></canvas>
+<script>(() => { const canvas = document.querySelector('#chart-c0ffe1'); if (!canvas) return; new Chart(canvas, { type: 'line', data: { labels: ['2021','2022','2023','2024','2025'], datasets: [{ label: 'Sacos', data: [7100,7450,8020,8900,9640], borderColor: '#E9B872', backgroundColor: 'rgba(233,184,114,0.18)', fill: true, tension: 0.35, borderWidth: 4, pointRadius: 6, pointBackgroundColor: '#F3ECE1' }] }, options: { responsive: false, animation: false, layout: { padding: { top: 30, right: 30 } }, plugins: { legend: { display: false }, title: { display: true, text: 'Sacos exportados', color: '#F3ECE1', font: { size: 18 } }, datalabels: { color: '#F3ECE1', anchor: 'end', align: 'top', font: { size: 16, weight: '600' } } }, scales: { x: { ticks: { color: '#F3ECE1', font: { size: 15 } }, grid: { display: false } }, y: { min: 6000, max: 10500, ticks: { color: '#D8C6B0' }, grid: { color: 'rgba(243,236,225,0.15)' } } } } }); })();</script>
+</div>
+</div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Del cafeto al saco" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F3ECE1] text-[#2C1A12]" style="font-family:'Work Sans',sans-serif">
+<div class="flex h-full flex-col justify-between px-14 py-12">
+<h2 class="max-w-[16ch] text-[52px] leading-none" style="font-family:'Fraunces',serif">Del cafeto al saco en veinte días</h2>
+<ol class="flex items-start gap-0">
+<li class="flex-1 border-t-4 border-[#A4481F] pr-6 pt-5"><span class="text-sm font-semibold">Día 1</span><h3 class="mt-2 text-[24px] font-medium" style="font-family:'Fraunces',serif">Recolección</h3><p class="mt-2 text-[16px] leading-relaxed">Solo granos maduros, a mano y en varias pasadas por lote.</p></li>
+<li class="flex-1 border-t-4 border-[#C4713F] pr-6 pt-5"><span class="text-sm font-semibold">Día 1</span><h3 class="mt-2 text-[24px] font-medium" style="font-family:'Fraunces',serif">Despulpado</h3><p class="mt-2 text-[16px] leading-relaxed">La misma tarde, para evitar sabores no deseados.</p></li>
+<li class="flex-1 border-t-4 border-[#D9A05F] pr-6 pt-5"><span class="text-sm font-semibold">36 horas</span><h3 class="mt-2 text-[24px] font-medium" style="font-family:'Fraunces',serif">Fermentación</h3><p class="mt-2 text-[16px] leading-relaxed">Tanques cerrados con control de temperatura y pH cada seis horas.</p></li>
+<li class="flex-1 border-t-4 border-[#9DAA7B] pr-6 pt-5"><span class="text-sm font-semibold">Día 3</span><h3 class="mt-2 text-[24px] font-medium" style="font-family:'Fraunces',serif">Lavado</h3><p class="mt-2 text-[16px] leading-relaxed">Agua recirculada.</p></li>
+<li class="flex-1 border-t-4 border-[#5F7348] pr-6 pt-5"><span class="text-sm font-semibold">14 días</span><h3 class="mt-2 text-[24px] font-medium" style="font-family:'Fraunces',serif">Secado</h3><p class="mt-2 text-[16px] leading-relaxed">Camas elevadas bajo marquesina hasta llegar a la humedad correcta.</p></li>
+</ol>
+<div class="flex items-center gap-6 text-[17px]"><span class="h-3 w-3 rounded-full bg-[#A4481F]"></span><p class="max-w-2xl">La fermentación es el paso que más cambió este año: pasamos de 20 a 36 horas.</p></div>
+</div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="closing" data-slide-title="Lo que sigue" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#A4481F] text-[#F3ECE1]" style="font-family:'Work Sans',sans-serif">
+<div class="grid h-full grid-cols-2">
+<div class="flex flex-col justify-center pl-14 pr-10"><p class="mb-6 text-lg">Votación en asamblea</p><h2 class="text-[72px] font-light leading-[0.95]" style="font-family:'Fraunces',serif">Tres decisiones para 2026</h2></div>
+<ul class="m-10 flex flex-col divide-y divide-[#A4481F]/30 rounded-[28px] bg-[#F3ECE1] px-10 text-[#2C1A12]">
+<li class="flex flex-1 items-center gap-6"><span class="w-12 text-5xl font-light text-[#A4481F]" style="font-family:'Fraunces',serif">a</span><div class="min-w-0"><h3 class="text-2xl font-semibold">Laboratorio de catación</h3><p class="mt-1 text-[17px] leading-snug">Equipar una sala propia en la bodega central.</p></div></li>
+<li class="flex flex-1 items-center gap-6"><span class="w-12 text-5xl font-light text-[#A4481F]" style="font-family:'Fraunces',serif">b</span><div class="min-w-0"><h3 class="text-2xl font-semibold">Certificación conjunta</h3><p class="mt-1 text-[17px] leading-snug">Una sola auditoría para las 214 fincas.</p></div></li>
+<li class="flex flex-1 items-center gap-6"><span class="w-12 text-5xl font-light text-[#A4481F]" style="font-family:'Fraunces',serif">c</span><div class="min-w-0"><h3 class="text-2xl font-semibold">Fondo de renovación</h3><p class="mt-1 text-[17px] leading-snug">Reemplazar cafetos de más de doce años por lotes.</p></div></li>
+</ul>
+</div>
+</section>
+<!-- SLIDE_END -->

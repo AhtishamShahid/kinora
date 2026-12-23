@@ -1,0 +1,19 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "Swiss modernist: strict 8x8 module, Roboto condensed weights, one red, flush-left, hanging numerals",
+ "content": "Презентация для родителей вымышленной детской шахматной школы «Ладья»: 180 учеников, 6–16 лет, группы по 8 человек, 3 уровня (пешка, конь, ферзь), занятия 2 раза в неделю по 75 минут, стоимость 5 200 ₽ в месяц, турнир каждый последний воскресный день месяца. Результаты: 24 ученика получили разряд за год.",
+ "n_slides": 5,
+ "language": "Русский",
+ "tone": "уверенный",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Roboto": "/vendor/fonts/sans_serif/roboto/Roboto[wdth,wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: the third column is much emptier than the others"
+ }
+}

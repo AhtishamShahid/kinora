@@ -1,0 +1,20 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "children's TV graphic designer: blobby radii, speech bubbles from borders and pseudo-elements, thick strokes, candy colours",
+ "content": "Slides for a class of eight-year-olds about unusual dinosaurs: Therizinosaurus claws up to about 1 m, Pachycephalosaurus skull dome about 25 cm thick, Microraptor four wings, size comparison with a school bus (about 11 m), Tyrannosaurus about 12 m, Compsognathus about 1 m, Diplodocus about 26 m. Quiz at the end.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "playful",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Lilita One": "/vendor/fonts/display/lilitaone/LilitaOne-Regular.ttf",
+  "Rubik": "/vendor/fonts/sans_serif/rubik/Rubik[wght].ttf"
+ },
+ "imperfect": {
+  "2": "author: the smallest bar is hard to see"
+ }
+}

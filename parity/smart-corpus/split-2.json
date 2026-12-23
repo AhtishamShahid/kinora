@@ -1,0 +1,32 @@
+{
+ "seed": 20261224,
+ "unit": "deck",
+ "held_out": [
+  "bus-redesign",
+  "chess-school",
+  "dino-kids",
+  "ev-battery-cn",
+  "hospital-handover",
+  "moda-lookbook",
+  "thai-street-food",
+  "vietnam-wallet",
+  "webtoon-studio"
+ ],
+ "development": [
+  "beekeeping-scrapbook",
+  "boardgame-pitch",
+  "checkout-postmortem",
+  "coffee-cooperative",
+  "hebrew-security",
+  "iznik-ceramics",
+  "lgpd-treinamento",
+  "marathon-fuel",
+  "musee-budget",
+  "olive-estate",
+  "orbital-debris",
+  "persian-bazaar",
+  "rail-safety",
+  "tea-ceremony-tate",
+  "wildfire-ops"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "provenance": "batch 2, written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "batch": 2,
+ "persona": "fashion art director: vertical type, cropped images, blend modes, colossal didone headlines, extreme tracking, tiny captions",
+ "content": "Lookbook della collezione primavera del marchio immaginario Linea Salvia: lino, cotone biologico, 24 capi, palette salvia, sabbia, terracotta; tre silhouette: ampia, a portafoglio, dritta. Prezzi 90-340 euro. Prodotto in 3 laboratori in Veneto. Showroom a Milano dal 20 febbraio.",
+ "n_slides": 5,
+ "language": "Italiano",
+ "tone": "raffinato",
+ "verbosity": "concise",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Abril Fatface": "/vendor/fonts/display/abrilfatface/AbrilFatface-Regular.ttf",
+  "Outfit": "/vendor/fonts/sans_serif/outfit/Outfit[wght].ttf"
+ },
+ "imperfect": {
+  "0": "author: letters of the headline cross the slide edge by some pixels",
+  "1": "author: abstract render used where a photo is expected"
+ }
+}
