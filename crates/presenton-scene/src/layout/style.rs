@@ -860,6 +860,9 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         "display" => Some(lower),
         "white-space" => Some(lower),
         "font-size" => None,
+        "text-align" if lower == "match-parent" => Some(parent.get("text-align").to_owned()),
+        "box-shadow" | "text-shadow" if lower != "none" => Some(shadow(v, cx, parent, name == "box-shadow")),
+        "clip-path" if lower.starts_with("path(") => Some(requote_path(v)),
         "transform" | "clip-path" | "mask-image" | "background-image" | "filter" | "box-shadow" | "text-shadow"
         | "grid-template-columns" | "grid-template-rows" | "content" | "transform-origin" | "background-position"
         | "background-size" | "object-position" | "rotate" | "scale" | "translate" | "font-variation-settings"
@@ -869,6 +872,48 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         }
         _ => Some(lower),
     }
+}
+
+/// `path('…')` → `path("…")` as Chromium serialises it.
+fn requote_path(v: &str) -> String {
+    let inner = v.trim().trim_start_matches("path(").trim_end_matches(')').trim();
+    let body = unquote(inner);
+    let toks: Vec<String> = body
+        .split_whitespace()
+        .map(|t| t.parse::<f64>().map_or_else(|_| t.to_owned(), fmt_num))
+        .collect();
+    format!("path(\"{}\")", toks.join(" "))
+}
+
+/// Computed `box-shadow` / `text-shadow`: per layer `color x y [blur [spread]] [inset]`.
+fn shadow(v: &str, cx: LenCtx, parent: &Style, box_shadow: bool) -> String {
+    split_top(v, b',')
+        .iter()
+        .map(|layer| {
+            let mut color = None;
+            let mut lens = Vec::new();
+            let mut inset = false;
+            for t in split_ws(layer.trim()) {
+                if t.eq_ignore_ascii_case("inset") {
+                    inset = true;
+                } else if let Some(c) = parse_color(t) {
+                    color = Some(fmt_color(c));
+                } else if let Some(l) = compute_length(t, cx) {
+                    lens.push(l);
+                }
+            }
+            let color = color.unwrap_or_else(|| parent.get("color").to_owned());
+            while lens.len() < if box_shadow { 4 } else { 3 } {
+                lens.push("0px".to_owned());
+            }
+            let mut out = format!("{color} {}", lens.join(" "));
+            if inset {
+                out.push_str(" inset");
+            }
+            out
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// Serialise a CSS number list like Chromium (helper for the snapshot writer).

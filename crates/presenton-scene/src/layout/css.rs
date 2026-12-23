@@ -126,6 +126,8 @@ fn block_end(s: &[u8], mut i: usize) -> usize {
             } else if c == quote {
                 quote = 0;
             }
+        } else if c == b'\\' {
+            i += 1;
         } else if c == b'"' || c == b'\'' {
             quote = c;
         } else if c == b'{' {
@@ -153,6 +155,8 @@ fn next_brace_or_semi(s: &[u8], mut i: usize) -> (usize, u8) {
             } else if c == quote {
                 quote = 0;
             }
+        } else if c == b'\\' {
+            i += 1;
         } else if c == b'"' || c == b'\'' {
             quote = c;
         } else if c == b'(' {
@@ -864,16 +868,14 @@ pub fn selector_matches(dom: &Dom, el: usize, sel: &Selector) -> bool {
 }
 
 fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize) -> bool {
-    let n = sel.compounds.len();
-    // compounds are left-to-right; match from the rightmost.
-    let ci = n - 1 - k;
-    if !compound_matches(dom, el, &sel.compounds[ci]) {
+    // compounds are stored right to left: `k` = 0 is the subject.
+    if !compound_matches(dom, el, &sel.compounds[k]) {
         return false;
     }
-    if ci == 0 {
+    if k + 1 == sel.compounds.len() {
         return true;
     }
-    match sel.combinators[ci - 1] {
+    match sel.combinators[k] {
         Combinator::Child => parent_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1)),
         Combinator::Descendant => {
             let mut cur = parent_element(dom, el);
@@ -922,7 +924,7 @@ fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
     let mut idx = RuleIndex::default();
     for (ri, rule) in sheet.rules.iter().enumerate() {
         for (si, sel) in rule.selectors.iter().enumerate() {
-            let last = sel.compounds.last().expect("compound");
+            let last = sel.compounds.first().expect("compound");
             if last.never {
                 continue;
             }

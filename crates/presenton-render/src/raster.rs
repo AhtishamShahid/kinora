@@ -8,6 +8,7 @@
 use std::collections::HashMap;
 
 use skrifa::MetadataProvider;
+use skrifa::raw::TableProvider;
 use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use tiny_skia::{FilterQuality, Mask, Pixmap, PixmapPaint, Shader, SpreadMode};
@@ -90,7 +91,7 @@ pub struct RasterCanvas<'g> {
     mask: Option<Mask>,
     stack: Vec<Push>,
     glyphs: &'g mut GlyphCache,
-    images: HashMap<u64, Option<Pixmap>>,
+    images: HashMap<(u64, u32), Option<Pixmap>>,
 }
 
 impl<'g> RasterCanvas<'g> {
@@ -129,15 +130,54 @@ impl<'g> RasterCanvas<'g> {
         &mut self.layers[i]
     }
 
-    fn image_pixmap(&mut self, image: &Image) -> Option<&Pixmap> {
-        self.images
-            .entry(image.id)
-            .or_insert_with(|| {
-                let px = image.pixels()?;
-                Pixmap::from_vec(px.to_vec(), tiny_skia::IntSize::from_wh(image.width, image.height)?)
-            })
-            .as_ref()
+    /// The image prepared for drawing at `tw`×`th` device px: halved with a box filter
+    /// while the remaining downscale exceeds 2× (mipmapping), then sampled bicubically.
+    fn image_pixmap(&mut self, image: &Image, tw: u32, th: u32) -> Option<Pixmap> {
+        let mut level = 0u32;
+        while level < 12 && (image.width >> (level + 1)) >= tw.max(1) && (image.height >> (level + 1)) >= th.max(1) {
+            level += 1;
+        }
+        let key = (image.id, level);
+        if let Some(p) = self.images.get(&key) {
+            return p.clone();
+        }
+        let pm = (|| {
+            let px = image.pixels()?;
+            let mut pm = Pixmap::from_vec(px.into_owned(), tiny_skia::IntSize::from_wh(image.width, image.height)?)?;
+            for _ in 0..level {
+                pm = halve(&pm)?;
+            }
+            Some(pm)
+        })();
+        self.images.insert(key, pm.clone());
+        pm
     }
+}
+
+/// 2×2 box downscale.
+fn halve(src: &Pixmap) -> Option<Pixmap> {
+    let (w, h) = ((src.width() / 2).max(1), (src.height() / 2).max(1));
+    let mut dst = Pixmap::new(w, h)?;
+    let (sw, sh) = (src.width() as usize, src.height() as usize);
+    let s = src.data();
+    let d = dst.data_mut();
+    for y in 0..h as usize {
+        for x in 0..w as usize {
+            let mut acc = [0u32; 4];
+            for (dy, dx) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
+                let (sx, sy) = ((2 * x + dx).min(sw - 1), (2 * y + dy).min(sh - 1));
+                let o = (sy * sw + sx) * 4;
+                for c in 0..4 {
+                    acc[c] += u32::from(s[o + c]);
+                }
+            }
+            let o = (y * w as usize + x) * 4;
+            for c in 0..4 {
+                d[o + c] = u8::try_from((acc[c] + 2) / 4).unwrap_or(255);
+            }
+        }
+    }
+    Some(dst)
 }
 
 fn sk_color(c: Color) -> tiny_skia::Color {
@@ -280,12 +320,14 @@ impl Canvas for RasterCanvas<'_> {
 
     fn draw_image(&mut self, image: &Image, w: f32, h: f32) {
         let ts = self.ts;
+        // Device size of the drawn image (axis scales of the current transform).
+        let sx = (ts.sx * ts.sx + ts.ky * ts.ky).sqrt();
+        let sy = (ts.kx * ts.kx + ts.sy * ts.sy).sqrt();
+        let (tw, th) = ((w * sx).round().max(1.0) as u32, (h * sy).round().max(1.0) as u32);
         let mask = self.mask.take();
-        if let Some(pm) = self.image_pixmap(image).cloned() {
+        if let Some(pm) = self.image_pixmap(image, tw, th) {
             let (iw, ih) = (pm.width() as f32, pm.height() as f32);
             let local = Transform::from_scale(w / iw, h / ih);
-            // Downscaled images: tiny-skia has no mipmaps; bicubic keeps them close to Skia's
-            // high-quality filtering.
             let shader = tiny_skia::Pattern::new(pm.as_ref(), SpreadMode::Pad, FilterQuality::Bicubic, 1.0, local);
             let paint = tiny_skia::Paint { shader, anti_alias: true, ..tiny_skia::Paint::default() };
             if let Some(r) = tiny_skia::Rect::from_xywh(0.0, 0.0, w, h) {

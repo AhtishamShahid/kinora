@@ -2551,6 +2551,7 @@ dependencies = [
 name = "presenton-export"
 version = "0.1.0"
 dependencies = [
+ "png",
  "pptx-inspect",
  "presenton-pptx",
  "serde",
@@ -2601,6 +2602,10 @@ dependencies = [
 name = "presenton-render"
 version = "0.1.0"
 dependencies = [
+ "flate2",
+ "gif",
+ "image-webp",
+ "imagesize 0.14.0",
  "krilla",
  "parley",
  "png",
@@ -2608,9 +2613,11 @@ dependencies = [
  "serde",
  "serde_json",
  "skrifa 0.50.0",
+ "svgtypes",
  "thiserror",
  "tiny-skia",
  "usvg",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -2620,6 +2627,9 @@ dependencies = [
  "fancy-regex",
  "flate2",
  "libm",
+ "parley",
+ "presenton-export",
+ "read-fonts 0.47.0",
  "regex",
  "ryu",
  "serde",

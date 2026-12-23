@@ -149,3 +149,11 @@ old = "every export spawns Node + full Chromium + export-core"
 new = "standard slides exported natively; Smart slides via an on-demand chrome-headless-shell (bundled in Docker) with a clean-room snapshot script; no Node"
 goldens = []
 status = "approved"
+
+[[deviation]]
+id = "github-stars-live"
+area = "next-api"
+old = "/api/github-stars prerendered at Next build time (revalidate 3600): first requests serve the build-time star count, no request at runtime"
+new = "fetched from the GitHub API on first request, then cached for an hour"
+goldens = ["goldens/contract/59-next-static.json"]
+status = "proposed"

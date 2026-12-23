@@ -56,9 +56,10 @@ pub struct RasterRequest {
     pub clip: Rect,
     pub mode: RasterMode,
     /// Capture node `node` with its own `opacity` (and its ancestors') reset to
-    /// 1: the picture in the model carries the opacity, which the writer
-    /// applies (export-core's styled-picture path). Ancestors' opacities must
-    /// be neutralised too, since the model value is the cumulative one.
+    /// 1 and its own `transform` removed: the picture in the model carries the
+    /// opacity, which the writer applies (export-core's styled-picture path).
+    /// Ancestors' opacities must be neutralised too, since the model value is
+    /// the cumulative one; `clip` is then the element's untransformed box.
     pub unfaded: bool,
 }
 
@@ -76,6 +77,11 @@ pub struct Mapped {
     pub model: Value,
     pub rasters: Vec<RasterRequest>,
     pub assets: Vec<Asset>,
+    /// Faded SVG files captured `unfaded`: (raster key, SVG URL). When the SVG
+    /// is plain (no filter, clip path, mask, pattern or embedded image),
+    /// [`Mapped::write`] bakes the opacity into the capture and writes a plain
+    /// picture, as export-core does.
+    pub faded_svgs: Vec<(String, String)>,
 }
 
 /// Errors from [`Mapped::write`].
@@ -118,14 +124,17 @@ impl Mapped {
         url: &(dyn Fn(&str) -> Option<PathBuf> + Sync),
     ) -> Result<W, WriteError> {
         self.write_assets(work_dir)?;
-        let deck = self.presentation()?;
+        let mut deck = self.presentation()?;
+        let baked = self.bake_plain_svgs(&mut deck, work_dir, raster, url)?;
         let rasters: HashMap<&str, &RasterRequest> = self.rasters.iter().map(|r| (r.key.as_str(), r)).collect();
         // The writer's resolver must own its data: resolve every source up front.
         let mut resolved: HashMap<String, Option<PathBuf>> = HashMap::new();
         for shape in deck.slides.iter().flat_map(|s| &s.shapes).chain(&deck.shapes) {
             let presenton_pptx::Shape::Picture(p) = shape else { continue };
             let src = &p.picture;
-            let path = if let Some(r) = rasters.get(src.path.as_str()) {
+            let path = if let Some(b) = baked.get(src.path.as_str()) {
+                Some(b.clone())
+            } else if let Some(r) = rasters.get(src.path.as_str()) {
                 raster(r)
             } else if src.path.starts_with("asset/") {
                 Some(work_dir.join(&src.path))
@@ -154,10 +163,95 @@ impl Mapped {
     }
 }
 
+impl Mapped {
+    /// Bake the opacity of plain faded SVGs into their captures; returns the
+    /// baked PNG per raster key and clears those pictures' opacity.
+    fn bake_plain_svgs(
+        &self,
+        deck: &mut presenton_pptx::Presentation,
+        work_dir: &Path,
+        raster: &(dyn Fn(&RasterRequest) -> Option<PathBuf> + Sync),
+        url: &(dyn Fn(&str) -> Option<PathBuf> + Sync),
+    ) -> std::io::Result<HashMap<String, PathBuf>> {
+        let mut baked = HashMap::new();
+        for (key, svg) in &self.faded_svgs {
+            let Some(req) = self.rasters.iter().find(|r| &r.key == key) else { continue };
+            let file = if svg.starts_with("http://") || svg.starts_with("https://") {
+                url(svg)
+            } else {
+                presenton_pptx::resolve_local(&presenton_pptx::model::PictureSource {
+                    path: svg.clone(),
+                    ..Default::default()
+                })
+            };
+            let Some(markup) = file.and_then(|f| std::fs::read_to_string(f).ok()) else { continue };
+            let plain = !["<filter", "<clipPath", "<mask", "<pattern", "<image"].iter().any(|t| markup.contains(t));
+            if !plain {
+                continue;
+            }
+            let Some(png) = raster(req).and_then(|p| std::fs::read(p).ok()) else { continue };
+            for shape in deck.slides.iter_mut().flat_map(|s| s.shapes.iter_mut()) {
+                let presenton_pptx::Shape::Picture(p) = shape else { continue };
+                if p.picture.path != *key {
+                    continue;
+                }
+                let alpha = p.opacity.take().unwrap_or(1.0);
+                let Some(out) = fade_png(&png, alpha) else { continue };
+                let path = work_dir.join(format!("asset/faded-{}.png", baked.len()));
+                std::fs::create_dir_all(work_dir.join("asset"))?;
+                std::fs::write(&path, out)?;
+                baked.insert(key.clone(), path);
+            }
+        }
+        Ok(baked)
+    }
+}
+
+/// Multiply a PNG's alpha by `alpha` (8-bit, JS rounding).
+fn fade_png(bytes: &[u8], alpha: f64) -> Option<Vec<u8>> {
+    let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
+    dec.set_transformations(png::Transformations::normalize_to_color8());
+    let mut reader = dec.read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut buf).ok()?;
+    let (w, h) = (info.width, info.height);
+    let src = &buf[..info.buffer_size()];
+    let rgba: Vec<u8> = match info.color_type {
+        png::ColorType::Rgba => src.to_vec(),
+        png::ColorType::Rgb => src.chunks(3).flat_map(|c| [c[0], c[1], c[2], 255]).collect(),
+        png::ColorType::GrayscaleAlpha => src.chunks(2).flat_map(|c| [c[0], c[0], c[0], c[1]]).collect(),
+        png::ColorType::Grayscale => src.iter().flat_map(|&g| [g, g, g, 255]).collect(),
+        png::ColorType::Indexed => return None,
+    };
+    let rgba: Vec<u8> = rgba
+        .chunks(4)
+        .flat_map(|c| {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let a = (f64::from(c[3]) * alpha + 0.5).floor().clamp(0.0, 255.0) as u8;
+            [c[0], c[1], c[2], a]
+        })
+        .collect();
+    let mut out = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut out, w, h);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        let mut writer = enc.write_header().ok()?;
+        writer.write_image_data(&rgba).ok()?;
+    }
+    Some(out)
+}
+
+/// A broken `<img>` (nothing decoded) draws nothing.
+fn broken_image(n: &Node) -> bool {
+    matches!(&n.content, Some(Content::Image { natural_width, natural_height, .. })
+        if *natural_width <= 0.0 || *natural_height <= 0.0)
+}
+
 /// Map a whole deck.
 #[must_use]
 pub fn map_deck(deck: &DeckSnapshot, options: &MapOptions) -> Mapped {
-    let mut out = Mapped { model: Value::Null, rasters: Vec::new(), assets: Vec::new() };
+    let mut out = Mapped { model: Value::Null, rasters: Vec::new(), assets: Vec::new(), faded_svgs: Vec::new() };
     let mut slides = Vec::new();
     for (i, s) in deck.slides.iter().enumerate() {
         slides.push(SlideMapper::new(s, i, options, &mut out).run());
@@ -333,6 +427,7 @@ impl<'a> SlideMapper<'a> {
         // An image inside transformed boxes: the outermost transformed
         // ancestor is captured whole, as export-core does.
         if matches!(n.content, Some(Content::Image { .. } | Content::Svg { .. }))
+            && !broken_image(n)
             && n.matrix.is_some()
             && let Some(k) = self.outer_transformed_ancestor(i)
         {
@@ -501,6 +596,23 @@ impl<'a> SlideMapper<'a> {
         found
     }
 
+    /// Whether an SVG image lies (within 1 px) exactly over an earlier image
+    /// whose parent is cut by a `clip-path`: export-core drops such overlays
+    /// (tints drawn over clipped photo frames).
+    fn covers_clip_path_image(&self, i: usize) -> bool {
+        let r = self.node(i).rect;
+        let near = |a: f64, b: f64| (a - b).abs() <= 1.0;
+        (0..i).rev().any(|k| {
+            let m = self.node(k);
+            matches!(m.content, Some(Content::Image { .. }))
+                && near(m.rect.x, r.x)
+                && near(m.rect.y, r.y)
+                && near(m.rect.w, r.w)
+                && near(m.rect.h, r.h)
+                && m.parent.is_some_and(|p| self.node(p).style("clip-path") != "none")
+        })
+    }
+
     /// Whether an ancestor is cut by a `clip-path`.
     fn ancestor_clip_path(&self, i: usize) -> bool {
         let mut p = self.node(i).parent;
@@ -643,7 +755,10 @@ impl<'a> SlideMapper<'a> {
         }
         if radii.iter().all(|r| (r - radii[0]).abs() < 1e-6) {
             let r = radii[0];
-            if (w - h).abs() < 1e-6 && r >= w / 2.0 - 1e-6 {
+            // Squareness is judged on the layout size (a scaled box's
+            // bounding box carries float noise).
+            let (sw, sh) = if n.size.w > 0.0 && n.size.h > 0.0 { (n.size.w, n.size.h) } else { (w, h) };
+            if (sw - sh).abs() < 1e-6 && r >= sw / 2.0 - 1e-6 {
                 return (Some(9), None, None);
             }
             return (Some(5), Some(r), None);
@@ -657,7 +772,12 @@ impl<'a> SlideMapper<'a> {
         let rect = n.rect;
         // Partly clipped: the visible part as a picture.
         if let Some(v) = self.clipped(i) {
-            if !self.draws_nothing_box(n) {
+            // Inside a scaled/skewed box, export-core captures the clipped
+            // box with its contents.
+            if n.matrix.is_some() && self.rotation(i).is_none() {
+                self.consume_subtree(i);
+                self.raster(i, v, RasterMode::Element);
+            } else if !self.draws_nothing_box(n) {
                 self.raster(i, v, RasterMode::Background);
             }
             return;
@@ -836,26 +956,56 @@ impl<'a> SlideMapper<'a> {
 
     // ---- images and SVG ----------------------------------------------------------
 
+    /// A faded SVG file: export-core draws it as a styled (rasterised)
+    /// picture; the capture carries the opacity.
+    fn faded_svg(&mut self, i: usize, src: &str) {
+        let n = self.node(i);
+        let rect = n.rect;
+        // Only the image's own opacity goes through the styled path; a
+        // faded ancestor is simply captured.
+        let own = n.style("opacity").trim().parse::<f64>().is_ok_and(|o| o < 1.0);
+        // A rotated one is drawn unrotated in its own box (the writer's
+        // styled path drops rotation), captured without its transform.
+        let rotated = own && n.style("transform") != "none" && self.rotation(i).is_some();
+        let box_rect = if rotated {
+            let (p, _) = self.placed(i, n.size.w, n.size.h);
+            let f = |k: &str| p[k].as_f64().unwrap_or(0.0);
+            Rect { x: f("left"), y: f("top"), w: f("width"), h: f("height") }
+        } else {
+            rect
+        };
+        if let Some(v) = clip_to_slide(box_rect) {
+            self.raster(i, v, RasterMode::Element);
+            if !own {
+                return;
+            }
+            if let Some(r) = self.out.rasters.last_mut() {
+                r.unfaded = true;
+                let key = r.key.clone();
+                self.out.faded_svgs.push((key, src.to_owned()));
+            }
+            if let Some(Value::Object(pic)) = self.shapes.last_mut() {
+                pic.insert("opacity".into(), json!(self.opacity[i]));
+            }
+        }
+    }
+
     fn image(&mut self, i: usize) {
         let n = self.node(i);
         let Some(Content::Image { src, .. }) = &n.content else { return };
         if src.is_empty() || src.starts_with("data:image/svg") {
             return;
         }
+        if broken_image(n) {
+            return;
+        }
         let rect = n.rect;
-        // A faded SVG file: export-core draws it as a styled (rasterised)
-        // picture; the capture carries the opacity.
         let path = src.split(['?', '#']).next().unwrap_or("");
+        if path.to_ascii_lowercase().ends_with(".svg") && self.covers_clip_path_image(i) {
+            return;
+        }
         if self.opacity[i] < 1.0 && path.to_ascii_lowercase().ends_with(".svg") {
-            if let Some(v) = clip_to_slide(rect) {
-                self.raster(i, v, RasterMode::Element);
-                if let Some(r) = self.out.rasters.last_mut() {
-                    r.unfaded = true;
-                }
-                if let Some(Value::Object(pic)) = self.shapes.last_mut() {
-                    pic.insert("opacity".into(), json!(self.opacity[i]));
-                }
-            }
+            self.faded_svg(i, src);
             return;
         }
         let shadow = css::shadows(n.style("box-shadow")).into_iter().find(|l| !l.inset && !l.color.is_transparent());

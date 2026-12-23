@@ -166,27 +166,20 @@ pub struct Image {
 
 struct ImageInner {
     encoded: Option<(Vec<u8>, ImageFormat)>,
-    pixels: std::sync::OnceLock<Option<Vec<u8>>>,
+    pixels: Option<Vec<u8>>,
 }
 
 impl Image {
     /// An image from premultiplied RGBA8 pixels (`width * height * 4` bytes).
     #[must_use]
     pub fn from_premultiplied(width: u32, height: u32, rgba: Vec<u8>) -> Self {
-        let cell = std::sync::OnceLock::new();
-        let _ = cell.set(Some(rgba));
-        Self { width, height, id: next_id(), inner: Arc::new(ImageInner { encoded: None, pixels: cell }) }
+        Self { width, height, id: next_id(), inner: Arc::new(ImageInner { encoded: None, pixels: Some(rgba) }) }
     }
 
     /// An image from encoded bytes whose size is already known.
     #[must_use]
     pub fn from_encoded(width: u32, height: u32, bytes: Vec<u8>, format: ImageFormat) -> Self {
-        Self {
-            width,
-            height,
-            id: next_id(),
-            inner: Arc::new(ImageInner { encoded: Some((bytes, format)), pixels: std::sync::OnceLock::new() }),
-        }
+        Self { width, height, id: next_id(), inner: Arc::new(ImageInner { encoded: Some((bytes, format)), pixels: None }) }
     }
 
     /// The encoded bytes, when the image came from a file.
@@ -195,17 +188,17 @@ impl Image {
         self.inner.encoded.as_ref().map(|(b, f)| (b.as_slice(), *f))
     }
 
-    /// Premultiplied RGBA8 pixels (decoded on first call); `None` when decoding fails.
+    /// Premultiplied RGBA8 pixels. Encoded images are decoded on every call and not kept
+    /// (backends cache what they need, usually a downscaled copy), so large photos do not
+    /// stay resident.
     #[must_use]
-    pub fn pixels(&self) -> Option<&[u8]> {
-        self.inner
-            .pixels
-            .get_or_init(|| {
-                let (bytes, format) = self.inner.encoded.as_ref()?;
-                let px = crate::image::decode_pixels(bytes, *format)?;
-                (px.len() == self.width as usize * self.height as usize * 4).then_some(px)
-            })
-            .as_deref()
+    pub fn pixels(&self) -> Option<std::borrow::Cow<'_, [u8]>> {
+        if let Some(p) = &self.inner.pixels {
+            return Some(std::borrow::Cow::Borrowed(p));
+        }
+        let (bytes, format) = self.inner.encoded.as_ref()?;
+        let px = crate::image::decode_pixels(bytes, *format)?;
+        (px.len() == self.width as usize * self.height as usize * 4).then_some(std::borrow::Cow::Owned(px))
     }
 }
 

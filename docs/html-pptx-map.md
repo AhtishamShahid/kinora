@@ -11,7 +11,12 @@ Acceptance status (same Chromium, 0.5 px tolerance, compare tool
 `examples/html_probe_compare.rs`, test `tests/html_probes.rs`):
 
 * HTML probes: 49 / 52 equal (3 documented differences, see the end).
-* Golden layouts as one-slide decks: 353 / 383 equal (see the end).
+* Golden layouts as one-slide decks: 371 / 383 equal (see the end).
+* Scenario decks (presenton-scene deck documents of the contract scenarios'
+  presentations, compared with the PPTX the old stack exported in
+  `goldens/contract`): 51 (steps 16, 23), 52 (step 2), 54 (step 11) equal
+  (`tests/scenario_decks.rs`). S5 reports 52, 53, 54 (step 19), 56 and 58
+  equal through the real exporter.
 * Charts: native charts by decision `export-native-charts` (export-core makes
   a picture). Compared by data, series, type and colours (`tests/native_charts.rs`);
   the compare tool accepts our `graphicFrame` in place of their picture.
@@ -43,8 +48,11 @@ Acceptance status (same Chromium, 0.5 px tolerance, compare tool
 Per stacking context: the context's own box first, then its items stably
 sorted by z. Descendants outside nested contexts are z = 0 items in DOM order;
 a nested context is one item at its z-index. Contexts: positioned or
-flex/grid-item elements with a z-index, fixed/sticky, opacity < 1, transform /
-rotate / scale / translate, filter, clip-path, mix-blend-mode.
+flex/grid-item elements with a z-index, fixed/sticky, opacity < 1, filter,
+clip-path, mix-blend-mode — **not** transforms (`signal__05`, `landmark__24`).
+A run of sibling contexts at the same non-zero z paints all their own boxes
+first, then each one's contents (rings of a timeline: all outer circles, then
+all inner circles).
 
 A shape can be *deferred*: an owner of loose text beside block children is
 drawn after its whole subtree (see Text).
@@ -98,8 +106,10 @@ Box shape:
 
 ## Text
 
-* A text owner has a meaningful text child (JS `\s` whitespace), or inline
-  children with text. Pseudo-element content is ignored.
+* A text owner has a meaningful text child (JS `\s` whitespace), a text
+  child of spaces preserved by `white-space: pre|pre-wrap|break-spaces`
+  (written as `" "`), or inline children with text. Pseudo-element content
+  is ignored.
 * Whitespace: normal → spans collapse; a span containing a newline becomes
   `\n`. `pre*`: newlines kept, spaces right after a newline dropped. Blank
   text → `" "`. `&nbsp;` → space.
@@ -122,7 +132,9 @@ Box shape:
 * Paragraph: alignment from `text-align` (`start`/`end` honour `rtl`), else
   flex main-axis / grid `justify-items` centring → centre, else left; line
   height when not `normal`; letter spacing.
-* Text box: width = border box + 2 px, left edge pinned at ≥ 0; insets = padding; wrap off for a
+* Text box: width = border box + 2 px (the untransformed size for a rotated
+  box, the bounding box under any other transform; fonts stay unscaled),
+  left edge pinned at ≥ 0; insets = padding; wrap off for a
   single line of plain text; anchor middle for flex/grid centring,
   `vertical-align: middle`, inline-block/inline-flex.
 * Owner with a radius or a box needing a picture → box drawn separately, text
@@ -136,25 +148,60 @@ Box shape:
 ### Lists
 
 `ul`/`ol` → one text box (x = list x − font size, width + font size), one
-paragraph per `li` with level (nested lists +1), spacing from `li` margins,
+paragraph per `li` with level (nested lists +1), space before = the `li`'s
+top margin, space after = the gap to the next `li` (margins or flex/grid
+`gap`; the last item: its bottom margin),
 bullet: `disc` •, `circle` ○, `square` ▪; `ol` → arabicPeriod, alphaLc/Uc,
 romanLc/Uc; `none` → no bullet — unless the item starts with a typed bullet
-glyph (`<span>•</span>…`), which becomes the bullet character.
+glyph (`<span>•</span>…`), which becomes the bullet character (spaces after
+it that `white-space` preserves stay in the text).
 
 ## Images
 
-* Empty `src` and `data:image/svg` → nothing.
-* `.svg` file with opacity < 1 → Element raster.
+* Empty `src`, `data:image/svg` and broken images (natural size 0) → nothing.
+* A `.svg` image lying (±1 px) exactly over an earlier image whose parent has
+  a `clip-path` (a tint over a clipped photo frame) → nothing.
+* `.svg` file with opacity < 1 → Element raster; see *Unfaded captures*.
 * Outer box shadow → raster of the image plus the shadow extent.
 * Rotated with `object-fit: cover|contain` → picture with the rotation, at
   the untransformed size centred on the AABB, top-left pinned inside the
   slide; the writer then draws it through its styled-picture path (export-core
   drops the rotation there).
 * Other transforms, `filter`, own or ancestor `clip-path` → Element raster.
+* A box partly clipped by an overflow ancestor inside a scaled/skewed
+  ancestor → Element raster of its visible part with its contents (without a
+  transform: its own box only, Background raster).
 * Else picture: object-fit cover/contain/fill (+ `object-position`, lengths
   converted to percentages), radii (own, or a clipping ancestor's that the
   image fills), opacity, border stroke. URLs ending `.jpeg` are stored as
   `.jpg`.
+
+### Unfaded captures (`RasterRequest::unfaded`, for the raster capturer)
+
+export-core draws a `.svg` image with its **own** `opacity` < 1 through its
+styled-picture path when the SVG uses filters, clip paths, masks, patterns
+or embedded images (picture named "Raster Image", the writer bakes the
+opacity), and as a plain picture otherwise ("Native Image", opacity baked
+into the capture). Only an ancestor's opacity → plain capture.
+
+The mapper therefore emits such an image as a raster request with
+`unfaded: true` and a picture carrying `opacity` (the cumulative one). The
+capturer must:
+
+1. set `opacity: 1` on the target node **and all its ancestors** for the
+   capture (the model's opacity is cumulative);
+2. remove the target's own `transform` (`transform: none`): a rotated faded
+   SVG is drawn unrotated in its own box — the request's `clip` is then the
+   untransformed box (the writer's styled path drops rotation);
+3. otherwise capture as for any Element request (node alone, transparent
+   background, 2×).
+
+`Mapped::faded_svgs` lists (raster key, SVG URL) of these requests;
+`Mapped::write` reads the SVG (through the `url` resolver), and when it is
+plain, multiplies the capture's alpha by the opacity, drops the picture's
+opacity and writes the baked PNG as a plain picture. S5's capture
+(`crates/presenton-server/src/export/exporter.rs`, `RASTER_BEGIN_JS`)
+implements 1–2 via a `data-presenton-raster-unfade` attribute.
 
 ## Inline SVG
 
@@ -187,26 +234,43 @@ Probes:
 * `text-empty`: export-core writes the literal markup `<span></span>` of an
   element whose inline children are empty.
 
-Layouts (30 of 383), by cause:
+Layouts (12 of 383), by cause — candidate deviations, measured on the
+golden layouts:
 
-* Faded `.svg` images (6 layouts): same picture, but export-core names it
-  "Raster Image" (its writer applies the opacity); ours is a capture named
-  "Native Image". Exact parity needs an unfaded capture mode in the raster
-  request (S5 hook).
-* SVG images export-core rasterises or drops behind other images (≈8:
-  `signal__13`, `mosaic__28`, `verdant__12/17`, `nova__22`, `signal__06`,
-  `horizon__24`): rule not yet identified.
-* Text box sizes on rotated/scaled or autofit text (≈6: `landmark__24`,
-  `signal__05`, `pulse__09`, `pulse__23`, `executive__17` line spacing).
-* Icon fills/alpha on SVGs with several colours (5: `civic__10/15`,
-  `landmark__12`, `pulse__02/12/18/20`).
-* Rounding of stroke widths (1 / 100 pt, 2) and one icon path command count.
+* SVG `<img>`s export-core turns into a PNG where we write a native vector
+  icon of the same box (5: `signal__06`, `signal__13`, `nova__22`,
+  `verdant__12`, `horizon__24`). The SVGs are plain
+  single-path shapes that convert natively elsewhere; the trigger is
+  contextual (several contain a chart canvas) and was not identified.
+  Impact: one picture vs one vector shape, same position and paint.
+* `verdant__17`: export-core drops an SVG background panel that sits
+  exactly under a chart canvas (its chart PNG is transparent); we keep the
+  panel. Impact: we draw a panel the browser also draws.
+* `mosaic__28`: a container holding an SVG image and a `clip-path`ped
+  image is captured whole by export-core; we write the parts.
+* `horizon__27`: one picture lands at a different box (theirs 0,0
+  579.75×720, ours 631.33,0 648.67×365.39); the other 209 diffs follow from
+  the shifted numbering. Not investigated further.
+* `pulse__09`: autofit text in a rotated card — box sizes differ by 2–25 px.
+* `civic__23`: one icon path has 106 vs 107 commands (one degenerate
+  segment).
+* `momentum__25`, `pulse__06`: icon stroke widths differ by 0.01 pt
+  (float rounding).
+
+Scenario decks: none.
 
 ## Reproducing
 
 ```sh
 # probes (committed): HTML, export-core result (.json), our snapshot (.snapshot.json)
 cargo test -p presenton-export --test html_probes
+# scenario decks (committed snapshots in html-probes/scenarios; goldens in goldens/contract)
+cargo test -p presenton-export --test scenario_decks
+# re-snapshot one: build the deck document, snapshot (record.mjs waits for
+# data-presenton-deck="ready"), compare
+cargo run -p presenton-scene --example deck-document -- http://127.0.0.1:5001 pres.json deck.html
+NODE_PATH=$(npm root -g) node tools/goldens/html-probes/record.mjs --upstream <src> \
+  --templates <src>/templates --html deck.html --out $W/scen --skip-export
 cargo run -p presenton-export --example html_probe_compare -- goldens/pptx/html-probes
 
 # golden layouts (21 MB, not committed): build decks, record, compare

@@ -156,7 +156,7 @@ pub struct Face {
     gap: f32,
     pub has_opsz: bool,
     pub has_wght: bool,
-    coverage: Option<Arc<HashSet<u32>>>,
+    coverage: Option<HashMap<u32, bool>>,
     data: Arc<Vec<u8>>,
 }
 
@@ -179,18 +179,18 @@ impl Face {
 
     /// Whether the face has a glyph for `c`.
     pub fn covers(&mut self, c: char) -> bool {
-        if self.coverage.is_none() {
-            let mut set = HashSet::new();
-            if let Ok(f) = FontRef::new(&self.data)
-                && let Ok(cmap) = f.cmap()
-            {
-                for (cp, _) in cmap.iter() {
-                    set.insert(cp);
-                }
-            }
-            self.coverage = Some(Arc::new(set));
+        let cp = u32::from(c);
+        let cache = self.coverage.get_or_insert_with(HashMap::new);
+        if let Some(&v) = cache.get(&cp) {
+            return v;
         }
-        self.coverage.as_ref().is_some_and(|s| s.contains(&u32::from(c)))
+        let v = FontRef::from_index(&self.data, 0)
+            .ok()
+            .and_then(|f| f.cmap().ok())
+            .and_then(|cmap| cmap.map_codepoint(cp))
+            .is_some_and(|g| g.to_u32() != 0);
+        cache.insert(cp, v);
+        v
     }
 }
 

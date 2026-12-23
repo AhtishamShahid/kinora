@@ -71,6 +71,11 @@ pub fn ours(snapshot: &Path, roots: &Roots, work: &Path) -> Result<Value, String
     let text = std::fs::read_to_string(snapshot).map_err(|e| e.to_string())?;
     let deck: DeckSnapshot = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let mapped = map_deck(&deck, &MapOptions::default());
+    if std::env::var_os("HTML_PROBE_RASTERS").is_some() {
+        for r in &mapped.rasters {
+            eprintln!("raster s{} n{} {:?} unfaded={} {:?}", r.slide, r.node, r.mode, r.unfaded, r.clip);
+        }
+    }
     std::fs::create_dir_all(work).map_err(|e| e.to_string())?;
     let placeholder = work.join("placeholder.png");
     std::fs::write(&placeholder, PLACEHOLDER_PNG).map_err(|e| e.to_string())?;

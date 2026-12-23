@@ -152,6 +152,12 @@ struct Built {
     shaped_len: usize,
 }
 
+/// The size glyphs are scaled at: Skia hands FreeType the text size in 26.6 fixed point
+/// (`FT_Set_Char_Size`), truncating it to 1/64 px, and unhinted advances scale with it.
+fn shaping_size(size: f32) -> f32 {
+    (size * 64.0).floor() / 64.0
+}
+
 fn face_aliases(e: &mut Engine<'_>, s: &Style) -> (Vec<String>, Option<usize>) {
     let families = s.families();
     let (stack, primary) = e.fonts.stack(&families, s.font_weight(), s.italic());
@@ -217,9 +223,10 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
     let root_style = e.style(root).expect("style").clone();
     let (root_aliases, _) = face_aliases(e, &root_style);
     let mut b = e.lcx.ranged_builder(&mut e.fonts.fcx, &text, 1.0, false);
+    b.set_base_direction(if root_style.get("direction") == "rtl" { parley::BaseDirection::Rtl } else { parley::BaseDirection::Ltr });
     let fam = |a: &[String]| FontFamily::List(Cow::Owned(a.iter().map(|x| FontFamilyName::Named(Cow::Owned(x.clone()))).collect()));
     b.push_default(StyleProperty::FontFamily(fam(&root_aliases)));
-    b.push_default(StyleProperty::FontSize(root_style.font_size));
+    b.push_default(StyleProperty::FontSize(shaping_size(root_style.font_size)));
     b.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(1.0)));
     for r in &rs {
         if r.start >= r.end {
@@ -227,7 +234,7 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
         }
         let range = r.start..r.end;
         b.push(StyleProperty::FontFamily(fam(&r.aliases)), range.clone());
-        b.push(StyleProperty::FontSize(r.size), range.clone());
+        b.push(StyleProperty::FontSize(shaping_size(r.size)), range.clone());
         b.push(StyleProperty::FontWeight(FontWeight::new(r.weight)), range.clone());
         if r.italic {
             b.push(StyleProperty::FontStyle(FontStyle::Italic), range.clone());
@@ -304,14 +311,14 @@ pub fn layout_ifc(e: &mut Engine<'_>, root: usize, cw: Lu, origin: (Lu, Lu)) -> 
         }
     }
     let width = to_px(cw) as f32;
-    built.layout.break_all_lines(Some(width));
     let root_style = e.style(root).expect("style").clone();
     let align = root_style.get("text-align").to_owned();
     let rtl = root_style.get("direction") == "rtl";
     if align == "justify" {
         e.note_gap(root, Gap::Justify);
-        built.layout.align(Some(width), parley::Alignment::Justify, parley::AlignmentOptions::default());
+        built.layout.set_alignment(parley::Alignment::Justify, parley::AlignmentOptions::default());
     }
+    built.layout.break_all_lines(Some(width));
     let indent = lu(root_style.px("text-indent").unwrap_or(0.0));
     let strut = box_metrics(e, &root_style);
     // Style metrics cache per style element.
@@ -322,6 +329,8 @@ pub fn layout_ifc(e: &mut Engine<'_>, root: usize, cw: Lu, origin: (Lu, Lu)) -> 
     let mut y: Lu = 0;
     let mut max_w: Lu = 0;
     let lines: Vec<_> = built.layout.lines().collect();
+    let mut char_boxes: std::collections::HashMap<usize, Vec<(usize, Option<[f64; 4]>)>> = std::collections::HashMap::new();
+    let mut pending_collapsed: Vec<(usize, usize)> = Vec::new();
     let n_lines = lines.len();
     for (li, line) in lines.iter().enumerate() {
         let lm = line.metrics();
@@ -393,27 +402,101 @@ pub fn layout_ifc(e: &mut Engine<'_>, root: usize, cw: Lu, origin: (Lu, Lu)) -> 
         let baseline = y + a;
         // Text fragments.
         let ox = origin.0 + off;
-        let mut per_node: std::collections::HashMap<usize, (usize, f32, f32, usize)> = std::collections::HashMap::new();
-        for &(ps, _pe, x, adv, el) in &pieces {
+        // White space that gets a fragment of its own (Chromium's line breaker splits
+        // preserved spaces at the start of a line and hanging spaces before a break into
+        // separate items); collapsible spaces at a soft wrap have no box on this line.
+        let mut order: Vec<usize> = (0..pieces.len()).collect();
+        order.sort_by_key(|&k| pieces[k].0);
+        let is_space = |t: &str, nl: bool| !t.is_empty() && t.chars().all(|c| c == ' ' || c == '\t' || c == '\u{3000}' || (nl && c == '\n'));
+        let preserved_el = |el: usize| e.styles[el].as_ref().is_some_and(|s| matches!(s.get("white-space"), "pre" | "pre-wrap" | "break-spaces"));
+        // 0 = leading, 1 = main, 2 = trailing.
+        let mut class = vec![1u8; pieces.len()];
+        let explicit = matches!(line.break_reason(), parley::BreakReason::Explicit);
+        // Spaces before a forced break only hang (as their own item) when they overflow.
+        let wraps = li + 1 < n_lines && (!explicit || lu_round(lm.advance) > avail);
+        if wraps {
+            for &k in order.iter().rev() {
+                let (ps, pe, ..) = pieces[k];
+                if is_space(&para.text[ps..pe.min(para.text.len())], explicit) {
+                    class[k] = 2;
+                } else {
+                    break;
+                }
+            }
+        }
+        for &k in &order {
+            let (ps, pe, _, _, el) = pieces[k];
+            if class[k] == 1 && preserved_el(el) && is_space(&para.text[ps..pe.min(para.text.len())], false) {
+                class[k] = 0;
+            } else {
+                break;
+            }
+        }
+        if order.iter().all(|&k| class[k] == 0) {
+            for c in &mut class {
+                *c = 1;
+            }
+        }
+        // (node, class) -> (min node byte, x0, x1, style element); BTreeMap keeps line order.
+        let mut per_node: std::collections::BTreeMap<(usize, u8), (usize, f32, f32, usize)> = std::collections::BTreeMap::new();
+        let mut inline_x: std::collections::HashMap<usize, (f32, f32)> = std::collections::HashMap::new();
+        let mut line_chars: Vec<(usize, usize, f32, f32, usize, bool)> = Vec::new();
+        let mut collapsed_wrap: Vec<(usize, usize)> = Vec::new();
+        for (k, &(ps, pe, x, adv, el)) in pieces.iter().enumerate() {
+            let hidden = class[k] == 2 && !preserved_el(el) && !explicit;
+            // Characters of the cluster.
+            let segs: Vec<&(usize, usize, usize, usize)> = para.segs.iter().filter(|sg| sg.0 >= ps && sg.0 < pe).collect();
+            let n = segs.len().max(1) as f32;
+            for (j, sg) in segs.iter().enumerate() {
+                if hidden {
+                    collapsed_wrap.push((sg.2, sg.3));
+                } else {
+                    line_chars.push((sg.2, sg.3, x + adv * j as f32 / n, adv / n, el, para.text[sg.0..sg.1].starts_with('\n')));
+                }
+            }
+            if hidden {
+                continue;
+            }
             let Some((node, nb)) = para_to_node(para, ps) else { continue };
-            let ent = per_node.entry(node).or_insert((nb, f32::MAX, f32::MIN, el));
+            for &(il, s0, e0) in &para.inlines {
+                if ps >= s0 && ps < e0 {
+                    let ent = inline_x.entry(il).or_insert((f32::MAX, f32::MIN));
+                    ent.0 = ent.0.min(x);
+                    ent.1 = ent.1.max(x + adv);
+                }
+            }
+            let ent = per_node.entry((node, class[k])).or_insert((nb, f32::MAX, f32::MIN, el));
             ent.0 = ent.0.min(nb);
             ent.1 = ent.1.min(x);
             ent.2 = ent.2.max(x + adv);
         }
-        for (node, (nb, x0, x1, el)) in per_node {
+        let vert = |el: usize| {
             let m = if el == root { strut } else { metrics_of[&el] };
+            (origin.1 + baseline - m.0, m.0 + m.1)
+        };
+        let mut first_x: std::collections::HashMap<usize, (Lu, Lu, Lu)> = std::collections::HashMap::new();
+        for ((node, _), (nb, x0, x1, el)) in per_node {
+            let (fy, fh) = vert(el);
             let fx = ox + lu_round(x0);
             let fw = lu_round(x1) - lu_round(x0);
-            let fy = origin.1 + baseline - m.0;
-            let fh = m.0 + m.1;
+            first_x.entry(node).or_insert((fx, fy, fh));
             frags.entry(node).or_default().push(Frag { start: nb, x: to_px(fx), y: to_px(fy), w: to_px(fw), h: to_px(fh) });
         }
+        for (node, nb) in pending_collapsed.drain(..) {
+            let rect = first_x.get(&node).map(|&(fx, fy, fh)| [to_px(fx), to_px(fy), 0.0, to_px(fh)]);
+            char_boxes.entry(node).or_default().push((nb, rect));
+        }
+        for (node, nb, x, w, el, newline) in line_chars {
+            let (fy, fh) = vert(el);
+            let cx = ox + lu_round(x);
+            let cw = if newline { 0 } else { lu_round(x + w) - lu_round(x) };
+            char_boxes.entry(node).or_default().push((nb, Some([to_px(cx), to_px(fy), to_px(cw), to_px(fh)])));
+        }
+        pending_collapsed = collapsed_wrap;
         for &il in &line_inlines {
             let (_, s0, e0) = *para.inlines.iter().find(|q| q.0 == il).expect("inline");
-            let xs: Vec<(f32, f32)> = pieces.iter().filter(|p| p.0 >= s0 && p.0 < e0).map(|p| (p.2, p.2 + p.3)).collect();
-            let x0 = xs.iter().map(|v| v.0).fold(f32::MAX, f32::min);
-            let x1 = xs.iter().map(|v| v.1).fold(f32::MIN, f32::max);
+            let _ = (s0, e0);
+            let Some(&(x0, x1)) = inline_x.get(&il) else { continue };
             let m = metrics_of[&il];
             let fx = ox + lu_round(x0);
             let fw = lu_round(x1) - lu_round(x0);
@@ -427,14 +510,16 @@ pub fn layout_ifc(e: &mut Engine<'_>, root: usize, cw: Lu, origin: (Lu, Lu)) -> 
         }
         y += a + d;
     }
-    // Sort fragments by start and store.
-    for (node, mut v) in frags {
-        v.sort_by_key(|f| f.start);
-        if let Some(first) = v.first_mut() {
-            first.start = 0;
-        }
+    for (node, nb) in pending_collapsed {
+        char_boxes.entry(node).or_default().push((nb, None));
+    }
+    for (node, v) in frags {
         e.frags.insert(node, v);
         e.frag_root.insert(node, root);
+    }
+    for (node, mut v) in char_boxes {
+        v.sort_by_key(|c| c.0);
+        e.char_boxes.insert(node, v);
     }
     for (il, rects) in inline_rects {
         e.inline_rects.insert(il, InlineRects { ifc_root: root, rects });

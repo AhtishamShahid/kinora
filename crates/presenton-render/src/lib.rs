@@ -1,1 +1,189 @@
+//! Native rendering of export snapshots (docs/export-design.md §5.2, §5.3, §6 S6).
+//!
+//! Input is the [`presenton_export::snapshot`] `BoxSnapshot` (the same schema the browser
+//! and the native layout produce). Outputs:
+//!
+//! * [`pdf`]: a vector PDF (krilla): 960×540 pt pages, glyph runs in subset embedded fonts
+//!   (selectable text), vector shapes, SVG, images, natively drawn charts; browser-printed
+//!   pages of Smart slides are copied in for mixed decks ([`PdfPage::Pdf`]).
+//! * [`raster`]: PNG at any scale (template previews, the PreviewSlide tool, PNG pictures
+//!   requested by the PPTX mapper, see [`Renderer::render_request`]).
+//! * [`chart`]: a Chart.js-compatible chart painter used by both.
+//!
+//! Text is shaped with parley (harfrust + ICU4X, bidi, per-cluster fallback), so CJK and
+//! RTL scripts render with the fallback chain of [`fonts`].
 
+use std::sync::Arc;
+
+use presenton_export::mapper::{RasterMode, RasterRequest};
+use presenton_export::snapshot::SlideSnapshot;
+
+pub mod chart;
+pub mod fonts;
+pub mod image;
+pub mod paint;
+pub mod pdf;
+pub mod raster;
+pub mod resources;
+pub mod scene;
+pub mod svg;
+pub mod text;
+mod woff;
+
+pub use fonts::FontLibrary;
+pub use resources::{DirResources, NoResources, Resources};
+pub use scene::PaintMode;
+
+use paint::{Canvas, Color, Transform};
+use raster::{GlyphCache, RasterCanvas};
+use scene::Ctx;
+
+/// Slide size in CSS px (1280×720) and page size in pt (960×540).
+pub const SLIDE_WIDTH: f32 = 1280.0;
+pub const SLIDE_HEIGHT: f32 = 720.0;
+pub const PAGE_WIDTH_PT: f32 = 960.0;
+pub const PAGE_HEIGHT_PT: f32 = 540.0;
+
+/// Rendering errors.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("invalid raster size {0}x{1}")]
+    Size(u32, u32),
+    #[error("PNG encoding failed")]
+    Png,
+    #[error(transparent)]
+    Pdf(#[from] pdf::PdfError),
+}
+
+/// One page of a PDF.
+#[derive(Debug, Clone)]
+pub enum PdfPage<'a> {
+    /// Drawn natively from a snapshot.
+    Slide(&'a SlideSnapshot),
+    /// Page `page` (0-based) of a PDF printed elsewhere (the browser path), copied as is.
+    Pdf { bytes: Arc<Vec<u8>>, page: usize },
+}
+
+/// A renderer: fonts, resources and caches shared by every slide of one export.
+pub struct Renderer<'r> {
+    ctx: Ctx<'r>,
+    glyphs: GlyphCache,
+    /// Page background drawn below every slide (white, as Chromium's print and screenshot).
+    pub background: Option<Color>,
+}
+
+impl<'r> Renderer<'r> {
+    #[must_use]
+    pub fn new(fonts: FontLibrary, res: &'r dyn Resources) -> Self {
+        Self { ctx: Ctx::new(fonts, res), glyphs: GlyphCache::default(), background: Some(Color::WHITE) }
+    }
+
+    /// The font library (e.g. to register more `@font-face` rules).
+    pub fn fonts_mut(&mut self) -> &mut FontLibrary {
+        &mut self.ctx.fonts
+    }
+
+    /// Render a slide to a premultiplied RGBA pixmap at `scale` device px per CSS px.
+    pub fn render_pixmap(&mut self, slide: &SlideSnapshot, scale: f32) -> Result<tiny_skia::Pixmap, Error> {
+        let (w, h) = slide_size(slide);
+        self.render_area(slide, PaintMode::Slide, (0.0, 0.0, w, h), scale, self.background)
+    }
+
+    /// Render a slide to PNG bytes.
+    pub fn render_png(&mut self, slide: &SlideSnapshot, scale: f32) -> Result<Vec<u8>, Error> {
+        let pm = self.render_pixmap(slide, scale)?;
+        raster::encode_png(&pm).ok_or(Error::Png)
+    }
+
+    /// Render a mapper [`RasterRequest`] (one node, clipped to `clip`) to PNG with a
+    /// transparent background.
+    pub fn render_request(&mut self, slide: &SlideSnapshot, req: &RasterRequest, scale: f32) -> Result<Vec<u8>, Error> {
+        let mode = match req.mode {
+            RasterMode::Element => PaintMode::Subtree(req.node),
+            RasterMode::Background => PaintMode::Background(req.node),
+        };
+        let c = req.clip;
+        let pm = self.render_area(slide, mode, (c.x as f32, c.y as f32, c.w as f32, c.h as f32), scale, None)?;
+        raster::encode_png(&pm).ok_or(Error::Png)
+    }
+
+    fn render_area(
+        &mut self,
+        slide: &SlideSnapshot,
+        mode: PaintMode,
+        (x, y, w, h): (f32, f32, f32, f32),
+        scale: f32,
+        background: Option<Color>,
+    ) -> Result<tiny_skia::Pixmap, Error> {
+        let (pw, ph) = ((w * scale).round().max(1.0) as u32, (h * scale).round().max(1.0) as u32);
+        let base = Transform::from_scale(scale, scale).pre_translate(-x, -y);
+        let mut canvas = RasterCanvas::new(pw, ph, base, &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
+        if let Some(bg) = background {
+            canvas.clear(bg);
+        }
+        scene::paint_slide(&mut self.ctx, &mut canvas, slide, mode);
+        Ok(canvas.finish())
+    }
+
+    /// Render a chart configuration (Chart.js `{type, data, options}`) to PNG.
+    pub fn chart_png(&mut self, config: &serde_json::Value, w: f32, h: f32, scale: f32) -> Result<Vec<u8>, Error> {
+        let (pw, ph) = ((w * scale).round().max(1.0) as u32, (h * scale).round().max(1.0) as u32);
+        let mut canvas =
+            RasterCanvas::new(pw, ph, Transform::from_scale(scale, scale), &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
+        chart::paint(&mut self.ctx, &mut canvas, &chart::ChartConfig::from_config(config), w, h);
+        raster::encode_png(&canvas.finish()).ok_or(Error::Png)
+    }
+
+    /// Build a PDF from native slides and/or browser-printed pages, in order. Every page is
+    /// 960×540 pt.
+    pub fn render_pdf(&mut self, pages: &[PdfPage<'_>]) -> Result<Vec<u8>, Error> {
+        let settings = krilla::SerializeSettings { compress_content_streams: true, ..krilla::SerializeSettings::default() };
+        let mut doc = krilla::Document::new_with(settings);
+        let mut res = pdf::PdfResources::default();
+        let mut loaded: Vec<(Arc<Vec<u8>>, krilla::pdf::PdfDocument, usize)> = Vec::new();
+        for page in pages {
+            match page {
+                PdfPage::Slide(slide) => {
+                    let (w, h) = slide_size(slide);
+                    let settings = krilla::page::PageSettings::from_wh(PAGE_WIDTH_PT, PAGE_HEIGHT_PT)
+                        .ok_or(Error::Size(PAGE_WIDTH_PT as u32, PAGE_HEIGHT_PT as u32))?;
+                    let mut p = doc.start_page_with(settings);
+                    let mut surface = p.surface();
+                    let base = Transform::from_scale(PAGE_WIDTH_PT / w, PAGE_HEIGHT_PT / h);
+                    let mut canvas = pdf::PdfCanvas::new(&mut surface, &mut res, base);
+                    if let Some(bg) = self.background
+                        && let Some(r) = paint::rect_path(0.0, 0.0, w, h)
+                    {
+                        canvas.fill_path(&r, &paint::Paint::Solid(bg), paint::FillRule::Winding);
+                    }
+                    scene::paint_slide(&mut self.ctx, &mut canvas, slide, PaintMode::Slide);
+                    canvas.finish();
+                    surface.finish();
+                    p.finish();
+                }
+                PdfPage::Pdf { bytes, page } => {
+                    let idx = match loaded.iter().position(|(b, _, _)| Arc::ptr_eq(b, bytes)) {
+                        Some(i) => i,
+                        None => {
+                            let (d, n) = pdf::load_pdf(bytes.as_ref().clone())?;
+                            loaded.push((Arc::clone(bytes), d, n));
+                            loaded.len() - 1
+                        }
+                    };
+                    let (_, d, n) = &loaded[idx];
+                    if *page >= *n {
+                        return Err(pdf::PdfError::Embedded(format!("page {page} of {n}")).into());
+                    }
+                    doc.embed_pdf_pages(d, &[*page]);
+                }
+            }
+        }
+        doc.finish().map_err(|e| pdf::PdfError::Serialize(format!("{e:?}")).into())
+    }
+}
+
+fn slide_size(slide: &SlideSnapshot) -> (f32, f32) {
+    let w = if slide.width > 0.0 { slide.width as f32 } else { SLIDE_WIDTH };
+    let h = if slide.height > 0.0 { slide.height as f32 } else { SLIDE_HEIGHT };
+    (w, h)
+}

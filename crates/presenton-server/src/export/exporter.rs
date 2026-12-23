@@ -179,6 +179,7 @@ const RASTER_BEGIN_JS: &str = r##"((slide, node, mode, unfaded) => {
   style.textContent = `html[data-presenton-raster], html[data-presenton-raster] body { background: transparent !important; }
 [data-presenton-raster-hide] { visibility: hidden !important; }
 [data-presenton-raster-unfade] { opacity: 1 !important; }
+[data-presenton-raster-unfade][data-presenton-raster-target] { transform: none !important; }
 [data-presenton-raster-target] { visibility: visible !important; }
 [data-presenton-raster-target="background"] { color: transparent !important; text-shadow: none !important; }
 [data-presenton-raster-target="background"]::before, [data-presenton-raster-target="background"]::after { visibility: hidden !important; }`;

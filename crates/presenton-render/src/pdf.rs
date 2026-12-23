@@ -175,7 +175,7 @@ fn kimage(image: &Image) -> Option<krilla::image::Image> {
             return Some(img);
         }
     }
-    let mut px = image.pixels()?.to_vec();
+    let mut px = image.pixels()?.into_owned();
     crate::image::unpremultiply(&mut px);
     Some(krilla::image::Image::from_rgba8(px, image.width, image.height))
 }

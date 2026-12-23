@@ -107,6 +107,9 @@ pub struct Engine<'r> {
     pub geo: Vec<Geo>,
     /// Text node → line fragments.
     pub frags: HashMap<usize, Vec<Frag>>,
+    /// Text node → per-character boxes `(byte offset, [x, y, w, h])` in IFC-root
+    /// coordinates (`None`: no box), for `snapshot.js`'s character-to-line assignment.
+    pub char_boxes: HashMap<usize, Vec<(usize, Option<[f64; 4]>)>>,
     /// Text node → IFC root.
     pub frag_root: HashMap<usize, usize>,
     pub inline_rects: HashMap<usize, InlineRects>,
@@ -123,6 +126,25 @@ pub struct Engine<'r> {
     pending_abs: HashMap<usize, Vec<usize>>,
     /// Elements whose computed text is needed for font loads.
     pub measure_only: bool,
+    /// IFC root → widest line (scrollable overflow width of the inline content).
+    pub scroll_w: HashMap<usize, Lu>,
+    /// Index of the host sheet in `sheets` and the shared parsed host CSS.
+    host: (Option<usize>, Option<&'static Stylesheet>),
+    /// Document URL (relative URLs resolve against it).
+    pub base: Option<url::Url>,
+}
+
+/// Resolve `u` against the document URL (as `img.src` / computed `url()` values report it).
+#[must_use]
+pub fn abs_url(base: Option<&url::Url>, u: &str) -> String {
+    let t = u.trim();
+    if t.is_empty() || t.starts_with("data:") {
+        return t.to_owned();
+    }
+    match base {
+        Some(b) => b.join(t).map_or_else(|_| t.to_owned(), |x| x.to_string()),
+        None => t.to_owned(),
+    }
 }
 
 const UA_CSS: &str = "html,address,blockquote,body,dd,div,dl,dt,fieldset,form,frame,frameset,h1,h2,h3,h4,h5,h6,noframes,ol,p,ul,center,dir,hr,menu,pre,header,footer,main,nav,section,article,aside,figure,figcaption,legend,details,summary{display:block}\
@@ -184,7 +206,8 @@ impl Edges {
 
 impl<'r> Engine<'r> {
     /// Parse styles from the document's `<style>` elements and compute every element's style.
-    pub fn new(dom: Dom, res: &'r dyn Resources, vp: Viewport, host_css: Option<&'static Stylesheet>) -> Self {
+    pub fn new(dom: Dom, res: &'r dyn Resources, vp: Viewport, host_css: Option<&'static Stylesheet>, base: &str) -> Self {
+        let base = url::Url::parse(base).ok();
         let n = dom.nodes.len();
         let mut sheets = vec![Stylesheet::parse(UA_CSS, vp)];
         let mut author_css = Vec::new();
@@ -219,7 +242,11 @@ impl<'r> Engine<'r> {
             })
             .collect();
         for f in &all_faces {
-            fonts.add_font_face(f);
+            let mut f = f.clone();
+            for src in &mut f.src {
+                *src = abs_url(base.as_ref(), src);
+            }
+            fonts.add_font_face(&f);
         }
         let mut engine = Engine {
             dom,
@@ -228,6 +255,7 @@ impl<'r> Engine<'r> {
             after: vec![None; n],
             geo: vec![Geo::default(); n],
             frags: HashMap::new(),
+            char_boxes: HashMap::new(),
             frag_root: HashMap::new(),
             inline_rects: HashMap::new(),
             fonts,
@@ -240,6 +268,9 @@ impl<'r> Engine<'r> {
             res,
             pending_abs: HashMap::new(),
             measure_only: false,
+            scroll_w: HashMap::new(),
+            host: (None, None),
+            base,
         };
         engine.compute_styles_from(0, host_index, host_css);
         engine
@@ -260,13 +291,8 @@ impl<'r> Engine<'r> {
     }
 
     fn compute_styles_from(&mut self, root: usize, host_index: Option<usize>, host: Option<&'static Stylesheet>) {
-        let cascade = Self::cascade(&self.sheets, host_index, host);
         self.host = (host_index, host);
-        let mut order = vec![root];
-        order.extend(self.dom.descendants(root));
-        for i in order {
-            self.compute_one(&cascade, i);
-        }
+        self.restyle(root);
     }
 
     fn compute_one(&mut self, cascade: &Cascade<'_>, i: usize) {
@@ -338,6 +364,11 @@ impl<'r> Engine<'r> {
         self.before[i] = before.filter(|p| !matches!(p.get("content"), "none" | "normal"));
         self.after[i] = after.filter(|p| !matches!(p.get("content"), "none" | "normal"));
         self.styles[i] = Some(s);
+    }
+
+    #[cfg(test)]
+    pub fn sheets_debug(&self) -> &[Stylesheet] {
+        &self.sheets
     }
 
     /// Recompute the styles of `root`'s subtree (after `overrides` changed).
@@ -744,7 +775,7 @@ impl<'r> Engine<'r> {
         if let Some(v) = self.natural.get(src) {
             return *v;
         }
-        let v = self.res.fetch(src).and_then(|b| super::image::image_size(&b));
+        let v = self.res.fetch(&abs_url(self.base.as_ref(), src)).and_then(|b| super::image::image_size(&b));
         self.natural.insert(src.to_owned(), v);
         v
     }

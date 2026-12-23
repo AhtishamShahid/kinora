@@ -25,7 +25,11 @@ fn meaningful(t: &str) -> bool {
 /// Whether `n` owns text: a non-blank text node, or inline descendants with text.
 pub(crate) fn has_inline_text(s: &SlideSnapshot, n: &Node) -> bool {
     n.children.iter().any(|c| match c {
-        Child::Text(t) => meaningful(&t.text),
+        // Spaces kept by `white-space` count as text (export-core writes " ").
+        Child::Text(t) => {
+            meaningful(&t.text)
+                || (matches!(n.style("white-space"), "pre" | "pre-wrap" | "break-spaces") && t.text.contains(' '))
+        }
         Child::Element(e) => {
             let c = &s.nodes[*e];
             is_inline(c) && c.content.is_none() && !matches!(c.tag.as_str(), "ul" | "ol") && has_inline_text(s, c)
@@ -465,8 +469,11 @@ fn ancestors_decor(s: &SlideSnapshot, i: usize) -> Decor {
 fn text_shape(m: &SlideMapper<'_>, i: usize, runs: Vec<Run>, only_text: bool, with_box: bool) -> Value {
     let s = m.s;
     let n = &s.nodes[i];
-    let w = n.size.w + 2.0;
-    let (mut position, rotation) = m.placed(i, w, n.size.h);
+    // A rotated box keeps its own size; a scaled/skewed one (any other
+    // transform on it or an ancestor) takes its bounding box. Fonts stay unscaled.
+    let (bw, bh) = if m.rotation(i).is_none() && n.matrix.is_some() { (n.rect.w, n.rect.h) } else { (n.size.w, n.size.h) };
+    let w = bw + 2.0;
+    let (mut position, rotation) = m.placed(i, w, bh);
     // export-core pins a text box's left edge inside the slide.
     if position["left"].as_f64().is_some_and(|x| x < 0.0) {
         position["left"] = json!(0.0);
@@ -533,18 +540,21 @@ fn list_items(m: &mut SlideMapper<'_>, list: usize, level: usize, out: &mut Vec<
             list_items(m, li, level + 1, out);
             continue;
         }
-        let (mut runs, _) = collect_li(m, li);
-        // A typed marker leading a marker-less item becomes the bullet.
+        let (raw, _) = collect_li(m, li);
+        // A typed marker leading a marker-less item becomes the bullet (spaces
+        // preserved by `white-space` after it stay).
         let mut typed = None;
+        let mut runs = trim_ws(raw);
         if node.style("list-style-type") == "none"
             && let Some(first) = runs.first()
             && let Some(ch) = typed_marker(&first.text)
         {
             typed = Some(ch);
-            let rest = first.text.trim_start().trim_start_matches(ch).to_owned();
+            let rest = first.text.trim_start_matches(ch).to_owned();
             runs[0].text = rest;
-            runs = trim(runs);
+            runs.retain(|r| !r.text.is_empty());
         }
+        let runs = trim(runs);
         let mut p = paragraph(node, runs);
         p.insert("level".into(), json!(level));
         // Space after = the gap to the next item (margins or flex/grid gap);
@@ -582,8 +592,7 @@ fn collect_li(m: &mut SlideMapper<'_>, li: usize) -> (Vec<Run>, bool) {
     let owner_font = Some(font(&s.nodes[li], d.with(&s.nodes[li])));
     let mut c = Collect { m, runs: Vec::new(), only_text: true, mixed: false, owner_font, owner: li };
     walk_li(&mut c, li, d);
-    let runs = trim(c.runs);
-    (runs, false)
+    (c.runs, false)
 }
 
 fn walk_li(c: &mut Collect<'_, '_>, k: usize, d: Decor) {

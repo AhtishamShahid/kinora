@@ -37,7 +37,7 @@ pub struct ShapedLine {
 
 /// Shape `text` as one line (no wrapping).
 pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style: &TextStyle<'_>) -> ShapedLine {
-    let stack = lib.stack(style.family, text, res);
+    let stack = lib.stack(style.family, text, style.weight, style.italic, res);
     let names: Vec<FontFamilyName<'_>> = stack.iter().map(|s| FontFamilyName::named(s.as_str())).collect();
     let FontLibrary { fcx, lcx, .. } = lib;
     let mut b = lcx.ranged_builder(fcx, text, 1.0, false);
@@ -103,7 +103,7 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
             min_x = min_x.min(gr.offset());
             max_x = max_x.max(gr.offset() + gr.advance());
             let synth = run.synthesis();
-            let vars: Vec<([u8; 4], f32)> = synth.variation_settings().map(|(t, v)| (t.to_be_bytes(), v)).collect();
+            let vars: Vec<([u8; 4], f32)> = synth.variation_settings().map(|(t, v)| (t.to_bytes(), v)).collect();
             raw.push((run.font().clone(), vars, run.font_size(), glyphs, if synth.embolden() { 1.0 } else { 0.0 }, synth.skew()));
         }
         break;
@@ -119,6 +119,24 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
             g.x -= origin;
         }
         let face = lib.face(&font);
+        let meta = lib.meta(face.id);
+        let mut vars = vars;
+        let has_wght = vars.iter().any(|(t, _)| t == b"wght");
+        if let Some(m) = meta {
+            // Blink clamps the requested weight to the face's declared range.
+            for (t, v) in &mut vars {
+                if t == b"wght" {
+                    *v = v.clamp(m.lo, m.hi);
+                }
+            }
+        }
+        let embolden = match meta {
+            Some(m) if !has_wght && !face_has_wght(&face) => {
+                if m.web { style.weight >= 600.0 && m.hi < 600.0 } else { style.weight > m.hi + 200.0 }
+            }
+            Some(_) => false,
+            None => embolden > 0.0,
+        };
         out.runs.push(GlyphRun {
             font: face,
             variations: vars,
@@ -126,12 +144,17 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
             glyphs,
             text: text.to_owned(),
             // Skia's fake bold: outline grows by size/24 at 9 px to size/32 at 36 px.
-            embolden: if embolden > 0.0 { size * fake_bold_ratio(size) } else { 0.0 },
+            embolden: if embolden { size * fake_bold_ratio(size) } else { 0.0 },
             // Skia's fake italic skew (Chromium: SkFont::setSkewX(-1/4)).
             skew: if skew.is_some() { 0.25 } else { 0.0 },
         });
     }
     out
+}
+
+fn face_has_wght(face: &crate::paint::FontFace) -> bool {
+    use skrifa::MetadataProvider;
+    skrifa::FontRef::from_index(&face.data, face.index).is_ok_and(|f| f.axes().iter().any(|a| a.tag() == skrifa::Tag::new(b"wght")))
 }
 
 fn fake_bold_ratio(size: f32) -> f32 {
