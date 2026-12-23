@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 
 use crate::chat::py;
 use crate::chat::ui_edit::{chart_has_explicit_data, image_has_explicit_data, table_has_explicit_data};
+use crate::py::{py_isspace, py_str, py_strip, py_truthy};
 
 const STRIP: &str = " \t\r\n.:-–—";
 
@@ -47,17 +48,19 @@ static COUNT_TITLE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)\b(?:number\s+of|no\.?\s*of|no\s+of)\s+(?P<title>[A-Za-z][A-Za-z ]{1,40}?)(?:\s+(?:the|for|by|of|that|which)\b|[.,;\n]|\z)").unwrap()
 });
 
-/// `ChatTools._strip_ui_context_prefix`.
+/// The user's text behind the frontend's `UI context:` prefix; `None` when
+/// the message does not carry one.
+#[must_use]
+pub fn ui_context_message(message: &str) -> Option<&str> {
+    let (_, text) = message.strip_prefix("UI context:")?.split_once("\nUser message:")?;
+    Some(text.trim_start_matches(py_isspace))
+}
+
+/// `ChatTools._strip_ui_context_prefix`: the service's variant leaves an
+/// unmarked message as it is, this one strips it.
 #[must_use]
 pub fn strip_ui_context_prefix(message: &str) -> String {
-    const MARKER: &str = "\nUser message:";
-    if !message.starts_with("UI context:") {
-        return py::strip(message).to_owned();
-    }
-    match message.find(MARKER) {
-        Some(i) => message[i + MARKER.len()..].trim_start_matches(py::is_space).to_owned(),
-        None => py::strip(message).to_owned(),
-    }
+    ui_context_message(message).unwrap_or_else(|| py_strip(message)).to_owned()
 }
 
 fn capitalize_first(s: &str) -> String {
@@ -143,10 +146,10 @@ fn split_table_cells(text: &str) -> Vec<String> {
     for (i, cell) in raw.into_iter().enumerate() {
         let mut c = cell;
         if i > 0 {
-            c = c.trim_start_matches(py::is_space);
+            c = c.trim_start_matches(py_isspace);
         }
         if i + 1 < n {
-            c = c.trim_end_matches(py::is_space);
+            c = c.trim_end_matches(py_isspace);
         }
         let c = py::strip_chars(c, STRIP);
         if !c.is_empty() {
@@ -187,7 +190,7 @@ pub fn table_from_message(user_message: &str) -> Option<(Vec<String>, Vec<Vec<St
     {
         let headers = extract_table_headers(&text[..m.start()]);
         let data = &text[m.end()..];
-        let trimmed = data.trim_start_matches(py::is_space);
+        let trimmed = data.trim_start_matches(py_isspace);
         let data = if trimmed.is_empty() { data.char_indices().last().map_or("", |(i, _)| &data[i..]) } else { trimmed };
         let rows = parse_table_rows(data);
         if !headers.is_empty() && !rows.is_empty() {
@@ -214,10 +217,10 @@ pub fn table_from_message(user_message: &str) -> Option<(Vec<String>, Vec<Vec<St
 pub fn chart_title(user_message: &str) -> String {
     let text = strip_ui_context_prefix(user_message);
     if let Some(c) = QUOTED_TITLE.captures(&text) {
-        return py::strip(&c[1]).to_owned();
+        return py_strip(&c[1]).to_owned();
     }
     if let Some(c) = COUNT_TITLE.captures(&text) {
-        let title = py::strip(&c["title"]);
+        let title = py_strip(&c["title"]);
         if !title.is_empty() {
             return capitalize_first(title);
         }
@@ -312,7 +315,7 @@ pub fn inject_image(node: &mut Value, assets: &[GeneratedAsset], app_data: &Path
             {
                 m.insert("data".into(), json!(asset.url));
                 m.entry("is_icon").or_insert(json!(asset.kind == "icon"));
-                let prompt = py::strip(&asset.prompt);
+                let prompt = py_strip(&asset.prompt);
                 if !prompt.is_empty() {
                     m.entry("prompt").or_insert(json!(prompt));
                 }
@@ -337,11 +340,11 @@ pub fn remember_assets(result: &Value, into: &mut Vec<GeneratedAsset>) {
     let Some(Value::Array(assets)) = result.get("assets") else { return };
     for a in assets.iter().filter_map(Value::as_object) {
         let Some(Value::String(url)) = a.get("url") else { continue };
-        if py::strip(url).is_empty() {
+        if py_strip(url).is_empty() {
             continue;
         }
-        let text = |k: &str, d: &str| a.get(k).filter(|v| crate::llm::utils::py_truthy(v)).map_or_else(|| d.to_owned(), crate::llm::utils::py_str);
-        into.push(GeneratedAsset { kind: text("kind", "image"), prompt: text("prompt", ""), url: py::strip(url).to_owned() });
+        let text = |k: &str, d: &str| a.get(k).filter(|v| py_truthy(v)).map_or_else(|| d.to_owned(), py_str);
+        into.push(GeneratedAsset { kind: text("kind", "image"), prompt: text("prompt", ""), url: py_strip(url).to_owned() });
     }
 }
 
@@ -350,7 +353,7 @@ pub fn remember_assets(result: &Value, into: &mut Vec<GeneratedAsset>) {
 pub fn parse_object_field(v: Option<&Value>, loads: impl Fn(&str) -> Result<Value, String>) -> Option<Map<String, Value>> {
     match v? {
         Value::Object(m) => Some(m.clone()),
-        Value::String(s) if !py::strip(s).is_empty() => match loads(s) {
+        Value::String(s) if !py_strip(s).is_empty() => match loads(s) {
             Ok(Value::Object(m)) => Some(m),
             _ => None,
         },

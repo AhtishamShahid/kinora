@@ -12,6 +12,7 @@ use serde_json::Value;
 
 use crate::llm::errors::{Failure, safe_provider_error_detail};
 use crate::llm::urls::{checked_base_url, discovery_url_re, has_forbidden_chars, urlsplit};
+use crate::py::{py_repr, py_str, py_strip, py_truthy, py_type_name};
 
 /// The listing timeout of the OpenAI SDK.
 const SDK_TIMEOUT: Duration = Duration::from_mins(10);
@@ -102,27 +103,11 @@ impl From<Failure> for ListError {
 /// `_payload_error_message` (this module's variant).
 #[must_use]
 pub fn payload_error_message(payload: &Value) -> Option<String> {
-    fn truthy(v: &Value) -> bool {
-        match v {
-            Value::Null => false,
-            Value::Bool(b) => *b,
-            Value::Number(n) => n.as_f64() != Some(0.0),
-            Value::String(s) => !s.is_empty(),
-            Value::Array(a) => !a.is_empty(),
-            Value::Object(o) => !o.is_empty(),
-        }
-    }
-    fn py_str(v: &Value) -> String {
-        match v {
-            Value::String(s) => s.clone(),
-            other => crate::llm::utils::py_str(other),
-        }
-    }
     match payload {
         Value::Object(map) => {
             match map.get("error") {
                 Some(Value::Object(err)) => {
-                    let m = ["message", "detail", "code"].iter().map(|k| err.get(*k)).find(|v| v.is_some_and(truthy)).flatten();
+                    let m = ["message", "detail", "code"].iter().map(|k| err.get(*k)).find(|v| v.is_some_and(py_truthy)).flatten();
                     if let Some(m) = m {
                         return Some(py_str(m));
                     }
@@ -130,7 +115,7 @@ pub fn payload_error_message(payload: &Value) -> Option<String> {
                 Some(Value::String(s)) if !s.is_empty() => return Some(s.clone()),
                 _ => {}
             }
-            ["message", "detail"].iter().filter_map(|k| map.get(*k)).find(|v| truthy(v)).map(py_str)
+            ["message", "detail"].iter().filter_map(|k| map.get(*k)).find(|v| py_truthy(v)).map(py_str)
         }
         Value::String(s) if !s.is_empty() => Some(s.clone()),
         _ => None,
@@ -157,7 +142,7 @@ fn aiohttp_error_message(status: u16, body: &[u8]) -> String {
 /// `normalize_openai_compatible_base_url`.
 #[must_use]
 pub fn normalize_openai_compatible_base_url(url: &str) -> String {
-    let u = presenton_llm::error::py_strip(url).trim_end_matches('/');
+    let u = py_strip(url).trim_end_matches('/');
     if u.is_empty() || u.ends_with("/v1") {
         return u.to_owned();
     }
@@ -186,7 +171,7 @@ pub fn validated_model_discovery_base_url(url: &str) -> Result<String, ModelAvai
     if has_forbidden_chars(url) {
         return Err(invalid_discovery_url().caused_by(Failure::default().text("Invalid URL characters")));
     }
-    let canonical = checked_base_url(presenton_llm::error::py_strip(url))
+    let canonical = checked_base_url(py_strip(url))
         .map_err(|_| invalid_discovery_url().caused_by(Failure::default().text("Invalid API base URL")))?;
     let base = normalize_openai_compatible_base_url(&canonical);
     if !discovery_url_re().is_match(&base) {
@@ -213,7 +198,7 @@ pub fn model_ids_from_openai_compatible_payload(data: &Value) -> Vec<String> {
             Value::Object(m) => {
                 // `item.get("id") or item.get("name")`.
                 let id = match m.get("id") {
-                    Some(v) if crate::llm::utils::py_truthy(v) => Some(v),
+                    Some(v) if py_truthy(v) => Some(v),
                     _ => m.get("name"),
                 };
                 id.and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned)
@@ -253,7 +238,7 @@ fn aiohttp_json(content_type: &str, body: &[u8]) -> Result<Value, Failure> {
 pub async fn list_together_models(url: &str, api_key: &str) -> Result<Vec<String>, ListError> {
     let base = validated_model_discovery_base_url(url)?;
     let request = HttpRequest::new("GET", format!("{}/models", base.trim_end_matches('/')))
-        .header("authorization", format!("Bearer {}", presenton_llm::error::py_strip(api_key)))
+        .header("authorization", format!("Bearer {}", py_strip(api_key)))
         .timeout(AIOHTTP_TIMEOUT);
     let response = no_redirect_transport().send(request).await.map_err(|e| ListError::from(transport_failure(&e)))?;
     let status = response.status;
@@ -279,7 +264,7 @@ fn openai_status_error(status: u16, body: &[u8]) -> (Value, String) {
     let text = String::from_utf8_lossy(body);
     let text = text.trim();
     if let Ok(v) = serde_json::from_str::<Value>(text) {
-        let message = format!("Error code: {status} - {}", crate::llm::utils::py_repr(&v));
+        let message = format!("Error code: {status} - {}", py_repr(&v));
         return (v, message);
     }
     let message = if text.is_empty() { format!("Error code: {status}") } else { text.to_owned() };
@@ -292,7 +277,7 @@ pub async fn list_available_openai_compatible_models(url: &str, api_key: &str) -
     if is_together_api_base_url(&url) {
         return list_together_models(&url, api_key).await;
     }
-    let key = presenton_llm::error::py_strip(api_key);
+    let key = py_strip(api_key);
     let key = if key.is_empty() { "EMPTY" } else { key };
     let request = HttpRequest::new("GET", format!("{url}/models"))
         .header("accept", "application/json")
@@ -316,7 +301,7 @@ pub async fn list_available_openai_compatible_models(url: &str, api_key: &str) -
         let raw = payload_error_message(&payload).unwrap_or_else(|| message.clone());
         let cause = Failure { from_provider: true, ..Failure::default() }
             .status(Some(status))
-            .text(crate::llm::utils::py_str(&payload))
+            .text(py_str(&payload))
             .text(&message);
         return Err(ModelAvailabilityError::new(provider, &raw, Some(status)).caused_by(cause).into());
     }
@@ -327,18 +312,6 @@ pub async fn list_available_openai_compatible_models(url: &str, api_key: &str) -
 
 fn attribute_error(what: &str) -> ListError {
     ListError::from(Failure::default().text(format!("'{what}' object has no attribute 'get'")))
-}
-
-fn py_type(v: &Value) -> &'static str {
-    match v {
-        Value::Null => "NoneType",
-        Value::Bool(_) => "bool",
-        Value::Number(n) if n.is_f64() => "float",
-        Value::Number(_) => "int",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "dict",
-    }
 }
 
 /// `list_available_anthropic_models`.
@@ -360,14 +333,14 @@ pub async fn list_available_anthropic_models(http: &reqwest::Client, api_key: &s
         return Err(ModelAvailabilityError::new("Anthropic", &aiohttp_error_message(status, &body), Some(status)).into());
     }
     let data = aiohttp_json(&content_type, &body).map_err(ListError::from)?;
-    let Value::Object(map) = &data else { return Err(attribute_error(py_type(&data))) };
+    let Value::Object(map) = &data else { return Err(attribute_error(py_type_name(&data))) };
     let models = map.get("data").cloned().unwrap_or(Value::Array(Vec::new()));
     let Value::Array(items) = models else { return Err(ListError::from(Failure::default().text("object is not iterable"))) };
     let mut ids = Vec::new();
     for item in &items {
-        let Value::Object(m) = item else { return Err(attribute_error(py_type(item))) };
+        let Value::Object(m) = item else { return Err(attribute_error(py_type_name(item))) };
         match m.get("id") {
-            Some(v) if crate::llm::utils::py_truthy(v) => ids.push(v.as_str().map_or_else(|| crate::llm::utils::py_str(v), str::to_owned)),
+            Some(v) if py_truthy(v) => ids.push(v.as_str().map_or_else(|| py_str(v), str::to_owned)),
             _ => {}
         }
     }
@@ -388,7 +361,7 @@ fn genai_error(status: u16, body: &[u8]) -> ModelAvailabilityError {
     let code = error.get("code").and_then(Value::as_u64).and_then(|c| u16::try_from(c).ok()).unwrap_or(status);
     let message = error.get("message").and_then(Value::as_str).unwrap_or("").to_owned();
     let gstatus = error.get("status").and_then(Value::as_str).unwrap_or("");
-    let rendered = format!("{code} {gstatus}. {}", crate::llm::utils::py_repr(&json));
+    let rendered = format!("{code} {gstatus}. {}", py_repr(&json));
     let shown = if message.is_empty() { rendered.clone() } else { message.clone() };
     let cause = Failure { from_provider: true, ..Failure::default() }.status(Some(code)).text(&message).text(&rendered);
     ModelAvailabilityError::new("Google", &shown, Some(code)).caused_by(cause)

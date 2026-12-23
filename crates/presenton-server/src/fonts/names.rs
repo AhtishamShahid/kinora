@@ -6,19 +6,10 @@
 use std::sync::OnceLock;
 
 use super::sfnt::FontDetail;
-
-/// Python `str.isspace` (Rust's `White_Space` plus the ASCII separators).
-pub(crate) fn py_isspace(c: char) -> bool {
-    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
-}
-
-/// Python `str.strip()` with no arguments.
-pub(crate) fn py_strip(s: &str) -> &str {
-    s.trim_matches(py_isspace)
-}
+use crate::py::{py_isspace, py_strip};
 
 /// Python `re.sub(r"\s+", " ", s)` (no strip).
-fn collapse_whitespace(s: &str) -> String {
+fn sub_whitespace_runs(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut in_space = false;
     for c in s.chars() {
@@ -30,29 +21,6 @@ fn collapse_whitespace(s: &str) -> String {
         } else {
             out.push(c);
             in_space = false;
-        }
-    }
-    out
-}
-
-/// Python `str.casefold()` for the cases that matter for font names: full
-/// lowercase plus the special full case folds that differ from it.
-#[must_use]
-pub fn casefold(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.chars() {
-        match c {
-            'ß' | 'ẞ' => out.push_str("ss"),
-            'ς' => out.push('σ'),
-            'ﬀ' => out.push_str("ff"),
-            'ﬁ' => out.push_str("fi"),
-            'ﬂ' => out.push_str("fl"),
-            'ﬃ' => out.push_str("ffi"),
-            'ﬄ' => out.push_str("ffl"),
-            'ﬅ' | 'ﬆ' => out.push_str("st"),
-            'ŉ' => out.push_str("ʼn"),
-            'ſ' => out.push('s'),
-            _ => out.extend(c.to_lowercase()),
         }
     }
     out
@@ -126,7 +94,7 @@ pub fn normalize_font_family_name(raw_name: &str) -> String {
         split_acronym.push(c);
     }
     let joined: String = split_acronym.into_iter().collect();
-    let mut name: Vec<char> = py_strip(&collapse_whitespace(&joined)).chars().collect();
+    let mut name: Vec<char> = py_strip(&sub_whitespace_runs(&joined)).chars().collect();
     let lower_str: String = name.iter().collect::<String>().to_lowercase();
     for family in FAMILIES_ENDING_IN_STYLE_WORD {
         let prefix = format!("{family} ");
@@ -164,7 +132,7 @@ pub fn normalize_font_family_name(raw_name: &str) -> String {
         tokens_filtered = tokens_original;
     }
     let normalized = tokens_filtered.join(" ");
-    collapse_whitespace(py_strip(&normalized))
+    sub_whitespace_runs(py_strip(&normalized))
 }
 
 const WEIGHT_KEYWORDS: &[(&str, &[&str])] = &[
@@ -307,7 +275,7 @@ pub fn family_key(value: &str) -> String {
     for keyword in removal_keywords() {
         cleaned = remove_word(&cleaned, keyword);
     }
-    let cleaned = collapse_whitespace(&cleaned);
+    let cleaned = sub_whitespace_runs(&cleaned);
     let cleaned = py_strip(&cleaned);
     let target = if cleaned.is_empty() { normalized.as_str() } else { cleaned };
     target.chars().filter(|c| !py_isspace(*c)).collect()

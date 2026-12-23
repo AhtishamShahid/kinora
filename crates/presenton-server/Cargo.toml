@@ -27,19 +27,19 @@ tracing-subscriber.workspace = true
 sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
 uuid = { version = "1.29.3", features = ["v4"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
-argon2 = "0.6.0"
-pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
-sha2 = "0.11.3"
-hmac = "0.13.0"
-base64 = "0.23.1"
+# RustCrypto on the `digest` 0.10 line, the one sqlx and fernet use.
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
 rand = "0.10.5"
-jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
 fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
 regex = "1.13.2"
 # Python `re` lookarounds in the ported generation helpers (outline Markdown repair).
 fancy-regex = "0.14"
 percent-encoding = "2.3.2"
-tower-http = { version = "0.7.1", features = ["fs", "cors", "trace"] }
+tower-http = { version = "0.6.11", features = ["fs", "cors", "trace"] }
 tower = "0.5.3"
 # Fonts: read-only zip (inflate via flate2's pure-Rust miniz_oxide backend, no
 # zopfli/bzip2/lzma), quick-xml for OOXML parts, flate2 for WOFF tables.
@@ -47,7 +47,8 @@ zip = { version = "2", default-features = false, features = ["deflate-flate2", "
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 quick-xml.workspace = true
 mime = "0.3"
-reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "stream", "http2", "system-proxy"] }
+# HTTP/1.1 only, like upstream's httpx/requests clients.
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "stream", "system-proxy"] }
 # Icon search (src/icons): MiniLM forward pass in plain Rust. pulp: safe
 # runtime SIMD dispatch (AVX2+FMA level, "x86-v3") for the matmul loops; libm: erff (GELU).
 pulp = { version = "0.22.3", default-features = false, features = ["std", "x86-v3"] }
@@ -56,7 +57,7 @@ libm = "0.2.16"
 # pre-tokenizer), so icon-query tokenization matches upstream exactly.
 unicode_categories = "0.1.1"
 unicode-normalization-alignments = "0.1.12"
-imagesize = "0.14"
+imagesize = "0.15"
 # Document parsing (src/documents): PDF object model + content-stream tokenizer
 # (the pdf.js text-extraction port sits on top), PNG/JPEG decoding for images.
 hayro-syntax = { version = "0.10", default-features = false, features = ["std", "images"] }
@@ -87,6 +88,11 @@ md-5 = "0.10"
 presenton-pptx = { path = "../presenton-pptx" }
 # mem0 memory (src/memory): the Snowball stemmer of fastembed's BM25 (py_rust_stemmers wraps this crate).
 rust-stemmers = "1.2"
+
+# glibc keeps freed memory; jemalloc, tuned at build time in .cargo/config.toml, returns it
+# (docs/resources.md). Measured on Linux only: other systems keep their own allocator.
+[target.'cfg(target_os = "linux")'.dependencies]
+tikv-jemallocator = "0.7"
 
 [dev-dependencies]
 flate2 = "1"

@@ -6,8 +6,12 @@ use std::fmt::Write as _;
 use regex::RegexBuilder;
 use serde_json::{Map, Value, json};
 
-use super::tv2;
 use crate::error::ApiError;
+use crate::py::{py_str, py_truthy};
+use crate::pyjson::dumps_unicode;
+use crate::template_v2::resolve_default_template_id;
+use crate::template_v2::schema::get_template_schema;
+use crate::template_v2::theme::template_theme_for_presentation;
 use crate::templates::Template;
 
 pub const DEFAULT_ICON_TYPE: &str = "bold";
@@ -77,11 +81,11 @@ impl PresentationLayout {
         let mut m = String::from("## Presentation Layout\n\n");
         for (i, s) in self.slides.iter().enumerate() {
             let _ = writeln!(m, "### Slide Layout: {i}");
-            let name = s.name.clone().or_else(|| s.json_schema.get("title").map(crate::llm::utils::py_str));
+            let name = s.name.clone().or_else(|| s.json_schema.get("title").map(py_str));
             let _ = writeln!(m, "- Name: {}", name.unwrap_or_else(|| "None".into()));
             let _ = writeln!(m, "- Description: {}", s.description.as_deref().unwrap_or("None"));
             if with_schema {
-                let _ = writeln!(m, "- Schema: {}", presenton_llm::pyjson::dumps_unicode(&s.json_schema));
+                let _ = writeln!(m, "- Schema: {}", dumps_unicode(&s.json_schema));
             }
             m.push('\n');
         }
@@ -189,12 +193,12 @@ pub fn template_slide_ui(payload: &Value, layout_id: &str) -> Option<Value> {
     if !is_template_payload(payload) {
         return None;
     }
-    payload["layouts"].as_array()?.iter().find(|l| l.is_object() && crate::llm::utils::py_str(l.get("id").unwrap_or(&Value::Null)) == layout_id).cloned()
+    payload["layouts"].as_array()?.iter().find(|l| l.is_object() && py_str(l.get("id").unwrap_or(&Value::Null)) == layout_id).cloned()
 }
 
 /// `_build_template_layout_model`.
 pub fn build_template_layout_model(payload: &Value, layout_name: &str) -> Result<PresentationLayout, ApiError> {
-    let schema = tv2::get_template_schema(payload).map_err(|e| ApiError::http(400, format!("Invalid template layout JSON: {e}")))?;
+    let schema = get_template_schema(payload).map_err(|e| ApiError::http(400, format!("Invalid template layout JSON: {e}")))?;
     let empty = Vec::new();
     let sources = payload.get("layouts").and_then(Value::as_array).unwrap_or(&empty);
     let mut slides = Vec::new();
@@ -205,7 +209,7 @@ pub fn build_template_layout_model(payload: &Value, layout_name: &str) -> Result
         let empty_obj = Value::Object(Map::new());
         let source = sources.get(index).filter(|v| v.is_object()).unwrap_or(&empty_obj);
         let id = opt_str(sl.get("layout_id"))
-            .or_else(|| source.get("id").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str))
+            .or_else(|| source.get("id").filter(|v| py_truthy(v)).map(py_str))
             .unwrap_or_else(|| format!("layout_{}", index + 1));
         let layout_schema = match sl.get("schema") {
             Some(s @ Value::Object(_)) => s.clone(),
@@ -233,7 +237,7 @@ pub fn build_template_layout_model(payload: &Value, layout_name: &str) -> Result
 /// `_get_presentation_stream_layout`.
 pub fn stream_layout(stored: &Value) -> Result<PresentationLayout, ApiError> {
     if is_template_payload(stored) {
-        let name = stored.get("name").filter(|v| crate::llm::utils::py_truthy(v)).map_or_else(|| "template".into(), crate::llm::utils::py_str);
+        let name = stored.get("name").filter(|v| py_truthy(v)).map_or_else(|| "template".into(), py_str);
         return build_template_layout_model(stored, &name);
     }
     PresentationLayout::parse(stored)
@@ -306,14 +310,14 @@ pub async fn resolve_generation_layout(state: &crate::state::AppState, owner: cr
     let mut template = None;
     if let Some(id) = extract_template_id(Some(template_name)) {
         template = crate::templates::get(&state.db, owner, &id).await.map_err(|e| ApiError::Internal(e.into()))?;
-        if template.is_none() && tv2::resolve_default_template_id(template_name, &state.config.templates_dir).is_none() {
+        if template.is_none() && resolve_default_template_id(template_name, &state.config.templates_dir).is_none() {
             return Err(not_found());
         }
     }
     let template = if let Some(t) = template {
         t
     } else {
-        let bundled = tv2::resolve_default_template_id(template_name, &state.config.templates_dir).ok_or_else(not_found)?;
+        let bundled = resolve_default_template_id(template_name, &state.config.templates_dir).ok_or_else(not_found)?;
         crate::templates::get(&state.db, owner, &bundled).await.map_err(|e| ApiError::Internal(e.into()))?.ok_or_else(|| {
             ApiError::http(
                 503,
@@ -326,7 +330,7 @@ pub async fn resolve_generation_layout(state: &crate::state::AppState, owner: cr
     Ok(ResolvedTemplate {
         layout,
         fonts: template_fonts(&template.assets),
-        theme: tv2::template_theme_for_presentation(&template.id, &template.name, template.description.as_deref(), Some(&template.theme))
+        theme: template_theme_for_presentation(&template.id, &template.name, template.description.as_deref(), Some(&template.theme))
             .unwrap_or(Value::Null),
         payload,
     })

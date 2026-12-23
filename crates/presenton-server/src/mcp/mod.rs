@@ -9,7 +9,7 @@
 //! 2026-07-28 single-exchange requests (`Mcp-Protocol-Version` header).
 
 pub mod jsonrpc;
-pub mod pyfmt;
+mod reason;
 pub mod server;
 #[cfg(test)]
 mod tests;
@@ -28,9 +28,9 @@ use serde_json::{Value, json};
 use tokio::sync::watch;
 
 use self::jsonrpc::{INTERNAL_ERROR, INVALID_REQUEST, Message, PARSE_ERROR};
-use self::pyfmt::{json_dumps, pydantic_json};
 use self::server::{Ctx, HANDSHAKE_VERSIONS, MODERN_VERSIONS, Outcome};
 use self::tools::{Caller, Mode};
+use crate::pyjson::{dumps_compact, pydantic_json};
 use crate::state::AppState;
 
 /// The transport's request body limit (`DEFAULT_MAX_REQUEST_BODY_SIZE`).
@@ -471,14 +471,7 @@ async fn authenticate(state: &AppState, h: &HeaderMap) -> Auth {
     if !user.is_active {
         return Auth::Invalid;
     }
-    let Ok(session_token) = crate::auth::write_session_token(
-        &state.auth_secret,
-        user.id,
-        user.auth_version,
-        INTERNAL_SESSION_TTL_SECONDS,
-    ) else {
-        return Auth::Invalid;
-    };
+    let session_token = crate::auth::write_session_token(&state.auth_secret, user.id, user.auth_version, INTERNAL_SESSION_TTL_SECONDS);
     Auth::Ok(Principal {
         owner: user.id.to_string(),
         session_token,
@@ -848,7 +841,7 @@ fn modern_envelope(id: &Value, outcome: Outcome) -> (u16, String) {
         m.shift_remove("id");
         m.insert("id".into(), Value::Null);
     }
-    (status, json_dumps(&v))
+    (status, dumps_compact(&v))
 }
 
 fn modern_reply(id: &Value, outcome: Outcome) -> Response {

@@ -100,11 +100,6 @@ impl<'r> Renderer<'r> {
         }
     }
 
-    /// The font library (e.g. to register more `@font-face` rules).
-    pub fn fonts_mut(&mut self) -> &mut FontLibrary {
-        &mut self.ctx.fonts
-    }
-
     /// Render a slide to a premultiplied RGBA pixmap at `scale` device px per CSS px.
     pub fn render_pixmap(
         &mut self,

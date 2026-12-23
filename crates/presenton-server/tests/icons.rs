@@ -5,7 +5,10 @@
 //! and the Python results for several `(k, weight)` pairs, plus raw query
 //! embeddings for a few queries. The model is not in the repository: tests
 //! that need it read `PRESENTON_ICON_MODEL_DIR` (a model directory or a
-//! fastembed cache) and are skipped when it is absent.
+//! fastembed cache), else the cache in the upstream checkout `TEMPLATES_DIR`
+//! belongs to (`../servers/fastapi/fastembed_cache`), and are skipped when
+//! neither has a model. Each runs on that model and on the copy
+//! `tools/icons/shrink-model.rs` makes of it (what the container image ships).
 //!
 //! The binary vector store `data/icons/icons-vectorstore.bin` is generated
 //! from upstream `assets/icons-vectorstore.json` by the ignored test
@@ -23,21 +26,38 @@ use std::time::{Duration, Instant};
 use presenton_server::icons::{self, IconFinder, IconIndex, VectorStore};
 use serde_json::Value;
 
-const DEFAULT_MODEL_DIR: &str = "/tmp/claude-0/s/791557286697/scratchpad/src/servers/fastapi/fastembed_cache";
+#[path = "../../../tools/icons/shrink-model.rs"]
+#[allow(dead_code)] // its `main`
+mod shrink_model;
 
 fn store_path() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("data").join(icons::VECTOR_STORE_ASSET)
 }
 
 fn model_dir() -> Option<PathBuf> {
-    let dir =
-        std::env::var_os("PRESENTON_ICON_MODEL_DIR").map_or_else(|| PathBuf::from(DEFAULT_MODEL_DIR), PathBuf::from);
-    if icons::resolve_model_dir(&dir).is_some() {
-        Some(dir)
-    } else {
-        eprintln!("skipping: no icon model under {} (set PRESENTON_ICON_MODEL_DIR)", dir.display());
-        None
+    let set = |name| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let dir = set("PRESENTON_ICON_MODEL_DIR")
+        .or_else(|| set("TEMPLATES_DIR").map(|t| t.join("../servers/fastapi/fastembed_cache")));
+    let Some(dir) = dir else {
+        eprintln!("skipping: set PRESENTON_ICON_MODEL_DIR or TEMPLATES_DIR");
+        return None;
+    };
+    let found = icons::resolve_model_dir(&dir);
+    if found.is_none() {
+        eprintln!("skipping: no icon model under {}", dir.display());
     }
+    found
+}
+
+/// A copy of model directory `model` with the shrunk `model.onnx`.
+fn shrunk_model(model: &Path) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().expect("tempdir");
+    for file in ["config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json"] {
+        std::fs::copy(model.join(file), dir.path().join(file)).expect("copy");
+    }
+    let small = shrink_model::shrink(&std::fs::read(model.join("model.onnx")).expect("read model")).expect("shrink");
+    std::fs::write(dir.path().join("model.onnx"), small).expect("write model");
+    dir
 }
 
 fn fixture() -> Value {
@@ -82,7 +102,12 @@ fn icons_store_asset_is_well_formed() {
 #[test]
 fn icons_tokenizer_and_embeddings_match_python() {
     let Some(model) = model_dir() else { return };
-    let index = IconIndex::load(&store_path(), &model).expect("load");
+    check_embeddings(&model, 1e-5);
+    check_embeddings(shrunk_model(&model).path(), 1e-4);
+}
+
+fn check_embeddings(model: &Path, tolerance: f64) {
+    let index = IconIndex::load(&store_path(), model).expect("load");
     let fixture = fixture();
     for query in fixture["queries"].as_array().expect("queries") {
         let text = query["query"].as_str().expect("query");
@@ -105,41 +130,71 @@ fn icons_tokenizer_and_embeddings_match_python() {
         worst = worst.max(diff);
     }
     eprintln!("worst embedding max abs diff {worst:.3e}");
-    assert!(worst < 1e-5, "embeddings differ by {worst}");
+    assert!(worst < tolerance, "embeddings differ by {worst}");
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn icons_search_matches_python() {
+/// Every recorded search, on the original and on the shrunk model. The ranking
+/// is computed once per query (embedding is slow in debug builds).
+#[test]
+fn icons_search_matches_python() {
     let Some(model) = model_dir() else { return };
+    check_searches(&model);
+    check_searches(shrunk_model(&model).path());
+}
+
+fn check_searches(model: &Path) {
+    let index = IconIndex::load(&store_path(), model).expect("load");
     let fixture = fixture();
     let statics = static_dir_for(&fixture);
-    let finder = IconFinder::new(store_path(), model);
     let mut checked = 0;
     for query in fixture["queries"].as_array().expect("queries") {
         let text = query["query"].as_str().expect("query");
+        let ranking = index.search(text, usize::MAX).expect("search");
         for case in query["cases"].as_array().expect("cases") {
-            let weight = case["weight"].as_str().unwrap_or("");
-            let got = finder.search(text, case_k(case), weight, statics.path()).await;
-            let expected = strings(&case["result"]);
-            match case["total"].as_u64() {
-                Some(total) => {
-                    assert_eq!(got.len() as u64, total, "{text:?} {case}");
-                    assert_eq!(got[..expected.len()], expected, "{text:?} k={} weight={weight:?}", case["k"]);
-                }
-                None => assert_eq!(got, expected, "{text:?} k={} weight={weight:?}", case["k"]),
-            }
+            let weight = icons::normalize_icon_weight(case["weight"].as_str());
+            let got: Vec<String> = ranking
+                .iter()
+                .take(case_k(case))
+                .map(|(name, _)| icons::icon_url_for_weight(name, weight, statics.path()))
+                .collect();
+            check_case(text, case, &got);
             checked += 1;
         }
     }
     eprintln!("{checked} search cases identical to Python");
+}
+
+fn check_case(text: &str, case: &Value, got: &[String]) {
+    let expected = strings(&case["result"]);
+    let total = case["total"].as_u64().unwrap_or(expected.len() as u64);
+    assert_eq!(got.len() as u64, total, "{text:?} {case}");
+    assert_eq!(got[..expected.len()], expected, "{text:?} k={} weight={}", case["k"], case["weight"]);
+}
+
+/// The service gives the same answers as the index, for all cases of a few queries.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn icons_service_matches_python() {
+    let Some(model) = model_dir() else { return };
+    let fixture = fixture();
+    let statics = static_dir_for(&fixture);
+    let finder = IconFinder::new(store_path(), model);
+    for query in fixture["queries"].as_array().expect("queries").iter().take(5) {
+        let text = query["query"].as_str().expect("query");
+        for case in query["cases"].as_array().expect("cases") {
+            let weight = case["weight"].as_str().unwrap_or("");
+            check_case(text, case, &finder.search(text, case_k(case), weight, statics.path()).await);
+        }
+    }
     assert_eq!(finder.load_count(), 1);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn icons_loads_once_and_unloads_when_idle() {
+    // Long enough that a slow search on a busy machine does not count as idleness.
+    const IDLE: Duration = Duration::from_secs(6);
     let Some(model) = model_dir() else { return };
     let statics = tempfile::tempdir().expect("tempdir");
-    let finder = IconFinder::with_idle_unload(store_path(), model, Duration::from_millis(1500));
+    let finder = IconFinder::with_idle_unload(store_path(), model, IDLE);
     let searches = (0..4).map(|_| {
         let finder = finder.clone();
         let dir = statics.path().to_path_buf();
@@ -159,8 +214,8 @@ async fn icons_loads_once_and_unloads_when_idle() {
     assert_eq!(finder.load_count(), 1);
     assert!(finder.is_loaded().await);
     // Searches keep it loaded...
-    for _ in 0..3 {
-        tokio::time::sleep(Duration::from_millis(700)).await;
+    for _ in 0..4 {
+        tokio::time::sleep(IDLE / 3).await;
         assert_eq!(
             finder.search("coffee", 1, "fill", statics.path()).await,
             ["/static/icons/bold/coffee-bean-bold.svg"]
@@ -168,7 +223,7 @@ async fn icons_loads_once_and_unloads_when_idle() {
     }
     assert!(finder.is_loaded().await);
     // ...and idleness drops it; the next search reloads.
-    tokio::time::sleep(Duration::from_millis(2500)).await;
+    tokio::time::sleep(IDLE + Duration::from_secs(2)).await;
     assert!(!finder.is_loaded().await);
     assert_eq!(finder.search("coffee", 1, "bold", statics.path()).await.len(), 1);
     assert_eq!(finder.load_count(), 2);
@@ -214,6 +269,40 @@ fn icons_full_reference() {
     eprintln!(
         "{identical}/{cases} complete result lists identical; diverging (query, k, first index): {first_diverging:?}"
     );
+}
+
+/// How often the shrunk model ranks icons differently from the original, over
+/// the queries (one per line) of `ICONS_QUERIES`, a file `tools/icons/queries.py` writes:
+/// `ICONS_QUERIES=... cargo test --release -p presenton-server --test icons -- --ignored icons_compare_shrunk --nocapture`.
+#[test]
+#[ignore = "needs ICONS_QUERIES"]
+fn icons_compare_shrunk_model() {
+    let Some(model) = model_dir() else { return };
+    let queries = std::fs::read_to_string(std::env::var("ICONS_QUERIES").expect("ICONS_QUERIES")).expect("queries");
+    let queries: Vec<&str> = queries.lines().collect();
+    let original = IconIndex::load(&store_path(), &model).expect("load");
+    let small_dir = shrunk_model(&model);
+    let small = IconIndex::load(&store_path(), small_dir.path()).expect("load shrunk");
+    let depths = [1, 5, 10, 20];
+    let mut changed = [(0u32, 0u32); 4];
+    for query in &queries {
+        let names = |index: &IconIndex| -> Vec<String> {
+            index.search(query, 20).expect("search").into_iter().map(|(name, _)| name.to_owned()).collect()
+        };
+        let (a, b) = (names(&original), names(&small));
+        if a[0] != b[0] {
+            eprintln!("top result of {query:?}: {} -> {}", a[0], b[0]);
+        }
+        for (k, (order, set)) in depths.into_iter().zip(&mut changed) {
+            *order += u32::from(a[..k] != b[..k]);
+            *set += u32::from(a[..k].iter().collect::<BTreeSet<_>>() != b[..k].iter().collect());
+        }
+    }
+    for (k, (order, set)) in depths.into_iter().zip(changed) {
+        eprintln!("top {k}: {order} of {} queries differ, {set} in which icons are listed", queries.len());
+    }
+    // Generation always takes the best match: changes there must stay exceptional.
+    assert!(f64::from(changed[0].0) < 0.001 * f64::from(u32::try_from(queries.len()).expect("len")));
 }
 
 /// Converter: upstream `icons-vectorstore.json` → `data/icons/icons-vectorstore.bin`.

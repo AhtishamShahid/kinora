@@ -21,6 +21,7 @@ use serde_json::{Map, Value, json};
 use crate::auth::principal::Owner;
 use crate::images::ImageAsset;
 use crate::outbound;
+use crate::py::{py_truthy, py_type_name};
 use crate::state::AppState;
 pub use errors::{Failure, ImageError};
 
@@ -145,23 +146,12 @@ pub struct ImageSettings {
 }
 
 /// Python `str(value)` for scalar settings.
-fn py_str(v: &Value) -> String {
+fn setting_text(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
         Value::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
         Value::Null => String::new(),
         other => other.to_string(),
-    }
-}
-
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64() != Some(0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
     }
 }
 
@@ -183,8 +173,8 @@ impl ImageSettings {
     #[must_use]
     pub fn get(&self, key: &str) -> Option<String> {
         match self.values.get(key) {
-            Some(v) if self.explicit => Some(py_str(v)),
-            Some(v) if truthy(v) => Some(py_str(v)),
+            Some(v) if self.explicit => Some(setting_text(v)),
+            Some(v) if py_truthy(v) => Some(setting_text(v)),
             _ if self.explicit => None,
             _ => std::env::var(key).ok(),
         }
@@ -201,7 +191,7 @@ impl ImageSettings {
             return false;
         }
         let raw = match self.values.get("DISABLE_IMAGE_GENERATION") {
-            Some(v) if !v.is_null() => Some(py_str(v)),
+            Some(v) if !v.is_null() => Some(setting_text(v)),
             _ => std::env::var("DISABLE_IMAGE_GENERATION").ok(),
         };
         raw.is_some_and(|s| s.to_lowercase() == "true")
@@ -545,7 +535,7 @@ impl ImageGenerator {
                     let parsed: Option<Value> = serde_json::from_str(&text).ok();
                     let code = parsed.as_ref().and_then(|p| {
                         let err = p.get("error").filter(|e| e.is_object()).unwrap_or(p);
-                        err.get("code").filter(|c| truthy(c)).map(py_str)
+                        err.get("code").filter(|c| py_truthy(c)).map(setting_text)
                     });
                     let message = format!("Error code: {status} - {}", parsed.map_or(text, |p| p.to_string()));
                     tracing::debug!("{label} image API returned {status}");
@@ -703,7 +693,7 @@ impl ImageGenerator {
         let items = match &body {
             Value::Array(a) => a.clone(),
             Value::Object(o) if o.contains_key("data") => o["data"].as_array().cloned().unwrap_or_default(),
-            other => return Err(generic(format!("Unexpected response format: {}", py_type(other)))),
+            other => return Err(generic(format!("Unexpected response format: <class '{}'>", py_type_name(other)))),
         };
         let Some(item) = items.first() else { return Err(generic("Open WebUI returned empty results")) };
         let path = new_file(&self.output_dir, "png");
@@ -735,18 +725,6 @@ impl ImageGenerator {
 
     pub(crate) fn output_dir(&self) -> &Path {
         &self.output_dir
-    }
-}
-
-fn py_type(v: &Value) -> &'static str {
-    match v {
-        Value::Null => "<class 'NoneType'>",
-        Value::Bool(_) => "<class 'bool'>",
-        Value::Number(n) if n.is_f64() => "<class 'float'>",
-        Value::Number(_) => "<class 'int'>",
-        Value::String(_) => "<class 'str'>",
-        Value::Array(_) => "<class 'list'>",
-        Value::Object(_) => "<class 'dict'>",
     }
 }
 

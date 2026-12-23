@@ -35,6 +35,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 pub use super::web_search::Rewrite;
+use crate::py::py_isspace;
 use http::Http;
 
 /// `DEADLINE_TOLERANCE`.
@@ -275,7 +276,7 @@ pub struct SearchResponse {
 impl SearchResponse {
     /// `_empty_search`.
     fn is_empty(&self) -> bool {
-        self.results.is_empty() && self.answer.as_deref().is_none_or(|a| a.trim_matches(crate::generation::pyhtml::is_py_space).is_empty())
+        self.results.is_empty() && self.answer.as_deref().is_none_or(|a| a.trim_matches(py_isspace).is_empty())
     }
 }
 
@@ -295,7 +296,7 @@ impl Document {
     }
 
     fn blank(&self) -> bool {
-        self.content.trim_matches(crate::generation::pyhtml::is_py_space).is_empty()
+        self.content.trim_matches(py_isspace).is_empty()
     }
 }
 
@@ -414,7 +415,7 @@ impl<'a> WebRouter<'a> {
     /// # Errors
     /// What the chain raises: a member's `local`/`target` failure, every member failing, or the deadline.
     pub async fn search(&self, query: &str, max_results: usize, timeout: f64) -> Result<SearchResponse, WrError> {
-        if query.trim_matches(crate::generation::pyhtml::is_py_space).is_empty() || max_results == 0 {
+        if query.trim_matches(py_isspace).is_empty() || max_results == 0 {
             let mut e = WrError::provider("auto", "invalid search request", Kind::BadRequest, None);
             e.error_type = ErrorType::InvalidParameter;
             return Err(e);

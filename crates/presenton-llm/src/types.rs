@@ -668,19 +668,6 @@ impl Response {
     pub fn text(&self) -> Option<String> {
         self.content.as_ref().and_then(Output::text)
     }
-
-    /// `ReasoningTrace.text`.
-    #[must_use]
-    pub fn reasoning_text(&self) -> String {
-        self.thinking
-            .iter()
-            .flatten()
-            .flat_map(|i| i.summary.iter())
-            .filter(|s| !s.is_empty())
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
-    }
 }
 
 fn estimate_visible_reasoning_tokens(thinking: Option<&[ReasoningItem]>) -> Option<i64> {

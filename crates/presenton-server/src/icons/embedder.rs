@@ -9,11 +9,16 @@
 //! A search embeds one unpadded sequence, so the attention mask is all ones
 //! and the graph's additive mask term (`(1 - mask) · f32::MIN`) is zero.
 //!
+//! Two weight formats load: fastembed's `f32` file (an existing cache, mem0)
+//! and its half-size copy made by `tools/icons/shrink-model.rs` (the
+//! container image), whose matrices are `i16` with one `f32` scale per
+//! column. Those stay `i16` in memory; the computation is `f32` either way.
+//!
 //! Memory: every weight except the word embeddings lives in one contiguous
-//! buffer (~44 MB for MiniLM-L6: a single allocation far above glibc's mmap
-//! threshold, returned to the OS when the model is dropped). The
-//! word-embedding table (~47 MB) is not loaded: the rows a query needs are
-//! read from `model.onnx` on demand.
+//! buffer per type (MiniLM-L6: ~44 MB of `f32`, or ~21 MB of `i16` plus 1 MB of
+//! `f32`; single allocations far above glibc's mmap threshold, returned to
+//! the OS when the model is dropped). The word-embedding table (47 or 23 MB)
+//! is not loaded: the rows a query needs are read from `model.onnx` on demand.
 
 use std::fs::File;
 use std::ops::Range;
@@ -23,20 +28,21 @@ use std::sync::{Mutex, PoisonError};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 
-use super::onnx::{OnnxIndex, read_f32s};
+use super::onnx::{OnnxIndex, Span, Stored, read_f32s, read_i16s};
 use super::tokenizer::BertTokenizer;
 
 pub(crate) struct Embedder {
     tokenizer: BertTokenizer,
     config: BertConfig,
     weights: Vec<f32>,
+    weights_i16: Vec<i16>,
     position: Range<usize>,
     token_type: Range<usize>,
     embeddings_norm: Norm,
     layers: Vec<Layer>,
-    /// `model.onnx`, for word-embedding rows at `word_offset`.
+    /// `model.onnx`, for the rows of `word`.
     model_file: Mutex<File>,
-    word_offset: u64,
+    word: WordTable,
     arch: pulp::Arch,
 }
 
@@ -62,8 +68,25 @@ fn default_act() -> String {
     "gelu".to_owned()
 }
 
+/// Where the word-embedding rows start in the model file.
+enum WordTable {
+    F32(u64),
+    /// `scales`: one factor per row, in `weights`.
+    I16 {
+        offset: u64,
+        scales: Range<usize>,
+    },
+}
+
+enum Matrix {
+    /// In `weights`.
+    F32(Range<usize>),
+    /// `values` in `weights_i16`; `scales`, one factor per column, in `weights`.
+    I16 { values: Range<usize>, scales: Range<usize> },
+}
+
 struct Linear {
-    weight: Range<usize>,
+    weight: Matrix,
     bias: Range<usize>,
     inputs: usize,
     outputs: usize,
@@ -85,28 +108,46 @@ struct Layer {
     output_norm: Norm,
 }
 
-/// Collects tensor locations; they are then read into one buffer.
+/// Collects tensor locations; they are then read into one buffer per type.
 struct Plan<'a> {
     index: &'a OnnxIndex,
-    tensors: Vec<(u64, u64)>,
+    f32s: Tensors,
+    i16s: Tensors,
+}
+
+#[derive(Default)]
+struct Tensors {
+    spans: Vec<Span>,
+    /// Items (not bytes) in `spans`.
     len: usize,
+}
+
+impl Tensors {
+    fn push(&mut self, span: Span, item_size: u64) -> Result<Range<usize>> {
+        let start = self.len;
+        self.len += usize::try_from(span.1 / item_size)?;
+        self.spans.push(span);
+        Ok(start..self.len)
+    }
 }
 
 impl Plan<'_> {
     fn tensor(&mut self, name: &str, dims: &[usize]) -> Result<Range<usize>> {
-        let (offset, bytes) = self.index.float(name, dims)?;
-        let start = self.len;
-        self.len += usize::try_from(bytes / 4)?;
-        self.tensors.push((offset, bytes));
-        Ok(start..self.len)
+        self.f32s.push(self.index.float(name, dims)?, 4)
     }
 
     fn linear(&mut self, layer: usize, path: &str, inputs: usize, outputs: usize) -> Result<Linear> {
         let node = format!("/encoder/layer.{layer}/{path}/MatMul");
         let weight = self.index.matmul_weights.get(&node).with_context(|| format!("model lacks {node}"))?.clone();
         let bias = format!("encoder.layer.{layer}.{}.bias", path.replace('/', "."));
+        let weight = match self.index.matrix(&weight, [inputs, outputs], &[outputs])? {
+            Stored::F32(span) => Matrix::F32(self.f32s.push(span, 4)?),
+            Stored::I16 { values, scales } => {
+                Matrix::I16 { values: self.i16s.push(values, 2)?, scales: self.f32s.push(scales, 4)? }
+            }
+        };
         Ok(Linear {
-            weight: self.tensor(&weight, &[inputs, outputs])?,
+            weight,
             bias: self.tensor(&bias, &[outputs])?,
             inputs,
             outputs,
@@ -146,9 +187,14 @@ impl Embedder {
 
         let path = model_dir.join(model_file);
         let index = OnnxIndex::read(&path)?;
-        let (word_offset, _) = index.float("embeddings.word_embeddings.weight", &[config.vocab_size, hidden])?;
-
-        let mut plan = Plan { index: &index, tensors: Vec::new(), len: 0 };
+        let mut plan = Plan { index: &index, f32s: Tensors::default(), i16s: Tensors::default() };
+        let vocab = config.vocab_size;
+        let word = match index.matrix("embeddings.word_embeddings.weight", [vocab, hidden], &[vocab, 1])? {
+            Stored::F32((offset, _)) => WordTable::F32(offset),
+            Stored::I16 { values: (offset, _), scales } => {
+                WordTable::I16 { offset, scales: plan.f32s.push(scales, 4)? }
+            }
+        };
         let position =
             plan.tensor("embeddings.position_embeddings.weight", &[config.max_position_embeddings, hidden])?;
         let token_types = index
@@ -176,26 +222,36 @@ impl Embedder {
         ensure!(!index.initializers.contains_key(&next_layer), "model has more layers than config.json");
 
         let mut file = File::open(&path).with_context(|| format!("opening {}", path.display()))?;
-        let mut weights = Vec::with_capacity(plan.len);
-        for &(offset, bytes) in &plan.tensors {
-            read_f32s(&mut file, offset, bytes, &mut weights)?;
+        let mut weights = Vec::with_capacity(plan.f32s.len);
+        for &span in &plan.f32s.spans {
+            read_f32s(&mut file, span, &mut weights)?;
+        }
+        let mut weights_i16 = Vec::with_capacity(plan.i16s.len);
+        for &span in &plan.i16s.spans {
+            read_i16s(&mut file, span, &mut weights_i16)?;
         }
         for linear in
             layers.iter().flat_map(|l| [&l.query, &l.key, &l.value, &l.attention_out, &l.intermediate, &l.output])
         {
             ensure!(linear.outputs.is_multiple_of(COLS_TILE), "layer width not a multiple of {COLS_TILE}");
-            pack_strips(&mut weights[linear.weight.clone()], linear.inputs, linear.outputs);
+            match &linear.weight {
+                Matrix::F32(range) => pack_strips(&mut weights[range.clone()], linear.inputs, linear.outputs),
+                Matrix::I16 { values, .. } => {
+                    pack_strips(&mut weights_i16[values.clone()], linear.inputs, linear.outputs);
+                }
+            }
         }
         Ok(Self {
             tokenizer,
             config,
             weights,
+            weights_i16,
             position,
             token_type,
             embeddings_norm,
             layers,
             model_file: Mutex::new(file),
-            word_offset,
+            word,
             arch: pulp::Arch::new(),
         })
     }
@@ -250,15 +306,22 @@ impl Embedder {
     fn last_hidden_state(&self, ids: &[u32]) -> Result<Vec<f32>> {
         let (len, dim) = (ids.len(), self.dim());
         ensure!(len <= self.config.max_position_embeddings, "sequence too long");
-        let row_bytes = u64::try_from(dim)? * 4;
         let mut x = Vec::with_capacity(len * dim);
         {
             let mut file = self.model_file.lock().unwrap_or_else(PoisonError::into_inner);
-            let mut word = Vec::with_capacity(dim);
+            let (mut word, mut word_i16) = (Vec::with_capacity(dim), Vec::new());
             let token_type = &self.w(&self.token_type)[..dim];
             for (i, &id) in ids.iter().enumerate() {
                 word.clear();
-                read_f32s(&mut file, self.word_offset + u64::from(id) * row_bytes, row_bytes, &mut word)?;
+                match &self.word {
+                    WordTable::F32(offset) => read_f32s(&mut file, row_span(*offset, id, dim, 4), &mut word)?,
+                    WordTable::I16 { offset, scales } => {
+                        word_i16.clear();
+                        read_i16s(&mut file, row_span(*offset, id, dim, 2), &mut word_i16)?;
+                        let scale = self.w(scales)[usize::try_from(id)?];
+                        word.extend(word_i16.iter().map(|&v| f32::from(v) * scale));
+                    }
+                }
                 let position = &self.w(&self.position)[i * dim..(i + 1) * dim];
                 x.extend((0..dim).map(|j| (word[j] + token_type[j]) + position[j]));
             }
@@ -333,8 +396,23 @@ impl Embedder {
     /// `bias + input · weight` (the graph's `inputs × outputs` MatMul operand, strip-packed at load).
     fn linear(&self, input: &[f32], linear: &Linear) -> Vec<f32> {
         let mut out = vec![0.0; input.len() / linear.inputs * linear.outputs];
-        let (a, b, inner, cols) = (input, self.w(&linear.weight), linear.inputs, linear.outputs);
-        self.arch.dispatch(MatMul { a, b, out: &mut out, inner, cols, packed: true });
+        let (inner, cols) = (linear.inputs, linear.outputs);
+        match &linear.weight {
+            Matrix::F32(range) => {
+                self.arch.dispatch(MatMul { a: input, b: self.w(range), out: &mut out, inner, cols, packed: true });
+            }
+            Matrix::I16 { values, scales } => {
+                let b = &self.weights_i16[values.clone()];
+                self.arch.dispatch(MatMul { a: input, b, out: &mut out, inner, cols, packed: true });
+                // One scale per column, so it factors out of the sum.
+                let scales = self.w(scales);
+                for row in out.chunks_exact_mut(cols) {
+                    for (y, &s) in row.iter_mut().zip(scales) {
+                        *y *= s;
+                    }
+                }
+            }
+        }
         let bias = self.w(&linear.bias);
         for row in out.chunks_exact_mut(linear.outputs) {
             for (y, &b) in row.iter_mut().zip(bias) {
@@ -364,6 +442,12 @@ impl Embedder {
     }
 }
 
+/// Bytes of row `id` in a table of `dim` items of `item_size` bytes per row at `offset`.
+fn row_span(offset: u64, id: u32, dim: usize, item_size: u64) -> Span {
+    let row_bytes = dim as u64 * item_size;
+    (offset + u64::from(id) * row_bytes, row_bytes)
+}
+
 /// GELU of large negative inputs and softmax of distant scores give
 /// subnormal floats, which make every later multiply by them take a
 /// microcode assist (several times slower). Their contribution (< 1.2e-38)
@@ -377,9 +461,9 @@ fn flush_subnormal(x: f32) -> f32 {
 /// below are compiled (and auto-vectorised) for the CPU's best SIMD level.
 /// Only element-wise multiplies and adds in a fixed order: the result is
 /// the same on every CPU (Rust never contracts them into FMAs).
-struct MatMul<'a> {
+struct MatMul<'a, T> {
     a: &'a [f32],
-    b: &'a [f32],
+    b: &'a [T],
     out: &'a mut [f32],
     inner: usize,
     cols: usize,
@@ -394,7 +478,7 @@ struct MatMul<'a> {
 const ROWS_TILE: usize = 6;
 const COLS_TILE: usize = 8;
 
-impl pulp::WithSimd for MatMul<'_> {
+impl<T: Copy + Into<f32>> pulp::WithSimd for MatMul<'_, T> {
     type Output = ();
 
     // Must inline into pulp's target-feature context to get its SIMD level.
@@ -428,7 +512,7 @@ impl pulp::WithSimd for MatMul<'_> {
             for col in tiled_cols..cols {
                 let mut acc = 0.0;
                 for (k, &x) in a_row.iter().enumerate() {
-                    acc += x * b[k * cols + col];
+                    acc += x * b[k * cols + col].into();
                 }
                 out_row[col] = acc;
             }
@@ -436,9 +520,9 @@ impl pulp::WithSimd for MatMul<'_> {
     }
 }
 
-struct Tile<'a> {
+struct Tile<'a, T> {
     a: &'a [f32],
-    b: &'a [f32],
+    b: &'a [T],
     inner: usize,
     cols: usize,
     row: usize,
@@ -447,7 +531,7 @@ struct Tile<'a> {
     stride: usize,
 }
 
-impl Tile<'_> {
+impl<T: Copy + Into<f32>> Tile<'_, T> {
     /// `out[row..row+R][col..col+COLS_TILE] = a[row..row+R] · b[..][col..col+COLS_TILE]`, summed in `k` order.
     // Must inline into pulp's target-feature context to get its SIMD level.
     #[allow(clippy::inline_always)]
@@ -457,7 +541,8 @@ impl Tile<'_> {
         let mut acc = [[0f32; COLS_TILE]; R];
         let a_rows: [&[f32]; R] = std::array::from_fn(|r| &a[(row + r) * inner..(row + r + 1) * inner]);
         for k in 0..inner {
-            let w: &[f32; COLS_TILE] = b[base + k * stride..][..COLS_TILE].try_into().expect("tile width");
+            let w: &[T; COLS_TILE] = b[base + k * stride..][..COLS_TILE].try_into().expect("tile width");
+            let w: [f32; COLS_TILE] = std::array::from_fn(|c| w[c].into());
             for r in 0..R {
                 let x = a_rows[r][k];
                 for c in 0..COLS_TILE {
@@ -475,7 +560,7 @@ impl Tile<'_> {
 /// `COLS_TILE`) into column strips: strip `s` holds columns
 /// `COLS_TILE·s..COLS_TILE·(s+1)` of every row, row
 /// after row, so the micro-kernel reads it sequentially.
-fn pack_strips(matrix: &mut [f32], inner: usize, cols: usize) {
+fn pack_strips<T: Copy>(matrix: &mut [T], inner: usize, cols: usize) {
     let row_major = matrix.to_vec();
     for (strip, chunk) in matrix.chunks_exact_mut(inner * COLS_TILE).enumerate() {
         for (k, dst) in chunk.chunks_exact_mut(COLS_TILE).enumerate() {

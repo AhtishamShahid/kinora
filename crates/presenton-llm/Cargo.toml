@@ -17,14 +17,16 @@ futures.workspace = true
 tokio = { workspace = true, features = ["time"] }
 reqwest = { version = "0.12.28", default-features = false, features = ["stream"] }
 bytes = "1"
-base64 = "0.23.1"
-sha2 = "0.11.3"
-hmac = "0.13.0"
+base64 = "0.22"
+sha2 = "0.10"
+hmac = "0.12"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
 uuid = { version = "1.29.3", features = ["v4"] }
 rand = "0.10.5"
-jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
+# Service-account signatures (RS256): the crypto and PEM parser rustls already links.
+ring = "0.17"
+rustls-pki-types = "1"
 percent-encoding = "2.3.2"
 
 [dev-dependencies]

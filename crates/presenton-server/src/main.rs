@@ -3,6 +3,15 @@ use clap::Parser;
 use presenton_server::config::Config;
 use tracing_subscriber::EnvFilter;
 
+/// Gives freed memory back to the OS at once, without environment variables
+/// (docs/resources.md); `_RJEM_MALLOC_CONF` still overrides the built-in options.
+#[cfg(target_os = "linux")]
+#[global_allocator]
+static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+/// A build that misses `.cargo/config.toml` would silently use jemalloc's defaults.
+#[cfg(target_os = "linux")]
+const _: &str = env!("JEMALLOC_SYS_WITH_MALLOC_CONF", "jemalloc options missing: build inside the workspace (.cargo/config.toml)");
+
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()

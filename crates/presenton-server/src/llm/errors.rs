@@ -293,12 +293,6 @@ impl Failure {
         }
         f.text(text)
     }
-
-    /// An `HTTPException(status, detail)` raised inside the wrapped call.
-    #[must_use]
-    pub fn from_http_exception(status: u16, detail: &str) -> Self {
-        Self::default().status(Some(status)).text(format!("{status}: {detail}"))
-    }
 }
 
 /// `ProviderHTTPException`.

@@ -113,12 +113,6 @@ impl SplitUrl {
     pub fn has_userinfo(&self) -> bool {
         self.netloc.contains('@')
     }
-
-    /// `.password is not None`.
-    #[must_use]
-    pub fn has_password(&self) -> bool {
-        self.netloc.rsplit_once('@').is_some_and(|(u, _)| u.contains(':'))
-    }
 }
 
 /// `urllib.parse.unquote` (invalid UTF-8 becomes U+FFFD).

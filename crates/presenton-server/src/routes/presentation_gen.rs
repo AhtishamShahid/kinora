@@ -15,6 +15,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::generation::standard::{self, GenerateContext, GenerateRequest, TASK_TYPE, progress};
 use crate::generation::{GenError, hooks, smart, sse};
 use crate::presentations::{self as pres};
+use crate::py::py_truthy;
 use crate::state::AppState;
 use crate::validate::{Fields, JsonBody, OptJsonBody, path_uuid};
 
@@ -196,7 +197,7 @@ fn requested(req: &GenerateRequest) -> i64 {
 async fn status(State(state): State<AppState>, owner: Owner, headers: HeaderMap, Path(id): Path<String>) -> ApiResult<Json<Value>> {
     let t = async_tasks::get(&state.db, owner, &id).await?.ok_or_else(|| ApiError::not_found("No presentation generation task found"))?;
     let mut v = t.model();
-    if crate::llm::utils::py_truthy(&v["data"]) {
+    if py_truthy(&v["data"]) {
         v["data"] = standard::absolute_mcp_links(&headers, v["data"].clone());
     }
     Ok(Json(v))

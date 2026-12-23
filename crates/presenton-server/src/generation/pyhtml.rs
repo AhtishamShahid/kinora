@@ -10,6 +10,11 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::py::py_strip;
+
+
+
+
 struct Tables {
     html5: HashMap<String, String>,
     invalid_charrefs: HashMap<u32, String>,
@@ -98,29 +103,6 @@ pub fn unescape(s: &str) -> String {
         return s.to_owned();
     }
     CHARREF.replace_all(s, |c: &regex::Captures<'_>| replace_charref(&c[1])).into_owned()
-}
-
-/// Python's `str.isspace` for one character (what `str.split()` splits on).
-#[must_use]
-pub fn is_py_space(c: char) -> bool {
-    c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
-}
-
-/// `str.split()` without arguments.
-pub fn py_split(s: &str) -> impl Iterator<Item = &str> {
-    s.split(is_py_space).filter(|p| !p.is_empty())
-}
-
-/// `" ".join(s.split())`.
-#[must_use]
-pub fn collapse_ws(s: &str) -> String {
-    py_split(s).collect::<Vec<_>>().join(" ")
-}
-
-/// `str.strip()`.
-#[must_use]
-pub fn py_strip(s: &str) -> &str {
-    s.trim_matches(is_py_space)
 }
 
 // ------------------------------------------------------------------ HTMLParser

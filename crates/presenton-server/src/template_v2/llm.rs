@@ -10,8 +10,8 @@ use presenton_llm::types::Content;
 use presenton_llm::{AssistantMessage, Client, ContentPart, GenerateRequest, Message, Output, ResponseFormat};
 use serde_json::{Value, json};
 
-use super::pyutil::dumps_indent;
 use super::pyval::{self, ValidationError};
+use crate::pyjson::dumps_indent;
 use crate::state::AppState;
 
 /// `TEMPLATE_GENERATION_MAX_COMPLETION_TOKENS`.

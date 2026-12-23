@@ -14,6 +14,7 @@ use crate::generation::layout::{is_template_payload, stream_layout, template_sli
 use crate::generation::{GenError, hooks};
 use crate::image_generation::ImageGenerator;
 use crate::presentations::{self as pres, Slide};
+use crate::py::py_str;
 use crate::state::AppState;
 use crate::validate::{Fields, JsonBody};
 
@@ -73,7 +74,7 @@ async fn edit(State(state): State<AppState>, owner: Owner, JsonBody(body): JsonB
     }
     slide.layout.clone_from(&slide_layout.id);
     slide.ui = hydrate_slide_ui(&slide.ui, &slide.layout, &slide.content, &p.layout);
-    slide.speaker_note = Some(edited.get("__speaker_note__").map_or_else(String::new, crate::llm::utils::py_str));
+    slide.speaker_note = Some(edited.get("__speaker_note__").map_or_else(String::new, py_str));
     save_with_new_id(&state, &mut slide).await?;
     for a in &fetched.assets {
         crate::images::insert(&state.db, a).await?;

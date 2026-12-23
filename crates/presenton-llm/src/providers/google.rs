@@ -4,14 +4,17 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use serde_json::{Map, Value, json};
 
-use super::openai::{model_ids, py_repr, read_json};
+use super::openai::{model_ids, read_json};
 use super::{Machine, drive, dump_map};
 use crate::client::{Call, EventStream, Inner, VertexCredentials, error_stream};
 use crate::error::{Cause, ErrorKind, LlmError, Result, payload_error_message, reason_phrase};
 use crate::generation::{CapabilitySource, Effort, PreparedGeneration, ReasoningEffort};
 use crate::http::{HttpRequest, HttpResponse, RetryPolicy, Sse, StatusError, send_with_retries, sse_stream};
+use crate::py::py_repr;
 use crate::schema::{self, ProcessOptions};
 use crate::types::{
     AssistantMessage, ChunkType, ContentPart, Message, Output, Response, ResponseFormat, Spans, StreamEvent, ToolCall,
@@ -614,7 +617,6 @@ fn decode_data_uri(uri: &str, fallback: Option<&str>) -> Result<Option<(Vec<u8>,
     };
     let raw: Vec<u8> = percent_encoding::percent_decode_str(payload).collect();
     let data = if meta[1..].iter().any(|p| p.eq_ignore_ascii_case("base64")) {
-        use base64::Engine as _;
         base64::engine::general_purpose::STANDARD
             .decode(&raw)
             .map_err(|_| configuration("Invalid image data URI: malformed base64 payload"))?
@@ -718,7 +720,6 @@ fn contents(messages: &[Message]) -> Result<Vec<Value>> {
 }
 
 fn b64decode(v: Option<&Value>) -> Option<Vec<u8>> {
-    use base64::Engine as _;
     let s = v?.as_str()?;
     base64::engine::general_purpose::STANDARD
         .decode(s)
@@ -1024,6 +1025,30 @@ fn auth_error(message: impl Into<String>) -> LlmError {
     LlmError::new(ErrorKind::Authentication, 401, message).with_provider("vertex")
 }
 
+/// A JWT signed with a PEM RSA key (PKCS#8, as Google issues them, or PKCS#1).
+fn sign_rs256(key_id: Option<&str>, claims: &Value, pem: &str) -> Result<String> {
+    use rustls_pki_types::PrivateKeyDer;
+    use rustls_pki_types::pem::PemObject as _;
+
+    let key = match PrivateKeyDer::from_pem_slice(pem.as_bytes()) {
+        Ok(PrivateKeyDer::Pkcs8(der)) => ring::rsa::KeyPair::from_pkcs8(der.secret_pkcs8_der()).ok(),
+        Ok(PrivateKeyDer::Pkcs1(der)) => ring::rsa::KeyPair::from_der(der.secret_pkcs1_der()).ok(),
+        _ => None,
+    }
+    .ok_or_else(|| LlmError::configuration("Invalid service account private key.").with_provider("vertex"))?;
+    let mut header = json!({"typ": "JWT", "alg": "RS256"});
+    if let Some(id) = key_id {
+        header["kid"] = json!(id);
+    }
+    let mut token = format!("{}.{}", URL_SAFE_NO_PAD.encode(header.to_string()), URL_SAFE_NO_PAD.encode(claims.to_string()));
+    let mut signature = vec![0; key.public().modulus_len()];
+    key.sign(&ring::signature::RSA_PKCS1_SHA256, &ring::rand::SystemRandom::new(), token.as_bytes(), &mut signature)
+        .map_err(|_| LlmError::configuration("Could not sign the service account token."))?;
+    token.push('.');
+    URL_SAFE_NO_PAD.encode_string(signature, &mut token);
+    Ok(token)
+}
+
 async fn fetch_token(inner: &Inner, request: HttpRequest) -> Result<(String, i64)> {
     let response = send_with_retries(inner.transport.as_ref(), request, RetryPolicy::None).await?;
     let status = response.status;
@@ -1064,12 +1089,7 @@ async fn access_token(
             let token_uri = doc.get("token_uri").and_then(Value::as_str).unwrap_or(DEFAULT_TOKEN_URI);
             let now = chrono::Utc::now().timestamp();
             let claims = json!({"iss": email, "scope": CLOUD_PLATFORM_SCOPE, "aud": token_uri, "iat": now, "exp": now + 3600});
-            let mut header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::RS256);
-            header.kid = doc.get("private_key_id").and_then(Value::as_str).map(str::to_owned);
-            let encoding = jsonwebtoken::EncodingKey::from_rsa_pem(key.as_bytes())
-                .map_err(|_| LlmError::configuration("Invalid service account private key.").with_provider("vertex"))?;
-            let assertion = jsonwebtoken::encode(&header, &claims, &encoding)
-                .map_err(|e| LlmError::configuration(format!("Could not sign the service account token: {e}")))?;
+            let assertion = sign_rs256(doc.get("private_key_id").and_then(Value::as_str), &claims, key)?;
             let body = form(&[("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer"), ("assertion", &assertion)]);
             let request = HttpRequest::new("POST", token_uri.to_owned())
                 .header("content-type", "application/x-www-form-urlencoded")
@@ -1116,4 +1136,23 @@ async fn access_token(
         *guard = Some((token.clone(), quota.clone(), Instant::now() + Duration::from_secs(lifetime)));
     }
     Ok((token, quota))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Signed by Python's `cryptography` (`tools/auth/gen_jwt.py`); RS256 is deterministic.
+    #[test]
+    fn service_account_assertion() {
+        let fx: Value = serde_json::from_str(include_str!("../../tests/jwt_data/rs256.json")).expect("fixture");
+        for (format, label) in [("pkcs8", "PRIVATE KEY"), ("pkcs1", "RSA PRIVATE KEY")] {
+            let body = fx[format].as_str().expect("key");
+            let pem = format!("-----BEGIN {label}-----\n{body}\n-----END {label}-----\n");
+            let token = sign_rs256(fx["key_id"].as_str(), &fx["claims"], &pem).expect("sign");
+            assert_eq!(token, fx["token"], "{format}");
+        }
+        let error = sign_rs256(None, &json!({}), "not a key").expect_err("no key");
+        assert!(error.to_string().contains("Invalid service account private key."), "{error}");
+    }
 }

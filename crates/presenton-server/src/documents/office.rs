@@ -8,7 +8,11 @@ use quick_xml::events::Event;
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
 
-use super::py_strip;
+use crate::py::{py_decimal, py_int_from_str, py_strip};
+
+
+
+
 
 /// `OfficeDocumentError` (its message is the HTTP 400 detail).
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -200,7 +204,7 @@ fn extract_xlsx<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<
                 } else {
                     let raw = cell.children.iter().find(|e| &*e.local == "v").map(|v| py_strip(&v.text).to_owned()).unwrap_or_default();
                     if cell_type == Some("s") && py_isdigit(&raw) {
-                        match py_int(&raw).and_then(|i| shared.get(i)) {
+                        match py_int_from_str(&raw).and_then(|i| shared.get(usize::try_from(i).ok()?)) {
                             Some(s) => s.clone(),
                             None => raw,
                         }
@@ -225,29 +229,7 @@ fn extract_xlsx<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<
 
 /// `str.isdigit()`: non-empty, every character a Unicode decimal digit.
 fn py_isdigit(s: &str) -> bool {
-    !s.is_empty() && s.chars().all(|c| c.is_ascii_digit() || unicode_decimal(c).is_some())
-}
-
-/// `int(s)` for an `isdigit()` string (ASCII or other Unicode decimal digits).
-fn py_int(s: &str) -> Option<usize> {
-    let mut n: usize = 0;
-    for c in s.chars() {
-        let d = c.to_digit(10).or_else(|| unicode_decimal(c))?;
-        n = n.checked_mul(10)?.checked_add(d as usize)?;
-    }
-    Some(n)
-}
-
-/// The value of a non-ASCII Unicode decimal digit (`Nd`): digits come in
-/// contiguous blocks of ten starting at a code point ending in 0 or 6.
-fn unicode_decimal(c: char) -> Option<u32> {
-    const ZEROS: &[u32] = &[
-        0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20,
-        0x1040, 0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0,
-        0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10,
-    ];
-    let cp = c as u32;
-    ZEROS.iter().find(|&&z| cp >= z && cp < z + 10).map(|z| cp - z)
+    !s.is_empty() && s.chars().all(|c| py_decimal(c).is_some())
 }
 
 /// Members matching `<prefix>\d+\.xml`, in `_natural_key` order.

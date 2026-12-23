@@ -11,9 +11,10 @@ use serde_json::{Map, Value, json};
 
 use super::{Machine, as_i64, drive, dump, dump_map, final_content, join_url, merge_extra, nonempty_str};
 use crate::client::{ApiType, Call, EventStream, Inner, error_stream};
-use crate::error::{self, Cause, ErrorKind, LlmError, Result, payload_error_message};
+use crate::error::{Cause, ErrorKind, LlmError, Result, payload_error_message};
 use crate::generation::ReasoningEffort;
 use crate::http::{HttpRequest, HttpResponse, RetryPolicy, Sse, StatusError, send_with_retries, sse_stream};
+use crate::py::{py_repr, py_str, py_strip, py_truthy};
 use crate::schema::{self, ProcessOptions};
 use crate::types::{
     AssistantMessage, ChunkType, ContentPart, LlmTool, Message, ReasoningItem, ResolvedTools, Response,
@@ -247,33 +248,10 @@ impl Flavor {
     }
 }
 
-pub(crate) fn py_str(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        Value::Null => "None".to_owned(),
-        Value::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
-        Value::Number(n) => n.as_f64().filter(|_| n.is_f64()).map_or_else(|| n.to_string(), crate::pyjson::float_repr),
-        other => py_repr(other),
-    }
-}
-
-/// Python `repr()` of a JSON value (dict/list literal syntax).
-pub(crate) fn py_repr(v: &Value) -> String {
-    match v {
-        Value::String(s) => crate::generation::py_repr(s),
-        Value::Array(items) => format!("[{}]", items.iter().map(py_repr).collect::<Vec<_>>().join(", ")),
-        Value::Object(m) => format!(
-            "{{{}}}",
-            m.iter().map(|(k, v)| format!("{}: {}", crate::generation::py_repr(k), py_repr(v))).collect::<Vec<_>>().join(", ")
-        ),
-        other => py_str(other),
-    }
-}
-
 /// An OpenAI SDK `APIStatusError` mapped by `normalize_llm_error`.
 pub(crate) fn sdk_status_error(e: &StatusError) -> LlmError {
     let text = e.text();
-    let trimmed = error::py_strip(&text);
+    let trimmed = py_strip(&text);
     let parsed: Option<Value> = serde_json::from_str(trimmed).ok();
     let (data, err_msg) = match &parsed {
         Some(body) => {
@@ -310,26 +288,15 @@ pub(crate) fn sdk_stream_error(error: &Value) -> LlmError {
     LlmError::llm(status, message).with_detection(error.to_string())
 }
 
-/// Parse an SDK stream event's JSON; raise its `error` member if truthy.
+/// Parse an SDK stream event's JSON; raise its `error` member if py_truthy.
 pub(crate) fn sse_json(sse: &Sse) -> Result<Value> {
     let data: Value = serde_json::from_str(&sse.data).map_err(|e| {
         LlmError::llm(500, format!("Expecting value: line {} column {}", e.line(), e.column())).with_cause(Cause::Decode)
     })?;
-    if let Some(err) = data.get("error").filter(|e| truthy(e)) {
+    if let Some(err) = data.get("error").filter(|e| py_truthy(e)) {
         return Err(sdk_stream_error(err));
     }
     Ok(data)
-}
-
-pub(crate) fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
 }
 
 /// `_response_usage`.
@@ -544,7 +511,7 @@ pub(crate) fn responses_finish_reason(response: &Value) -> Option<String> {
     match reason.and_then(Value::as_str) {
         Some("max_output_tokens" | "max_tokens") => Some("length".to_owned()),
         Some(r) if !r.is_empty() => Some(r.to_owned()),
-        _ => reason.filter(|r| truthy(r)).map(py_str),
+        _ => reason.filter(|r| py_truthy(r)).map(py_str),
     }
 }
 
@@ -638,7 +605,7 @@ impl OpenAiClient {
                     .iter()
                     .flatten()
                     .filter_map(|i| i.raw.clone())
-                    .filter(truthy)
+                    .filter(py_truthy)
                     .collect();
                 if !details.is_empty() {
                     m.insert("reasoning_details".to_owned(), Value::Array(details));
@@ -1044,7 +1011,7 @@ impl OpenAiClient {
                     }
                 }
                 _ => {
-                    if !maximum.as_ref().is_some_and(truthy) {
+                    if !maximum.as_ref().is_some_and(py_truthy) {
                         maximum = raw.get("max_output_tokens").cloned();
                     }
                 }
@@ -1100,7 +1067,7 @@ pub fn model_ids(items: &[Value]) -> Vec<String> {
             Value::Object(m) => nonempty_str(m.get("id")).or_else(|| m.get("name").and_then(Value::as_str)),
             _ => None,
         };
-        let Some(id) = id.map(error::py_strip).filter(|s| !s.is_empty()) else { continue };
+        let Some(id) = id.map(py_strip).filter(|s| !s.is_empty()) else { continue };
         if !out.iter().any(|x| x == id) {
             out.push(id.to_owned());
         }

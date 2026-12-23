@@ -18,7 +18,7 @@ quick-xml.workspace = true
 # Deflate via flate2's pure-Rust backend only (no zopfli).
 zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
-imagesize = "0.14"
+imagesize = "0.15"
 # Decoding for the raster picture path, PNG encoding of its output.
 png = "0.18"
 zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }

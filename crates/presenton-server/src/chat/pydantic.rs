@@ -13,6 +13,7 @@ use std::sync::OnceLock;
 use serde_json::{Map, Value};
 
 use crate::chat::py;
+use crate::py::{py_len, py_repr, py_type_name};
 
 /// The pydantic docs version in error links.
 const PYDANTIC_DOCS: &str = "https://errors.pydantic.dev/2.13/v/";
@@ -66,7 +67,7 @@ fn render(model: &str, errors: &[LineError]) -> String {
             e.msg,
             e.kind,
             py::input_repr(&e.input),
-            py::type_name(&e.input),
+            py_type_name(&e.input),
             e.kind
         );
     }
@@ -163,7 +164,7 @@ fn num(v: &Value) -> Option<f64> {
 }
 
 fn num_text(v: &Value) -> String {
-    crate::llm::utils::py_repr(v)
+    py_repr(v)
 }
 
 fn plural(n: u64, word: &str) -> String {
@@ -214,7 +215,7 @@ fn validate_type(t: &Value, c: &Value, value: &Value, loc: &[String], errors: &m
                 push(errors, loc, "Input should be a valid string", "string_type", value);
                 return None;
             };
-            let n = py::len(s) as u64;
+            let n = py_len(s) as u64;
             if let Some(min) = len_bound(c, "min_length").filter(|m| n < *m) {
                 push(errors, loc, format!("String should have at least {}", plural(min, "character")), "string_too_short", value);
                 return None;
@@ -269,7 +270,7 @@ fn validate_type(t: &Value, c: &Value, value: &Value, loc: &[String], errors: &m
             if values.iter().any(|v| v == value && std::mem::discriminant(v) == std::mem::discriminant(value)) {
                 return Some(value.clone());
             }
-            let quoted: Vec<String> = values.iter().map(crate::llm::utils::py_repr).collect();
+            let quoted: Vec<String> = values.iter().map(py_repr).collect();
             let expected = match quoted.split_last() {
                 None => String::new(),
                 Some((last, [])) => last.clone(),
@@ -340,7 +341,7 @@ fn union_tag(t: &Value) -> String {
     match t["k"].as_str().unwrap_or_default() {
         "model" => t["name"].as_str().unwrap_or_default().to_owned(),
         "literal" => {
-            let vals: Vec<String> = t["values"].as_array().into_iter().flatten().map(crate::llm::utils::py_repr).collect();
+            let vals: Vec<String> = t["values"].as_array().into_iter().flatten().map(py_repr).collect();
             format!("literal[{}]", vals.join(","))
         }
         "list" => format!("list[{}]", union_tag(&t["item"])),

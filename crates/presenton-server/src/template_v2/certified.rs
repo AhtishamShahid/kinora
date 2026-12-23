@@ -18,7 +18,8 @@ use presenton_llm::{ContentPart, Message};
 use serde_json::{Map, Value, json};
 
 use super::llm::{self, DEFAULT_VALIDATION_RETRIES, OutputModel, StructuredError, certified_structured, prompt, user_text};
-use super::pyutil::{dumps_indent, py_round, py_strip};
+use crate::py::{py_repr, py_round, py_str, py_strip, py_truthy};
+use crate::pyjson::{dumps, dumps_indent, dumps_unicode};
 use crate::state::AppState;
 use crate::template_schema::LayoutGenerationOptions;
 
@@ -326,8 +327,8 @@ fn runs_of(element: &Value) -> impl Iterator<Item = &Value> {
 
 fn run_text(run: &Value) -> String {
     for key in ["text", "latex"] {
-        if let Some(v) = run.get(key).filter(|v| super::pyutil::py_truthy(v)) {
-            return super::pyutil::py_str(v);
+        if let Some(v) = run.get(key).filter(|v| py_truthy(v)) {
+            return py_str(v);
         }
     }
     String::new()
@@ -350,8 +351,8 @@ fn text_capacity_geometry(element: &Value) -> (f64, f64, f64, f64) {
         Some(lh) if lh > 0.0 => font_size * lh,
         _ => font_size * 1.2,
     };
-    let width = max1(size.get("width").map_or(1.0, |w| if super::pyutil::py_truthy(w) { f(w) } else { 1.0 }));
-    let height = max1(size.get("height").map_or(1.0, |w| if super::pyutil::py_truthy(w) { f(w) } else { 1.0 }));
+    let width = max1(size.get("width").map_or(1.0, |w| if py_truthy(w) { f(w) } else { 1.0 }));
+    let height = max1(size.get("height").map_or(1.0, |w| if py_truthy(w) { f(w) } else { 1.0 }));
     (width, height, font_size, line_height)
 }
 
@@ -390,12 +391,12 @@ fn estimated_text_capacity_units(element: &Value, max_lines: i64) -> i64 {
 fn estimated_text_capacity(element: &Value, max_lines: i64) -> i64 {
     let units = estimated_text_capacity_units(element, max_lines);
     let current: String = runs_of(element).map(run_text).collect();
-    (super::pyutil::py_len(&current)).max((units as f64 * TEXT_CAPACITY_SAFETY_FACTOR).floor() as i64)
+    (super::char_len(&current)).max((units as f64 * TEXT_CAPACITY_SAFETY_FACTOR).floor() as i64)
 }
 
 fn int_or(v: Option<&Value>, default: i64) -> i64 {
     match v {
-        Some(v) if super::pyutil::py_truthy(v) => {
+        Some(v) if py_truthy(v) => {
             #[allow(clippy::cast_possible_truncation)]
             let i = v.as_i64().unwrap_or_else(|| f(v).trunc() as i64);
             i
@@ -405,7 +406,7 @@ fn int_or(v: Option<&Value>, default: i64) -> i64 {
 }
 
 fn source_compatible_text_minimum(element: &Value) -> i64 {
-    let current: i64 = runs_of(element).map(|r| super::pyutil::py_len(&run_text(r))).sum();
+    let current: i64 = runs_of(element).map(|r| super::char_len(&run_text(r))).sum();
     let existing = int_or(element.get("min_length"), 1);
     if current < 1 {
         return 1;
@@ -851,9 +852,9 @@ fn repeat_item_structure_signature(indices: &[i64], source: &[Value]) -> Vec<Str
             return;
         }
         if let Some(t) = element.get("type").and_then(Value::as_str) {
-            let decorative = element.get("decorative").is_none_or(super::pyutil::py_truthy);
+            let decorative = element.get("decorative").is_none_or(py_truthy);
             if !decorative {
-                let name = element.get("name").map(|n| if super::pyutil::py_truthy(n) { super::pyutil::py_str(n) } else { String::new() }).unwrap_or_default();
+                let name = element.get("name").map(|n| if py_truthy(n) { py_str(n) } else { String::new() }).unwrap_or_default();
                 fields.push(format!("{t}:{}", repeatable_base_name(&name)));
             } else if !is_straight_divider_vector(element) {
                 decorative_fields.push(format!("{t}:True:"));
@@ -1336,8 +1337,8 @@ fn at_mut<'a>(element: &'a mut Value, address: &[Step]) -> &'a mut Value {
 
 fn name_or_type(e: &Value) -> String {
     for key in ["name", "type"] {
-        if let Some(v) = e.get(key).filter(|v| super::pyutil::py_truthy(v)) {
-            return super::pyutil::py_str(v);
+        if let Some(v) = e.get(key).filter(|v| py_truthy(v)) {
+            return py_str(v);
         }
     }
     String::new()
@@ -1349,7 +1350,7 @@ fn sorted_editable(element: &Value) -> Vec<Vec<Step>> {
     editable_addresses(element, &mut Vec::new(), &mut out);
     out.sort_by_key(|a| {
         let e = at(element, a);
-        (repeatable_base_name(&name_or_type(e)), e.get("type").map(super::pyutil::py_str).unwrap_or_default())
+        (repeatable_base_name(&name_or_type(e)), e.get("type").map(py_str).unwrap_or_default())
     });
     out
 }
@@ -1364,7 +1365,7 @@ fn normalize_repeatable_field_limits(children: &mut [Value]) {
             .iter()
             .map(|a| {
                 let e = at(&children[ci], a);
-                (e.get("type").map(super::pyutil::py_str).unwrap_or_default(), repeatable_base_name(&name_or_type(e)))
+                (e.get("type").map(py_str).unwrap_or_default(), repeatable_base_name(&name_or_type(e)))
             })
             .collect()
     };
@@ -1512,7 +1513,7 @@ fn apply_requested_fixed_column_vertical_growth(children: &mut [Value], plans: &
             continue;
         }
         let mut original = child.clone();
-        let w = child["size"].get("width").filter(|w| super::pyutil::py_truthy(w)).map_or(bounds.width, f);
+        let w = child["size"].get("width").filter(|w| py_truthy(w)).map_or(bounds.width, f);
         original["size"] = json!({"width": w, "height": bounds.height});
         let original_lines = existing_text_box_line_capacity(&original);
         let (_, height, _, line_height) = text_capacity_geometry(child);
@@ -1599,7 +1600,7 @@ fn compile_flow_node(flow: &Flow, by_id: &HashMap<&str, &Flow>, source: &[Value]
         };
         let editable = sorted_editable(&child);
         let names: Vec<String> = editable.iter().map(|a| repeatable_base_name(&name_or_type(at(&child, a)))).collect();
-        let types: Vec<String> = editable.iter().map(|a| at(&child, a).get("type").map_or_else(|| "None".into(), super::pyutil::py_str)).collect();
+        let types: Vec<String> = editable.iter().map(|a| at(&child, a).get("type").map_or_else(|| "None".into(), py_str)).collect();
         if repeatable && first_names.is_none() {
             first_names = Some(names);
             first_types = Some(types);
@@ -1915,9 +1916,9 @@ fn truncate_chars(s: &str, n: usize) -> String {
 fn element_content_preview(element: &Value) -> Value {
     let s = match element.get("type").and_then(Value::as_str) {
         Some("text") => runs_of(element).map(run_text).collect::<String>(),
-        Some("text-list") => super::pyutil::dumps_unicode(element.get("items").unwrap_or(&json!([]))),
-        Some("image") => ["prompt", "data"].iter().find_map(|k| element.get(*k).filter(|v| super::pyutil::py_truthy(v)).map(super::pyutil::py_str)).unwrap_or_default(),
-        Some("chart") => ["title", "chart_type"].iter().find_map(|k| element.get(*k).filter(|v| super::pyutil::py_truthy(v)).map(super::pyutil::py_str)).unwrap_or_default(),
+        Some("text-list") => dumps_unicode(element.get("items").unwrap_or(&json!([]))),
+        Some("image") => ["prompt", "data"].iter().find_map(|k| element.get(*k).filter(|v| py_truthy(v)).map(py_str)).unwrap_or_default(),
+        Some("chart") => ["title", "chart_type"].iter().find_map(|k| element.get(*k).filter(|v| py_truthy(v)).map(py_str)).unwrap_or_default(),
         _ => return Value::Null,
     };
     json!(truncate_chars(&s, 240))
@@ -1999,7 +2000,7 @@ fn validate_semantic_manifest(manifest: &Value, source_element_count: usize, can
         let mut extra: Vec<&String> = paths.difference(candidate_paths).collect();
         missing.sort();
         extra.sort();
-        let repr = |v: Vec<&String>| format!("[{}]", v.iter().map(|s| crate::llm::utils::py_repr(&json!(s))).collect::<Vec<_>>().join(", "));
+        let repr = |v: Vec<&String>| format!("[{}]", v.iter().map(|s| py_repr(&json!(s))).collect::<Vec<_>>().join(", "));
         return Err(format!("annotations must exactly cover editable candidates; missing={} extra={}", repr(missing), repr(extra)));
     }
     for a in annotations {
@@ -2069,7 +2070,7 @@ fn fallback_semantic_manifest(source_layout: &Value) -> Res<Value> {
         let element_type = candidate["type"].as_str().unwrap_or("").to_owned();
         let path = candidate["path"].as_str().unwrap_or("");
         let element = element_at_path(&elements, path)?;
-        let current = candidate.get("current_name").filter(|v| super::pyutil::py_truthy(v)).map_or_else(|| element_type.clone(), super::pyutil::py_str);
+        let current = candidate.get("current_name").filter(|v| py_truthy(v)).map_or_else(|| element_type.clone(), py_str);
         let base = safe_identifier(&current, "content");
         let mut name = base.clone();
         let mut suffix = 2;
@@ -2083,14 +2084,14 @@ fn fallback_semantic_manifest(source_layout: &Value) -> Res<Value> {
         let decorative = if matches!(element_type.as_str(), "chart" | "infographic" | "table" | "text" | "text-list") {
             false
         } else {
-            element.get("decorative").is_none_or(super::pyutil::py_truthy)
+            element.get("decorative").is_none_or(py_truthy)
         };
         let mut annotation = json!({"path": path, "name": name, "decorative": decorative});
         if element_type == "image" {
             let is_icon = element.get("is_icon") == Some(&Value::Bool(true));
             annotation["is_icon"] = json!(is_icon);
             if is_icon {
-                annotation["icon_type"] = element.get("icon_type").filter(|v| super::pyutil::py_truthy(v)).cloned().unwrap_or(json!(crate::templates::DEFAULT_ICON_TYPE));
+                annotation["icon_type"] = element.get("icon_type").filter(|v| py_truthy(v)).cloned().unwrap_or(json!(crate::templates::DEFAULT_ICON_TYPE));
             }
         }
         annotations.push(annotation);
@@ -2293,7 +2294,7 @@ pub async fn generate_slide_layout(
     let attempts = [(&flexible, &text_capacity), (&flexible, &empty_text), (&empty_flex, &text_capacity), (&empty_flex, &empty_text)];
     let mut seen: HashSet<String> = HashSet::new();
     for (fx, tc) in attempts {
-        let signature = super::pyutil::dumps(&sort_keys(&json!([fx, tc])));
+        let signature = dumps(&sort_keys(&json!([fx, tc])));
         if !seen.insert(signature) {
             continue;
         }
@@ -2493,8 +2494,8 @@ fn axis_signature(v: &Value, root: Option<&Value>, axis: &str) -> String {
 }
 
 fn element_duplicate_signature(element: &Value, root: Option<&Value>) -> String {
-    let element_type = element.get("type").map(super::pyutil::py_str).unwrap_or_default();
-    let decorative = element.get("decorative").is_some_and(super::pyutil::py_truthy);
+    let element_type = element.get("type").map(py_str).unwrap_or_default();
+    let decorative = element.get("decorative").is_some_and(py_truthy);
     let mut keys: Vec<&String> = element.as_object().map(|m| m.keys().collect()).unwrap_or_default();
     keys.sort();
     let mut items = Vec::new();
@@ -2678,7 +2679,7 @@ mod tests {
                     Ok(l) => replace_content_image_urls(l, true),
                     Err(e) => json!({"error": format!("ValueError: {e}")}),
                 };
-                if sha(&super::super::pyutil::dumps(&sort_keys(&compiled))) != case["compiled_sha"].as_str().unwrap_or("") {
+                if sha(&dumps(&sort_keys(&compiled))) != case["compiled_sha"].as_str().unwrap_or("") {
                     if let Some(dir) = std::env::var_os("TV2_DEBUG_DIR") {
                         let _ = std::fs::write(std::path::Path::new(&dir).join(format!("{name}_{i}.json")), serde_json::to_string_pretty(&compiled).unwrap_or_default());
                     }
@@ -2687,7 +2688,7 @@ mod tests {
             }
             let components: Vec<Value> = layouts["layouts"].as_array().into_iter().flatten().flat_map(|l| l["components"].as_array().cloned().unwrap_or_default()).collect();
             let merged = crate::template_schema::normalize_merged_components(&deduplicate_merged_components(build_merged_components(&components, &[]))).expect("merged");
-            if sha(&super::super::pyutil::dumps(&sort_keys(&merged))) != want["merged_sha"].as_str().unwrap_or("") {
+            if sha(&dumps(&sort_keys(&merged))) != want["merged_sha"].as_str().unwrap_or("") {
                 failures.push(format!("{name} merged"));
             }
             let summaries: Vec<Value> = components.iter().enumerate().map(|(i, c)| component_clustering_summary(c, i).expect("summary")).collect();

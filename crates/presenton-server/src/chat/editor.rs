@@ -14,6 +14,7 @@ use crate::chat::{jsonschema, mem0, py};
 use crate::generation::assets;
 use crate::image_generation::{GeneratedImage, ImageError, ImageGenerator, ImagePrompt};
 use crate::presentations::{self, Presentation, Slide};
+use crate::py::{py_len, py_prefix, py_str, py_strip, py_truthy};
 
 const PLACEHOLDER_ICON: &str = "/static/icons/placeholder.svg";
 
@@ -41,7 +42,7 @@ fn raw_layout_from_payload(payload: &Value, layout_id: &str) -> Option<Value> {
         .get("layouts")?
         .as_array()?
         .iter()
-        .find(|l| l.is_object() && crate::llm::utils::py_str(l.get("id").unwrap_or(&Value::Null)) == layout_id)
+        .find(|l| l.is_object() && py_str(l.get("id").unwrap_or(&Value::Null)) == layout_id)
         .cloned()
 }
 
@@ -219,7 +220,7 @@ impl ChatMemory {
             let new_sizes = image_target_sizes(&new_layout, &updated, self.app_data());
             let fetched = assets::fetch_changed_assets(&self.state, &images, &old_content, &mut updated, &icon_weight, template, &old_sizes, &new_sizes).await;
             for w in &fetched.warnings {
-                tracing::warn!("Chat slide replacement image generation warning: slide_index={target} detail={}", w.get("detail").map(crate::llm::utils::py_str).unwrap_or_default());
+                tracing::warn!("Chat slide replacement image generation warning: slide_index={target} detail={}", w.get("detail").map(py_str).unwrap_or_default());
             }
             let old_id = existing.id;
             existing.id = uuid::Uuid::new_v4();
@@ -261,7 +262,7 @@ impl ChatMemory {
             .await
             .map_err(|e| image_error_text(&e))?;
         for w in &fetched.warnings {
-            tracing::warn!("Chat slide image generation warning: detail={}", w.get("detail").map(crate::llm::utils::py_str).unwrap_or_default());
+            tracing::warn!("Chat slide image generation warning: detail={}", w.get("detail").map(py_str).unwrap_or_default());
         }
         let ui_value = self.build_template_slide_ui(&p, layout_id, &new_content).await?;
         let mut sorted = to_shift.clone();
@@ -312,7 +313,7 @@ impl ChatMemory {
                 return Ok(json!({
                     "saved": false,
                     "message": "Smart slide HTML failed validation.",
-                    "validation_errors": [crate::llm::utils::py_str(&detail)],
+                    "validation_errors": [py_str(&detail)],
                 }));
             }
             Err(e) => return Err(crate::error::ApiError::from(e).to_string()),
@@ -424,7 +425,7 @@ impl ChatMemory {
         let theme = theme.as_ref();
         let app_data = self.app_data().to_path_buf();
         let element = ui::resolve_element_path_mut(&mut layout, element_path)?;
-        let mut element_type = element.get("type").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
+        let mut element_type = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
         let mut element_updated = false;
         if let Some(patch) = element_patch {
             if patch.contains_key("type") && !patch.get("type").is_some_and(Value::is_string) {
@@ -437,7 +438,7 @@ impl ChatMemory {
                 *element = m;
             }
             ui::apply_element_style_patch(element, patch);
-            let t = element.get("type").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
+            let t = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
             if !t.is_empty() {
                 element_type = t;
             }
@@ -452,15 +453,15 @@ impl ChatMemory {
                 "text" => ui::update_text_element(element, update.text.ok_or("text is required for text elements.")?)?,
                 "math" => {
                     let text = update.text.ok_or("text is required for math elements.")?;
-                    let mut n = py::strip(text).to_owned();
-                    let len = py::len(&n);
+                    let mut n = py_strip(text).to_owned();
+                    let len = py_len(&n);
                     if (n.starts_with("$$") && n.ends_with("$$") || n.starts_with("\\[") && n.ends_with("\\]")) && len > 4 {
-                        py::strip(&py::slice(&n, 2, len - 2)).clone_into(&mut n);
+                        py_strip(&py::slice(&n, 2, len - 2)).clone_into(&mut n);
                     }
                     if n.is_empty() {
                         return Err("Math expressions cannot be empty.".into());
                     }
-                    element.insert("latex".into(), json!(py::take(&n, 4000)));
+                    element.insert("latex".into(), json!(py_prefix(&n, 4000)));
                 }
                 "text-list" => {
                     let items = update.items.ok_or("items is required for text-list elements.")?;
@@ -490,7 +491,7 @@ impl ChatMemory {
                             let is_icon = element.get("is_icon") == Some(&json!(true));
                             let url = if is_icon { self.generate_icon(s).await? } else { self.generate_image(s).await? };
                             element.insert("data".into(), json!(url));
-                            element.insert("prompt".into(), json!(py::strip(s)));
+                            element.insert("prompt".into(), json!(py_strip(s)));
                         }
                         _ => ui::apply_image_element_value(element, &payload, &app_data)?,
                     }
@@ -553,7 +554,7 @@ impl ChatMemory {
                     .iter()
                     .enumerate()
                     .filter(|(i, c)| *i != ci && c.is_object())
-                    .map(|(_, c)| crate::llm::utils::py_str(c.get("id").unwrap_or(&Value::Null)))
+                    .map(|(_, c)| py_str(c.get("id").unwrap_or(&Value::Null)))
                     .collect();
                 let source = components[ci].as_object().cloned().unwrap_or_default();
                 let parts = ui::ungrouped_components(&source, ci, &mut used)?;
@@ -593,7 +594,7 @@ impl ChatMemory {
                         requested.iter().any(|r| r == id).then(|| (i, m.clone()))
                     })
                     .collect();
-                let found: HashSet<String> = selected.iter().map(|(_, c)| crate::llm::utils::py_str(c.get("id").unwrap_or(&Value::Null))).collect();
+                let found: HashSet<String> = selected.iter().map(|(_, c)| py_str(c.get("id").unwrap_or(&Value::Null))).collect();
                 let missing: Vec<&str> = requested.iter().filter(|r| !found.contains(*r)).map(String::as_str).collect();
                 if !missing.is_empty() {
                     return Err(format!("Component(s) not found: {}", missing.join(", ")));
@@ -612,8 +613,8 @@ impl ChatMemory {
                         let mut copied = e.clone();
                         let (dx, dy) = match copied.get("position") {
                             Some(Value::Object(p)) => (
-                                ui::py_float(p.get("x").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(0)))?,
-                                ui::py_float(p.get("y").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(0)))?,
+                                ui::py_float(p.get("x").filter(|v| py_truthy(v)).unwrap_or(&json!(0)))?,
+                                ui::py_float(p.get("y").filter(|v| py_truthy(v)).unwrap_or(&json!(0)))?,
                             ),
                             _ => (0.0, 0.0),
                         };
@@ -656,8 +657,8 @@ impl ChatMemory {
                 duplicate.insert("id".into(), json!(duplicate_id));
                 if let Some(Value::Object(pos)) = duplicate.get("position") {
                     let mut moved = pos.clone();
-                    let x = ui::py_float(pos.get("x").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(0)))?;
-                    let y = ui::py_float(pos.get("y").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(0)))?;
+                    let x = ui::py_float(pos.get("x").filter(|v| py_truthy(v)).unwrap_or(&json!(0)))?;
+                    let y = ui::py_float(pos.get("y").filter(|v| py_truthy(v)).unwrap_or(&json!(0)))?;
                     moved.insert("x".into(), ui::fv(x + 16.0));
                     moved.insert("y".into(), ui::fv(y + 16.0));
                     duplicate.insert("position".into(), Value::Object(moved));
@@ -835,11 +836,11 @@ impl ChatMemory {
         let existing: HashSet<String> = components
             .iter()
             .filter_map(Value::as_object)
-            .filter_map(|c| c.get("id").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str))
+            .filter_map(|c| c.get("id").filter(|v| py_truthy(v)).map(py_str))
             .collect();
         let Value::Object(mut new_component) = new_v else { return Err("component must be a JSON object.".into()) };
-        let raw_id = new_component.get("id").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
-        let mut new_id = py::strip(&raw_id).to_owned();
+        let raw_id = new_component.get("id").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
+        let mut new_id = py_strip(&raw_id).to_owned();
         if new_id.is_empty() || existing.contains(&new_id) {
             let base = if new_id.is_empty() { "component".to_owned() } else { new_id.clone() };
             let mut suffix = components.len() + 1;
@@ -907,15 +908,15 @@ impl ChatMemory {
         } else {
             let position_box = new_element.get("position").and_then(Value::as_object).cloned().unwrap_or_default();
             let size_box = new_element.get("size").and_then(Value::as_object).cloned().unwrap_or_default();
-            let is_vector = new_element.get("type").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default().to_lowercase() == "vector";
+            let is_vector = new_element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default().to_lowercase() == "vector";
             let vector_box = if is_vector { ui::vector_element_box(&new_element) } else { None };
             let cx = ui::pnum(position_box.get("x")).or(vector_box.map(|b| b.x)).unwrap_or(128.0);
             let cy = ui::pnum(position_box.get("y")).or(vector_box.map(|b| b.y)).unwrap_or(120.0);
             let id_base = ["name", "type"]
                 .iter()
-                .find_map(|k| new_element.get(*k).filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str))
+                .find_map(|k| new_element.get(*k).filter(|v| py_truthy(v)).map(py_str))
                 .unwrap_or_else(|| "element".into());
-            let type_text = new_element.get("type").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
+            let type_text = new_element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
             let new_id = ui::unique_ui_component_id(&id_base, components);
             if is_vector && vector_box.is_some() {
                 let target_size = match (ui::pnum(size_box.get("width")), ui::pnum(size_box.get("height"))) {
@@ -925,14 +926,14 @@ impl ChatMemory {
                 let origin = Map::from_iter([("x".to_owned(), ui::fv(0.0)), ("y".to_owned(), ui::fv(0.0))]);
                 ui::update_ui_element_box(&mut new_element, Some(&origin), target_size.as_ref())?;
             } else {
-                let w = ui::py_float(size_box.get("width").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(320)))?;
-                let h = ui::py_float(size_box.get("height").filter(|v| crate::llm::utils::py_truthy(v)).unwrap_or(&json!(120)))?;
+                let w = ui::py_float(size_box.get("width").filter(|v| py_truthy(v)).unwrap_or(&json!(320)))?;
+                let h = ui::py_float(size_box.get("height").filter(|v| py_truthy(v)).unwrap_or(&json!(120)))?;
                 new_element.insert("position".into(), json!({"x": 0, "y": 0}));
                 new_element.insert("size".into(), json!({"width": ui::fv(w), "height": ui::fv(h)}));
             }
             let mut component = Map::new();
             component.insert("id".into(), json!(new_id));
-            component.insert("description".into(), json!(py::strip(&format!("Element {type_text} added via assistant."))));
+            component.insert("description".into(), json!(py_strip(&format!("Element {type_text} added via assistant."))));
             component.insert("position".into(), json!({"x": ui::fv(cx), "y": ui::fv(cy)}));
             component.insert("elements".into(), json!([new_element]));
             ui::normalize_added_visual_block(&mut component);

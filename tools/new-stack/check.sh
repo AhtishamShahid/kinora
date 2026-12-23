@@ -80,7 +80,7 @@ else
     PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
     PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
     PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
-    EXPORT_PACKAGE_ROOT="$UPSTREAM/presentation-export" PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
+    PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
     ./target/debug/presenton >"$WD/server.log" 2>&1 &
 fi
 SERVER_PID=$!

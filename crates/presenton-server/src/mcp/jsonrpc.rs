@@ -6,7 +6,11 @@ use std::fmt::Write as _;
 
 use serde_json::{Map, Value};
 
-use super::pyfmt::{py_repr, py_str};
+use crate::py::py_repr;
+
+
+
+
 
 pub const PARSE_ERROR: i64 = -32700;
 pub const INVALID_REQUEST: i64 = -32600;
@@ -326,10 +330,4 @@ fn render(errors: &[ErrLine]) -> String {
         );
     }
     out
-}
-
-/// `repr()` of a string, re-exported for error messages (`Unknown tool: 'x'`).
-#[must_use]
-pub fn repr_str(s: &str) -> String {
-    py_str(s)
 }

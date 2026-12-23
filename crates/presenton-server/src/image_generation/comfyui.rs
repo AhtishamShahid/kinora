@@ -9,6 +9,7 @@ use serde_json::{Map, Value, json};
 use super::errors::{self, Failure};
 use super::{ImageError, ImageGenerator, generic, target_pixels};
 use crate::outbound;
+use crate::py::py_truthy;
 
 const SEED_SOURCE_VALUE_KEYS: &[&str] = &["value", "int", "integer", "number"];
 const PREFERRED_KEYS: &[&str] = &["text", "value", "prompt", "string", "content", "instruction", "input", "query"];
@@ -168,7 +169,7 @@ pub fn inject_target_size(workflow: &mut Value, size: Option<(f64, f64)>) -> usi
             None => String::new(),
             Some(v) => id_str(v),
         };
-        let meta_title = node.get("_meta").filter(|m| m.is_object()).and_then(|m| m.get("title")).filter(|t| super::truthy(t));
+        let meta_title = node.get("_meta").filter(|m| m.is_object()).and_then(|m| m.get("title")).filter(|t| py_truthy(t));
         let title = meta_title.or_else(|| node.get("title"));
         let is_size_node = title.and_then(Value::as_str).is_some_and(|t| t.trim().to_lowercase() == "image size");
         if !(is_size_node
@@ -330,7 +331,7 @@ async fn submit(http: &reqwest::Client, url: &str, workflow: Value) -> Result<St
     }
     let data: Value = serde_json::from_str(&text).map_err(|e| super::invalid_json(&e))?;
     let prompt_id = match data.get("prompt_id") {
-        Some(v) if super::truthy(v) && data.is_object() => id_str(v),
+        Some(v) if py_truthy(v) && data.is_object() => id_str(v),
         _ => return Err(invalid_response()),
     };
     tracing::info!("ComfyUI workflow submitted. Prompt ID: {prompt_id}");
@@ -370,12 +371,12 @@ async fn wait_for_completion(http: &reqwest::Client, url: &str, prompt_id: &str)
                         false,
                     ));
                 }
-                if status.get("completed").is_some_and(super::truthy) {
+                if status.get("completed").is_some_and(py_truthy) {
                     tracing::info!("ComfyUI workflow completed successfully");
                     return Ok(data);
                 }
             }
-            if execution.get("outputs").is_some_and(super::truthy) {
+            if execution.get("outputs").is_some_and(py_truthy) {
                 tracing::info!("ComfyUI workflow completed (outputs found)");
                 return Ok(data);
             }
@@ -395,7 +396,7 @@ async fn download(g: &ImageGenerator, url: &str, history: &Value, prompt_id: &st
         let Some(images) = node_output.get("images").and_then(Value::as_array) else { continue };
         let Some(info) = images.first() else { continue };
         let filename = info.get("filename").map(id_str).ok_or_else(|| generic("'filename'"))?;
-        let subfolder = info.get("subfolder").filter(|s| super::truthy(s)).map(id_str);
+        let subfolder = info.get("subfolder").filter(|s| py_truthy(s)).map(id_str);
         let mut params = vec![("filename", filename.clone()), ("type", "output".to_owned())];
         if let Some(s) = subfolder {
             params.push(("subfolder", s));

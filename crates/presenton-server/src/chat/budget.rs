@@ -7,6 +7,8 @@ use serde_json::{Map, Value, json};
 use crate::chat::py;
 use crate::error::ApiError;
 use crate::llm::configured::ResolvedLlm;
+use crate::py::{py_len, py_prefix, py_truthy};
+use crate::pyjson::dumps_unicode;
 
 pub const CONTEXT_ERROR_DETAIL: &str = "The AI editor could not fit this request within the model's context window. \
 Try a smaller edit or a model with a larger context window. For a custom deployment, set LLM_CONTEXT_WINDOW to its \
@@ -99,7 +101,7 @@ fn request_bytes(messages: &[Message], tools: &[LlmTool]) -> usize {
         "messages": messages.iter().map(message_value).collect::<Vec<_>>(),
         "tools": tools.iter().map(tool_value).collect::<Vec<_>>(),
     });
-    py::dumps(&payload).len()
+    dumps_unicode(&payload).len()
 }
 
 /// `_error_text` (lowercased).
@@ -168,8 +170,8 @@ fn receipt(content: Option<&Vec<presenton_llm::ContentPart>>, tool_name: &str) -
     if let Some(Value::Object(r)) = &result {
         for key in ["message", "index", "slide_number", "slide_id", "component_id", "element_path", "saved", "updated", "added", "deleted"] {
             match r.get(key) {
-                Some(Value::String(s)) if key == "message" && py::len(s) > 240 => {
-                    out.insert(key.into(), json!(format!("{}...", py::take(s, 240))));
+                Some(Value::String(s)) if key == "message" && py_len(s) > 240 => {
+                    out.insert(key.into(), json!(format!("{}...", py_prefix(s, 240))));
                 }
                 Some(v @ (Value::String(_) | Value::Bool(_))) => {
                     out.insert(key.into(), v.clone());
@@ -189,7 +191,7 @@ fn receipt(content: Option<&Vec<presenton_llm::ContentPart>>, tool_name: &str) -
                 .iter()
                 .take(RECEIPT_MAX_ELEMENTS)
                 .filter_map(Value::as_object)
-                .filter(|e| e.get("path").is_some_and(crate::llm::utils::py_truthy))
+                .filter(|e| e.get("path").is_some_and(py_truthy))
                 .map(|e| {
                     Value::Object(
                         RECEIPT_ELEMENT_KEYS
@@ -262,7 +264,7 @@ fn compact_one(messages: &mut Vec<Message>) -> bool {
         "Earlier tool results (already executed; do not repeat successful edits). Full JSON omitted for space; element \
          paths and ids below are still valid unless the slide was changed since. Use them directly and read a single \
          target by elementPath or componentId only when its full content is needed: {}",
-        py::dumps(&Value::Array(receipts))
+        dumps_unicode(&Value::Array(receipts))
     );
     messages.splice(start..end, [Message::Assistant(presenton_llm::AssistantMessage::text(text))]);
     true

@@ -12,8 +12,9 @@ use serde_json::{Map, Value, json};
 use super::outline_markdown::{restore_flattened_markdown, split_heading_line, strip_slide_count_commentary};
 use super::schema::{prepare_schema_for_validation, truncate_text_on_word_boundary};
 use super::{GenError, GenResult, web_search};
-use crate::llm::utils::{DisconnectChecker, get_generate_kwargs, py_str, serialize_structured_output, stream_generate_events};
+use crate::llm::utils::{DisconnectChecker, get_generate_kwargs, serialize_structured_output, stream_generate_events};
 use crate::presentations::MAX_NUMBER_OF_SLIDES;
+use crate::py::{py_repr_str, py_str};
 use crate::state::AppState;
 
 /// `MAX_OUTLINE_CONTENT_WORDS` (`MAX_OUTLINE_WORDS`, default 100).
@@ -138,7 +139,7 @@ pub fn outline_to_string(slides: &[String]) -> String {
     let mut out = String::new();
     for (i, c) in slides.iter().enumerate() {
         let _ = writeln!(out, "## Slide {}:", i + 1);
-        let _ = writeln!(out, "  - Content: content={} ", presenton_llm::generation::py_repr(c));
+        let _ = writeln!(out, "  - Content: content={} ", py_repr_str(c));
     }
     out
 }

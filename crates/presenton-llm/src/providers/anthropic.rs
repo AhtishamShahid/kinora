@@ -7,12 +7,13 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 
-use super::openai::{model_ids, py_repr, read_json};
+use super::openai::{model_ids, read_json};
 use super::{Machine, drive, dump, dump_map, join_url, merge_extra};
 use crate::client::{Call, EventStream, Inner, error_stream};
 use crate::error::{Cause, ErrorKind, LlmError, Result, payload_error_message};
 use crate::generation::{Effort, PreparedGeneration, ReasoningEffort};
 use crate::http::{HttpResponse, HttpRequest, RetryPolicy, Sse, StatusError, send_with_retries, sse_stream};
+use crate::py::{py_repr, py_truthy};
 use crate::schema::{self, ProcessOptions};
 use crate::types::{
     AssistantMessage, ChunkType, ContentPart, Message, Output, ReasoningItem, Redacted, Response, Spans,
@@ -332,7 +333,7 @@ impl AnthropicClient {
         match self.post(inner, &body, stream).await {
             Ok(r) => Ok(r),
             Err(e) => {
-                let uses_strict = tools.iter().flatten().any(|t| t.get("strict").is_some_and(super::openai::truthy));
+                let uses_strict = tools.iter().flatten().any(|t| t.get("strict").is_some_and(py_truthy));
                 let lowered = e.message.to_lowercase();
                 let retryable = e.status_code == 400
                     && (lowered.contains("compiled grammar is too large") || lowered.contains("does not support strict tools"));

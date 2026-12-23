@@ -5,6 +5,8 @@
 
 use serde_json::{Map, Value};
 
+use crate::py::py_eq;
+
 /// Options of `process_schema`.
 #[derive(Debug, Clone, Default)]
 #[allow(clippy::struct_excessive_bools)] // mirrors the keyword arguments of `process_schema`
@@ -335,28 +337,6 @@ pub fn strip_keys(schema: &Value, keys: &[&str]) -> Value {
         ),
         Value::Array(items) => Value::Array(items.iter().map(|v| strip_keys(v, keys)).collect()),
         other => other.clone(),
-    }
-}
-
-/// Python `==` between JSON values (`1 == 1.0 == True`).
-#[must_use]
-pub fn py_eq(a: &Value, b: &Value) -> bool {
-    fn num(v: &Value) -> Option<f64> {
-        match v {
-            Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-            Value::Number(n) => n.as_f64(),
-            _ => None,
-        }
-    }
-    match (a, b) {
-        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q)),
-        (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| py_eq(v, w)))
-        }
-        _ => match (num(a), num(b)) {
-            (Some(x), Some(y)) => (x - y).abs() < f64::EPSILON || x == y,
-            _ => a == b,
-        },
     }
 }
 

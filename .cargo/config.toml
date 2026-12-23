@@ -1,2 +1,7 @@
 [alias]
 xtask = "run -q -p xtask --"
+
+[env]
+# Compiled into jemalloc, the server's allocator on Linux: two arenas instead of four per CPU,
+# and freed pages returned to the OS immediately (docs/resources.md has the comparison).
+JEMALLOC_SYS_WITH_MALLOC_CONF = "narenas:2,dirty_decay_ms:0,muzzy_decay_ms:0"

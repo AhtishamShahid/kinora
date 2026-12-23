@@ -10,7 +10,11 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
-use super::text::casefold;
+use crate::py::{py_casefold, py_prefix, py_str, py_truthy};
+
+
+
+
 
 #[allow(clippy::unwrap_used)]
 static START_TAG: LazyLock<Regex> = LazyLock::new(|| {
@@ -29,19 +33,15 @@ fn is_latex(run: &Map<String, Value>) -> bool {
     run.get("type").and_then(Value::as_str) == Some("latex")
 }
 
-fn take_chars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
-
 /// `normalize_latex`.
 #[must_use]
 pub fn normalize_latex(value: &str) -> String {
     let n = value.trim();
     let len = n.chars().count();
     if len > 4 && ((n.starts_with("$$") && n.ends_with("$$")) || (n.starts_with(r"\[") && n.ends_with(r"\]"))) {
-        return take_chars(n[2..n.len() - 2].trim(), 4000);
+        return py_prefix(n[2..n.len() - 2].trim(), 4000).to_owned();
     }
-    take_chars(n, 4000)
+    py_prefix(n, 4000).to_owned()
 }
 
 struct Parser {
@@ -82,7 +82,7 @@ impl Parser {
     }
 
     fn start(&mut self, tag: &str, raw: &str) {
-        if casefold(tag) != "latex" {
+        if py_casefold(tag) != "latex" {
             self.buffer.push_str(raw);
             return;
         }
@@ -96,7 +96,7 @@ impl Parser {
     }
 
     fn end(&mut self, tag: &str) {
-        if casefold(tag) != "latex" {
+        if py_casefold(tag) != "latex" {
             self.buffer.push_str("</");
             self.buffer.push_str(tag);
             self.buffer.push('>');
@@ -178,7 +178,7 @@ impl Parser {
 /// `parse_latex_tags`: the runs, or `None` without valid `<latex>` tags.
 #[must_use]
 pub fn parse_latex_tags(value: &str) -> Option<Vec<Map<String, Value>>> {
-    if !casefold(value).contains("latex") {
+    if !py_casefold(value).contains("latex") {
         return None;
     }
     let mut p = Parser { runs: Vec::new(), buffer: String::new(), in_latex: false, saw_latex: false, invalid: false };
@@ -383,8 +383,8 @@ pub fn text_runs_to_tagged_text(runs: &Value) -> String {
     for r in runs.iter().filter_map(Value::as_object) {
         let get = |k: &str| match r.get(k) {
             None | Some(Value::Null) => String::new(),
-            Some(v) if !crate::llm::utils::py_truthy(v) => String::new(),
-            Some(v) => crate::llm::utils::py_str(v),
+            Some(v) if !py_truthy(v) => String::new(),
+            Some(v) => py_str(v),
         };
         if is_latex(r) {
             out.push_str("<latex>");

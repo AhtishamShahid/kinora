@@ -11,7 +11,8 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::Kind;
-use crate::generation::pyhtml::{collapse_ws, is_py_space, unescape};
+use crate::generation::pyhtml::unescape;
+use crate::py::{collapse_ws, py_casefold, py_isspace, py_splitlines, py_strip};
 
 /// `SNIPPET_LIMIT`.
 const SNIPPET_LIMIT: usize = 500;
@@ -24,39 +25,12 @@ pub fn as_snippet(text: &str) -> String {
     }
     let head: String = text.chars().take(SNIPPET_LIMIT - 1).collect();
     // `re.search(r"\s\S*\Z", head)`: the last whitespace character.
-    let cut = head.char_indices().filter(|(_, c)| is_py_space(*c)).map(|(i, _)| i).next_back();
+    let cut = head.char_indices().filter(|(_, c)| py_isspace(*c)).map(|(i, _)| i).next_back();
     let kept = match cut {
         Some(i) if i > 0 => &head[..i],
         _ => head.as_str(),
     };
-    format!("{}\u{2026}", kept.trim_end_matches(is_py_space))
-}
-
-/// `str.splitlines()`.
-#[must_use]
-pub fn splitlines(s: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let mut start = 0;
-    let mut it = s.char_indices().peekable();
-    while let Some((i, c)) = it.next() {
-        if matches!(c, '\n' | '\r' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}') {
-            out.push(&s[start..i]);
-            let mut end = i + c.len_utf8();
-            if c == '\r' && it.peek().is_some_and(|(_, n)| *n == '\n') {
-                it.next();
-                end += 1;
-            }
-            start = end;
-        }
-    }
-    if start < s.len() {
-        out.push(&s[start..]);
-    }
-    out
-}
-
-fn py_strip(s: &str) -> &str {
-    s.trim_matches(is_py_space)
+    format!("{}\u{2026}", kept.trim_end_matches(py_isspace))
 }
 
 // ------------------------------------------------------------------ markdown title
@@ -76,7 +50,7 @@ const MAX_TITLE: usize = 1000;
 pub fn markdown_h1(content: &str) -> String {
     let mut fence = String::new();
     let mut previous: &str = "";
-    for line in splitlines(content) {
+    for line in py_splitlines(content) {
         let marker = if fence.is_empty() { FENCE.captures(line) } else { CLOSING_FENCE.captures(line) };
         if !fence.is_empty() {
             if let Some(m) = &marker {
@@ -98,7 +72,7 @@ pub fn markdown_h1(content: &str) -> String {
             let mut text = py_strip(h.get(1).map_or("", |g| g.as_str()));
             let unmarked = text.trim_end_matches('#');
             if unmarked != text && (unmarked.is_empty() || unmarked.ends_with([' ', '\t'])) {
-                text = unmarked.trim_end_matches(is_py_space);
+                text = unmarked.trim_end_matches(py_isspace);
             }
             if text.chars().count() <= MAX_TITLE {
                 let title = inline(text);
@@ -167,11 +141,11 @@ fn inline(text: &str) -> String {
             let after = text[tok.end..].chars().next().unwrap_or(' ');
             let stack = emphasis.entry(tok.text).or_default();
             let intraword = tok.text.starts_with('_') && before.is_alphanumeric() && after.is_alphanumeric();
-            if !stack.is_empty() && !is_py_space(before) && !intraword {
+            if !stack.is_empty() && !py_isspace(before) && !intraword {
                 let at = stack.pop().expect("stack");
                 parts[at].clear();
             } else {
-                if !is_py_space(after) && !intraword {
+                if !py_isspace(after) && !intraword {
                     stack.push(parts.len());
                 }
                 parts.push(tok.text.to_owned());
@@ -474,27 +448,6 @@ const PIXEL_MAX_CHARS: usize = 200;
 const SHORTENERS: [&str; 10] = ["t.co", "bit.ly", "goo.gl", "tinyurl.com", "ow.ly", "lnkd.in", "buff.ly", "is.gd", "cutt.ly", "rebrand.ly"];
 const COUNTRY_SECOND_LEVELS: [&str; 10] = ["ac", "co", "com", "edu", "go", "gov", "ne", "net", "or", "org"];
 
-/// `str.casefold()` for matching ASCII markers: lower-casing plus the full
-/// foldings that produce ASCII letters.
-#[must_use]
-pub fn casefold(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.chars() {
-        match c {
-            '\u{df}' | '\u{1e9e}' => out.push_str("ss"),
-            '\u{17f}' => out.push('s'),
-            '\u{fb00}' => out.push_str("ff"),
-            '\u{fb01}' => out.push_str("fi"),
-            '\u{fb02}' => out.push_str("fl"),
-            '\u{fb03}' => out.push_str("ffi"),
-            '\u{fb04}' => out.push_str("ffl"),
-            '\u{fb05}' | '\u{fb06}' => out.push_str("st"),
-            c => out.extend(c.to_lowercase()),
-        }
-    }
-    out
-}
-
 /// The facts of a page the screens read.
 pub struct PageFacts<'a> {
     pub url: &'a str,
@@ -524,7 +477,7 @@ pub fn not_the_page(doc: &PageFacts<'_>) -> Option<String> {
     if LOGIN_TITLE.is_match(doc.title) {
         return Some(MSG_LOGIN_WALL.into());
     }
-    let text = casefold(doc.content);
+    let text = py_casefold(doc.content);
     if CHALLENGE_MARKERS.iter().any(|m| text.contains(m)) {
         return Some(MSG_CHALLENGE.into());
     }

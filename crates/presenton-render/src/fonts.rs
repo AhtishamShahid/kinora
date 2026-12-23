@@ -30,7 +30,6 @@ use crate::resources::Resources;
 /// Where a face's bytes come from.
 #[derive(Debug, Clone)]
 enum Source {
-    Bytes(Arc<Vec<u8>>),
     File(PathBuf),
     Url(String),
 }
@@ -206,11 +205,6 @@ impl FontLibrary {
             .insert(css_name.to_lowercase(), family.to_owned());
     }
 
-    /// The family used when no family in a list is available.
-    pub fn set_default_family(&mut self, family: &str) {
-        family.clone_into(&mut self.default_family);
-    }
-
     /// A fallback family for characters in `ranges` that the requested families lack.
     pub fn add_fallback(&mut self, family: &str, ranges: &[(u32, u32)]) {
         self.fallbacks.push(Fallback {
@@ -225,23 +219,6 @@ impl FontLibrary {
             .entry(decl.family.to_lowercase())
             .or_default()
             .push(decl);
-    }
-
-    /// Register font bytes under `family`.
-    pub fn add_bytes(
-        &mut self,
-        family: &str,
-        data: Arc<Vec<u8>>,
-        weight: Option<f32>,
-        italic: Option<bool>,
-    ) {
-        self.add_decl(FaceDecl {
-            family: family.to_owned(),
-            weight: weight.map(|w| (w, w)),
-            italic,
-            web: false,
-            sources: vec![Source::Bytes(data)],
-        });
     }
 
     /// Register a font file under `family` (read on first use).
@@ -374,7 +351,6 @@ impl FontLibrary {
 
     fn load_cached(&mut self, s: &Source, res: &dyn Resources) -> Option<(Arc<Vec<u8>>, Blob<u8>)> {
         let key = match s {
-            Source::Bytes(b) => format!("bytes:{:p}", Arc::as_ptr(b)),
             Source::File(p) => format!("file:{}", p.display()),
             Source::Url(u) => format!("url:{u}"),
         };
@@ -517,7 +493,6 @@ fn face_key(blob: u64, index: u32) -> u64 {
 
 fn load(s: &Source, res: &dyn Resources) -> Option<Vec<u8>> {
     let bytes = match s {
-        Source::Bytes(b) => return Some(b.as_ref().clone()),
         Source::File(p) => std::fs::read(p).ok()?,
         Source::Url(u) => res.fetch(u)?,
     };

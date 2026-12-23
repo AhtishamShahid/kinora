@@ -22,6 +22,7 @@ use std::path::Path;
 
 use crate::auth::principal::Owner;
 use crate::error::{ApiError, ApiResult};
+use crate::py::{py_isspace, py_strip};
 use crate::state::AppState;
 use crate::temp_files;
 
@@ -59,18 +60,6 @@ const OFFICE: &[&str] = &[
     ".doc", ".docx", ".docm", ".odt", ".rtf", ".ppt", ".pptx", ".pptm", ".odp", ".xls", ".xlsx", ".xlsm", ".ods", ".csv", ".tsv",
 ];
 const IMAGE: &[&str] = &[".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".webp"];
-
-/// Python `str.isspace` for one character.
-#[must_use]
-pub(crate) fn py_isspace(c: char) -> bool {
-    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
-}
-
-/// Python `str.strip()`.
-#[must_use]
-pub(crate) fn py_strip(s: &str) -> &str {
-    s.trim_matches(py_isspace)
-}
 
 /// Python text-mode reading (`newline=None`): `\r\n` and `\r` become `\n`.
 #[must_use]
@@ -375,12 +364,12 @@ fn text_value_from_malformed_json(s: &str) -> Option<String> {
     while i + key.len() <= chars.len() {
         if chars[i..i + key.len()] == key[..] {
             let mut j = i + key.len();
-            while j < chars.len() && py_regex_space(chars[j]) {
+            while j < chars.len() && py_isspace(chars[j]) {
                 j += 1;
             }
             if j < chars.len() && chars[j] == ':' {
                 j += 1;
-                while j < chars.len() && py_regex_space(chars[j]) {
+                while j < chars.len() && py_isspace(chars[j]) {
                     j += 1;
                 }
                 if j < chars.len() && chars[j] == '"' {
@@ -392,11 +381,6 @@ fn text_value_from_malformed_json(s: &str) -> Option<String> {
         i += 1;
     }
     Some(json_unescape_quoted_value(&chars, start?))
-}
-
-/// Python `re`'s `\s` for `str` patterns.
-fn py_regex_space(c: char) -> bool {
-    py_isspace(c)
 }
 
 fn json_unescape_quoted_value(s: &[char], content_start: usize) -> String {

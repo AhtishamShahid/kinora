@@ -7,7 +7,9 @@ use std::sync::LazyLock;
 
 use serde_json::{Map, Value};
 
-use crate::chat::py;
+use crate::py::{py_casefold, py_str, py_strip};
+
+
 
 static CATALOG: LazyLock<Vec<Value>> =
     LazyLock::new(|| serde_json::from_str(include_str!("data/infographic_catalog.json")).unwrap_or_default());
@@ -36,7 +38,7 @@ pub fn search(infographic_type: Option<&str>, query: Option<&str>) -> Vec<Value>
     if let Some(t) = infographic_type {
         return by_type(t).cloned().into_iter().collect();
     }
-    let q = crate::generation::text::casefold(py::strip(query.unwrap_or("")));
+    let q = py_casefold(py_strip(query.unwrap_or("")));
     CATALOG
         .iter()
         .filter(|e| {
@@ -45,10 +47,10 @@ pub fn search(infographic_type: Option<&str>, query: Option<&str>) -> Vec<Value>
             }
             let hay = ["type", "name", "category", "best_for"]
                 .iter()
-                .map(|k| e.get(*k).map(crate::llm::utils::py_str).unwrap_or_default())
+                .map(|k| e.get(*k).map(py_str).unwrap_or_default())
                 .collect::<Vec<_>>()
                 .join(" ");
-            crate::generation::text::casefold(&hay).contains(&q)
+            py_casefold(&hay).contains(&q)
         })
         .cloned()
         .collect()
@@ -65,7 +67,7 @@ fn is_num(v: Option<&Value>) -> bool {
 }
 
 fn non_blank_str(v: Option<&Value>) -> bool {
-    matches!(v, Some(Value::String(s)) if !py::strip(s).is_empty())
+    matches!(v, Some(Value::String(s)) if !py_strip(s).is_empty())
 }
 
 /// `normalize_infographic_data`.

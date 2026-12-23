@@ -16,6 +16,7 @@ use crate::generation::{
 };
 use crate::http::{Transport, UrlRewriter};
 use crate::providers::{anthropic, bedrock, chatgpt, deepseek, google, openai};
+use crate::py::py_strip;
 use crate::types::{LlmTool, Message, Response, ResponseFormat, StreamEvent, ToolChoice};
 
 /// OpenAI API flavour (`OpenAIApiType`).
@@ -120,11 +121,11 @@ impl ProviderConfig {
 
 /// `_strip_or_none`.
 pub(crate) fn strip_or_none(v: Option<&str>) -> Option<String> {
-    v.map(crate::error::py_strip).filter(|s| !s.is_empty()).map(str::to_owned)
+    v.map(py_strip).filter(|s| !s.is_empty()).map(str::to_owned)
 }
 
 fn required(v: &str, provider: &str, message: &str) -> Result<String> {
-    let s = crate::error::py_strip(v);
+    let s = py_strip(v);
     if s.is_empty() {
         return Err(LlmError::configuration(message).with_provider(provider));
     }

@@ -15,6 +15,12 @@ use std::fmt::Write as _;
 
 use md5::Digest as _;
 
+use presenton_scene::html::js::is_js_space;
+
+use crate::py::py_isspace;
+
+
+
 /// `MAX_EXPORT_BASENAME_BYTES`.
 const MAX_EXPORT_BASENAME_BYTES: usize = 200;
 
@@ -40,22 +46,17 @@ fn truncate_bytes(s: &str, max: usize) -> &str {
     &s[..end]
 }
 
-/// `str.isspace()` for the characters that survive sanitising.
-fn py_space(c: char) -> bool {
-    c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
-}
-
 /// `pathvalidate.sanitize_filename(value)` with its defaults (universal
 /// platform, `max_len=255`, null value → `""`, reserved name → trailing `_`).
 #[must_use]
 pub fn sanitize_filename(value: &str) -> String {
-    if value.trim_matches(py_space).is_empty() {
+    if value.trim_matches(py_isspace).is_empty() {
         return String::new();
     }
     let cleaned: String = value.chars().filter(|&c| !(c < ' ' || c == '\x7f' || "/\\:*?\"<>|".contains(c))).collect();
     let mut s = truncate_bytes(&cleaned, PATHVALIDATE_MAX_LEN).to_owned();
     // FileNameValidator.validate: the first failing check decides the fix.
-    if s.trim_matches(py_space).is_empty() {
+    if s.trim_matches(py_isspace).is_empty() {
         return String::new();
     }
     let root = if s == "." || s == ".." || s.starts_with("...") {
@@ -84,7 +85,7 @@ pub fn sanitize_filename(value: &str) -> String {
 /// `safe_export_basename(name)`.
 #[must_use]
 pub fn safe_export_basename(name: &str) -> String {
-    let name = name.trim_matches(py_space);
+    let name = name.trim_matches(py_isspace);
     let name = if name.is_empty() { "presentation" } else { name };
     if name.len() <= MAX_EXPORT_BASENAME_BYTES {
         return name.to_owned();
@@ -95,7 +96,7 @@ pub fn safe_export_basename(name: &str) -> String {
         acc
     });
     let budget = MAX_EXPORT_BASENAME_BYTES - suffix.len() - 1;
-    let truncated = truncate_bytes(name, budget).trim_end_matches(py_space);
+    let truncated = truncate_bytes(name, budget).trim_end_matches(py_isspace);
     if truncated.is_empty() { suffix } else { format!("{truncated}_{suffix}") }
 }
 
@@ -132,18 +133,13 @@ pub fn next_sanitize_filename(input: &str) -> String {
     if s.is_empty() { "file".to_owned() } else { s }
 }
 
-/// JavaScript `\s`.
-fn js_space(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
-}
-
 /// The export runtime's file stem for a (pre-sanitised) title.
 #[must_use]
 pub fn runtime_stem(title: &str) -> String {
     let mut out = String::new();
     let mut in_space = false;
-    for c in title.trim_matches(js_space).chars() {
-        if js_space(c) {
+    for c in title.trim_matches(is_js_space).chars() {
+        if is_js_space(c) {
             if !in_space {
                 out.push('-');
             }

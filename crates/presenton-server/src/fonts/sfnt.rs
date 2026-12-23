@@ -15,7 +15,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::mac_encodings;
-use super::names::py_strip;
+use crate::py::py_strip;
 
 /// Detailed information about a font file (pydantic `FontDetail`; the field
 /// order is the model's, so serialising gives `model_dump()` order).

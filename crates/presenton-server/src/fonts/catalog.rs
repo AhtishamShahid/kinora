@@ -4,7 +4,8 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use super::names::{casefold, normalize_font_family_name, py_strip};
+use super::names::normalize_font_family_name;
+use crate::py::{py_casefold, py_strip};
 
 /// Copy of upstream `templates/assets/fonts.json` (~12 KB).
 const FONTS_JSON: &str = include_str!("../../data/fonts/fonts.json");
@@ -67,7 +68,7 @@ const SYSTEM_FONT_SUBSTITUTES: &[(&str, &str)] = &[
 ];
 
 fn lookup_key(font_name: &str) -> String {
-    casefold(&normalize_font_family_name(font_name))
+    py_casefold(&normalize_font_family_name(font_name))
 }
 
 /// `get_static_font_catalog`: casefolded normalised family -> (family, url).

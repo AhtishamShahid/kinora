@@ -18,8 +18,10 @@ use crate::async_tasks::{self, AsyncTask};
 use crate::auth::principal::Owner;
 use crate::error::ApiError;
 use crate::image_generation::ImageGenerator;
-use crate::llm::utils::{DisconnectChecker, py_truthy};
+use crate::llm::utils::DisconnectChecker;
 use crate::presentations::{self as pres, MAX_NUMBER_OF_SLIDES, Presentation, Slide};
+use crate::py::{py_str, py_truthy};
+use crate::pyjson::dumps;
 use crate::state::AppState;
 
 /// `MAX_NUMBER_OF_SLIDES` as a length.
@@ -228,7 +230,7 @@ async fn stream_inner(state: &AppState, owner: Owner, plan: StreamPlan, sink: &s
                 return Ok(());
             }
         };
-        let speaker_note = content.get("__speaker_note__").map_or_else(String::new, crate::llm::utils::py_str);
+        let speaker_note = content.get("__speaker_note__").map_or_else(String::new, py_str);
         let mut slide = Slide {
             id: uuid::Uuid::new_v4(),
             owner_id: owner.0,
@@ -387,12 +389,12 @@ pub async fn check_request(state: &AppState, owner: Owner, req: &mut GenerateReq
             req.template = t.id;
             return Ok(id);
         }
-        if super::tv2::resolve_default_template_id(&req.template, &state.config.templates_dir).is_some() {
+        if crate::template_v2::resolve_default_template_id(&req.template, &state.config.templates_dir).is_some() {
             return Ok(id);
         }
         return Err(not_found());
     }
-    if super::tv2::resolve_default_template_id(&req.template, &state.config.templates_dir).is_some() {
+    if crate::template_v2::resolve_default_template_id(&req.template, &state.config.templates_dir).is_some() {
         return Ok(id);
     }
     Err(not_found())
@@ -428,7 +430,7 @@ pub fn send_webhook(state: &AppState, owner: Owner, event: &'static str, data: V
                 return;
             }
         };
-        let body = presenton_llm::pyjson::dumps(&data);
+        let body = dumps(&data);
         let sends = subs.into_iter().map(|s| {
             let mut req = state
                 .http
@@ -456,7 +458,7 @@ fn api_error_model(e: &GenError) -> Value {
     };
     let detail = match detail {
         Value::String(s) => Value::String(s),
-        other => Value::String(crate::llm::utils::py_str(&other)),
+        other => Value::String(py_str(&other)),
     };
     json!({"status_code": status, "detail": detail})
 }
@@ -642,7 +644,7 @@ async fn generate_inner(ctx: &GenerateContext<'_>, req: &GenerateRequest, id: uu
                 layout_group: layout_model.name.clone(),
                 layout: sl.id.clone(),
                 index: i64::try_from(i).unwrap_or(0),
-                speaker_note: content.get("__speaker_note__").map(crate::llm::utils::py_str),
+                speaker_note: content.get("__speaker_note__").map(py_str),
                 content: Value::Object(content),
                 html_content: None,
                 properties: Value::Null,
@@ -680,7 +682,7 @@ async fn generate_inner(ctx: &GenerateContext<'_>, req: &GenerateRequest, id: uu
         let (content, r) = handle.await.map_err(|e| GenError::Http(ApiError::Internal(e.into())))?;
         let fetched = r.map_err(ApiError::from)?;
         for w in &fetched.warnings {
-            tracing::warn!("Slide image generation warning: presentation_id={id} detail={}", w.get("detail").map(crate::llm::utils::py_str).unwrap_or_default());
+            tracing::warn!("Slide image generation warning: presentation_id={id} detail={}", w.get("detail").map(py_str).unwrap_or_default());
         }
         slides[si].content = content;
         generated_assets.extend(fetched.assets);

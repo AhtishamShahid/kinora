@@ -67,13 +67,14 @@ pub fn presentation_structure_schema(n_slides: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pyjson::dumps;
 
     #[test]
     fn schemas_match_pydantic() {
         // Captured from the upstream models with n_slides=3.
         let outline: Value = serde_json::from_str(r##"{"$defs": {"SlideOutlineModelWithNSlides": {"properties": {"content": {"description": "Audience-facing Markdown content and data for the finished slide. Maximum 100 words.", "maxLength": 1200, "minLength": 100, "title": "Content", "type": "string"}}, "required": ["content"], "title": "SlideOutlineModelWithNSlides", "type": "object"}}, "properties": {"slides": {"description": "List of slide outlines", "items": {"$ref": "#/$defs/SlideOutlineModelWithNSlides"}, "maxItems": 3, "minItems": 3, "title": "Slides", "type": "array"}}, "required": ["slides"], "title": "PresentationOutlineModelWithNSlides", "type": "object"}"##).expect("json");
-        assert_eq!(presenton_llm::pyjson::dumps(&presentation_outline_schema(3)), presenton_llm::pyjson::dumps(&outline));
+        assert_eq!(dumps(&presentation_outline_schema(3)), dumps(&outline));
         let structure: Value = serde_json::from_str(r#"{"properties": {"slides": {"description": "List of slide layouts", "items": {"type": "integer"}, "maxItems": 3, "minItems": 3, "title": "Slides", "type": "array"}}, "required": ["slides"], "title": "PresentationStructureModelWithNSlides", "type": "object"}"#).expect("json");
-        assert_eq!(presenton_llm::pyjson::dumps(&presentation_structure_schema(3)), presenton_llm::pyjson::dumps(&structure));
+        assert_eq!(dumps(&presentation_structure_schema(3)), dumps(&structure));
     }
 }

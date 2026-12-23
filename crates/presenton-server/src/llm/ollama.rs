@@ -11,6 +11,8 @@ use serde_json::{Value, json};
 use crate::error::ApiError;
 use crate::llm::env::LlmEnv;
 use crate::llm::urls::{checked_base_url, discovery_url_re, has_forbidden_chars, urlsplit};
+use crate::py::{py_round, py_strip, py_truthy};
+use crate::pyjson::dumps;
 
 pub const DEFAULT_OLLAMA_URL: &str = "http://localhost:11434";
 
@@ -202,7 +204,7 @@ pub fn get_ollama_url(env: &LlmEnv, ollama_url: Option<&str>) -> Result<String, 
     if has_forbidden_chars(value) {
         return Err(invalid_ollama_url());
     }
-    let mut value = presenton_llm::error::py_strip(value).to_owned();
+    let mut value = py_strip(value).to_owned();
     if value.is_empty() {
         value = DEFAULT_OLLAMA_URL.into();
     }
@@ -284,9 +286,9 @@ pub async fn list_available_ollama_models(env: &LlmEnv, ollama_url: Option<&str>
             for m in models {
                 let Value::Object(obj) = m else { continue };
                 let name = match obj.get("model") {
-                    Some(v) if crate::llm::utils::py_truthy(v) => v,
+                    Some(v) if py_truthy(v) => v,
                     _ => match obj.get("name") {
-                        Some(v) if crate::llm::utils::py_truthy(v) => v,
+                        Some(v) if py_truthy(v) => v,
                         _ => continue,
                     },
                 };
@@ -313,13 +315,13 @@ pub async fn list_available_ollama_models(env: &LlmEnv, ollama_url: Option<&str>
 }
 
 fn sse(event: &str, data: &Value) -> String {
-    format!("event: {event}\ndata: {}\n\n", presenton_llm::pyjson::dumps(data))
+    format!("event: {event}\ndata: {}\n\n", dumps(data))
 }
 
 /// One pulled line turned into SSE (`None` skips it; `Some((text, done))`).
 fn pull_event(line: &[u8], model_name: &str) -> Option<(String, bool)> {
     let decoded = String::from_utf8_lossy(line);
-    let decoded = presenton_llm::error::py_strip(&decoded);
+    let decoded = py_strip(&decoded);
     if decoded.is_empty() {
         return None;
     }
@@ -328,19 +330,19 @@ fn pull_event(line: &[u8], model_name: &str) -> Option<(String, bool)> {
         // `data.get(...)` on a non-dict raises: the stream ends.
         return Some((String::new(), true));
     };
-    if let Some(err) = map.get("error").filter(|e| crate::llm::utils::py_truthy(e)) {
+    if let Some(err) = map.get("error").filter(|e| py_truthy(e)) {
         return Some((sse("error", &json!({"detail": err})), true));
     }
     let status = map.get("status").cloned().unwrap_or_else(|| Value::String(String::new()));
     if status == "success" {
         return Some((sse("response", &json!({"type": "complete", "status": "success", "model": model_name})), true));
     }
-    let total = map.get("total").filter(|t| crate::llm::utils::py_truthy(t));
+    let total = map.get("total").filter(|t| py_truthy(t));
     let completed = map.get("completed").filter(|c| !c.is_null());
     if let (Some(total), Some(completed)) = (total, completed)
         && let (Some(t), Some(c)) = (total.as_f64(), completed.as_f64())
     {
-        let progress = crate::llm::utils::py_round(c / t * 100.0, 1);
+        let progress = py_round(c / t * 100.0, 1);
         let event = json!({"type": "progress", "status": status, "total": total, "completed": completed, "progress": progress});
         return Some((sse("response", &event), false));
     }
@@ -353,7 +355,7 @@ pub fn pull_ollama_model(base_url: String, model_name: String) -> impl Stream<It
     tokio::spawn(async move {
         let unreachable = || sse("error", &json!({"detail": format!("Could not connect to Ollama at {base_url}")}));
         let url = format!("{base_url}/api/pull");
-        let body = presenton_llm::pyjson::dumps(&json!({"name": model_name, "stream": true, "insecure": false}));
+        let body = dumps(&json!({"name": model_name, "stream": true, "insecure": false}));
         let response = match crate::outbound::no_redirect_client()
             .post(crate::outbound::url(&url).as_ref())
             .header("content-type", "application/json")

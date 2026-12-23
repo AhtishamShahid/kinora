@@ -1,5 +1,10 @@
 //! `utils/ocr_language.py`: presentation language label -> Tesseract code.
 
+
+
+use crate::py::py_strip;
+
+
 /// `PRESENTATION_LANGUAGE_TO_TESSERACT` (keys are the upload UI's `LanguageType` values).
 pub const PRESENTATION_LANGUAGE_TO_TESSERACT: &[(&str, &str)] = &[
     ("English", "eng"),
@@ -97,7 +102,7 @@ pub const PRESENTATION_LANGUAGE_TO_TESSERACT: &[(&str, &str)] = &[
 #[must_use]
 pub fn presentation_language_to_ocr_code(language: Option<&str>) -> String {
     let Some(language) = language else { return "eng".to_owned() };
-    let s = super::py_strip(language);
+    let s = py_strip(language);
     if s.is_empty() {
         return "eng".to_owned();
     }

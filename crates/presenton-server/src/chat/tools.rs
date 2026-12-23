@@ -11,6 +11,8 @@ use crate::chat::memory::ChatMemory;
 use crate::chat::repairs::{self, GeneratedAsset};
 use crate::chat::ui_edit::{ContentUpdate, Obj, merge_ui_patch};
 use crate::chat::{infographic, py, pydantic};
+use crate::py::{py_str, py_strip, py_truthy};
+use crate::pyjson::dumps_unicode;
 
 const REPEATABLE_READ_TOOLS: [&str; 8] = [
     "getSlideAtIndex",
@@ -62,7 +64,7 @@ static SMART_TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| load_defs(include_str
 /// `_normalize_tool_argument_value`.
 fn normalize_arg(v: Value) -> Value {
     match v {
-        Value::String(s) if py::strip(&s).to_lowercase() == "null" => Value::Null,
+        Value::String(s) if py_strip(&s).to_lowercase() == "null" => Value::Null,
         Value::Array(a) => Value::Array(a.into_iter().map(normalize_arg).collect()),
         Value::Object(m) => Value::Object(m.into_iter().map(|(k, v)| (k, normalize_arg(v))).collect()),
         other => other,
@@ -73,19 +75,19 @@ fn normalize_arg(v: Value) -> Value {
 fn jsonish_candidates(value: &str) -> Vec<String> {
     static FENCE: LazyLock<regex::Regex> =
         LazyLock::new(|| regex::Regex::new(r"(?is)```(?:json|javascript|js)?\s*(.*?)```").expect("regex"));
-    let stripped = py::strip(value);
+    let stripped = py_strip(value);
     if stripped.is_empty() {
         return Vec::new();
     }
     let mut candidates = vec![stripped.to_owned()];
     if let Some(c) = FENCE.captures(stripped) {
-        candidates.push(py::strip(&c[1]).to_owned());
+        candidates.push(py_strip(&c[1]).to_owned());
     }
     for (open, close) in [('{', '}'), ('[', ']')] {
         if let (Some(s), Some(e)) = (stripped.find(open), stripped.rfind(close))
             && e > s
         {
-            candidates.push(py::strip(&stripped[s..=e]).to_owned());
+            candidates.push(py_strip(&stripped[s..=e]).to_owned());
         }
     }
     let mut unique: Vec<String> = Vec::new();
@@ -125,13 +127,13 @@ fn repair_json_fields(tool: &str, args: &Map<String, Value>) -> (Map<String, Val
     for field in json_object_string_fields(tool) {
         match repaired.get(*field) {
             Some(v @ Value::Object(_)) => {
-                let s = py::dumps(v);
+                let s = dumps_unicode(v);
                 repaired.insert((*field).into(), Value::String(s));
                 notes.push(format!("Converted {field} from object to JSON string."));
             }
             Some(Value::String(s)) => {
                 if let Ok(parsed @ Value::Object(_)) = loads_jsonish(s) {
-                    let canonical = py::dumps(&parsed);
+                    let canonical = dumps_unicode(&parsed);
                     if &canonical != s {
                         repaired.insert((*field).into(), Value::String(canonical));
                         notes.push(format!("Repaired JSON string field {field}."));
@@ -616,7 +618,7 @@ impl ChatTools {
         let mut destination = opt_i64(&p, "slide_index");
         if opt_str(&p, "target") == Some("new_slide") {
             created = self.memory.add_blank_slide(destination).await?;
-            if !created.get("added").is_some_and(crate::llm::utils::py_truthy) {
+            if !created.get("added").is_some_and(py_truthy) {
                 let mut out = created.as_object().cloned().unwrap_or_default();
                 out.insert("infographic_added".into(), json!(false));
                 return Ok(Value::Object(out));
@@ -626,7 +628,7 @@ impl ChatTools {
         let Some(destination) = destination else { return Err("Unable to resolve the infographic destination slide.".into()) };
         let result = self.memory.add_slide_ui_element(destination, &element, opt_str(&p, "component_id"), opt_i64(&p, "insert_index")).await?;
         let mut out = result.as_object().cloned().unwrap_or_default();
-        let added = out.get("added").is_some_and(crate::llm::utils::py_truthy);
+        let added = out.get("added").is_some_and(py_truthy);
         out.insert("infographic_type".into(), json!(t));
         out.insert("created_slide".into(), created);
         out.insert("infographic_added".into(), json!(added));
@@ -697,7 +699,7 @@ impl ChatTools {
             let types: Vec<String> = block
                 .get("element_types")
                 .and_then(Value::as_array)
-                .map(|a| a.iter().filter(|v| !v.is_null()).map(|v| crate::llm::utils::py_str(v).to_lowercase()).collect())
+                .map(|a| a.iter().filter(|v| !v.is_null()).map(|v| py_str(v).to_lowercase()).collect())
                 .unwrap_or_default();
             if !requested.iter().any(|r| types.contains(r)) {
                 return Err("sourceBlockId does not match the table/chart type being inserted. Use a block_id whose element_types include the requested type.".into());
@@ -708,7 +710,7 @@ impl ChatTools {
         for element_type in &requested {
             let result = self.memory.get_available_blocks(None, None, Some(element_type), None, false, 1).await?;
             let Some(block) = result.get("blocks").and_then(Value::as_array).and_then(|b| b.first()).and_then(Value::as_object) else { continue };
-            let field = |k: &str| block.get(k).filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
+            let field = |k: &str| block.get(k).filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
             let (block_id, component_id, layout_id) = (field("block_id"), field("component_id"), field("layout_id"));
             return Err(format!(
                 "Reusable block available for {element_type} insertion (block_id='{block_id}', component_id='{component_id}', layout_id='{layout_id}'). Do not use {primitive_tool} to create this as a primitive. Call getAvailableBlocks with that blockId and includeFullContent=true, adapt the returned component JSON with the requested content, then call addComponent/createComponent with sourceBlockId='{block_id}'."
@@ -733,7 +735,7 @@ impl ChatTools {
             let title = repairs::chart_title(&self.turn_user_message);
             let mut v = Value::Object(payload);
             if repairs::inject_chart(&mut v, &rows, &title) {
-                repaired.insert(field.into(), json!(py::dumps(&v)));
+                repaired.insert(field.into(), json!(dumps_unicode(&v)));
                 notes.push("Filled missing chart categories and series.values from the latest user message.".into());
             }
         }
@@ -743,7 +745,7 @@ impl ChatTools {
         {
             let mut v = Value::Object(payload);
             if repairs::inject_table(&mut v, &columns, &rows) {
-                repaired.insert(field.into(), json!(py::dumps(&v)));
+                repaired.insert(field.into(), json!(dumps_unicode(&v)));
                 notes.push("Filled missing table headers/columns and rows from the latest user message.".into());
             }
         }
@@ -751,7 +753,7 @@ impl ChatTools {
         if let Some(payload) = parse(&repaired) {
             let mut v = Value::Object(payload);
             if repairs::inject_image(&mut v, &self.generated_assets, &self.memory.state.config.app_data_dir) {
-                repaired.insert(field.into(), json!(py::dumps(&v)));
+                repaired.insert(field.into(), json!(dumps_unicode(&v)));
                 notes.push("Filled missing image data from the generated asset URL in this turn.".into());
             }
         }
@@ -780,7 +782,7 @@ impl ChatTools {
                         match m.get("content") {
                             Some(Value::String(s)) => content.clone_from(s),
                             None | Some(Value::Null) => {}
-                            Some(other) => content = py::dumps(other),
+                            Some(other) => content = dumps_unicode(other),
                         }
                     }
                     Value::String(s) => content.clone_from(s),
@@ -810,7 +812,7 @@ impl ChatTools {
 fn stringify_content(args: &Map<String, Value>) -> Map<String, Value> {
     let mut out = args.clone();
     if let Some(v @ Value::Object(_)) = out.get("content") {
-        let s = py::dumps(v);
+        let s = dumps_unicode(v);
         out.insert("content".into(), Value::String(s));
     }
     out
@@ -835,7 +837,7 @@ fn block_prioritized_types(v: &Value, out: &mut Vec<String>) {
     match v {
         Value::Object(m) => {
             if let Some(Value::String(t)) = m.get("type") {
-                let n = py::strip(t).to_lowercase();
+                let n = py_strip(t).to_lowercase();
                 if (n == "chart" || n == "table") && !out.contains(&n) {
                     out.push(n);
                 }

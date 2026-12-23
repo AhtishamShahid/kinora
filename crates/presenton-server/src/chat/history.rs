@@ -9,6 +9,8 @@ use sqlx::Row;
 
 use crate::auth::principal::Owner;
 use crate::db::{Db, uuid_db};
+use crate::py::{py_len, py_prefix, py_strip};
+use crate::pyjson::dumps;
 use crate::time;
 
 /// What a chat thread belongs to (`_resource_filter`).
@@ -134,7 +136,7 @@ async fn insert(
 ) -> sqlx::Result<()> {
     let (presentation_id, template_id) = resource.columns();
     let tool_calls = tool_calls.filter(|t| !t.is_empty()).map(|t| {
-        presenton_llm::pyjson::dumps(&Value::Array(t.iter().cloned().map(Value::String).collect()))
+        dumps(&Value::Array(t.iter().cloned().map(Value::String).collect()))
     });
     sqlx::query(
         "INSERT INTO chat_history_messages (id, owner_id, presentation_id, template_v2_id, conversation_id, position, \
@@ -185,9 +187,9 @@ pub async fn append_turn(
 }
 
 fn compact_preview(content: &str) -> String {
-    let preview = crate::chat::py::strip(content);
-    if crate::chat::py::len(preview) > 200 {
-        format!("{}…", crate::chat::py::take(preview, 200))
+    let preview = py_strip(content);
+    if py_len(preview) > 200 {
+        format!("{}…", py_prefix(preview, 200))
     } else {
         preview.to_owned()
     }
@@ -293,7 +295,7 @@ pub async fn replace_messages(
     let base = time::now();
     let mut position = 1;
     for (index, (role, content)) in messages.iter().enumerate() {
-        if !matches!(role.as_str(), "user" | "assistant") || crate::chat::py::strip(content).is_empty() {
+        if !matches!(role.as_str(), "user" | "assistant") || py_strip(content).is_empty() {
             continue;
         }
         let at = base + chrono::Duration::microseconds(i64::try_from(index).unwrap_or(0));

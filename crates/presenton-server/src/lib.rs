@@ -41,6 +41,9 @@ pub mod user_config;
 pub mod users;
 pub mod validate;
 
+/// Python semantics (strings, truthiness, `repr`) and `json.dumps` text.
+pub use presenton_llm::{py, pyjson};
+
 use anyhow::{Context, Result};
 
 use crate::config::Config;

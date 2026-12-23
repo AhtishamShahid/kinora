@@ -13,12 +13,26 @@ use std::path::Path;
 use anyhow::{Context, Result, bail, ensure};
 
 const FLOAT: i64 = 1;
+const INT16: i64 = 5;
+
+/// Byte offset and length of a tensor's data in the model file.
+pub(crate) type Span = (u64, u64);
+
+/// How the file stores a weight matrix `X`.
+#[derive(Clone, Copy)]
+pub(crate) enum Stored {
+    /// Initializer `X`.
+    F32(Span),
+    /// `tools/icons/shrink-model.rs`: integers `X_quantized`, to be
+    /// multiplied by the `f32`s of `X_scale` (one per row or per column).
+    I16 { values: Span, scales: Span },
+}
 
 pub(crate) struct Initializer {
     pub(crate) dims: Vec<usize>,
     pub(crate) data_type: i64,
     /// Byte offset and length of `raw_data` in the file.
-    pub(crate) raw: Option<(u64, u64)>,
+    pub(crate) raw: Option<Span>,
 }
 
 pub(crate) struct OnnxIndex {
@@ -46,7 +60,9 @@ impl OnnxIndex {
         }
         for (name, op, inputs) in nodes {
             if op == "MatMul"
-                && let Some(weight) = inputs.into_iter().find(|i| index.initializers.contains_key(i))
+                && let Some(weight) = inputs.into_iter().find(|i| {
+                    index.initializers.contains_key(i) || index.initializers.contains_key(&format!("{i}_quantized"))
+                })
             {
                 index.matmul_weights.insert(name, weight);
             }
@@ -76,12 +92,30 @@ impl OnnxIndex {
     }
 
     /// The `f32` initializer `name`, checked against `dims`.
-    pub(crate) fn float(&self, name: &str, dims: &[usize]) -> Result<(u64, u64)> {
+    pub(crate) fn float(&self, name: &str, dims: &[usize]) -> Result<Span> {
+        self.tensor(name, dims, FLOAT, 4)
+    }
+
+    /// The weight matrix `name`, checked against `dims`; `scale_dims` is the
+    /// shape its scales have if it is quantised.
+    pub(crate) fn matrix(&self, name: &str, dims: [usize; 2], scale_dims: &[usize]) -> Result<Stored> {
+        if self.initializers.contains_key(name) {
+            return Ok(Stored::F32(self.float(name, &dims)?));
+        }
+        let quantized = format!("{name}_quantized");
+        ensure!(self.initializers.contains_key(&quantized), "model lacks {name}");
+        Ok(Stored::I16 {
+            values: self.tensor(&quantized, &dims, INT16, 2)?,
+            scales: self.float(&format!("{name}_scale"), scale_dims)?,
+        })
+    }
+
+    fn tensor(&self, name: &str, dims: &[usize], data_type: i64, item_size: u64) -> Result<Span> {
         let init = self.initializers.get(name).with_context(|| format!("model lacks {name}"))?;
-        ensure!(init.data_type == FLOAT, "{name} is not float32");
+        ensure!(init.data_type == data_type, "{name} has data type {}, expected {data_type}", init.data_type);
         ensure!(init.dims == dims, "{name} has shape {:?}, expected {dims:?}", init.dims);
         let (offset, len) = init.raw.with_context(|| format!("{name} has no raw_data"))?;
-        ensure!(len == 4 * dims.iter().product::<usize>() as u64, "{name} has {len} bytes");
+        ensure!(len == item_size * dims.iter().product::<usize>() as u64, "{name} has {len} bytes");
         Ok((offset, len))
     }
 }
@@ -209,15 +243,29 @@ impl Wire<BufReader<File>> {
     }
 }
 
-/// Read `len` bytes of little-endian `f32` at `offset` and append them to `out`.
-pub(crate) fn read_f32s(file: &mut File, offset: u64, len: u64, out: &mut Vec<f32>) -> Result<()> {
+/// Read the little-endian `f32`s at `span` and append them to `out`.
+pub(crate) fn read_f32s(file: &mut File, span: Span, out: &mut Vec<f32>) -> Result<()> {
+    read_items(file, span, f32::from_le_bytes, out)
+}
+
+/// Read the little-endian `i16`s at `span` and append them to `out`.
+pub(crate) fn read_i16s(file: &mut File, span: Span, out: &mut Vec<i16>) -> Result<()> {
+    read_items(file, span, i16::from_le_bytes, out)
+}
+
+fn read_items<const N: usize, T>(
+    file: &mut File,
+    (offset, len): Span,
+    decode: impl Fn([u8; N]) -> T,
+    out: &mut Vec<T>,
+) -> Result<()> {
     file.seek(SeekFrom::Start(offset))?;
     let mut remaining = usize::try_from(len)?;
     let mut buf = vec![0u8; remaining.min(64 * 1024)];
     while remaining > 0 {
         let chunk = &mut buf[..remaining.min(64 * 1024)];
         file.read_exact(chunk).context("unexpected end of model file")?;
-        out.extend(chunk.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])));
+        out.extend(chunk.as_chunks::<N>().0.iter().map(|&b| decode(b)));
         remaining -= chunk.len();
     }
     Ok(())

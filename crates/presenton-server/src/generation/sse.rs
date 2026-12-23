@@ -11,11 +11,12 @@ use tokio::sync::mpsc;
 
 use super::GenError;
 use crate::llm::utils::DisconnectChecker;
+use crate::pyjson::dumps;
 
 /// `SSEResponse(event="response", data=json.dumps(payload)).to_string()`.
 #[must_use]
 pub fn event(payload: &Value) -> String {
-    format!("event: response\ndata: {}\n\n", presenton_llm::pyjson::dumps(payload))
+    format!("event: response\ndata: {}\n\n", dumps(payload))
 }
 
 #[must_use]

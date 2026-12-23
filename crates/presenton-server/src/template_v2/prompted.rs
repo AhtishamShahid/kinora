@@ -10,7 +10,9 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use super::llm::{self, OutputModel, StructuredError, TemplateLlm};
-use super::pyutil::{dumps_unicode, py_len, py_strip};
+use super::char_len;
+use crate::py::py_strip;
+use crate::pyjson::dumps_unicode;
 
 const MAX_REFERENCE_LAYOUTS: usize = 4;
 const MAX_REUSABLE_COMPONENTS: usize = 8;
@@ -70,7 +72,7 @@ fn prompted_layout_context(prompt: &str, layouts: &[Value], merged: Option<&[Val
         "reference_layouts": selected_layouts,
         "reusable_components": selected_components,
     });
-    while py_len(&dumps_unicode(&context)) > MAX_CONTEXT_CHARS {
+    while char_len(&dumps_unicode(&context)) > MAX_CONTEXT_CHARS {
         if let Some(c) = context["reusable_components"].as_array_mut().filter(|c| !c.is_empty()) {
             c.pop();
             continue;

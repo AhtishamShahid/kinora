@@ -10,7 +10,12 @@ export, OCR, Smart export, ...), so each phase gets its own peak.
 Usage (from the repo root, after `cargo build -p parity-harness -p parity-mock-llm`):
     python3 tools/docker/measure.py --image presenton-rs:latest --out <result.json>
 
-Needs: a Docker daemon, ports 5001 and 11999 free on the host. Reads /proc of
+`--binary target/release/presenton` measures a binary on the host instead (no
+container; allocators, desktop builds). It needs TEMPLATES_DIR like check.sh.
+In a private network namespace several runs fit on one machine:
+    unshare -n sh -c 'ip link set lo up; exec python3 tools/docker/measure.py --binary ...'
+
+Needs: a Docker daemon (with --image), ports 5001 and 11999 free on the host. Reads /proc of
 the host, so run it as root on the Docker host.
 """
 from __future__ import annotations
@@ -131,7 +136,9 @@ def http_ok(path: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--image", required=True)
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--image")
+    what.add_argument("--binary")
     ap.add_argument("--out", required=True)
     ap.add_argument("--ui-idle", default="60", help="PRESENTON_UI_IDLE_SECONDS for the run")
     ap.add_argument("--settle", type=int, default=0,
@@ -143,7 +150,7 @@ def main() -> None:
     os.chmod(wd, 0o755)
     for d in ["appdata", "tmp", "out", "rec", "sc"]:
         (wd / d).mkdir()
-    result: dict = {"image": args.image}
+    result: dict = {"image": args.image} if args.image else {"binary": args.binary}
     mock = subprocess.Popen([str(ROOT / "target/debug/parity-mock-llm"), "--addr", f"127.0.0.1:{MOCK}", "--record-dir",
                              str(wd / "rec"), "--script", "parity/mock/llm-script.json", "--ext",
                              "parity/mock/ext-routes.json"], cwd=ROOT, stdout=open(wd / "mock.log", "w"),
@@ -166,14 +173,25 @@ def main() -> None:
         cmd += ["-e", kv]
     result["extra_env"] = args.env
     t_start = time.time()
-    subprocess.run(cmd + [args.image], check=True, stdout=subprocess.DEVNULL)
+    server = None
+    if args.image:
+        subprocess.run(cmd + [args.image], check=True, stdout=subprocess.DEVNULL)
+    else:
+        upstream = Path(os.environ["TEMPLATES_DIR"]).resolve().parent
+        assets = {"PRESENTON_TEMPLATES_DIR": f"{upstream}/templates",
+                  "PRESENTON_STATIC_DIR": f"{upstream}/servers/fastapi/static",
+                  "PRESENTON_ICON_STORE": f"{ROOT}/crates/presenton-server/data/icons/icons-vectorstore.bin",
+                  "PRESENTON_FASTEMBED_ICON_CACHE_DIR": f"{upstream}/servers/fastapi/fastembed_cache",
+                  "MEM0_ENABLED": "false"}
+        server = subprocess.Popen([args.binary], env={**os.environ, **assets, **env, **dict(kv.split("=", 1) for kv in args.env)},
+                                  stdout=open(Path(args.out).with_suffix(".server.log"), "w"), stderr=subprocess.STDOUT)
     try:
         while not http_ok("/api/v1/auth/status"):
             if time.time() - t_start > 60:
                 raise SystemExit("server did not start")
             time.sleep(0.02)
         result["startup_seconds"] = round(time.time() - t_start, 2)
-        init_pid = int(subprocess.check_output(["docker", "inspect", "-f", "{{.State.Pid}}", name]).decode())
+        init_pid = server.pid if server else int(subprocess.check_output(["docker", "inspect", "-f", "{{.State.Pid}}", name]).decode())
         sampler = Sampler(init_pid)
         sampler.start()
         time.sleep(5)
@@ -227,10 +245,15 @@ def main() -> None:
         sampler.stop.set()
         result["peak_overall_rss_mb"] = round(max(s["rss"] for s in sampler.samples) / MB, 1)
     finally:
-        logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
-        Path(args.out).with_suffix(".server.log").write_text(logs.stdout + logs.stderr)
+        if not server:
+            logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+            Path(args.out).with_suffix(".server.log").write_text(logs.stdout + logs.stderr)
         t0 = time.time()
-        subprocess.run(["docker", "stop", "-t", "10", name], capture_output=True)
+        if server:
+            server.terminate()
+            server.wait(10)
+        else:
+            subprocess.run(["docker", "stop", "-t", "10", name], capture_output=True)
         result["stop_seconds"] = round(time.time() - t0, 2)
         mock.terminate()
     Path(args.out).write_text(json.dumps(result, indent=1) + "\n")

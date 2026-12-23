@@ -14,7 +14,7 @@ use anyhow::{Context, Result};
 use fancy_regex::Regex;
 
 use super::msgpack::Value;
-use super::text::py_isspace;
+use crate::py::py_isspace;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Token {

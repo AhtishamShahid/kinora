@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 use sqlx::Row;
 
 use crate::db::{Db, uuid_db, uuid_from_db};
+use crate::py::{py_truthy, py_truthy_opt};
 use crate::time;
 
 type Payload = Map<String, Value>;
@@ -29,21 +30,9 @@ fn json_text(v: Option<&Value>) -> Option<String> {
     v.filter(|v| !v.is_null()).map(Value::to_string)
 }
 
-/// Python truthiness of a JSON value.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Array(a)) => !a.is_empty(),
-        Some(Value::Object(o)) => !o.is_empty(),
-    }
-}
-
 /// `payload.get(a) or payload.get(b)`.
 fn either<'a>(p: &'a Payload, a: &str, b: &str) -> Option<&'a Value> {
-    if truthy(p.get(a)) { p.get(a) } else { p.get(b) }
+    if py_truthy_opt(p.get(a)) { p.get(a) } else { p.get(b) }
 }
 
 fn non_negative_int(v: Option<&Value>) -> Option<i64> {
@@ -86,7 +75,7 @@ pub async fn presentation_created(db: &Db, owner: Option<uuid::Uuid>, request: &
         a.iter().filter(|v| v.is_string()).cloned().collect::<Vec<_>>()
     });
     let file_paths = file_paths.filter(|a| !a.is_empty()).map(Value::Array);
-    let flag = |key: &str, default: bool| request.get(key).map_or(default, |v| truthy(Some(v)));
+    let flag = |key: &str, default: bool| request.get(key).map_or(default, py_truthy);
     let community = request.get("community_design_ids").filter(|v| v.is_array()).cloned();
     let now = time::to_db(time::now());
     sqlx::query(INSERT_PRESENTATION)
@@ -187,10 +176,10 @@ pub async fn presentation_complete(db: &Db, owner: Option<uuid::Uuid>, cloud: &P
         let Some(s) = value.as_object() else { continue };
         let slide_id = uuid_of(s.get("id")).unwrap_or_else(uuid::Uuid::new_v4);
         let html = text(either(s, "html_content", "html"));
-        let kind = if truthy(html.as_ref().map(|h| json!(h)).as_ref()) { "smart-html" } else { "cloud" };
+        let kind = if py_truthy_opt(html.as_ref().map(|h| json!(h)).as_ref()) { "smart-html" } else { "cloud" };
         let presentation = uuid_of(s.get("presentation")).or_else(|| uuid_of(s.get("presentation_id"))).unwrap_or(id);
         let index = s.get("index").filter(|v| v.is_i64()).and_then(Value::as_i64).unwrap_or_else(|| i64::try_from(fallback_index).unwrap_or(i64::MAX));
-        let content = dict(s.get("content")).filter(|c| truthy(Some(c))).unwrap_or_else(|| json!({}));
+        let content = dict(s.get("content")).filter(py_truthy).unwrap_or_else(|| json!({}));
         sqlx::query(
             "INSERT INTO slides (id, presentation, layout_group, layout, \"index\", content, html_content, speaker_note, \
              properties, ui, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::pages::{self, MSG_OFF_SITE, MSG_TRACKER_PIXEL, Matcher, asked_for, bare_url, owners};
 use super::{Document, ErrorType, ExtractResponse, Failure, Kind, WrError, shared, shared_status};
+use crate::py::py_isspace;
 
 /// `MSG_EXTRACT_NO_DOCUMENT`.
 const MSG_NO_DOCUMENT: &str = "the backend answered without a document for it";
@@ -140,7 +141,7 @@ fn batch_kind(failures: &[Failure]) -> Kind {
 // ------------------------------------------------------------------ error pages
 
 fn titled(mut doc: Document) -> Document {
-    if doc.title.trim_matches(crate::generation::pyhtml::is_py_space).is_empty() {
+    if doc.title.trim_matches(py_isspace).is_empty() {
         let title = pages::markdown_title(&doc.content);
         if !title.is_empty() {
             doc.title = title;

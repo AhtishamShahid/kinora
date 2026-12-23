@@ -17,6 +17,7 @@ use super::models::auth_required;
 use super::oauth::{self, AccountProfile, TokenSuccess};
 use crate::error::{ApiError, ApiResult};
 use crate::provider_settings::{CODEX_MANAGED, CONFIG_REVISION_KEY, REVISION_KEY, Settings, mirror_to_file};
+use crate::py::py_str_or_empty;
 use crate::state::AppState;
 use crate::time;
 
@@ -73,17 +74,6 @@ fn as_int(v: Option<&Value>) -> i64 {
         Some(Value::String(s)) => s.trim().parse().unwrap_or(0),
         Some(Value::Bool(b)) => i64::from(*b),
         _ => 0,
-    }
-}
-
-/// `str(value or "")`.
-fn py_str_or_empty(v: Option<&Value>) -> String {
-    match v {
-        None | Some(Value::Null | Value::Bool(false)) => String::new(),
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Bool(true)) => "True".into(),
-        Some(Value::Number(n)) if n.as_f64() == Some(0.0) => String::new(),
-        Some(other) => other.to_string(),
     }
 }
 

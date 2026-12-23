@@ -12,10 +12,11 @@ use serde_json::{Map, Value, json};
 
 use crate::auth::principal::Owner;
 use crate::chat::history::{self, Resource};
-use crate::chat::py;
 use crate::chat::service::{ChatAttachment, ChatEvent, ChatService};
 use crate::error::{ApiError, ApiResult, SERVER_ERROR_MESSAGE};
 use crate::generation::GenError;
+use crate::py::py_len;
+use crate::pyjson::dumps;
 use crate::state::AppState;
 use crate::validate::{Fields, JsonBody, Query, parse_uuid};
 
@@ -107,7 +108,7 @@ fn str_field(f: &mut Fields<'_>, path: &[Value], v: Option<&Value>, min: usize, 
         f.push_path(path, "Input should be a valid string", "string_type");
         return None;
     };
-    let n = py::len(s);
+    let n = py_len(s);
     let plural = |n: usize| if n == 1 { "character" } else { "characters" };
     if n < min {
         f.push_path(path, &format!("String should have at least {min} {}", plural(min)), "string_too_short");
@@ -221,7 +222,7 @@ async fn message(State(state): State<AppState>, owner: Owner, JsonBody(body): Js
 }
 
 fn frame(data: &Value) -> String {
-    format!("event: response\ndata: {}\n\n", py::dumps_ascii(data))
+    format!("event: response\ndata: {}\n\n", dumps(data))
 }
 
 /// `SSEErrorResponse.from_exception(...).to_string()`.

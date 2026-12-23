@@ -16,6 +16,8 @@ use serde_json::{Map, Value, json};
 
 use crate::error::ApiError;
 use crate::llm::configured::ResolvedLlm;
+use crate::py::py_round;
+use crate::pyjson::{dumps_indent, dumps_unicode};
 
 /// `CLIENT_DISCONNECT_POLL_SECONDS`.
 pub const CLIENT_DISCONNECT_POLL: Duration = Duration::from_millis(100);
@@ -45,53 +47,6 @@ impl From<LlmError> for LlmUtilError {
 }
 
 // ------------------------------------------------------------ python helpers
-
-/// Python truthiness of a JSON value.
-#[must_use]
-pub fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64() != Some(0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
-
-/// Python `repr` of a JSON value as `json.loads` would have produced it.
-#[must_use]
-pub fn py_repr(v: &Value) -> String {
-    match v {
-        Value::Null => "None".into(),
-        Value::Bool(b) => if *b { "True" } else { "False" }.into(),
-        Value::Number(n) => match n.as_f64() {
-            Some(f) if n.is_f64() => presenton_llm::pyjson::float_repr(f),
-            _ => n.to_string(),
-        },
-        Value::String(s) => presenton_llm::generation::py_repr(s),
-        Value::Array(a) => format!("[{}]", a.iter().map(py_repr).collect::<Vec<_>>().join(", ")),
-        Value::Object(o) => format!(
-            "{{{}}}",
-            o.iter().map(|(k, v)| format!("{}: {}", presenton_llm::generation::py_repr(k), py_repr(v))).collect::<Vec<_>>().join(", ")
-        ),
-    }
-}
-
-/// Python `str()` of a JSON value.
-#[must_use]
-pub fn py_str(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        other => py_repr(other),
-    }
-}
-
-/// Python `round(x, ndigits)`.
-#[must_use]
-pub fn py_round(x: f64, ndigits: usize) -> f64 {
-    format!("{x:.ndigits$}").parse().unwrap_or(x)
-}
 
 // ------------------------------------------------------------ metrics
 
@@ -284,7 +239,7 @@ pub fn structured_validation_feedback_user_message(content: &Map<String, Value>,
     if validation_errors.len() > MAX_ERRORS {
         errors.push(format!("...and {} more validation errors.", validation_errors.len() - MAX_ERRORS));
     }
-    let mut previous = presenton_llm::pyjson::dumps_indent_unicode(&Value::Object(content.clone()), 2);
+    let mut previous = dumps_indent(&Value::Object(content.clone()), 2, false);
     if previous.chars().count() > MAX_JSON_CHARS {
         previous = previous.chars().take(MAX_JSON_CHARS).collect::<String>() + "\n... (truncated)";
     }
@@ -461,7 +416,7 @@ pub fn extract_structured_content(raw: &str) -> Option<Map<String, Value>> {
 #[must_use]
 pub fn serialize_structured_output(content: &Output) -> Option<String> {
     if let Some(parsed) = extract_structured_output(content) {
-        return Some(presenton_llm::pyjson::dumps_unicode(&Value::Object(parsed)));
+        return Some(dumps_unicode(&Value::Object(parsed)));
     }
     extract_text(content).filter(|t| !t.is_empty())
 }

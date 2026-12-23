@@ -1,4 +1,4 @@
-//! Python `json.dumps` compatible serialisation.
+//! Python `json.dumps` compatible serialisation, and pydantic's variant.
 //!
 //! llmai serialises some values with `json.dumps` (tool-call arguments,
 //! Bedrock schemas): `", "`/`": "` separators, `ensure_ascii`, and Python's
@@ -9,87 +9,88 @@ use std::fmt::Write as _;
 
 use serde_json::Value;
 
+/// How a value is written: `json.dumps`' keyword arguments.
+struct Style<'a> {
+    ascii: bool,
+    indent: Option<usize>,
+    item: &'a str,
+    key: &'a str,
+    float: fn(f64) -> String,
+}
+
+impl Style<'_> {
+    fn write(&self, value: &Value) -> String {
+        let mut out = String::new();
+        write_value(&mut out, value, self, 0);
+        out
+    }
+}
+
 /// `json.dumps(value)` (default separators, `ensure_ascii=True`).
 #[must_use]
 pub fn dumps(value: &Value) -> String {
-    let mut out = String::new();
-    write_value(&mut out, value, true);
-    out
+    dumps_sep(value, true, ", ", ": ")
 }
 
 /// `json.dumps(value, ensure_ascii=False)`.
 #[must_use]
 pub fn dumps_unicode(value: &Value) -> String {
-    let mut out = String::new();
-    write_value(&mut out, value, false);
-    out
+    dumps_sep(value, false, ", ", ": ")
 }
 
-/// `json.dumps(value, ensure_ascii=False, indent=indent)`.
+/// `json.dumps(value, separators=(",", ":"))`.
 #[must_use]
-pub fn dumps_indent_unicode(value: &Value, indent: usize) -> String {
-    let mut out = String::new();
-    write_indented(&mut out, value, indent, 0);
-    out
+pub fn dumps_compact(value: &Value) -> String {
+    dumps_sep(value, true, ",", ":")
 }
 
-fn write_indented(out: &mut String, value: &Value, indent: usize, level: usize) {
-    let pad = |out: &mut String, level: usize| {
-        out.push('\n');
-        out.push_str(&" ".repeat(indent * level));
+/// `json.dumps(value, ensure_ascii=ascii, separators=(item, key))`.
+#[must_use]
+pub fn dumps_sep(value: &Value, ascii: bool, item: &str, key: &str) -> String {
+    Style { ascii, indent: None, item, key, float: float_repr }.write(value)
+}
+
+/// `json.dumps(value, ensure_ascii=ascii, indent=indent)`.
+#[must_use]
+pub fn dumps_indent(value: &Value, indent: usize, ascii: bool) -> String {
+    Style { ascii, indent: Some(indent), item: ",", key: ": ", float: float_repr }.write(value)
+}
+
+/// pydantic's compact JSON (`model_dump_json`, `pydantic_core.to_json`): raw
+/// non-ASCII and pydantic's own float format.
+#[must_use]
+pub fn pydantic_json(value: &Value) -> String {
+    Style { ascii: false, indent: None, item: ",", key: ":", float: pydantic_float }.write(value)
+}
+
+fn write_value(out: &mut String, value: &Value, style: &Style<'_>, level: usize) {
+    let newline = |out: &mut String, level: usize| {
+        if let Some(n) = style.indent {
+            out.push('\n');
+            out.extend(std::iter::repeat_n(' ', n * level));
+        }
     };
-    match value {
-        Value::Array(items) if !items.is_empty() => {
-            out.push('[');
-            for (i, item) in items.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                pad(out, level + 1);
-                write_indented(out, item, indent, level + 1);
-            }
-            pad(out, level);
-            out.push(']');
-        }
-        Value::Object(map) if !map.is_empty() => {
-            out.push('{');
-            for (i, (k, v)) in map.iter().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                pad(out, level + 1);
-                write_str(out, k, false);
-                out.push_str(": ");
-                write_indented(out, v, indent, level + 1);
-            }
-            pad(out, level);
-            out.push('}');
-        }
-        other => write_value(out, other, false),
-    }
-}
-
-fn write_value(out: &mut String, value: &Value, ascii: bool) {
     match value {
         Value::Null => out.push_str("null"),
         Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-        Value::Number(n) => {
-            if let Some(i) = n.as_i64() {
-                let _ = write!(out, "{i}");
-            } else if let Some(u) = n.as_u64() {
-                let _ = write!(out, "{u}");
-            } else if let Some(f) = n.as_f64() {
-                out.push_str(&float_repr(f));
+        Value::Number(n) => match n.as_f64() {
+            Some(f) if n.is_f64() => out.push_str(&(style.float)(f)),
+            _ => {
+                let _ = write!(out, "{n}");
             }
-        }
-        Value::String(s) => write_str(out, s, ascii),
+        },
+        Value::String(s) => write_str(out, s, style.ascii),
         Value::Array(items) => {
             out.push('[');
             for (i, item) in items.iter().enumerate() {
                 if i > 0 {
-                    out.push_str(", ");
+                    out.push_str(style.item);
                 }
-                write_value(out, item, ascii);
+                newline(out, level + 1);
+                write_value(out, item, style, level + 1);
+            }
+            if !items.is_empty() {
+                newline(out, level);
             }
             out.push(']');
         }
@@ -97,11 +98,15 @@ fn write_value(out: &mut String, value: &Value, ascii: bool) {
             out.push('{');
             for (i, (k, v)) in map.iter().enumerate() {
                 if i > 0 {
-                    out.push_str(", ");
+                    out.push_str(style.item);
                 }
-                write_str(out, k, ascii);
-                out.push_str(": ");
-                write_value(out, v, ascii);
+                newline(out, level + 1);
+                write_str(out, k, style.ascii);
+                out.push_str(style.key);
+                write_value(out, v, style, level + 1);
+            }
+            if !map.is_empty() {
+                newline(out, level);
             }
             out.push('}');
         }
@@ -134,41 +139,40 @@ fn write_str(out: &mut String, s: &str, ascii: bool) {
     out.push('"');
 }
 
-/// Python `repr(float)`.
+/// Python `repr(float)`, with `json.dumps`' spelling of non-finite values.
 #[must_use]
 pub fn float_repr(f: f64) -> String {
+    float_text(f, -4, 2)
+}
+
+/// pydantic's float format: scientific below 1e-5 and from 1e16, with an
+/// unpadded exponent.
+#[must_use]
+pub fn pydantic_float(f: f64) -> String {
+    float_text(f, -5, 1)
+}
+
+/// The shortest round-trip digits, in fixed notation for decimal exponents
+/// in `min_exp..16`, else scientific with at least `exp_width` exponent digits.
+fn float_text(f: f64, min_exp: i32, exp_width: usize) -> String {
     if f.is_nan() {
         return "NaN".to_owned();
     }
+    let sign = if f.is_sign_negative() { "-" } else { "" };
     if f.is_infinite() {
-        return if f > 0.0 { "Infinity".to_owned() } else { "-Infinity".to_owned() };
+        return format!("{sign}Infinity");
     }
-    if f == 0.0 {
-        return if f.is_sign_negative() { "-0.0".to_owned() } else { "0.0".to_owned() };
-    }
-    // Shortest round-trip digits and decimal exponent.
     let sci = format!("{:e}", f.abs());
     let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
     let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let sign = if f < 0.0 { "-" } else { "" };
-    if (-4..16).contains(&exp) {
-        let n = i32::try_from(digits.len()).unwrap_or(i32::MAX);
-        let point = exp + 1; // position of the decimal point within digits
-        let body = if point <= 0 {
-            format!("0.{}{}", "0".repeat(usize::try_from(-point).unwrap_or(0)), digits)
-        } else if point >= n {
-            format!("{}{}.0", digits, "0".repeat(usize::try_from(point - n).unwrap_or(0)))
-        } else {
-            let p = usize::try_from(point).unwrap_or(0);
-            format!("{}.{}", &digits[..p], &digits[p..])
-        };
-        format!("{sign}{body}")
-    } else {
-        let mant = if digits.len() > 1 { format!("{}.{}", &digits[..1], &digits[1..]) } else { digits };
-        let esign = if exp < 0 { '-' } else { '+' };
-        format!("{sign}{mant}e{esign}{:02}", exp.abs())
+    if !(min_exp..16).contains(&exp) {
+        let exp_sign = if exp < 0 { '-' } else { '+' };
+        return format!("{sign}{mantissa}e{exp_sign}{:0exp_width$}", exp.unsigned_abs());
     }
+    // Rust never uses an exponent here; Python always shows a fraction.
+    let fixed = format!("{}", f.abs());
+    let fraction = if fixed.contains('.') { "" } else { ".0" };
+    format!("{sign}{fixed}{fraction}")
 }
 
 #[cfg(test)]
@@ -186,6 +190,8 @@ mod tests {
         assert_eq!(float_repr(0.0001), "0.0001");
         assert_eq!(float_repr(123_456.789), "123456.789");
         assert_eq!(dumps(&json!("😀")), r#""\ud83d\ude00""#);
-        assert_eq!(dumps_indent_unicode(&json!({"a": [1, {}], "b": []}), 2), "{\n  \"a\": [\n    1,\n    {}\n  ],\n  \"b\": []\n}");
+        assert_eq!(dumps_indent(&json!({"a": [1, {}], "b": []}), 2, false), "{\n  \"a\": [\n    1,\n    {}\n  ],\n  \"b\": []\n}");
+        assert_eq!(float_repr(-0.0), "-0.0");
+        assert_eq!(pydantic_json(&json!([1e-5, 1e-6, 1e16, 1.0, "é"])), "[0.00001,1e-6,1e+16,1.0,\"é\"]");
     }
 }

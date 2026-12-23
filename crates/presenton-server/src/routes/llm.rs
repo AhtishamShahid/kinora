@@ -28,6 +28,7 @@ use crate::llm::ollama::{
     pull_ollama_model,
 };
 use crate::llm::urls::{http_origin, quote_component, quote_path, unquote, urlsplit};
+use crate::py::{py_str, py_truthy};
 use crate::state::AppState;
 use crate::validate::{Fields, JsonBody, param_error};
 
@@ -275,17 +276,17 @@ fn py_int(v: Option<&Value>) -> Value {
 
 /// `_provider_option`.
 fn provider_option(item: &Map<String, Value>) -> Option<(String, String, Value)> {
-    let truthy = |k: &str| item.get(k).filter(|v| crate::llm::utils::py_truthy(v));
+    let truthy = |k: &str| item.get(k).filter(|v| py_truthy(v));
     let value = truthy("tag").or_else(|| truthy("slug")).or_else(|| item.get("provider_name"))?;
     let Value::String(value) = value else { return None };
     if value.trim().is_empty() {
         return None;
     }
-    let label = truthy("provider_name").or_else(|| truthy("name")).map_or_else(|| value.clone(), crate::llm::utils::py_str);
+    let label = truthy("provider_name").or_else(|| truthy("name")).map_or_else(|| value.clone(), py_str);
     let label = if label.is_empty() { value.clone() } else { label };
     let available = !matches!(item.get("status").and_then(Value::as_str), Some("down" | "unavailable" | "disabled"));
     let parameters: Vec<Value> = match item.get("supported_parameters") {
-        Some(Value::Array(p)) => p.iter().map(|v| Value::String(crate::llm::utils::py_str(v))).collect(),
+        Some(Value::Array(p)) => p.iter().map(|v| Value::String(py_str(v))).collect(),
         _ => Vec::new(),
     };
     let value = value.trim().to_owned();

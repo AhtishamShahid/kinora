@@ -19,7 +19,7 @@ mod xml;
 
 pub use catalog::{resolve_font_asset_url, static_font_url, system_font_substitute};
 pub use names::{
-    casefold, extract_weight_from_name, family_key, font_upload_variant, font_variant_display_name,
+    extract_weight_from_name, family_key, font_upload_variant, font_variant_display_name,
     matching_font_detail_index, normalize_font_family_name, normalize_font_variants,
 };
 pub use pptx::{

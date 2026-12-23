@@ -11,7 +11,6 @@ description = "Native slide rendering from BoxSnapshot: vector PDF (krilla), PNG
 workspace = true
 
 [dependencies]
-serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 presenton-export = { path = "../presenton-export" }
@@ -22,7 +21,7 @@ parley = { version = "0.14", default-features = false, features = ["std"] }
 skrifa = "0.42"
 png = "0.18"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
-imagesize = "0.14"
+imagesize = "0.15"
 zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
 image-webp = "0.2"
 gif = { version = "0.14", default-features = false, features = ["std"] }

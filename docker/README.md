@@ -47,8 +47,9 @@ set `PRESENTON_CHROMIUM_NO_SANDBOX=false`.
 
 ### Memory
 
-`MALLOC_ARENA_MAX=1`, `MALLOC_TRIM_THRESHOLD_` and `MALLOC_MMAP_THRESHOLD_` are set so glibc
-returns freed memory (docs/resources.md: −60 % RSS after use, no measurable slowdown).
+The server uses jemalloc with options compiled in, so freed memory goes back to the OS
+(docs/resources.md). `MALLOC_ARENA_MAX=1`, `MALLOC_TRIM_THRESHOLD_` and `MALLOC_MMAP_THRESHOLD_`
+do the same for its child processes and SQLite, which use glibc's `malloc`.
 `PRESENTON_UI_IDLE_SECONDS` (900, `0` = keep running), `PRESENTON_UI_EAGER=true` (start Node
 at boot), `PRESENTON_CHROMIUM_IDLE_SECONDS` (60) and `PRESENTON_EXPORT_CONCURRENCY` (2 pages)
 trade memory for latency.
@@ -98,8 +99,7 @@ docker build -t presenton-rs:latest .
 ```
 
 The build fetches the upstream checkout pinned in `/UPSTREAM` (templates, static assets,
-the Next.js UI) from GitHub, the icon-search model from Hugging Face (pinned revision,
-checksummed), and `chrome-headless-shell` from `storage.googleapis.com` (pinned version,
+the Next.js UI, the icon-search model) from GitHub and `chrome-headless-shell` from `storage.googleapis.com` (pinned version,
 sha256-checked); crates come from crates.io, npm packages from the npm registry.
 
 Every one of these stages can be replaced by a local directory, e.g. to build offline or
@@ -110,7 +110,7 @@ docker build -t presenton-rs:latest \
   --build-context upstream=../presenton \            # upstream checkout at the pinned commit
   --build-context presenton-bin=./dist \              # dir with the release binary `presenton`
   --build-context ui=./next-standalone \              # Next.js .next-build/standalone + .next-build/static, no public/
-  --build-context icon-model=./all-MiniLM-L6-v2 \     # model.onnx, tokenizer.json, config.json, ...
+  --build-context icon-model=./all-MiniLM-L6-v2 \     # model.onnx (fp32 or int16), tokenizer.json, config.json, ...
   --build-context chrome=./chs \                      # dir containing chrome-headless-shell-linux64/
   .
 ```
@@ -129,6 +129,33 @@ Puppeteer browser downloads are skipped in the UI build (`CYPRESS_INSTALL_BINARY
 
 Layers are ordered so that a code change rebuilds only the last one (the 15 MB compressed
 binary); a UI change only the UI layer.
+
+### Icon search model
+
+The `icon-model` stage takes all-MiniLM-L6-v2 (fp32 ONNX) from the upstream checkout, checks
+its sha256 sums and converts the weights to int16 with `tools/icons/shrink-model.rs` (one
+std-only Rust file, compiled in the stage; the result is still a standard ONNX model). The
+server loads either file, so fp32 caches keep working, and computes in `f32` with both.
+
+Rankings compared with fp32, for the 69 queries recorded from the old stack and the 10,959 of
+`tools/icons/queries.py` (icon names, tags, template texts). "Changed" counts any difference
+in order:
+
+| Weights | File | gzip | Recorded queries changed (top 20) | Broad: top 1 | top 10 | top 20 |
+|---|---|---|---|---|---|---|
+| fp32 | 90.4 MB | 82.8 MB | | | | |
+| f16 | ~45 MB | | 6 | 5 | 178 (1.6 %) | 676 (6.2 %) |
+| **int16, scale per column** | **45.9 MB** | **44.8 MB** | **0** | **1 (0.01 %)** | **39 (0.36 %)** | **172 (1.6 %)** |
+| int8, scale per column | ~23 MB | | 65 | 197 (1.8 %) | 6,398 (58 %) | 10,099 (92 %) |
+
+Slide generation and chat use the top result only. To repeat the comparison:
+
+```sh
+export TEMPLATES_DIR=<upstream>/templates
+python3 tools/icons/queries.py <upstream> /tmp/icon-queries.txt
+ICONS_QUERIES=/tmp/icon-queries.txt cargo test --release -p presenton-server --test icons -- \
+  --ignored icons_compare_shrunk --nocapture
+```
 
 ## Checking an image
 

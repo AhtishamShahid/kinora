@@ -14,6 +14,7 @@ pub mod generation;
 pub mod http;
 pub mod models;
 pub mod providers;
+pub mod py;
 pub mod pyjson;
 pub mod schema;
 pub mod types;

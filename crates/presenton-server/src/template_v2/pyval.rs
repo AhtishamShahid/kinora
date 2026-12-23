@@ -20,6 +20,11 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
+use crate::py::{py_repr, py_str, py_strip};
+
+
+
+
 static SCHEMAS: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("assets/llm_schemas.json")).expect("embedded llm_schemas.json"));
 
@@ -88,19 +93,6 @@ fn expected_list(values: &[Value]) -> String {
         0 => String::new(),
         1 => reprs[0].clone(),
         n => format!("{} or {}", reprs[..n - 1].join(", "), reprs[n - 1]),
-    }
-}
-
-fn py_repr(v: &Value) -> String {
-    match v {
-        Value::String(s) => {
-            if s.contains('\'') && !s.contains('"') {
-                format!("\"{s}\"")
-            } else {
-                format!("'{}'", s.replace('\'', "\\'"))
-            }
-        }
-        other => crate::llm::utils::py_str(other),
     }
 }
 
@@ -249,7 +241,7 @@ impl<'a> Validator<'a> {
         };
         let Some((tag_value, option)) = tags.iter().find(|(t, _)| t == tag) else {
             let expected = tags.iter().map(|(t, _)| py_repr(t)).collect::<Vec<_>>().join(", ");
-            let tag_str = crate::llm::utils::py_str(tag);
+            let tag_str = py_str(tag);
             errors.push(error(
                 "union_tag_invalid",
                 loc,
@@ -258,7 +250,7 @@ impl<'a> Validator<'a> {
             ));
             return None;
         };
-        loc.push(json!(crate::llm::utils::py_str(tag_value)));
+        loc.push(json!(py_str(tag_value)));
         let out = self.node(option, input, loc, errors);
         loc.pop();
         out
@@ -354,7 +346,7 @@ impl<'a> Validator<'a> {
             errors.push(error("string_type", loc, "Input should be a valid string", None));
             return None;
         };
-        let len = super::pyutil::py_len(s);
+        let len = super::char_len(s);
         if let Some(min) = schema.get("minLength").and_then(Value::as_i64)
             && len < min
         {
@@ -437,7 +429,7 @@ impl<'a> Validator<'a> {
         let value: f64 = match input {
             Value::Bool(b) => f64::from(u8::from(*b)),
             Value::Number(n) => n.as_f64().unwrap_or(0.0),
-            Value::String(s) => match super::pyutil::py_strip(s).parse::<f64>() {
+            Value::String(s) => match py_strip(s).parse::<f64>() {
                 Ok(f) => f,
                 Err(_) => {
                     errors.push(error("float_parsing", loc, "Input should be a valid number, unable to parse string as a number", None));
@@ -460,14 +452,14 @@ impl<'a> Validator<'a> {
         if let Some(max) = schema.get("maximum")
             && max.as_f64().is_some_and(|m| value > m)
         {
-            let shown = crate::llm::utils::py_str(max);
+            let shown = py_str(max);
             errors.push(error("less_than_equal", loc, &format!("Input should be less than or equal to {shown}"), Some(json!({"le": max}))));
             return false;
         }
         if let Some(min) = schema.get("minimum")
             && min.as_f64().is_some_and(|m| value < m)
         {
-            let shown = crate::llm::utils::py_str(min);
+            let shown = py_str(min);
             errors.push(error("greater_than_equal", loc, &format!("Input should be greater than or equal to {shown}"), Some(json!({"ge": min}))));
             return false;
         }
@@ -494,7 +486,7 @@ impl<'a> Validator<'a> {
                     None
                 }
             },
-            Value::String(s) => match super::pyutil::py_strip(s).to_lowercase().as_str() {
+            Value::String(s) => match py_strip(s).to_lowercase().as_str() {
                 "0" | "off" | "f" | "false" | "n" | "no" => Some(json!(false)),
                 "1" | "on" | "t" | "true" | "y" | "yes" => Some(json!(true)),
                 _ => {
@@ -557,7 +549,7 @@ impl<'a> Validator<'a> {
 /// pydantic's str → int parsing (surrounding whitespace, sign, `_`
 /// separators between digits).
 fn parse_py_int(s: &str) -> Option<i64> {
-    let t = super::pyutil::py_strip(s);
+    let t = py_strip(s);
     let (sign, digits) = match t.strip_prefix('-') {
         Some(rest) => (-1, rest),
         None => (1, t.strip_prefix('+').unwrap_or(t)),

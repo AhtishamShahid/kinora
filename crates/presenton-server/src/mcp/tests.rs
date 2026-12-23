@@ -11,9 +11,10 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use super::jsonrpc::{self, Message};
-use super::pyfmt::{json_dumps, py_repr, pydantic_json};
 use super::server::instructions;
 use super::tools::{self, Caller, Mode};
+use crate::py::py_repr;
+use crate::pyjson::{dumps_compact, pydantic_json};
 
 fn fixture(name: &str) -> Value {
     let p = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -37,7 +38,7 @@ fn python_renderings() {
         assert_eq!(py_repr(&parsed), v["repr"].as_str().expect("repr"), "{v}");
     }
     assert_eq!(
-        json_dumps(&json!({"s": "caf\u{e9}\u{7f}", "f": 1e-5})),
+        dumps_compact(&json!({"s": "caf\u{e9}\u{7f}", "f": 1e-5})),
         r#"{"s":"caf\u00e9\u007f","f":1e-05}"#
     );
 }
@@ -225,7 +226,7 @@ fn tool_results_match_fastmcp() {
             }
             v["_meta"] = json!({"io.modelcontextprotocol/serverInfo": {"name": "Presenton API (OpenAPI)", "version": "4.1.2"}});
             let env = json!({"jsonrpc": "2.0", "id": req["id"], "result": v});
-            assert_eq!(json_dumps(&env), resp, "{}", case["name"]);
+            assert_eq!(dumps_compact(&env), resp, "{}", case["name"]);
         } else {
             let env = json!({"jsonrpc": "2.0", "id": req["id"], "result": result});
             assert_eq!(

@@ -12,7 +12,8 @@ use presenton_llm::Message;
 use serde_json::{Map, Value, json};
 
 use super::llm::{OutputModel, TemplateLlm, generation_structured, prompt, user_text};
-use super::pyutil::{dumps_sep, py_round};
+use crate::py::{py_casefold, py_repr, py_round, py_strip};
+use crate::pyjson::dumps_sep;
 use crate::state::AppState;
 
 const MAX_PROFILE_COLORS: usize = 14;
@@ -441,11 +442,11 @@ fn record_color(c: &mut Collector, color: &str, category: &str, slide_index: usi
 
 fn record_font(c: &mut Collector, font: &Value) {
     let Some(family) = font["family"].as_str() else { return };
-    let family = super::pyutil::py_strip(family);
+    let family = py_strip(family);
     if family.is_empty() {
         return;
     }
-    let key = casefold(family);
+    let key = py_casefold(family);
     let stats = c.font_stats.entry(&key, || FontStats { family: family.to_owned(), usage_count: 0, total_size: 0.0, sized_count: 0 });
     stats.usage_count += 1;
     if let Some(size) = font["size"].as_f64().filter(|s| *s > 0.0) {
@@ -454,25 +455,21 @@ fn record_font(c: &mut Collector, font: &Value) {
     }
 }
 
-fn casefold(s: &str) -> String {
-    s.to_lowercase().replace('ß', "ss")
-}
-
 fn build_profile_fonts(mut font_stats: Ordered<String, FontStats>, available: &Map<String, Value>) -> Vec<ProfileFont> {
     let mut available_by_name: Ordered<String, (String, String)> = Ordered::default();
     for (name, url) in available {
         let Some(url) = url.as_str() else { continue };
-        let (name, url) = (super::pyutil::py_strip(name), super::pyutil::py_strip(url));
+        let (name, url) = (py_strip(name), py_strip(url));
         if name.is_empty() || url.is_empty() {
             continue;
         }
-        *available_by_name.entry(&casefold(name), || (String::new(), String::new())) = (name.to_owned(), url.to_owned());
+        *available_by_name.entry(&py_casefold(name), || (String::new(), String::new())) = (name.to_owned(), url.to_owned());
     }
     for (key, (name, _)) in &available_by_name.0 {
         font_stats.entry(key, || FontStats { family: name.clone(), usage_count: 0, total_size: 0.0, sized_count: 0 });
     }
     let mut ordered = font_stats.0;
-    ordered.sort_by(|a, b| b.1.usage_count.cmp(&a.1.usage_count).then_with(|| casefold(&a.1.family).cmp(&casefold(&b.1.family))));
+    ordered.sort_by(|a, b| b.1.usage_count.cmp(&a.1.usage_count).then_with(|| py_casefold(&a.1.family).cmp(&py_casefold(&b.1.family))));
     ordered
         .into_iter()
         .take(MAX_PROFILE_FONTS)
@@ -545,7 +542,7 @@ pub async fn select_theme_roles_with_llm(state: &AppState, profile: &ThemeProfil
             .collect();
         let invalid: Vec<String> = selected.difference(&color_ids).cloned().collect();
         if !invalid.is_empty() {
-            let list = invalid.iter().map(|i| crate::llm::utils::py_repr(&Value::String(i.clone()))).collect::<Vec<_>>().join(", ");
+            let list = invalid.iter().map(|i| py_repr(&Value::String(i.clone()))).collect::<Vec<_>>().join(", ");
             return Err(format!("unknown theme color IDs: [{list}]"));
         }
         if let Some(font) = &s.text_font
@@ -754,7 +751,7 @@ fn color_from_style(v: &Value) -> Option<String> {
 #[must_use]
 pub fn normalize_hex(v: &Value) -> Option<String> {
     let s = v.as_str()?;
-    let mut n: String = super::pyutil::py_strip(s).trim_start_matches('#').to_owned();
+    let mut n: String = py_strip(s).trim_start_matches('#').to_owned();
     if n.chars().count() == 3 {
         n = n.chars().flat_map(|c| [c, c]).collect();
     }

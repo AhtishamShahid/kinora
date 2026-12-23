@@ -14,7 +14,6 @@ pub mod llm;
 pub mod pptx_edit;
 pub mod preview;
 pub mod prompted;
-pub mod pyutil;
 pub mod pyval;
 pub mod schema;
 pub mod theme;
@@ -23,6 +22,16 @@ pub mod visual;
 use std::path::Path;
 
 use serde_json::Value;
+
+use crate::py::{py_len, py_strip};
+
+
+
+
+/// `len(s)` for arithmetic with other Python ints.
+fn char_len(s: &str) -> i64 {
+    i64::try_from(py_len(s)).unwrap_or(i64::MAX)
+}
 
 /// `resolve_default_template_id(template_name, templates_root)`: the
 /// persisted Template V2 id of a bundled template's public name.
@@ -43,7 +52,7 @@ pub fn resolve_default_template_id(template_name: &str, templates_root: &Path) -
         }
     };
     let raw = raw.as_object()?;
-    let Some(id) = raw.get("id").and_then(Value::as_str).map(pyutil::py_strip).filter(|s| !s.is_empty()) else {
+    let Some(id) = raw.get("id").and_then(Value::as_str).map(py_strip).filter(|s| !s.is_empty()) else {
         return Some(template_name.to_owned());
     };
     if id.contains('/') || id.contains('\\') {

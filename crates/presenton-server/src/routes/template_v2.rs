@@ -18,6 +18,7 @@ use crate::async_tasks::{self, AsyncTask};
 use crate::auth::principal::Owner;
 use crate::error::{ApiError, ApiResult, FieldError};
 use crate::llm::errors::{Failure, LlmCallError, handle_llm_client_exceptions};
+use crate::py::{py_str, py_truthy};
 use crate::state::AppState;
 use crate::template_schema::{self as ts, LayoutGenerationOptions};
 use crate::template_v2::preview::{self, PreviewRequest, Upload};
@@ -85,7 +86,7 @@ fn pyval_errors(prefix: &[Value], e: &pyval::ValidationError) -> Vec<FieldError>
 fn task_error(e: &ApiError, fallback: &str) -> Value {
     match e {
         ApiError::Http { status, detail } => {
-            let detail = detail.as_str().map_or_else(|| crate::llm::utils::py_str(detail), str::to_owned);
+            let detail = detail.as_str().map_or_else(|| py_str(detail), str::to_owned);
             json!({"status_code": status.as_u16(), "detail": detail})
         }
         _ => json!({"status_code": 500, "detail": fallback}),
@@ -500,7 +501,7 @@ fn template_slide_image_urls(t: &Template) -> Vec<Option<String>> {
 
 /// `_template_generation_options`.
 fn template_generation_options(t: &Template, overrides: Option<&Map<String, Value>>) -> LayoutGenerationOptions {
-    let saved = t.assets.get("generation_options").filter(|v| crate::template_v2::pyutil::py_truthy(v)).cloned().unwrap_or_else(|| json!({}));
+    let saved = t.assets.get("generation_options").filter(|v| py_truthy(v)).cloned().unwrap_or_else(|| json!({}));
     let options = serde_json::from_value::<LayoutGenerationOptions>(saved.clone())
         .ok()
         .filter(|_| saved.as_object().is_some_and(|m| m.values().all(Value::is_boolean)))

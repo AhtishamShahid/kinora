@@ -3,11 +3,10 @@
 
 use unicode_categories::UnicodeCategories;
 
-/// `str.isspace` for one character: Unicode whitespace plus U+001C–U+001F.
-#[must_use]
-pub fn py_isspace(c: char) -> bool {
-    c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
-}
+use crate::py::py_isspace;
+
+
+
 
 /// `str.isalpha` for one character (categories L*).
 #[must_use]

@@ -5,8 +5,8 @@ use axum::http::HeaderMap;
 use serde_json::{Map, Value, json};
 
 use super::jsonrpc::{INVALID_PARAMS, METHOD_NOT_FOUND};
-use super::pyfmt::py_str;
 use super::tools::{self, Caller, Mode};
+use crate::py::py_repr_str;
 use crate::state::AppState;
 
 pub const SERVER_NAME: &str = "Presenton API (OpenAPI)";
@@ -127,7 +127,7 @@ pub async fn dispatch(ctx: &Ctx<'_>, method: &str, params: Option<&Map<String, V
         "resources/read" => match get("uri").and_then(Value::as_str) {
             Some(uri) => Outcome::Error {
                 code: INVALID_PARAMS,
-                message: format!("Resource not found: {}", py_str(uri)),
+                message: format!("Resource not found: {}", py_repr_str(uri)),
                 data: Some(json!({ "uri": uri })),
             },
             None => invalid_params(),
@@ -135,7 +135,7 @@ pub async fn dispatch(ctx: &Ctx<'_>, method: &str, params: Option<&Map<String, V
         "prompts/get" => match get("name").and_then(Value::as_str) {
             Some(name) => Outcome::Error {
                 code: INVALID_PARAMS,
-                message: format!("Unknown prompt: {}", py_str(name)),
+                message: format!("Unknown prompt: {}", py_repr_str(name)),
                 data: None,
             },
             None => invalid_params(),

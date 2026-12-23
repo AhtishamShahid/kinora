@@ -6,86 +6,11 @@
 // JS-semantics port: exact float comparisons and the upstream short names are intentional.
 #![allow(clippy::float_cmp, clippy::many_single_char_names)]
 
-/// `Math.round`: half rounds toward +∞.
-#[must_use]
-pub fn round(x: f64) -> f64 {
-    if !x.is_finite() {
-        return x;
-    }
-    let f = x.floor();
-    if x - f >= 0.5 { f + 1.0 } else { f }
-}
-
-/// `Math.max(a, b)` (NaN wins).
-#[must_use]
-pub fn max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else if a > b || (a == 0.0 && b == 0.0 && a.is_sign_positive()) {
-        a
-    } else {
-        b
-    }
-}
-
-/// `Math.min(a, b)` (NaN wins).
-#[must_use]
-pub fn min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else if a < b || (a == 0.0 && b == 0.0 && a.is_sign_negative()) {
-        a
-    } else {
-        b
-    }
-}
-
-/// `Math.max(...values)` (`-Infinity` for none).
-pub fn max_of(values: impl IntoIterator<Item = f64>) -> f64 {
-    values.into_iter().fold(f64::NEG_INFINITY, max)
-}
-
-/// `Math.min(...values)` (`Infinity` for none).
-pub fn min_of(values: impl IntoIterator<Item = f64>) -> f64 {
-    values.into_iter().fold(f64::INFINITY, min)
-}
-
-/// ECMAScript `WhiteSpace` + `LineTerminator` (`/\s/`, `trim`).
-#[must_use]
-pub fn is_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n'
-            | '\u{b}'
-            | '\u{c}'
-            | '\r'
-            | ' '
-            | '\u{a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
-    )
-}
-
-#[must_use]
-pub fn trim(s: &str) -> &str {
-    s.trim_matches(is_space)
-}
+pub use presenton_scene::html::js::{is_js_space as is_space, len16, max, max_of, min, min_of, num_to_string as num_key, round, trim};
 
 #[must_use]
 pub fn trim_end(s: &str) -> &str {
     s.trim_end_matches(is_space)
-}
-
-/// `str.length` (UTF-16 code units).
-#[must_use]
-pub fn len16(s: &str) -> usize {
-    s.chars().map(char::len_utf16).sum()
 }
 
 /// `str.length` as a JS number.
@@ -122,30 +47,6 @@ pub fn spaces(n: f64) -> String {
         return String::new();
     }
     " ".repeat(n.trunc().min(1e9) as usize)
-}
-
-/// `String(number)`: the property key a number becomes.
-#[must_use]
-pub fn num_key(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".to_owned();
-    }
-    if x == 0.0 {
-        return "0".to_owned();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Infinity" } else { "-Infinity" }.to_owned();
-    }
-    let a = x.abs();
-    if (1e-7..1e21).contains(&a) {
-        return format!("{x}");
-    }
-    // Exponent form: shortest round-trip digits, JS layout (`1e+21`, `1.5e-7`).
-    let s = format!("{x:e}");
-    match s.split_once('e') {
-        Some((m, e)) if !e.starts_with('-') => format!("{m}e+{e}"),
-        _ => s,
-    }
 }
 
 /// `parseFloat(key)` for keys produced by [`num_key`].

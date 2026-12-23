@@ -14,6 +14,7 @@ use crate::generation::outline::{
 };
 use crate::generation::{GenError, hooks, sse};
 use crate::presentations::{self as pres, MAX_NUMBER_OF_SLIDES, Presentation};
+use crate::py::py_truthy;
 use crate::state::AppState;
 use crate::validate::{Fields, JsonBody, path_uuid};
 
@@ -62,7 +63,7 @@ pub(crate) fn outline_list(f: &mut Fields<'_>, name: &'static str, limit: bool) 
 
 async fn get_outline(State(state): State<AppState>, owner: Owner, Path(id): Path<String>) -> ApiResult<Json<Value>> {
     let p = load(&state, owner, &id).await?;
-    if !crate::llm::utils::py_truthy(&p.outlines) {
+    if !py_truthy(&p.outlines) {
         return Ok(Json(json!({"slides": []})));
     }
     let slides = outline_slides(&p.outlines).ok_or_else(|| ApiError::Internal(anyhow::anyhow!("invalid stored outlines")))?;
@@ -108,7 +109,7 @@ async fn outline_stream(state: &AppState, owner: Owner, mut p: Presentation, sin
     sink.send(sse::status("Preparing your presentation outline")).await;
     let mut additional_context = String::new();
     let file_paths: Vec<String> = p.file_paths.as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect()).unwrap_or_default();
-    if crate::llm::utils::py_truthy(&p.file_paths) {
+    if py_truthy(&p.file_paths) {
         let docs = hooks::load_documents(state, owner, &file_paths, Some(&p.language)).await?;
         if !docs.is_empty() {
             additional_context = docs.join("\n\n");

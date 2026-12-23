@@ -12,7 +12,8 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Value, json};
 
-use super::pyutil::{py_eq, py_len, py_strip_is_empty};
+use super::char_len;
+use crate::py::{py_capitalize, py_eq, py_str, py_strip, py_truthy};
 
 const CONTENT_TYPES: [&str; 6] = ["text", "image", "text-list", "table", "chart", "infographic"];
 const CHART_TYPE_VALUES: [&str; 12] = [
@@ -147,8 +148,8 @@ fn table_section_text_limits(
     #[allow(clippy::cast_precision_loss)]
     let estimated_maximum = py_floor((characters_per_line * line_count) as f64 * TABLE_TEXT_CAPACITY_SAFETY_FACTOR).max(1);
     let texts: Vec<String> = cells.iter().map(|c| table_cell_text(c)).collect();
-    let observed_maximum = texts.iter().map(|t| py_len(t)).max().unwrap_or(0);
-    let minimum = i64::from(!texts.is_empty() && texts.iter().all(|t| !py_strip_is_empty(t)));
+    let observed_maximum = texts.iter().map(|t| char_len(t)).max().unwrap_or(0);
+    let minimum = i64::from(!texts.is_empty() && texts.iter().all(|t| !py_strip(t).is_empty()));
     (minimum, estimated_maximum.max(observed_maximum))
 }
 
@@ -192,9 +193,9 @@ fn table_cell_text(cell: &Map<String, Value>) -> String {
     let mut out = String::new();
     if let Some(runs) = get(cell, "runs").as_array() {
         for run in runs.iter().filter_map(Value::as_object) {
-            let pick = [get(run, "text"), get(run, "latex")].into_iter().find(|v| super::pyutil::py_truthy(v));
+            let pick = [get(run, "text"), get(run, "latex")].into_iter().find(|v| py_truthy(v));
             if let Some(v) = pick {
-                out.push_str(&super::pyutil::py_str(v));
+                out.push_str(&py_str(v));
             }
         }
     }
@@ -337,7 +338,7 @@ fn template_layout_schema(layout: &Map<String, Value>, slide_index: usize) -> Re
         Value::Null
     } else {
         let title = match layout.get("id") {
-            Some(v) if super::pyutil::py_truthy(v) => v.clone(),
+            Some(v) if py_truthy(v) => v.clone(),
             _ => json!(format!("slide_{slide_index}")),
         };
         let mut m = Map::new();
@@ -417,7 +418,7 @@ fn component_schema_nodes_for_elements(elements: &[Value], path: &str) -> Vec<No
 
 fn element_name(element: &Map<String, Value>) -> Option<String> {
     let name = element.get("name")?.as_str()?;
-    let stripped = super::pyutil::py_strip(name);
+    let stripped = py_strip(name);
     (!stripped.is_empty()).then(|| stripped.to_owned())
 }
 
@@ -993,7 +994,7 @@ fn chart_content_schema(element: &Map<String, Value>) -> Value {
     let mut properties = Map::new();
     properties.insert("chart_type".into(), json!({"type": "string", "enum": CHART_TYPE_VALUES}));
     if let Some(title) = get(element, "title").as_str()
-        && !py_strip_is_empty(title)
+        && !py_strip(title).is_empty()
     {
         properties.insert("title".into(), json!({"type": "string"}));
     }
@@ -1026,7 +1027,7 @@ fn chart_content_schema(element: &Map<String, Value>) -> Value {
 /// `_component_content_field_title`.
 #[must_use]
 pub fn component_content_field_title(name: &str) -> String {
-    let joined = name.split('_').filter(|p| !p.is_empty()).map(super::pyutil::py_capitalize).collect::<Vec<_>>().join(" ");
+    let joined = name.split('_').filter(|p| !p.is_empty()).map(py_capitalize).collect::<Vec<_>>().join(" ");
     if joined.is_empty() { name.to_owned() } else { joined }
 }
 
@@ -1045,6 +1046,7 @@ fn component_image_prompt_description(element: &Map<String, Value>) -> &'static 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pyjson::dumps;
 
     #[test]
     fn numeric_token() {
@@ -1075,7 +1077,7 @@ mod tests {
             let path = std::path::Path::new(&root).join(name).join("template.json");
             let data: Value = serde_json::from_str(&std::fs::read_to_string(path).expect("template")).expect("json");
             let schema = get_template_schema(&json!({"layouts": data["layouts"]})).expect("schema");
-            let digest = sha2::Sha256::digest(super::super::pyutil::dumps(&schema).as_bytes());
+            let digest = sha2::Sha256::digest(dumps(&schema).as_bytes());
             let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
             assert_eq!(hex, want["schema_sha256"].as_str().expect("hash"), "{name}");
             let groups: Vec<Value> = data["layouts"]

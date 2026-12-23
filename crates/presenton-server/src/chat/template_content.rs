@@ -4,23 +4,21 @@
 //! DEDUP: `generation/hydrate.rs` ports the same-named helpers of
 //! `endpoints/presentation.py`, which differ from the memory layer's copy
 //! (component key matching, chart normalization through the theme, the
-//! `__presenton_manual_position` drop, table cells), so this is kept apart.
+//! `__presenton_manual_position` drop, table cells), so this is kept apart;
+//! only the content lookup by element name is shared.
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::LazyLock;
 
 use serde_json::{Map, Value, json};
 
 use crate::chat::ui_edit::{self, EditResult, Obj, replacement_runs_bold, table_cell_text_value, template_asset_prompt, template_asset_url};
 use crate::chat::{infographic, py};
-use crate::llm::utils::{py_str, py_truthy};
+use crate::generation::hydrate::{content_value, name_candidates};
+use crate::py::{py_len, py_prefix, py_str, py_strip, py_truthy};
 use crate::template_v2::content::{hydrate_repeated_top_level_groups, infographic_markdown_to_plain_text, repeated_child_source_index};
 
 const GENERATED_TYPES: [&str; 7] = ["text", "math", "image", "text-list", "table", "chart", "infographic"];
-
-#[allow(clippy::unwrap_used)]
-static NUMERIC_TOKEN: LazyLock<fancy_regex::Regex> = LazyLock::new(|| fancy_regex::Regex::new(r"_\d+(?=_|$)").unwrap());
 
 /// What the helpers need besides the values.
 #[derive(Clone, Copy)]
@@ -104,31 +102,6 @@ fn apply_elements_content(elements: &mut [Value], content: &Value, ctx: Ctx<'_>,
     Ok(())
 }
 
-fn name_candidates(name: &str) -> Vec<String> {
-    let without = NUMERIC_TOKEN.replace_all(name, "").into_owned();
-    let without_prefix = match without.split_once('_') {
-        Some((_, rest)) => rest.to_owned(),
-        None => without.clone(),
-    };
-    let mut out: Vec<String> = Vec::new();
-    for c in [name.to_owned(), without, without_prefix] {
-        if !c.is_empty() && !out.contains(&c) {
-            out.push(c);
-        }
-    }
-    out
-}
-
-fn content_value(content: &Obj, name: &str, preferred: Option<&[String]>) -> Option<Value> {
-    let mut candidates: Vec<String> = Vec::new();
-    for c in preferred.unwrap_or(&[]).iter().cloned().chain(name_candidates(name)) {
-        if !c.is_empty() && !candidates.contains(&c) {
-            candidates.push(c);
-        }
-    }
-    candidates.iter().find_map(|c| content.get(c).cloned())
-}
-
 fn apply_element_content(
     element: &mut Obj,
     content: &Value,
@@ -164,7 +137,7 @@ fn apply_element_content(
                     }
                 }
             }
-            value = content_value(values, name, preferred.as_deref());
+            value = content_value(values, name, preferred.as_deref()).cloned();
         }
     }
     let has = value.is_some();
@@ -242,14 +215,14 @@ fn set_element_value(element: &mut Obj, value: &Value, ctx: Ctx<'_>) -> EditResu
         }
         "math" => {
             let Some(latex) = text_value(value) else { return Ok(()) };
-            let mut n = py::strip(&latex).to_owned();
+            let mut n = py_strip(&latex).to_owned();
             if n.is_empty() {
                 return Ok(());
             }
             if n.starts_with("$$") && n.ends_with("$$") || n.starts_with("\\[") && n.ends_with("\\]") {
-                py::strip(&py::slice(&n, 2, py::len(&n).saturating_sub(2))).clone_into(&mut n);
+                py_strip(&py::slice(&n, 2, py_len(&n).saturating_sub(2))).clone_into(&mut n);
             }
-            element.insert("latex".into(), json!(py::take(&n, 4000)));
+            element.insert("latex".into(), json!(py_prefix(&n, 4000)));
         }
         "text-list" => {
             let Value::Array(items) = value else { return Ok(()) };
@@ -322,11 +295,11 @@ fn set_infographic_content(element: &mut Obj, value: &Obj) -> EditResult {
         }
     }
     if let Some(Value::Array(colors)) = value.get("colors") {
-        let kept: Vec<Value> = colors.iter().filter(|c| matches!(c, Value::String(s) if !py::strip(s).is_empty())).cloned().collect();
+        let kept: Vec<Value> = colors.iter().filter(|c| matches!(c, Value::String(s) if !py_strip(s).is_empty())).cloned().collect();
         element.insert("colors".into(), Value::Array(kept));
     }
     if let Some(Value::String(c)) = value.get("text_color")
-        && !py::strip(c).is_empty()
+        && !py_strip(c).is_empty()
     {
         element.insert("text_color".into(), json!(c));
     }

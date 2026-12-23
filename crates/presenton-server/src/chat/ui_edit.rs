@@ -17,9 +17,9 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
-use crate::chat::{infographic, py, slide_ui};
+use crate::chat::{infographic, slide_ui};
 use crate::generation::latex_text::{normalize_latex, replace_text_runs, text_runs_to_tagged_text};
-use crate::llm::utils::{py_round, py_str, py_truthy};
+use crate::py::{py_int_from_str, py_len, py_repr, py_round, py_str, py_strip, py_truthy, py_type_name};
 
 pub type Obj = Map<String, Value>;
 pub type EditResult<T = ()> = Result<T, String>;
@@ -109,10 +109,9 @@ pub fn py_int(v: &Value) -> EditResult<i64> {
             Ok(n.as_i64().unwrap_or_else(|| n.as_f64().unwrap_or(0.0).trunc() as i64))
         }
         Value::String(s) => {
-            let t = py::strip(s).replace('_', "");
-            t.parse::<i64>().map_err(|_| format!("invalid literal for int() with base 10: {}", crate::llm::utils::py_repr(v)))
+            py_int_from_str(s).and_then(|n| i64::try_from(n).ok()).ok_or_else(|| format!("invalid literal for int() with base 10: {}", py_repr(v)))
         }
-        other => Err(format!("int() argument must be a string, a bytes-like object or a real number, not '{}'", py::type_name(other))),
+        other => Err(format!("int() argument must be a string, a bytes-like object or a real number, not '{}'", py_type_name(other))),
     }
 }
 
@@ -122,15 +121,15 @@ pub fn py_float(v: &Value) -> EditResult<f64> {
         Value::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
         Value::Number(n) => Ok(n.as_f64().unwrap_or(0.0)),
         Value::String(s) => {
-            let t = py::strip(s);
+            let t = py_strip(s);
             let lower = t.to_lowercase();
             let parsed = match lower.trim_start_matches(['+', '-']) {
                 "inf" | "infinity" | "nan" => None,
                 _ => t.replace('_', "").parse::<f64>().ok(),
             };
-            parsed.ok_or_else(|| format!("could not convert string to float: {}", crate::llm::utils::py_repr(v)))
+            parsed.ok_or_else(|| format!("could not convert string to float: {}", py_repr(v)))
         }
-        other => Err(format!("float() argument must be a string or a real number, not '{}'", py::type_name(other))),
+        other => Err(format!("float() argument must be a string or a real number, not '{}'", py_type_name(other))),
     }
 }
 
@@ -157,7 +156,7 @@ pub fn chart_number(v: &Value) -> Option<Value> {
     match v {
         Value::Number(n) => n.as_f64().filter(|f| f.is_finite()).map(number_value),
         Value::String(s) => {
-            let m = CHART_NUMBER.find(py::strip(s))?;
+            let m = CHART_NUMBER.find(py_strip(s))?;
             let f: f64 = m.as_str().replace(',', "").parse().ok()?;
             f.is_finite().then(|| number_value(f))
         }
@@ -167,7 +166,7 @@ pub fn chart_number(v: &Value) -> Option<Value> {
 
 fn normalize_chart_type(v: Option<&Value>) -> String {
     if let Some(Value::String(s)) = v {
-        let n = py::strip(s).to_lowercase();
+        let n = py_strip(s).to_lowercase();
         if SUPPORTED_CHART_TYPES.contains(&n.as_str()) {
             return n;
         }
@@ -192,7 +191,7 @@ pub fn normalize_chart_series(v: Option<&Value>, fallback_name: &str) -> Vec<Obj
                     },
                 };
                 let name = match m.get("name") {
-                    Some(Value::String(s)) if !py::strip(s).is_empty() => py::strip(s).to_owned(),
+                    Some(Value::String(s)) if !py_strip(s).is_empty() => py_strip(s).to_owned(),
                     _ => default_name,
                 };
                 (raw, name)
@@ -216,7 +215,7 @@ fn first_chart_label(values: &[Option<&Value>]) -> String {
         if v.is_null() {
             continue;
         }
-        let label = py::strip(&py_str(v)).to_owned();
+        let label = py_strip(&py_str(v)).to_owned();
         if !label.is_empty() {
             return label;
         }
@@ -255,7 +254,7 @@ fn normalize_chart_categories(v: &Value, length: usize) -> Vec<String> {
     let target = length.max(raw.len()).max(1);
     (0..target)
         .map(|i| {
-            let s = raw.get(i).map(|x| py::strip(&py_str(x)).to_owned()).unwrap_or_default();
+            let s = raw.get(i).map(|x| py_strip(&py_str(x)).to_owned()).unwrap_or_default();
             if s.is_empty() { format!("Item {}", i + 1) } else { s }
         })
         .collect()
@@ -294,7 +293,7 @@ fn pad_values(v: Option<&Value>, len: usize) -> Vec<Value> {
 #[must_use]
 pub fn normalize_chart_color(v: Option<&Value>) -> Option<String> {
     let Some(Value::String(s)) = v else { return None };
-    let color = py::strip(s);
+    let color = py_strip(s);
     if color.is_empty() {
         return None;
     }
@@ -363,7 +362,7 @@ fn normalize_data_labels(v: Option<&Value>) -> Value {
     match v {
         Some(Value::Bool(true)) => json!("top"),
         Some(Value::String(s)) => {
-            let n = py::strip(s).to_lowercase();
+            let n = py_strip(s).to_lowercase();
             if DATA_LABEL_POSITIONS.contains(&n.as_str()) { json!(n) } else { Value::Null }
         }
         _ => Value::Null,
@@ -604,7 +603,7 @@ pub fn validate_infographic_element(element: &mut Obj) -> EditResult {
     element.insert("data".into(), Value::Object(normalized));
     match element.get("colors") {
         None | Some(Value::Null) => Ok(()),
-        Some(Value::Array(c)) if !c.is_empty() && c.iter().all(|x| matches!(x, Value::String(s) if !py::strip(s).is_empty())) => Ok(()),
+        Some(Value::Array(c)) if !c.is_empty() && c.iter().all(|x| matches!(x, Value::String(s) if !py_strip(s).is_empty())) => Ok(()),
         Some(_) => Err("infographic.colors must be a non-empty string array.".into()),
     }
 }
@@ -669,7 +668,7 @@ pub fn normalize_asset_url(s: &str, app_data: &Path) -> String {
 /// `_looks_like_asset_reference`.
 #[must_use]
 pub fn looks_like_asset_reference(v: &str) -> bool {
-    let s = py::strip(v);
+    let s = py_strip(v);
     ["http://", "https://", "/app_data/", "/static/", "data:", "blob:"].iter().any(|p| s.starts_with(p))
 }
 
@@ -682,7 +681,7 @@ pub fn template_asset_url(value: &Value, app_data: &Path) -> Option<String> {
             let mut fallback = None;
             for key in ["data", "url", "image_url", "icon_url", "__image_url__", "__icon_url__"] {
                 if let Some(Value::String(u)) = m.get(key)
-                    && !py::strip(u).is_empty()
+                    && !py_strip(u).is_empty()
                 {
                     let n = normalize_asset_url(u, app_data);
                     if looks_like_asset_reference(&n) {
@@ -705,7 +704,7 @@ pub fn template_asset_prompt(value: &Value, is_icon: bool) -> Option<String> {
     let m = value.as_object()?;
     let keys: [&str; 4] = if is_icon { ["icon_query", "__icon_query__", "query", "prompt"] } else { ["image_prompt", "__image_prompt__", "prompt", "query"] };
     keys.iter().find_map(|k| match m.get(*k) {
-        Some(Value::String(s)) if !py::strip(s).is_empty() => Some(s.clone()),
+        Some(Value::String(s)) if !py_strip(s).is_empty() => Some(s.clone()),
         _ => None,
     })
 }
@@ -742,7 +741,7 @@ pub fn normalize_image_tree(node: &mut Value, app_data: &Path) {
 #[must_use]
 pub fn resolve_image_update_payload(text: Option<&str>, items: Option<&[Value]>) -> Option<Value> {
     if let Some(text) = text {
-        let stripped = py::strip(text);
+        let stripped = py_strip(text);
         if stripped.is_empty() {
             return None;
         }
@@ -756,47 +755,12 @@ pub fn resolve_image_update_payload(text: Option<&str>, items: Option<&[Value]>)
     }
     if let Some([only]) = items {
         let c = if py_truthy(only) { py_str(only) } else { String::new() };
-        let c = py::strip(&c);
+        let c = py_strip(&c);
         if !c.is_empty() {
             return Some(json!(c));
         }
     }
     None
-}
-
-/// `_looks_like_chart_request`.
-#[must_use]
-pub fn looks_like_chart_request(value: &str) -> bool {
-    if looks_like_asset_reference(value) {
-        return false;
-    }
-    let normalized = crate::generation::text::casefold(value).split_whitespace().collect::<Vec<_>>().join(" ");
-    if normalized.is_empty() {
-        return false;
-    }
-    let phrases = [
-        "pie chart",
-        "bar chart",
-        "line chart",
-        "area chart",
-        "donut chart",
-        "horizontal bar",
-        "horizontal stack bar",
-        "horizontal stacked bar",
-        "stacked bar",
-        "radial chart",
-        "chart with",
-        "chart showing",
-        "dummy metrics",
-        "dummy chart",
-    ];
-    if phrases.iter().any(|p| normalized.contains(p)) {
-        return true;
-    }
-    if !normalized.contains("chart") {
-        return false;
-    }
-    ["pie", "bar", "line", "donut", "metrics", "graph", "visualization"].iter().any(|t| normalized.contains(t))
 }
 
 /// `_chart_request_on_image_error`.
@@ -819,7 +783,7 @@ pub fn apply_image_element_value(element: &mut Obj, value: &Value, app_data: &Pa
 // ------------------------------------------------------------ content updates
 
 fn validate_text_length(text: &str, min: Option<&Value>, max: Option<&Value>, label: &str) -> EditResult {
-    let n = i64::try_from(py::len(text)).unwrap_or(i64::MAX);
+    let n = i64::try_from(py_len(text)).unwrap_or(i64::MAX);
     if let Some(m) = int_or_none(min)
         && n < m
     {
@@ -952,7 +916,7 @@ pub fn update_table_element(element: &mut Obj, table: &Obj) -> EditResult {
     let existing_rows: Vec<Vec<Obj>> = match element.get("rows") {
         Some(Value::Array(r)) => r.iter().filter(|x| x.is_array()).map(|x| dicts(Some(x))).collect(),
         None | Some(Value::Object(_) | Value::String(_)) => Vec::new(),
-        Some(other) => return Err(format!("'{}' object is not iterable", py::type_name(other))),
+        Some(other) => return Err(format!("'{}' object is not iterable", py_type_name(other))),
     };
     let new_columns: Vec<Value> = columns.iter().enumerate().map(|(i, v)| replacement_table_cell(v, existing_columns.get(i))).collect();
     let new_rows: Vec<Value> = rows
@@ -1020,7 +984,7 @@ pub fn update_infographic_element(element: &mut Obj, update: &Obj) -> EditResult
         match patch {
             Value::Object(p) => merged.extend(p),
             Value::Null => return Err("'NoneType' object is not a mapping".into()),
-            other => return Err(format!("'{}' object is not a mapping", py::type_name(&other))),
+            other => return Err(format!("'{}' object is not a mapping", py_type_name(&other))),
         }
         element.insert("data".into(), Value::Object(merged));
     }
@@ -1120,7 +1084,7 @@ fn text_font_patch(element_type: &str, patch: &Obj) -> Obj {
         font.extend(normalize_font_patch(raw));
     }
     if let Some(Value::String(c)) = patch.get("color")
-        && !py::strip(c).is_empty()
+        && !py_strip(c).is_empty()
     {
         font.insert("color".into(), json!(c));
     }
@@ -1129,7 +1093,7 @@ fn text_font_patch(element_type: &str, patch: &Obj) -> Obj {
 
 fn apply_direct_color_patch(element: &mut Obj, element_type: &str, value: Option<&Value>, patch: &Obj) {
     let Some(Value::String(color)) = value else { return };
-    if py::strip(color).is_empty() {
+    if py_strip(color).is_empty() {
         return;
     }
     if TEXT_STYLE_ELEMENT_TYPES.contains(&element_type) {
@@ -1797,7 +1761,7 @@ pub fn update_ui_element_box(target: &mut Obj, position: Option<&Obj>, size: Opt
 /// `_unique_ui_component_id`.
 #[must_use]
 pub fn unique_ui_component_id(base: &str, components: &[Value]) -> String {
-    let lowered = py::strip(base).to_lowercase();
+    let lowered = py_strip(base).to_lowercase();
     let replaced = NON_ID.replace_all(&lowered, "_");
     let normalized = replaced.trim_matches('_');
     let normalized = if normalized.is_empty() { "component" } else { normalized };
@@ -1981,7 +1945,7 @@ fn layout_child_boxes(parent: &Obj, children: &[Obj], pb: Box4) -> Vec<(Obj, Box
 }
 
 fn normalize_component_id(value: &str) -> String {
-    let lowered = py::strip(value).to_lowercase();
+    let lowered = py_strip(value).to_lowercase();
     let replaced = NON_ID.replace_all(&lowered, "_");
     let n = replaced.trim_matches('_');
     if n.is_empty() { "component".into() } else { n.to_owned() }

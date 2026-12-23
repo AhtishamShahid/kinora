@@ -13,6 +13,8 @@ use serde_json::{Map, Value, json};
 use crate::auth::principal::Owner;
 use crate::chat::{py, slide_ui};
 use crate::presentations::{self, Presentation, Slide};
+use crate::py::{collapse_ws, py_isspace, py_len, py_prefix, py_str, py_strip, py_truthy};
+use crate::pyjson::dumps_unicode;
 use crate::state::AppState;
 
 pub const MAX_NUMBER_OF_SLIDES: usize = 50;
@@ -83,7 +85,7 @@ pub fn html_to_text(html: &str) -> String {
     }
     let without_scripts = SCRIPT.replace_all(html, " ");
     let without_tags = TAG.replace_all(&without_scripts, " ");
-    py::squash_ws(&without_tags)
+    collapse_ws(&without_tags)
 }
 
 /// `_smart_slide_title`.
@@ -91,16 +93,16 @@ pub fn html_to_text(html: &str) -> String {
 pub fn smart_slide_title(html: &str, index: i64) -> String {
     if let Some(c) = TITLE_ATTR.captures(html) {
         let raw = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());
-        let title = py::strip(raw);
+        let title = py_strip(raw);
         if !title.is_empty() {
-            return py::take(title, 200);
+            return py_prefix(title, 200).to_owned();
         }
     }
     if let Some(c) = HEADING.captures(html) {
         let text = html_to_text(&c[1]);
-        let title = py::strip(&text);
+        let title = py_strip(&text);
         if !title.is_empty() {
-            return py::take(title, 200);
+            return py_prefix(title, 200).to_owned();
         }
     }
     format!("Slide {}", index + 1)
@@ -109,43 +111,43 @@ pub fn smart_slide_title(html: &str, index: i64) -> String {
 /// `_build_snippet`.
 #[must_use]
 pub fn build_snippet(text: &str, query_lower: &str, window: usize) -> String {
-    let normalized = py::squash_ws(text);
+    let normalized = collapse_ws(text);
     if normalized.is_empty() {
         return String::new();
     }
     let Some(offset) = py::find(&normalized.to_lowercase(), query_lower) else {
-        return py::take(&normalized, window);
+        return py_prefix(&normalized, window).to_owned();
     };
     let start = offset.saturating_sub(window / 3);
-    let end = py::len(&normalized).min(start + window);
+    let end = py_len(&normalized).min(start + window);
     py::slice(&normalized, start, end)
 }
 
 /// `_trim_document_text`.
 #[must_use]
 pub fn trim_document_text(text: &str, limit: usize) -> String {
-    let normalized = py::strip(text);
+    let normalized = py_strip(text);
     if normalized.is_empty() {
         return String::new();
     }
-    if py::len(normalized) <= limit {
+    if py_len(normalized) <= limit {
         return normalized.to_owned();
     }
-    format!("{}\n[Document content truncated]", py::take(normalized, limit).trim_end_matches(py::is_space))
+    format!("{}\n[Document content truncated]", py_prefix(normalized, limit).trim_end_matches(py_isspace))
 }
 
 /// `_extract_title` / `_extract_outline_title` (with their fallbacks).
 #[must_use]
 pub fn markdown_title(content: &str) -> Option<String> {
     for line in content.lines() {
-        let stripped = py::strip(line);
+        let stripped = py_strip(line);
         if stripped.is_empty() {
             continue;
         }
         if let Some(c) = MD_HEADING.captures(stripped) {
-            return Some(py::strip(&c[1]).to_owned());
+            return Some(py_strip(&c[1]).to_owned());
         }
-        return Some(py::take(stripped, 120));
+        return Some(py_prefix(stripped, 120).to_owned());
     }
     None
 }
@@ -157,8 +159,8 @@ pub fn serialize_slide(slide: &Slide) -> String {
     if let Some(html) = slide.html_content.as_deref().filter(|h| !h.is_empty()) {
         return format!("slide_index={}\nlayout_id={}\n{}\n{note}", slide.index, slide.layout, html_to_text(html));
     }
-    let content = if crate::llm::utils::py_truthy(&slide.content) { slide.content.clone() } else { json!({}) };
-    format!("slide_index={}\nlayout_id={}\n{}\n{note}", slide.index, slide.layout, py::dumps(&content))
+    let content = if py_truthy(&slide.content) { slide.content.clone() } else { json!({}) };
+    format!("slide_index={}\nlayout_id={}\n{}\n{note}", slide.index, slide.layout, dumps_unicode(&content))
 }
 
 fn slide_ui_layout(slide: &Slide) -> Option<&Value> {
@@ -166,15 +168,15 @@ fn slide_ui_layout(slide: &Slide) -> Option<&Value> {
 }
 
 fn truthy_str(v: Option<&Value>) -> Option<String> {
-    v.filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str)
+    v.filter(|v| py_truthy(v)).map(py_str)
 }
 
 /// `_extract_template_id`.
 pub(crate) fn extract_template_id(value: Option<&Value>) -> Option<String> {
     let s = value?.as_str().filter(|s| !s.is_empty())?;
-    let mut candidate = py::strip(s);
+    let mut candidate = py_strip(s);
     if let Some(rest) = candidate.strip_prefix(CUSTOM_TEMPLATE_PREFIX) {
-        candidate = py::strip(rest);
+        candidate = py_strip(rest);
     }
     (!candidate.is_empty()).then(|| candidate.to_owned())
 }
@@ -202,7 +204,7 @@ fn build_template_layouts(payload: &Value) -> Result<Vec<LayoutEntry>, String> {
             _ => json!({"title": layout_id, "description": source.get("description").cloned().unwrap_or(Value::Null)}),
         };
         let or = |a: Option<&Value>, b: Option<&Value>| {
-            a.filter(|v| crate::llm::utils::py_truthy(v)).or(b).cloned().unwrap_or(Value::Null)
+            a.filter(|v| py_truthy(v)).or(b).cloned().unwrap_or(Value::Null)
         };
         out.push(LayoutEntry {
             id: layout_id,
@@ -241,8 +243,8 @@ impl ChatMemory {
                         json!({
                             "slide_id": s.id.hyphenated().to_string(),
                             "index": s.index,
-                            "content": py::take(&html_to_text(html), 1200),
-                            "has_html": !py::strip(html).is_empty(),
+                            "content": py_prefix(&html_to_text(html), 1200).to_owned(),
+                            "has_html": !py_strip(html).is_empty(),
                         })
                     }).collect::<Vec<_>>(),
                 })));
@@ -260,12 +262,12 @@ impl ChatMemory {
             })));
         }
         let presentation = self.presentation().await?;
-        Ok(presentation.map(|p| p.outlines).filter(crate::llm::utils::py_truthy))
+        Ok(presentation.map(|p| p.outlines).filter(py_truthy))
     }
 
     /// `search`.
     pub async fn search(&self, query: &str, limit: i64) -> Result<Vec<Value>, String> {
-        let trimmed = py::strip(query);
+        let trimmed = py_strip(query);
         if trimmed.is_empty() {
             return Ok(Vec::new());
         }
@@ -353,9 +355,9 @@ impl ChatMemory {
         if self.presentation_type == "smart" {
             let html = slide.html_content.as_deref().unwrap_or("");
             response.insert("format".into(), json!("html"));
-            response.insert("has_html".into(), json!(!py::strip(html).is_empty()));
-            response.insert("html_length".into(), json!(py::len(html)));
-            response.insert("html_text_preview".into(), json!(py::take(&html_to_text(html), 1200)));
+            response.insert("has_html".into(), json!(!py_strip(html).is_empty()));
+            response.insert("html_length".into(), json!(py_len(html)));
+            response.insert("html_text_preview".into(), json!(py_prefix(&html_to_text(html), 1200)));
             if include_full_content {
                 response.insert("html".into(), json!(html));
             }
@@ -427,7 +429,7 @@ impl ChatMemory {
                         m.insert(key.into(), e.get(key).cloned().unwrap_or(Value::Null));
                     }
                     let content = e.get("content").cloned().unwrap_or(Value::Null);
-                    m.insert("content_preview".into(), json!(py::take(&py::dumps(&content), 160)));
+                    m.insert("content_preview".into(), json!(py_prefix(&dumps_unicode(&content), 160)));
                     Value::Object(m)
                 })
                 .collect();
@@ -531,17 +533,17 @@ impl ChatMemory {
                     "index": s.index,
                     "slide_number": s.index + 1,
                     "title": smart_slide_title(html, s.index),
-                    "html_length": py::len(html),
-                    "html_text_preview": py::take(&html_to_text(html), 1200),
+                    "html_length": py_len(html),
+                    "html_text_preview": py_prefix(&html_to_text(html), 1200).to_owned(),
                 });
                 if include_slide_html {
                     let max = usize::try_from(max_html_chars).unwrap_or(0);
-                    row["html"] = json!(if max > 0 { py::take(html, max) } else { html.to_owned() });
+                    row["html"] = json!(if max > 0 { py_prefix(html, max).to_owned() } else { html.to_owned() });
                 }
                 row
             })
             .collect();
-        let or_default = |v: &Value, d: Value| if crate::llm::utils::py_truthy(v) { v.clone() } else { d };
+        let or_default = |v: &Value, d: Value| if py_truthy(v) { v.clone() } else { d };
         Ok(json!({
             "found": true,
             "stage": if slides.is_empty() { "missing_html_slides" } else { "html_slides" },
@@ -572,7 +574,7 @@ impl ChatMemory {
                 let text = match content {
                     Value::String(t) => t,
                     Value::Null => String::new(),
-                    other => py::dumps(&other),
+                    other => dumps_unicode(&other),
                 };
                 crate::generation::outline::normalize_outline_content(&Value::String(text))
             })
@@ -624,7 +626,7 @@ impl ChatMemory {
         }
         let n = i64::try_from(slides.len()).unwrap_or(0);
         let at = index.map_or(n, |i| i.max(0).min(n));
-        let normalized = crate::generation::outline::normalize_outline_content(&json!(py::strip(content)));
+        let normalized = crate::generation::outline::normalize_outline_content(&json!(py_strip(content)));
         slides.insert(usize::try_from(at).unwrap_or(0), normalized);
         self.save_outline_slides(p, &slides).await?;
         Ok(json!({
@@ -649,7 +651,7 @@ impl ChatMemory {
                 "slide_count": slides.len(),
             }));
         };
-        *slot = crate::generation::outline::normalize_outline_content(&json!(py::strip(content)));
+        *slot = crate::generation::outline::normalize_outline_content(&json!(py_strip(content)));
         self.save_outline_slides(p, &slides).await?;
         Ok(json!({
             "saved": true,
@@ -689,8 +691,8 @@ impl ChatMemory {
     /// `_resolve_layout_group`.
     pub(crate) fn resolve_layout_group(p: &Presentation) -> String {
         if p.layout.is_object() {
-            let name = p.layout.get("name").filter(|v| crate::llm::utils::py_truthy(v)).map(crate::llm::utils::py_str).unwrap_or_default();
-            let name = py::strip(&name);
+            let name = p.layout.get("name").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
+            let name = py_strip(&name);
             if !name.is_empty() {
                 return name.to_owned();
             }
@@ -780,7 +782,7 @@ impl ChatMemory {
                     ui: Value::Null,
                 }
             } else {
-                let mut group = py::strip(&slide.layout_group).to_owned();
+                let mut group = py_strip(&slide.layout_group).to_owned();
                 if group.is_empty()
                     && let Some(p) = &presentation
                 {
@@ -847,7 +849,7 @@ impl ChatMemory {
             .into_iter()
             .flatten()
             .filter_map(Value::as_str)
-            .filter(|s| !py::strip(s).is_empty())
+            .filter(|s| !py_strip(s).is_empty())
             .map(str::to_owned)
             .collect();
         let mut documents = Vec::new();
@@ -871,12 +873,12 @@ impl ChatMemory {
                 errors.push(json!({"name": name, "error": "No text was extracted."}));
                 continue;
             }
-            let n = i64::try_from(py::len(&trimmed)).unwrap_or(0);
+            let n = i64::try_from(py_len(&trimmed)).unwrap_or(0);
             documents.push(json!({
                 "index": i,
                 "name": name,
                 "content": trimmed,
-                "truncated": py::len(py::strip(&parsed)) > py::len(&trimmed),
+                "truncated": py_len(py_strip(&parsed)) > py_len(&trimmed),
             }));
             remaining -= n;
         }
@@ -892,9 +894,9 @@ impl ChatMemory {
                 "message": format!("Read {} source document(s).", documents.len()),
             }));
         }
-        let q = query.map(py::strip).filter(|q| !q.is_empty()).unwrap_or("uploaded source document extracted PDF document text summary");
+        let q = query.map(py_strip).filter(|q| !q.is_empty()).unwrap_or("uploaded source document extracted PDF document text summary");
         let fallback = crate::chat::mem0::presentation_retrieve_context(self.presentation_id, q).await;
-        if !py::strip(&fallback).is_empty() {
+        if !py_strip(&fallback).is_empty() {
             let limit = usize::try_from(budget).unwrap_or(0);
             return Ok(json!({
                 "found": true,
@@ -904,7 +906,7 @@ impl ChatMemory {
                     "index": 0,
                     "name": "Indexed source document context",
                     "content": trim_document_text(&fallback, limit),
-                    "truncated": py::len(py::strip(&fallback)) > limit,
+                    "truncated": py_len(py_strip(&fallback)) > limit,
                 }],
                 "errors": errors,
                 "message": "Source upload files were unavailable, so indexed document memory was returned instead.",
@@ -946,10 +948,10 @@ impl ChatMemory {
             return Ok(json!({"found": false, "count": 0, "blocks": [], "message": "Presentation not found."}));
         };
         let candidates = self.block_candidates(&p).await?;
-        let query_text = py::strip(query.unwrap_or("")).to_lowercase();
-        let layout_filter = py::strip(layout_id.unwrap_or(""));
-        let element_filter = py::strip(element_type.unwrap_or("")).to_lowercase();
-        let block_filter = py::strip(block_id.unwrap_or(""));
+        let query_text = py_strip(query.unwrap_or("")).to_lowercase();
+        let layout_filter = py_strip(layout_id.unwrap_or(""));
+        let element_filter = py_strip(element_type.unwrap_or("")).to_lowercase();
+        let block_filter = py_strip(block_id.unwrap_or(""));
         let mut matches: Vec<(i64, usize, &Map<String, Value>)> = Vec::new();
         for (i, c) in candidates.iter().enumerate() {
             if !block_filter.is_empty() && c.get("block_id").and_then(Value::as_str) != Some(block_filter) {
@@ -958,7 +960,7 @@ impl ChatMemory {
             if !layout_filter.is_empty() && c.get("layout_id").and_then(Value::as_str) != Some(layout_filter) {
                 continue;
             }
-            let types: Vec<String> = c["element_types"].as_array().into_iter().flatten().map(|t| crate::llm::utils::py_str(t).to_lowercase()).collect();
+            let types: Vec<String> = c["element_types"].as_array().into_iter().flatten().map(|t| py_str(t).to_lowercase()).collect();
             if !element_filter.is_empty() && !types.contains(&element_filter) {
                 continue;
             }
@@ -1046,8 +1048,8 @@ fn element_walk(component: &Value, key: &str) -> Vec<String> {
             return;
         }
         if let Some(v) = e.get(key).filter(|v| !v.is_null()) {
-            let s = crate::llm::utils::py_str(v);
-            let s = if key == "name" { py::strip(&s).to_owned() } else { s };
+            let s = py_str(v);
+            let s = if key == "name" { py_strip(&s).to_owned() } else { s };
             if !s.is_empty() && !out.contains(&s) {
                 out.push(s);
             }
@@ -1133,8 +1135,8 @@ fn candidates_from_merged(payload: &Value, source: &str, seen: &mut Vec<String>,
             let block_id = unique_block_id(&format!("merged:{group_id}:{vi}"), seen);
             let description = group
                 .get("description")
-                .filter(|v| crate::llm::utils::py_truthy(v))
-                .or_else(|| component.get("description").filter(|v| crate::llm::utils::py_truthy(v)))
+                .filter(|v| py_truthy(v))
+                .or_else(|| component.get("description").filter(|v| py_truthy(v)))
                 .cloned()
                 .unwrap_or(json!(""));
             out.push(build_block_candidate(source, block_id, None, None, component, component_id, description, Some((vi, count))));
@@ -1147,7 +1149,7 @@ fn candidates_from_layouts(payload: &Value, source: &str, seen: &mut Vec<String>
     for (li, layout) in layouts.iter().enumerate() {
         let Some(components) = layout.get("components").and_then(Value::as_array).filter(|_| layout.is_object()) else { continue };
         let layout_id = truthy_str(layout.get("id")).unwrap_or_else(|| format!("layout_{}", li + 1));
-        let layout_description = layout.get("description").filter(|v| !v.is_null()).map(crate::llm::utils::py_str);
+        let layout_description = layout.get("description").filter(|v| !v.is_null()).map(py_str);
         for (ci, component) in components.iter().enumerate() {
             if !component.is_object() {
                 continue;
@@ -1175,10 +1177,10 @@ fn block_match_score(c: &Map<String, Value>, query: &str) -> i64 {
     }
     let text = |k: &str| match c.get(k) {
         None | Some(Value::Null) => String::new(),
-        Some(v) if !crate::llm::utils::py_truthy(v) => String::new(),
-        Some(v) => crate::llm::utils::py_str(v),
+        Some(v) if !py_truthy(v) => String::new(),
+        Some(v) => py_str(v),
     };
-    let join = |k: &str| c.get(k).and_then(Value::as_array).into_iter().flatten().map(crate::llm::utils::py_str).collect::<Vec<_>>().join(" ");
+    let join = |k: &str| c.get(k).and_then(Value::as_array).into_iter().flatten().map(py_str).collect::<Vec<_>>().join(" ");
     let haystack = [
         text("block_id"),
         text("component_id"),

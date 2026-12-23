@@ -1,8 +1,7 @@
 //! Password hashing compatible with FastAPI Users (`pwdlib` Argon2id with
 //! argon2-cffi defaults) and the pre-multi-user `pbkdf2_sha256$` format.
 
-use argon2::password_hash::phc::PasswordHash;
-use argon2::password_hash::{PasswordHasher, PasswordVerifier};
+use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
 use argon2::{Algorithm, Argon2, Params, Version};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -18,7 +17,8 @@ fn argon2() -> Argon2<'static> {
 pub fn hash(password: &str) -> String {
     let mut salt = [0u8; 16];
     rand::fill(&mut salt);
-    argon2().hash_password_with_salt(password.as_bytes(), &salt).expect("argon2 hashing").to_string()
+    let salt = SaltString::encode_b64(&salt).expect("16-byte salt");
+    argon2().hash_password(password.as_bytes(), &salt).expect("argon2 hashing").to_string()
 }
 
 /// Verify; the second value is a replacement hash when the stored one should

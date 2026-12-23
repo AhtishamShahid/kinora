@@ -7,6 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::error::{LlmError, Result};
 use crate::models;
+use crate::py::{py_repr_list, py_repr_str, py_str};
 
 /// `ReasoningEffortValue`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -198,11 +199,6 @@ impl ReasoningConfig {
     }
 
     #[must_use]
-    pub fn get_trace(&self) -> TraceMode {
-        self.trace
-    }
-
-    #[must_use]
     pub fn get_history(&self) -> HistoryMode {
         self.history
     }
@@ -355,16 +351,6 @@ impl ModelCapabilities {
 
     pub(crate) fn budget_limits(&self) -> Option<&Map<String, Value>> {
         self.reasoning_budget.value.as_object()
-    }
-}
-
-fn py_str(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        Value::Bool(true) => "True".to_owned(),
-        Value::Bool(false) => "False".to_owned(),
-        Value::Null => "None".to_owned(),
-        other => other.to_string(),
     }
 }
 
@@ -701,9 +687,9 @@ pub fn prepare_generation(
             if !levels.iter().any(|l| l == value) {
                 let message = format!(
                     "Reasoning effort {} is not advertised for {}; supported levels are {}.",
-                    py_repr(value),
-                    py_repr(model),
-                    py_list_repr(&levels)
+                    py_repr_str(value),
+                    py_repr_str(model),
+                    py_repr_list(&levels)
                 );
                 match defaults.validation {
                     ValidationMode::Strict => return Err(LlmError::value_error(message)),
@@ -723,7 +709,7 @@ pub fn prepare_generation(
                         r.effort = Effort::parse(nearest);
                         warn(
                             "reasoning_effort_adapted",
-                            format!("{message} Using {}.", py_repr(nearest)),
+                            format!("{message} Using {}.", py_repr_str(nearest)),
                             "reasoning.effort",
                         );
                     }
@@ -743,7 +729,7 @@ pub fn prepare_generation(
         && ((!levels.is_empty() && !levels.iter().any(|l| l == "none"))
             || budget_limits.as_ref().is_some_and(|b| bint(b, "min", 0) > 0));
     if r.enabled == Some(false) && mandatory {
-        let message = format!("Model {} does not advertise a way to disable reasoning.", py_repr(model));
+        let message = format!("Model {} does not advertise a way to disable reasoning.", py_repr_str(model));
         if defaults.validation == ValidationMode::Strict && reasoning_explicit {
             return Err(LlmError::value_error(message));
         }
@@ -768,7 +754,7 @@ pub fn prepare_generation(
         r.budget_tokens = Some(minimum.max(desired.min(maximum)));
     }
     if r.enabled == Some(true) && capabilities.reasoning.supported() == Some(false) {
-        let message = format!("Model {} is marked as not supporting reasoning.", py_repr(model));
+        let message = format!("Model {} is marked as not supporting reasoning.", py_repr_str(model));
         match defaults.validation {
             ValidationMode::Strict => return Err(LlmError::value_error(message)),
             ValidationMode::Adaptive => warn("reasoning_not_supported", message, "reasoning"),
@@ -776,7 +762,7 @@ pub fn prepare_generation(
         }
     }
     if params.tools_requested && capabilities.tool_call.supported() == Some(false) {
-        let message = format!("Model {} is marked as not supporting tool calls.", py_repr(model));
+        let message = format!("Model {} is marked as not supporting tool calls.", py_repr_str(model));
         match defaults.validation {
             ValidationMode::Strict => return Err(LlmError::value_error(message)),
             ValidationMode::Adaptive => warn("tool_call_not_supported", message, "tools"),
@@ -814,33 +800,6 @@ pub fn prepare_generation(
         reasoning_summary,
         include_trace,
     })
-}
-
-/// Python `repr(str)` (single quotes unless the text contains one).
-#[must_use]
-pub fn py_repr(s: &str) -> String {
-    let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
-    let mut out = String::with_capacity(s.len() + 2);
-    out.push(quote);
-    for c in s.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if c == quote => {
-                out.push('\\');
-                out.push(c);
-            }
-            c => out.push(c),
-        }
-    }
-    out.push(quote);
-    out
-}
-
-fn py_list_repr(items: &[String]) -> String {
-    format!("[{}]", items.iter().map(|s| py_repr(s)).collect::<Vec<_>>().join(", "))
 }
 
 #[cfg(test)]

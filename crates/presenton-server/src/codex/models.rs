@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::error::{ApiError, ApiResult};
 use crate::outbound;
+use crate::py::py_str_or_empty;
 
 pub const CODEX_MODELS_URL: &str = "https://chatgpt.com/backend-api/codex/models";
 /// The Codex catalog protocol version the parser was reviewed against.
@@ -144,16 +145,6 @@ pub async fn fetch_catalog(access_token: &str, account_id: Option<&str>) -> ApiR
     parse_catalog(&payload)
 }
 
-fn py_truthy_str(v: Option<&Value>) -> String {
-    match v {
-        None | Some(Value::Null) => String::new(),
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Bool(b)) => if *b { "True".into() } else { String::new() },
-        Some(Value::Number(n)) if n.as_f64() == Some(0.0) => String::new(),
-        Some(other) => other.to_string(),
-    }
-}
-
 /// Check the configured model and generation settings against the catalog.
 /// `max_output_known` answers whether the model's maximum output limit is
 /// known (asked only for `LLM_GENERATION_PROFILE=model_max`).
@@ -166,7 +157,7 @@ pub fn validate_model(
     let Some(metadata) = models.iter().find(|m| m.id == model) else {
         return Err(ApiError::http(400, "The selected ChatGPT model is no longer available. Choose a model in Settings."));
     };
-    let effort = py_truthy_str(config.get("LLM_REASONING_EFFORT")).trim().to_lowercase();
+    let effort = py_str_or_empty(config.get("LLM_REASONING_EFFORT")).trim().to_lowercase();
     if !effort.is_empty()
         && effort != "default"
         && (!SDK_REASONING_EFFORTS.contains(&effort.as_str()) || !metadata.supported_reasoning_levels.contains(&effort))

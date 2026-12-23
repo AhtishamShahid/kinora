@@ -132,7 +132,7 @@ async fn login(State(state): State<AppState>, headers: HeaderMap, JsonBody(body)
     if let Some(h) = replacement {
         users::set_password(&state.db, user.id, &h, false).await?;
     }
-    let token = auth::write_session_token(&state.auth_secret, user.id, user.auth_version, auth::SESSION_TTL_SECONDS)?;
+    let token = auth::write_session_token(&state.auth_secret, user.id, user.auth_version, auth::SESSION_TTL_SECONDS);
     let mut body = user.public();
     body["configured"] = json!(true);
     body["authenticated"] = json!(true);

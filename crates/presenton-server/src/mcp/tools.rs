@@ -12,7 +12,9 @@ use axum::http::{HeaderMap, HeaderValue, Method, Request};
 use serde_json::{Map, Value, json};
 use tower::ServiceExt;
 
-use super::pyfmt::{py_display, py_repr, py_str, pydantic_json, reason_phrase};
+use super::reason::reason_phrase;
+use crate::py::{py_repr, py_repr_str, py_str};
+use crate::pyjson::pydantic_json;
 use crate::state::AppState;
 
 /// One exposed route.
@@ -189,7 +191,7 @@ pub struct CallResult {
 impl CallResult {
     fn error(name: &str, msg: &str) -> Self {
         Self {
-            text: format!("Error calling tool {}: {msg}", py_str(name)),
+            text: format!("Error calling tool {}: {msg}", py_repr_str(name)),
             structured: None,
             is_error: true,
         }
@@ -222,7 +224,7 @@ pub async fn call(
 ) -> CallResult {
     let Some(tool) = find(mode, name) else {
         return CallResult {
-            text: format!("Unknown tool: {}", py_str(name)),
+            text: format!("Unknown tool: {}", py_repr_str(name)),
             structured: None,
             is_error: true,
         };
@@ -417,7 +419,7 @@ fn push_query(out: &mut Vec<(String, String)>, key: &str, v: &Value) {
     let scalar = |v: &Value| match v {
         Value::Bool(b) => if *b { "true" } else { "false" }.to_owned(),
         Value::Null => String::new(),
-        other => py_display(other),
+        other => py_str(other),
     };
     match v {
         Value::Array(items) => {
@@ -464,7 +466,7 @@ fn build_path(template: &str, values: &Map<String, Value>) -> Result<String, Str
         rest = &rest[start + end + 1..];
     }
     if !missing.is_empty() {
-        let names: Vec<String> = missing.iter().map(|n| py_str(n)).collect();
+        let names: Vec<String> = missing.iter().map(|n| py_repr_str(n)).collect();
         return Err(format!(
             "Missing required path parameters: {{{}}}",
             names.join(", ")
@@ -476,7 +478,7 @@ fn build_path(template: &str, values: &Map<String, Value>) -> Result<String, Str
         if !out.contains(&placeholder) {
             continue;
         }
-        let raw = py_display(value);
+        let raw = py_str(value);
         let mut decoded = raw.clone();
         let mut settled = false;
         for _ in 0..32 {
@@ -487,7 +489,7 @@ fn build_path(template: &str, values: &Map<String, Value>) -> Result<String, Str
             {
                 return Err(format!(
                     "Path parameter {} cannot contain dot segments",
-                    py_str(name)
+                    py_repr_str(name)
                 ));
             }
             let expanded = percent_encoding::percent_decode_str(&decoded)
@@ -502,7 +504,7 @@ fn build_path(template: &str, values: &Map<String, Value>) -> Result<String, Str
         if !settled {
             return Err(format!(
                 "Path parameter {} has too many encoding layers",
-                py_str(name)
+                py_repr_str(name)
             ));
         }
         let safe = percent_encoding::utf8_percent_encode(&raw, QUOTE).to_string();

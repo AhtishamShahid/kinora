@@ -20,6 +20,8 @@ use crate::llm::utils::{
     get_generate_kwargs, stream_generate_events,
 };
 use crate::presentations::{self as pres, MAX_NUMBER_OF_SLIDES, Presentation, Slide};
+use crate::py::{collapse_ws, py_casefold, py_prefix, py_split, py_str, py_strip, py_truthy};
+use crate::pyjson::dumps_unicode;
 use crate::state::AppState;
 
 pub const DEFAULT_SMART_SLIDE_COUNT: i64 = 8;
@@ -181,15 +183,11 @@ fn http(status: u16, detail: impl Into<String>) -> GenError {
     GenError::Http(ApiError::http(status, detail.into()))
 }
 
-fn take_chars(s: &str, n: usize) -> &str {
-    s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i])
-}
-
 // ------------------------------------------------------------------ prompts
 
 fn continuation_prompt(completed: &[SmartSlide], retry_error: Option<&str>) -> String {
     let retry_feedback = retry_error.map_or_else(String::new, |e| {
-        format!("\nThe prior response failed validation. Correct this before returning the next slide: {}\n", take_chars(e, 1200))
+        format!("\nThe prior response failed validation. Correct this before returning the next slide: {}\n", py_prefix(e, 1200))
     });
     if completed.is_empty() {
         return retry_feedback;
@@ -257,7 +255,7 @@ pub fn smart_messages(p: &SmartParams, completed: &[SmartSlide], retry_error: Op
     let head = if completed.is_empty() { "Generate the complete presentation in one response." } else { "Continue the presentation in one response." };
     let prompt = format!(
         "\n{head}\nPlan the narrative, slide sequence, titles, content, and visual variety\ninternally. Do not output an outline, manifest, plan, commentary, JSON, or\nmarkdown fences.\n\nOriginal user prompt:\n{content}\n\nAdditional instructions: {additional}\nLanguage: {language}\nAvailable fonts: {}\n{count_instruction}\nInclude title slide: {}\nInclude a visible table-of-contents slide: {}\n{}\n{SMART_DIRECT_HTML_PROMPT}\n\nSource context:\n{}\n{reference_context}\n",
-        presenton_llm::pyjson::dumps_unicode(&Value::Array(fonts)),
+        dumps_unicode(&Value::Array(fonts)),
         py_bool(p.include_title_slide),
         py_bool(p.include_table_of_contents),
         continuation_prompt(completed, retry_error),
@@ -377,7 +375,7 @@ fn validate_chart_initializers(html: &str) -> GenResult<()> {
 
 /// `normalize_smart_slide_html`.
 pub fn normalize_slide_html(value: &str) -> GenResult<String> {
-    let html = pyhtml::py_strip(&FENCE.replace_all(pyhtml::py_strip(value), "")).to_owned();
+    let html = py_strip(&FENCE.replace_all(py_strip(value), "")).to_owned();
     let html = UNSAFE_DOCUMENT_TAGS.replace_all(&html, "").into_owned();
     let html = SCRIPT_TAG.replace_all(&html, |c: &regex::Captures<'_>| sanitize_script(c)).into_owned();
     let html = EVENT_HANDLER.replace_all(&html, "").into_owned();
@@ -387,7 +385,7 @@ pub fn normalize_slide_html(value: &str) -> GenResult<String> {
         return Err(http(400, "The model returned an invalid Smart slide"));
     };
     let class = attribute(&root[1], "class");
-    let classes: Vec<&str> = pyhtml::py_split(&class).collect();
+    let classes: Vec<&str> = py_split(&class).collect();
     if !["relative", "h-[720px]", "w-[1280px]", "overflow-hidden"].iter().all(|c| classes.contains(c)) {
         return Err(http(400, "The model returned a Smart slide with an invalid canvas"));
     }
@@ -400,8 +398,8 @@ fn visible_counts(html: &str) -> (usize, usize) {
     let without_scripts = SCRIPT_TAG.replace_all(html, "");
     let visible = HTML_COMMENT.replace_all(&without_scripts, " ");
     let visible = pyhtml::unescape(&HTML_TAG.replace_all(&visible, " "));
-    let visible = pyhtml::collapse_ws(&visible);
-    (pyhtml::py_split(&visible).count(), visible.chars().count())
+    let visible = collapse_ws(&visible);
+    (py_split(&visible).count(), visible.chars().count())
 }
 
 fn validate_layout_safety(html: &str) -> GenResult<()> {
@@ -414,7 +412,7 @@ fn validate_layout_safety(html: &str) -> GenResult<()> {
     }
     let (words, chars) = visible_counts(html);
     let root_attrs = SECTION_OPEN.captures(html).map(|c| c[1].to_owned()).unwrap_or_default();
-    let slide_type = super::text::casefold(&non_empty_or(attribute(&root_attrs, "data-slide-type"), "content"));
+    let slide_type = py_casefold(&non_empty_or(attribute(&root_attrs, "data-slide-type"), "content"));
     let (max_words, max_chars) = if slide_type == "title" {
         (80, 800)
     } else if slide_type == "toc" || slide_type == "table_of_contents" {
@@ -447,11 +445,11 @@ fn non_empty_or(s: String, default: &str) -> String {
 pub fn slide_from_html(value: &str, index: usize) -> GenResult<SmartSlide> {
     let html = normalize_slide_html(value)?;
     let attrs = SECTION_OPEN.captures(&html).map(|c| c[1].to_owned()).unwrap_or_default();
-    let mut title = pyhtml::py_strip(&attribute(&attrs, "data-slide-title")).to_owned();
+    let mut title = py_strip(&attribute(&attrs, "data-slide-title")).to_owned();
     if title.is_empty() {
-        title = HEADING.captures(&html).map(|c| pyhtml::py_strip(&HTML_TAG.replace_all(&c[1], "")).to_owned()).unwrap_or_default();
+        title = HEADING.captures(&html).map(|c| py_strip(&HTML_TAG.replace_all(&c[1], "")).to_owned()).unwrap_or_default();
     }
-    let slide_type = super::text::casefold(&non_empty_or(attribute(&attrs, "data-slide-type"), "content"));
+    let slide_type = py_casefold(&non_empty_or(attribute(&attrs, "data-slide-type"), "content"));
     Ok(SmartSlide { title: if title.is_empty() { format!("Slide {}", index + 1) } else { title }, html, slide_type })
 }
 
@@ -489,7 +487,7 @@ impl StreamParser {
         let mut out = Vec::new();
         while let Some(c) = SLIDE_BLOCK.captures_at(&self.buffer, self.parsed_through) {
             self.parsed_through = c.get(0).map_or(self.buffer.len(), |m| m.end());
-            let block = pyhtml::py_strip(&c[1]).to_owned();
+            let block = py_strip(&c[1]).to_owned();
             out.push(slide_from_html(&block, self.slide_count)?);
             self.slide_count += 1;
         }
@@ -499,12 +497,12 @@ impl StreamParser {
 
 /// `parse_smart_presentation_html`.
 fn parse_deck(response: &str, expected: usize, title_slide: bool, toc: bool, start: usize) -> GenResult<(String, Vec<SmartSlide>)> {
-    let candidate = pyhtml::py_strip(&FENCE.replace_all(response, "")).to_owned();
-    let title = DECK_TITLE.captures(&candidate).map(|c| pyhtml::py_strip(&c[1]).to_owned()).filter(|t| !t.is_empty());
+    let candidate = py_strip(&FENCE.replace_all(response, "")).to_owned();
+    let title = DECK_TITLE.captures(&candidate).map(|c| py_strip(&c[1]).to_owned()).filter(|t| !t.is_empty());
     let Some(title) = title else { return Err(http(400, "The Smart deck title marker is missing")) };
     let starts = SLIDE_START.find_iter(&candidate).count();
     let ends = SLIDE_END.find_iter(&candidate).count();
-    let blocks: Vec<String> = SLIDE_BLOCK.captures_iter(&candidate).map(|c| pyhtml::py_strip(&c[1]).to_owned()).collect();
+    let blocks: Vec<String> = SLIDE_BLOCK.captures_iter(&candidate).map(|c| py_strip(&c[1]).to_owned()).collect();
     if starts != ends || blocks.len() != starts {
         return Err(http(400, "The Smart slide delimiters are unmatched"));
     }
@@ -531,8 +529,8 @@ mod layout {
     const VOID_TAGS: &[&str] = &["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
     const MEDIA_TAGS: &[&str] = &["canvas", "img", "svg", "table", "video"];
 
-    use super::pyhtml::{self, Event, Parser};
-    use crate::generation::text::casefold;
+    use super::pyhtml::{Event, Parser};
+    use crate::py::{collapse_ws, py_casefold, py_split, py_strip};
 
     fn re(p: &str) -> Regex {
         Regex::new(&super::py_pattern(p)).unwrap_or_else(|e| panic!("invalid regex {p}: {e}"))
@@ -562,7 +560,7 @@ mod layout {
         }
         fn classes(&self) -> Vec<&str> {
             let mut out: Vec<&str> = Vec::new();
-            for c in pyhtml::py_split(self.attr("class")) {
+            for c in py_split(self.attr("class")) {
                 if !out.contains(&c) {
                     out.push(c);
                 }
@@ -570,13 +568,13 @@ mod layout {
             out
         }
         fn has_class(&self, c: &str) -> bool {
-            pyhtml::py_split(self.attr("class")).any(|x| x == c)
+            py_split(self.attr("class")).any(|x| x == c)
         }
         fn style(&self, prop: &str) -> Option<String> {
             let mut found = None;
             for c in STYLE_VALUE.captures_iter(self.attr("style")) {
-                if casefold(&c[1]) == prop {
-                    found = Some(pyhtml::py_strip(&c[2]).to_owned());
+                if py_casefold(&c[1]) == prop {
+                    found = Some(py_strip(&c[2]).to_owned());
                 }
             }
             found
@@ -627,9 +625,9 @@ mod layout {
         let mut t = Tree::default();
         for ev in Parser::feed(html) {
             match ev {
-                Event::StartTag(tag, attrs) => t.start(&casefold(&tag), plain(attrs), false),
-                Event::StartEndTag(tag, attrs) => t.start(&casefold(&tag), plain(attrs), true),
-                Event::EndTag(tag) => t.end(&casefold(&tag)),
+                Event::StartTag(tag, attrs) => t.start(&py_casefold(&tag), plain(attrs), false),
+                Event::StartEndTag(tag, attrs) => t.start(&py_casefold(&tag), plain(attrs), true),
+                Event::EndTag(tag) => t.end(&py_casefold(&tag)),
                 Event::Data(d) => t.data(&d),
                 _ => {}
             }
@@ -639,7 +637,7 @@ mod layout {
 
     /// `{name.casefold(): value or ""}` input.
     fn plain(attrs: Vec<(String, Option<String>)>) -> Vec<(String, String)> {
-        attrs.into_iter().map(|(k, v)| (casefold(&k), v.unwrap_or_default())).collect()
+        attrs.into_iter().map(|(k, v)| (py_casefold(&k), v.unwrap_or_default())).collect()
     }
 
     fn walk(t: &Tree, id: usize, out: &mut Vec<usize>) {
@@ -657,7 +655,7 @@ mod layout {
                 parts.push(visible_text(t, c));
             }
         }
-        pyhtml::collapse_ws(&parts.join(" "))
+        collapse_ws(&parts.join(" "))
     }
 
     fn contains_media(t: &Tree, id: usize) -> bool {
@@ -668,7 +666,7 @@ mod layout {
         let mut cur = Some(id);
         while let Some(c) = cur {
             let n = &t.nodes[c];
-            if casefold(n.attr("aria-hidden")) == "true" || casefold(n.attr("data-decorative")) == "true" {
+            if py_casefold(n.attr("aria-hidden")) == "true" || py_casefold(n.attr("data-decorative")) == "true" {
                 return true;
             }
             cur = n.parent;
@@ -677,7 +675,7 @@ mod layout {
     }
 
     fn is_positioned(n: &Node) -> bool {
-        n.has_class("absolute") || n.has_class("fixed") || matches!(n.style("position").map(|s| casefold(&s)).as_deref(), Some("absolute" | "fixed"))
+        n.has_class("absolute") || n.has_class("fixed") || matches!(n.style("position").map(|s| py_casefold(&s)).as_deref(), Some("absolute" | "fixed"))
     }
 
     fn dimension(n: &Node, prop: &str) -> Option<f64> {
@@ -693,12 +691,12 @@ mod layout {
         };
         for token in n.classes() {
             if let Some(c) = ARBITRARY_PX.captures(token)
-                && casefold(&c[1]) == class_prop
+                && py_casefold(&c[1]) == class_prop
             {
                 return c[2].parse().ok();
             }
             if let Some(c) = SPACING.captures(token)
-                && casefold(&c[1]) == class_prop
+                && py_casefold(&c[1]) == class_prop
             {
                 return c[2].parse::<f64>().ok().map(|v| v * 4.0);
             }
@@ -793,7 +791,7 @@ mod layout {
             if n.classes().iter().any(|c| NEGATIVE_CLASS.is_match(c)) || NEGATIVE_STYLE.is_match(n.attr("style")) {
                 issues.push("Meaningful content uses a negative margin or translation that can overlap nearby content.");
             }
-            let hidden = n.has_class("overflow-hidden") || n.style("overflow").is_some_and(|s| casefold(&s) == "hidden");
+            let hidden = n.has_class("overflow-hidden") || n.style("overflow").is_some_and(|s| py_casefold(&s) == "hidden");
             if hidden && !visible_text(&t, id).is_empty() {
                 issues.push("A nested container hides text overflow instead of fitting all text visibly.");
             }
@@ -920,7 +918,7 @@ impl AttemptError {
         match self {
             Self::Http(e) => match e.status_detail().1 {
                 Value::String(s) => s,
-                other => crate::llm::utils::py_str(&other),
+                other => py_str(&other),
             },
             Self::Llm(crate::llm::utils::LlmUtilError::Llm(e)) => e.to_string(),
             Self::Llm(crate::llm::utils::LlmUtilError::Http(a)) => a.to_string(),
@@ -1249,7 +1247,7 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
     let n = usize::try_from(slide_count).unwrap_or(0);
     let existing = pres::slides(&state.db, owner, p.id).await?;
     if !existing.is_empty() {
-        if crate::llm::utils::py_truthy(&p.fonts) {
+        if py_truthy(&p.fonts) {
             send(json!({"type": "fonts", "fonts": p.fonts}))?;
         }
         for s in &existing {
@@ -1257,7 +1255,7 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
         }
         if existing.len() >= n {
             if p.title.as_deref().is_none_or(str::is_empty) {
-                let t = existing[0].content.get("title").map(crate::llm::utils::py_str).unwrap_or_default().trim().to_owned();
+                let t = existing[0].content.get("title").map(py_str).unwrap_or_default().trim().to_owned();
                 p.title = Some(if t.is_empty() { "Presentation".into() } else { t });
             }
             pres::save(&state.db, &mut p).await?;
@@ -1287,9 +1285,9 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
     }
     let mut source_context = sources.join("\n\n");
     if source_context.chars().count() > 90_000 {
-        source_context = take_chars(&source_context, 90_000).to_owned();
+        source_context = py_prefix(&source_context, 90_000).to_owned();
     }
-    if !crate::llm::utils::py_truthy(&p.fonts) {
+    if !py_truthy(&p.fonts) {
         p.fonts = if reference_fonts.is_empty() { json!({"Inter": DEFAULT_FONTS}) } else { Value::Object(reference_fonts) };
     }
     pres::save(&state.db, &mut p).await?;
@@ -1474,7 +1472,7 @@ pub async fn generate_and_export(state: &AppState, owner: Owner, p: Presentation
             }
             Some("complete") => completed = true,
             Some("error") => {
-                stream_error = Some(ev.get("detail").filter(|d| crate::llm::utils::py_truthy(d)).map_or_else(|| "Smart generation failed".into(), crate::llm::utils::py_str));
+                stream_error = Some(ev.get("detail").filter(|d| py_truthy(d)).map_or_else(|| "Smart generation failed".into(), py_str));
             }
             _ => {}
         }
@@ -1545,7 +1543,7 @@ pub async fn run_task(state: AppState, owner: Owner, task_id: String, id: uuid::
 mod fixture_tests {
     use serde_json::{Value, json};
 
-    use super::pyhtml::{self, Event, Parser};
+    use super::pyhtml::{Event, Parser};
 
     fn event_json(e: &Event) -> Value {
         let attrs = |a: &Vec<(String, Option<String>)>| Value::Array(a.iter().map(|(k, v)| json!([k, v])).collect());
@@ -1566,7 +1564,7 @@ mod fixture_tests {
     fn matches_python_fixture() {
         let f: Value = serde_json::from_str(include_str!("../../tests/fixtures/smart_html.json")).expect("fixture");
         for case in f["unescape"].as_array().expect("unescape") {
-            assert_eq!(pyhtml::unescape(case[0].as_str().unwrap_or_default()), case[1].as_str().unwrap_or_default(), "unescape {}", case[0]);
+            assert_eq!(super::super::pyhtml::unescape(case[0].as_str().unwrap_or_default()), case[1].as_str().unwrap_or_default(), "unescape {}", case[0]);
         }
         for case in f["html"].as_array().expect("html") {
             let input = case["input"].as_str().unwrap_or_default();

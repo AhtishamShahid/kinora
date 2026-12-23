@@ -6,6 +6,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use regex::Regex;
+use presenton_scene::html::js;
 use serde_json::{Map, Value, json};
 
 use crate::user_config;
@@ -17,17 +18,6 @@ const DEFAULT_OPENAI_IMAGE_PROVIDER: &str = "gpt-image-2.5-flare";
 /// the callers turn it into their error response.
 #[derive(Debug)]
 pub struct ScriptError;
-
-/// JavaScript truthiness.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Array(_) | Value::Object(_)) => true,
-    }
-}
 
 /// `isProvided`: not `""`, `null` or missing.
 fn provided(v: Option<&Value>) -> bool {
@@ -74,7 +64,7 @@ fn str_of<'a>(c: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
 pub fn normalize(mut c: Map<String, Value>) -> Map<String, Value> {
     if str_of(&c, "IMAGE_PROVIDER") == Some("dall-e-3") {
         c.insert("IMAGE_PROVIDER".into(), json!("gpt-image-2"));
-        if !truthy(c.get("GPT_IMAGE_2_QUALITY")) {
+        if !js::truthy(c.get("GPT_IMAGE_2_QUALITY")) {
             let q = if str_of(&c, "DALL_E_3_QUALITY") == Some("hd") { "high" } else { "medium" };
             c.insert("GPT_IMAGE_2_QUALITY".into(), json!(q));
         }
@@ -82,8 +72,8 @@ pub fn normalize(mut c: Map<String, Value>) -> Map<String, Value> {
     c.remove("DALL_E_3_QUALITY");
     if matches!(str_of(&c, "IMAGE_PROVIDER"), Some("gpt-image-1.5" | "gpt-image-1.5-2025-12-16")) {
         c.insert("IMAGE_PROVIDER".into(), json!(DEFAULT_OPENAI_IMAGE_PROVIDER));
-        if !truthy(c.get("GPT_IMAGE_2_5_QUALITY")) {
-            let q = if truthy(c.get("GPT_IMAGE_1_5_QUALITY")) { c["GPT_IMAGE_1_5_QUALITY"].clone() } else { json!("medium") };
+        if !js::truthy(c.get("GPT_IMAGE_2_5_QUALITY")) {
+            let q = if js::truthy(c.get("GPT_IMAGE_1_5_QUALITY")) { c["GPT_IMAGE_1_5_QUALITY"].clone() } else { json!("medium") };
             c.insert("GPT_IMAGE_2_5_QUALITY".into(), q);
         }
     }
@@ -130,7 +120,7 @@ pub fn validation_error(input: &Map<String, Value>) -> Result<Option<&'static st
     let has = |k: &str| provided(c.get(k));
     let need = |pairs: &[(&str, &'static str)]| pairs.iter().find(|(k, _)| !has(k)).map(|(_, m)| *m);
 
-    if !truthy(c.get("LLM")) {
+    if !js::truthy(c.get("LLM")) {
         return Ok(Some("Select a text provider."));
     }
     let llm = match c.get("LLM") {
@@ -144,8 +134,8 @@ pub fn validation_error(input: &Map<String, Value>) -> Result<Option<&'static st
     if provided(max_tokens) && !max_tokens.and_then(Value::as_f64).is_some_and(|f| f.fract() == 0.0 && f > 0.0) {
         return Ok(Some("Max output tokens must be a whole number greater than zero."));
     }
-    let images = !truthy(c.get("DISABLE_IMAGE_GENERATION"));
-    if images && !truthy(c.get("IMAGE_PROVIDER")) {
+    let images = !js::truthy(c.get("DISABLE_IMAGE_GENERATION"));
+    if images && !js::truthy(c.get("IMAGE_PROVIDER")) {
         return Ok(Some("Select an image provider, or turn off image generation."));
     }
 
@@ -225,7 +215,7 @@ pub fn validation_error(input: &Map<String, Value>) -> Result<Option<&'static st
         }
     }
 
-    if truthy(c.get("WEB_GROUNDING")) {
+    if js::truthy(c.get("WEB_GROUNDING")) {
         if !has("WEB_SEARCH_PROVIDER") {
             return Ok(Some("Select a web search provider, or turn off web search."));
         }
@@ -263,7 +253,7 @@ pub fn read(path: Option<&Path>) -> Result<Value, ScriptError> {
         .into_iter()
         .filter(|(k, _)| !k.to_uppercase().starts_with("AUTH_"))
         .map(|(k, v)| {
-            let v = if secret_field(&k) && truthy(Some(&v)) { json!(REDACTED_SECRET_PLACEHOLDER) } else { v };
+            let v = if secret_field(&k) && js::truthy(Some(&v)) { json!(REDACTED_SECRET_PLACEHOLDER) } else { v };
             (k, v)
         })
         .collect();

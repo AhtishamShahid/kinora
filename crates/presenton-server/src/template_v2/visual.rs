@@ -11,6 +11,8 @@ use std::collections::HashSet;
 use serde_json::{Map, Value, json};
 
 use super::certified::{Bounds, element_at_path, element_at_path_mut, element_bounds, merge_bounds, strip_decorative_fields};
+use crate::py::{py_repr, py_str, py_truthy};
+use crate::pyjson::dumps_unicode;
 
 type Res<T> = Result<T, String>;
 
@@ -27,7 +29,7 @@ fn exclude_none(v: &Value) -> Value {
 
 fn content_preview(element: &Value) -> Value {
     // `_element_content_preview` (shared with the semantic pass).
-    let truthy = |k: &str| element.get(k).filter(|v| super::pyutil::py_truthy(v)).map(super::pyutil::py_str);
+    let truthy = |k: &str| element.get(k).filter(|v| py_truthy(v)).map(py_str);
     let s = match element.get("type").and_then(Value::as_str) {
         Some("text") => element
             .get("runs")
@@ -35,9 +37,9 @@ fn content_preview(element: &Value) -> Value {
             .into_iter()
             .flatten()
             .filter(|r| r.is_object())
-            .map(|r| ["text", "latex"].iter().find_map(|k| r.get(*k).filter(|v| super::pyutil::py_truthy(v)).map(super::pyutil::py_str)).unwrap_or_default())
+            .map(|r| ["text", "latex"].iter().find_map(|k| r.get(*k).filter(|v| py_truthy(v)).map(py_str)).unwrap_or_default())
             .collect::<String>(),
-        Some("text-list") => super::pyutil::dumps_unicode(element.get("items").unwrap_or(&json!([]))),
+        Some("text-list") => dumps_unicode(element.get("items").unwrap_or(&json!([]))),
         Some("image") => truthy("prompt").or_else(|| truthy("data")).unwrap_or_default(),
         Some("chart") => truthy("title").or_else(|| truthy("chart_type")).unwrap_or_default(),
         _ => return Value::Null,
@@ -203,7 +205,7 @@ fn graph_to_mind_map_items(items: &[Value]) -> Res<Vec<Value>> {
     for item in items {
         let mut data = exclude_none(item);
         let obj = data.as_object_mut().ok_or("invalid graph item")?;
-        let id = obj.shift_remove("id").map(|v| super::pyutil::py_str(&v)).unwrap_or_default();
+        let id = obj.shift_remove("id").map(|v| py_str(&v)).unwrap_or_default();
         let parent = obj.shift_remove("parent_id").and_then(|v| v.as_str().map(str::to_owned));
         if let Some(Value::Object(icon)) = obj.get("icon").cloned() {
             obj.insert("icon".into(), icon.get("url").cloned().unwrap_or(Value::Null));
@@ -222,7 +224,7 @@ fn graph_to_mind_map_items(items: &[Value]) -> Res<Vec<Value>> {
         if let Some(p) = parent_of(id)
             && !nodes.contains_key(&p)
         {
-            return Err(format!("mind map node {} has unknown parent", crate::llm::utils::py_repr(&json!(id))));
+            return Err(format!("mind map node {} has unknown parent", py_repr(&json!(id))));
         }
     }
     fn build(id: &str, nodes: &Map<String, Value>, order: &[String], parent_of: &dyn Fn(&str) -> Option<String>) -> Value {
@@ -320,7 +322,7 @@ fn replacement_element(target: &Value, r: &Value) -> Res<Value> {
     out.insert("type".into(), json!(kind));
     out.insert("position".into(), position);
     out.insert("size".into(), size);
-    let name = target.get("name").filter(|n| super::pyutil::py_truthy(n)).map_or_else(|| kind.to_owned(), super::pyutil::py_str);
+    let name = target.get("name").filter(|n| py_truthy(n)).map_or_else(|| kind.to_owned(), py_str);
     out.insert("name".into(), json!(name));
     out.insert("decorative".into(), json!(false));
     if let Some(rot) = target.get("rotation").and_then(super::certified::num) {
@@ -344,8 +346,8 @@ fn replacement_element(target: &Value, r: &Value) -> Res<Value> {
             out.insert("max_rows".into(), json!(n));
         }
         "text-list" => {
-            let items: Vec<String> = data.shift_remove("items").and_then(|i| i.as_array().cloned()).unwrap_or_default().iter().map(super::pyutil::py_str).collect();
-            let max_len = items.iter().map(|i| super::pyutil::py_len(i)).max().unwrap_or(0).max(1);
+            let items: Vec<String> = data.shift_remove("items").and_then(|i| i.as_array().cloned()).unwrap_or_default().iter().map(py_str).collect();
+            let max_len = items.iter().map(|i| super::char_len(i)).max().unwrap_or(0).max(1);
             out.extend(data);
             let count = items.len();
             out.insert("items".into(), Value::Array(items.into_iter().map(|t| json!([{"text": t}])).collect()));

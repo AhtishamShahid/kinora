@@ -3,15 +3,17 @@
 # Presenton (Rust server) container image. See docker/README.md.
 #
 # Stages, each replaceable with `--build-context <stage>=<dir>` (no network, no rebuild):
-#   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, Next.js UI
+#   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, Next.js UI,
+#                  icon model
 #   presenton-bin  /presenton, the release binary
 #   ui             Next.js standalone build (interim web UI, until the native UI lands)
-#   icon-model     all-MiniLM-L6-v2 ONNX (icon search)
+#   icon-model     all-MiniLM-L6-v2 ONNX, int16 weights (icon search)
 #   chrome         /chrome-headless-shell-linux64 (Smart-slide export only)
 # Behind a TLS-intercepting proxy: --secret id=ca,src=<proxy CA bundle> (cargo and npm trust it).
 
 ARG UBUNTU_IMAGE=ubuntu:24.04
-ARG RUST_IMAGE=rust:1.97-slim-bookworm
+# Not the slim variant: it lacks make, which jemalloc is built with.
+ARG RUST_IMAGE=rust:1.97-bookworm
 ARG NODE_IMAGE=node:22-bookworm-slim
 ARG BUSYBOX_IMAGE=busybox:1.37
 
@@ -61,14 +63,29 @@ COPY --from=ui-build /ui/.next-build/standalone/ /
 
 FROM ${NODE_IMAGE} AS node-runtime
 
-# ---- icon search model (pinned revision, verified) ---------------------------------------
+# ---- icon search model (upstream's fp32 file, verified, weights converted to int16) ------
+FROM ${RUST_IMAGE} AS icon-model-build
+WORKDIR /build
+COPY tools/icons/shrink-model.rs ./
+RUN rustc -O --edition 2024 shrink-model.rs
+# The whole cache entry: the files in snapshots/ are symlinks into blobs/.
+COPY --from=upstream /servers/fastapi/fastembed_cache/models--qdrant--all-MiniLM-L6-v2-onnx/ ./cache/
+RUN set -eu; \
+    cd cache/snapshots/5f1b8cd78bc4fb444dd171e59b18f3a3af89a079; \
+    printf '%s  %s\n' \
+      bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5 model.onnx \
+      da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0 tokenizer.json \
+      1b4d8e2a3988377ed8b519a31d8d31025a25f1c5f8606998e8014111438efcd7 config.json \
+      bd2e06a5b20fd1b13ca988bedc8763d332d242381b4fbc98f8fead4524158f79 tokenizer_config.json \
+      5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a special_tokens_map.json \
+      | sha256sum -c -; \
+    mkdir /out; \
+    cp -L tokenizer.json config.json tokenizer_config.json special_tokens_map.json /out/; \
+    /build/shrink-model model.onnx /out/model.onnx; \
+    chmod 644 /out/*
+
 FROM scratch AS icon-model
-ARG ICON_MODEL_URL=https://huggingface.co/Qdrant/all-MiniLM-L6-v2-onnx/resolve/5f1b8cd78bc4fb444dd171e59b18f3a3af89a079
-ADD --checksum=sha256:bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5 ${ICON_MODEL_URL}/model.onnx /model.onnx
-ADD --checksum=sha256:da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0 ${ICON_MODEL_URL}/tokenizer.json /tokenizer.json
-ADD --checksum=sha256:1b4d8e2a3988377ed8b519a31d8d31025a25f1c5f8606998e8014111438efcd7 ${ICON_MODEL_URL}/config.json /config.json
-ADD --checksum=sha256:bd2e06a5b20fd1b13ca988bedc8763d332d242381b4fbc98f8fead4524158f79 ${ICON_MODEL_URL}/tokenizer_config.json /tokenizer_config.json
-ADD --checksum=sha256:5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a ${ICON_MODEL_URL}/special_tokens_map.json /special_tokens_map.json
+COPY --from=icon-model-build /out/ /
 
 # ---- chrome-headless-shell (Chrome for Testing, pinned) ----------------------------------
 FROM ${BUSYBOX_IMAGE} AS chrome-fetch
@@ -136,8 +153,8 @@ ENV APP_DATA_DIRECTORY=/app_data \
     MEM0_ENABLED=false \
     FASTEMBED_CACHE_PATH=/app_data/fastembed_cache \
     START_OLLAMA=false
-# glibc malloc: one arena and fixed trim/mmap thresholds hand freed memory back to the
-# OS (tools/docker/measure.py, docs/resources.md: after the suite 772 -> 225 MB RSS).
+# glibc malloc options for the child processes (Node, tesseract, Chromium) and SQLite. The
+# server itself does not need them: it uses jemalloc, tuned at build time (docs/resources.md).
 ENV MALLOC_ARENA_MAX=1 \
     MALLOC_TRIM_THRESHOLD_=131072 \
     MALLOC_MMAP_THRESHOLD_=131072

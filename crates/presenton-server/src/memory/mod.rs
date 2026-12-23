@@ -63,7 +63,8 @@ use self::bm25::Bm25;
 use self::embedder::TextEmbedder;
 use self::spacy::Pipeline;
 use self::store::Store;
-use crate::chat::py::{squash_ws, strip};
+use crate::py::{collapse_ws, py_isspace, py_splitlines, py_strip};
+use crate::pyjson::dumps_unicode;
 
 /// How long the models stay loaded after the last memory operation.
 pub const IDLE_UNLOAD: Duration = Duration::from_mins(10);
@@ -85,7 +86,7 @@ fn env_int(name: &str, default: usize) -> usize {
 /// `(os.getenv(name) or default).strip() or default`.
 fn env_str(name: &str, default: &str) -> String {
     let v = std::env::var(name).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| default.to_owned());
-    let v = strip(&v);
+    let v = py_strip(&v);
     if v.is_empty() { default.to_owned() } else { v.to_owned() }
 }
 
@@ -119,7 +120,7 @@ impl Config {
             .ok()
             .filter(|v| !v.is_empty())
             .or_else(|| std::env::var("MEM0_PRESENTATION_NAMESPACE_PREFIX").ok().filter(|v| !v.is_empty()))
-            .map_or_else(|| "presentation".to_owned(), |v| strip(&v).to_owned());
+            .map_or_else(|| "presentation".to_owned(), |v| py_strip(&v).to_owned());
         let chat_prefix = if chat_prefix.is_empty() { "presentation".to_owned() } else { chat_prefix };
         let fastembed_cache = std::env::var("FASTEMBED_CACHE_PATH").ok().filter(|v| !v.is_empty()).map_or_else(
             || std::env::temp_dir().join("fastembed_cache"),
@@ -260,8 +261,8 @@ pub struct Hit {
 }
 
 fn validate_entity_id(v: &str) -> Result<String> {
-    let t = strip(v);
-    if t.is_empty() || t.chars().any(crate::chat::py::is_space) {
+    let t = py_strip(v);
+    if t.is_empty() || t.chars().any(py_isspace) {
         bail!("Invalid user_id: {v:?}");
     }
     Ok(t.to_owned())
@@ -274,7 +275,7 @@ fn now_iso() -> String {
 
 /// `get_bm25_params`.
 fn bm25_params(lemmatized: &str) -> (f64, f64) {
-    let terms = if lemmatized.is_empty() { 1 } else { lemmatized.split(crate::chat::py::is_space).filter(|t| !t.is_empty()).count() };
+    let terms = if lemmatized.is_empty() { 1 } else { lemmatized.split(py_isspace).filter(|t| !t.is_empty()).count() };
     match terms {
         0..=3 => (5.0, 0.7),
         4..=6 => (7.0, 0.6),
@@ -435,7 +436,7 @@ impl Memory {
         let mut state = self.state.lock().await;
         let bm25 = self.bm25(&mut state);
         let Some((models, store)) = self.ready(&mut state).await else { return Ok(None) };
-        let query = strip(query);
+        let query = py_strip(query);
         if query.is_empty() {
             bail!("Invalid query: cannot be empty or whitespace-only.");
         }
@@ -521,7 +522,7 @@ impl Memory {
 
     /// `Mem0PresentationMemoryService._add_message`.
     async fn add_presentation_message(self: &Arc<Self>, presentation_id: uuid::Uuid, message: &str) {
-        if !self.cfg.enabled || strip(message).is_empty() {
+        if !self.cfg.enabled || py_strip(message).is_empty() {
             return;
         }
         if let Err(e) = self.add(&self.presentation_scope(presentation_id), &truncate(message, 20_000)).await {
@@ -558,7 +559,7 @@ impl Memory {
         let Some(outlines) = outlines else { return };
         let text = match outlines {
             Value::String(s) => s.clone(),
-            v => presenton_llm::pyjson::dumps_unicode(v),
+            v => dumps_unicode(v),
         };
         self.add_presentation_message(presentation_id, &format!("[generated_outlines]\n{text}")).await;
     }
@@ -573,7 +574,7 @@ impl Memory {
     ) {
         let edited = match edited_slide_content {
             Value::String(s) => s.clone(),
-            v => presenton_llm::pyjson::dumps_unicode(v),
+            v => dumps_unicode(v),
         };
         let index = slide_index.map_or_else(|| "unknown".to_owned(), |i| i.to_string());
         let message =
@@ -600,7 +601,7 @@ impl Memory {
     fn join_context(&self, hits: &[Hit]) -> String {
         let mut seen = std::collections::HashSet::new();
         let memories: Vec<&str> =
-            hits.iter().map(|h| strip(&h.memory)).filter(|m| !m.is_empty() && seen.insert(*m)).collect();
+            hits.iter().map(|h| py_strip(&h.memory)).filter(|m| !m.is_empty() && seen.insert(*m)).collect();
         if memories.is_empty() {
             return String::new();
         }
@@ -624,8 +625,8 @@ impl Memory {
         if !self.cfg.enabled {
             return;
         }
-        let user = squash_ws(user_message);
-        let assistant = squash_ws(assistant_message);
+        let user = collapse_ws(user_message);
+        let assistant = collapse_ws(assistant_message);
         if user.is_empty() && assistant.is_empty() {
             return;
         }
@@ -651,10 +652,10 @@ impl Memory {
         conversation_id: uuid::Uuid,
         query: &str,
     ) -> String {
-        if !self.cfg.enabled || strip(query).is_empty() {
+        if !self.cfg.enabled || py_strip(query).is_empty() {
             return String::new();
         }
-        match self.search(&self.chat_scope(presentation_id, conversation_id), strip(query), self.cfg.top_k).await {
+        match self.search(&self.chat_scope(presentation_id, conversation_id), py_strip(query), self.cfg.top_k).await {
             Ok(Some(hits)) => self.join_context(&hits),
             Ok(None) => String::new(),
             Err(e) => {
@@ -696,18 +697,18 @@ const CHAT_TURN_TAG: &str = "[chat_turn]";
 fn history_from_hits(hits: &[Hit], max_turns: usize) -> Vec<(String, String)> {
     let mut turns: Vec<(chrono::DateTime<chrono::FixedOffset>, String, String)> = Vec::new();
     for (index, hit) in hits.iter().enumerate() {
-        let text = strip(&hit.memory);
+        let text = py_strip(&hit.memory);
         if text.is_empty() || !text.contains(CHAT_TURN_TAG) {
             continue;
         }
         let (mut user, mut assistant, mut created) = (None, None, None);
         for line in py_splitlines(text) {
             if let Some(v) = line.strip_prefix("user=") {
-                user = Some(strip(v).to_owned());
+                user = Some(py_strip(v).to_owned());
             } else if let Some(v) = line.strip_prefix("assistant=") {
-                assistant = Some(strip(v).to_owned());
+                assistant = Some(py_strip(v).to_owned());
             } else if let Some(v) = line.strip_prefix("turn_created_at=") {
-                created = parse_datetime(strip(v));
+                created = parse_datetime(py_strip(v));
             }
         }
         if user.as_deref().unwrap_or_default().is_empty() && assistant.as_deref().unwrap_or_default().is_empty() {
@@ -736,7 +737,7 @@ fn history_from_hits(hits: &[Hit], max_turns: usize) -> Vec<(String, String)> {
 
 /// `_safe_parse_datetime` (naive values are UTC).
 fn parse_datetime(s: &str) -> Option<chrono::DateTime<chrono::FixedOffset>> {
-    let s = strip(s);
+    let s = py_strip(s);
     if s.is_empty() {
         return None;
     }
@@ -744,11 +745,6 @@ fn parse_datetime(s: &str) -> Option<chrono::DateTime<chrono::FixedOffset>> {
     chrono::DateTime::parse_from_rfc3339(&s)
         .ok()
         .or_else(|| crate::time::from_db(&s).map(|n| n.and_utc().fixed_offset()))
-}
-
-/// `str.splitlines()` for the line breaks a stored turn can contain.
-fn py_splitlines(s: &str) -> impl Iterator<Item = &str> {
-    s.split(['\n', '\r', '\u{0b}', '\u{0c}', '\u{1c}', '\u{1d}', '\u{1e}', '\u{85}', '\u{2028}', '\u{2029}'])
 }
 
 /// `hashlib.md5(text.encode()).hexdigest()`.

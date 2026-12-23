@@ -16,6 +16,7 @@ use crate::auth::principal::{Owner, user_from_cookie};
 use crate::documents;
 use crate::documents::js;
 use crate::error::{ApiError, ApiResult, FieldError};
+use crate::py::{py_repr_list, py_strip};
 use crate::state::AppState;
 use crate::temp_files;
 use crate::validate::{Fields, Form, JsonBody, Part};
@@ -102,12 +103,6 @@ impl<'a> From<&'a Part> for Upload<'a> {
     }
 }
 
-/// `str(list)` for a list of strings.
-fn py_list_repr(items: &[&str]) -> String {
-    let quoted: Vec<String> = items.iter().map(|s| format!("'{s}'")).collect();
-    format!("[{}]", quoted.join(", "))
-}
-
 /// `utils/validators.validate_files` for non-empty uploads.
 fn validate_files(files: &[Upload<'_>]) -> ApiResult<()> {
     for f in files {
@@ -115,12 +110,12 @@ fn validate_files(files: &[Upload<'_>]) -> ApiResult<()> {
         if (MAX_UPLOAD_MB * 1024 * 1024) < f.data.len() as u64 {
             return Err(ApiError::http(400, format!("File '{name}' exceeded max upload size of {MAX_UPLOAD_MB} MB")));
         }
-        let ct = documents::py_strip(f.content_type.unwrap_or("")).to_lowercase();
+        let ct = py_strip(f.content_type.unwrap_or("")).to_lowercase();
         let ext = documents::office::suffix_lower(Path::new(f.filename.unwrap_or("")));
         let mime_ok = !ct.starts_with('.') && ACCEPTED_TYPES.iter().any(|t| !t.starts_with('.') && *t == ct);
         let ext_ok = ACCEPTED_TYPES.iter().any(|t| t.starts_with('.') && *t == ext);
         if !(mime_ok || ext_ok) {
-            return Err(ApiError::http(400, format!("File '{name}' not accepted. Accepted types: {}", py_list_repr(ACCEPTED_TYPES))));
+            return Err(ApiError::http(400, format!("File '{name}' not accepted. Accepted types: {}", py_repr_list(ACCEPTED_TYPES))));
         }
     }
     Ok(())
@@ -130,7 +125,7 @@ fn validate_files(files: &[Upload<'_>]) -> ApiResult<()> {
 fn sanitize_upload_filename(name: Option<&str>) -> ApiResult<String> {
     let normalized = name.unwrap_or("").replace('\\', "/");
     let base = normalized.rsplit('/').next().unwrap_or("");
-    let safe = documents::py_strip(base);
+    let safe = py_strip(base);
     if safe.is_empty() || safe == "." || safe == ".." {
         return Err(ApiError::http(400, "Invalid filename"));
     }
@@ -364,7 +359,7 @@ async fn update(State(state): State<AppState>, owner: Owner, form: Form) -> ApiR
     let (Some(file_path), Some(file)) = (file_path, file) else { return Err(ApiError::Validation(errors)) };
     validate_files(&[Upload::from(file)])?;
     // `update_temp_file_from_upload`
-    if documents::py_strip(&file_path).is_empty() {
+    if py_strip(&file_path).is_empty() {
         return Err(ApiError::http(400, "Invalid file path"));
     }
     let path = temp_files::resolve(&state.config.temp_dir, owner, &file_path, false)?;

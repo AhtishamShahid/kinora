@@ -12,7 +12,7 @@ mod deck;
 mod flow;
 mod fonts;
 mod infographic;
-mod js;
+pub mod js;
 mod render;
 mod svg_color;
 pub mod text;

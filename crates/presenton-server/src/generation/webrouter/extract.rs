@@ -6,9 +6,11 @@ use reqwest::Method;
 use serde_json::{Map, Value, json};
 
 use super::http::{self, HTTPX_UA, Http, Reply, Request, Transport};
-use super::pyval::{self, PyErr, PyResult, dict, get, get_or, items, or, truthy};
+use super::pyval::{self, PyErr, PyResult, dict, get, get_or, items, or};
 use super::search::{httpx_status_error, nimble_headers, nimble_payload, nimble_status_error, py_error, tavily_error, tavily_headers, transport_error};
 use super::{Deadline, Document, ExtractResponse, Failure, Kind, WrError, request_timeout};
+use crate::py::{py_repr, py_str, py_truthy};
+use crate::pyjson::dumps;
 
 /// `MSG_EXTRACT_UNSUCCESSFUL`.
 const MSG_UNSUCCESSFUL: &str = "the backend reported the fetch as unsuccessful and gave no reason";
@@ -114,9 +116,9 @@ async fn nimble(http: &Http<'_>, url: &str, deadline: &Deadline) -> Result<Extra
         let url = or(get(&payload, "url"), &asked);
         let status = get(&payload, "status");
         if status.as_str() != Some("success") {
-            let mut parts = vec![format!("the backend fetched nothing and reported status {}", py_repr_str(status))];
+            let mut parts = vec![format!("the backend fetched nothing and reported status {}", py_repr(status))];
             let warnings = or(get(&payload, "warnings"), &Value::Null).clone();
-            if truthy(&warnings) {
+            if py_truthy(&warnings) {
                 for w in pyval::iter_values(&warnings)? {
                     parts.push(w.as_str().ok_or(PyErr::Local)?.to_owned());
                 }
@@ -133,11 +135,6 @@ async fn nimble(http: &Http<'_>, url: &str, deadline: &Deadline) -> Result<Extra
     map(&reply).map_err(|e| py_error("nimble", "extract", e))
 }
 
-/// `repr(value)` as `{status!r}` formats it.
-fn py_repr_str(v: &Value) -> String {
-    crate::llm::utils::py_repr(v)
-}
-
 // ------------------------------------------------------------------ Tavily
 
 async fn tavily(http: &Http<'_>, urls: &[String], deadline: &Deadline) -> Result<ExtractResponse, WrError> {
@@ -148,7 +145,7 @@ async fn tavily(http: &Http<'_>, urls: &[String], deadline: &Deadline) -> Result
         );
         return Err(WrError::provider("tavily", message, http::classify_text(""), None));
     }
-    let body = presenton_llm::pyjson::dumps(&json!({"urls": urls, "format": "markdown", "timeout": timeout}));
+    let body = dumps(&json!({"urls": urls, "format": "markdown", "timeout": timeout}));
     let url = "https://api.tavily.com/extract";
     let req = Request { method: Method::POST, url: url.into(), headers: tavily_headers(), body: Some(body.into_bytes()), timeout };
     let reply = match http.send(&req).await {
@@ -205,7 +202,7 @@ async fn jina(http: &Http<'_>, url: &str, deadline: &Deadline) -> Result<Extract
         let data = dict(or(get(payload, "data"), &EMPTY_OBJECT))?;
         let status_code = pyval::lax_int(get(data, "httpStatus"));
         let warning = get(data, "warning");
-        let warnings = if truthy(warning) { vec![pyval::py_str(warning)] } else { Vec::new() };
+        let warnings = if py_truthy(warning) { vec![py_str(warning)] } else { Vec::new() };
         let doc = Document {
             url: pyval::str_field(or(get(data, "url"), &asked))?,
             title: pyval::str_field(or(get(data, "title"), &EMPTY))?,
@@ -241,15 +238,15 @@ async fn firecrawl(http: &Http<'_>, url: &str, deadline: &Deadline) -> Result<Ex
         let payload = dict(&payload)?;
         let data = dict(or(get(payload, "data"), &EMPTY_OBJECT))?;
         let metadata = or(get(data, "metadata"), &EMPTY_OBJECT);
-        if !truthy(get(payload, "success")) {
+        if !py_truthy(get(payload, "success")) {
             let error = or(get(payload, "error"), get(payload, "warning"));
-            let error = if truthy(error) {
+            let error = if py_truthy(error) {
                 error.clone()
             } else {
                 let metadata = dict(metadata)?;
                 get(metadata, "error").clone()
             };
-            let text = if truthy(&error) { pyval::py_str(&error) } else { MSG_UNSUCCESSFUL.to_owned() };
+            let text = if py_truthy(&error) { py_str(&error) } else { MSG_UNSUCCESSFUL.to_owned() };
             return Ok(one("firecrawl", Vec::new(), vec![Failure::new(url_of(&asked), text, None, None)]));
         }
         let metadata = dict(metadata)?;
@@ -291,7 +288,7 @@ async fn keenable(http: &Http<'_>, url: &str, deadline: &Deadline) -> Result<Ext
         let payload = dict(&payload)?;
         if !payload.contains_key("content") {
             let message = get(payload, "message");
-            let text = if truthy(message) { pyval::py_str(message) } else { MSG_UNSUCCESSFUL.to_owned() };
+            let text = if py_truthy(message) { py_str(message) } else { MSG_UNSUCCESSFUL.to_owned() };
             return Ok(one("keenable", Vec::new(), vec![Failure::new(url, text, None, None)]));
         }
         let doc = document(or(get(payload, "url"), &asked), or(get(payload, "title"), &EMPTY), or(get(payload, "content"), &EMPTY), None, &pyval::NONE, Vec::new())?;

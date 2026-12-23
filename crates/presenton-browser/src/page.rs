@@ -224,13 +224,6 @@ impl Page {
         self.call("Emulation.setDefaultBackgroundColorOverride", params).await.map(drop)
     }
 
-    /// Resize the layout viewport (CSS px).
-    pub async fn set_viewport(&self, width: u32, height: u32) -> Result<(), Error> {
-        self.call("Emulation.setDeviceMetricsOverride", json!({ "width": width, "height": height, "deviceScaleFactor": 1, "mobile": false }))
-            .await
-            .map(drop)
-    }
-
     /// Close the tab. Dropping a page closes it too (in the background).
     pub async fn close(mut self) {
         self.closed = true;

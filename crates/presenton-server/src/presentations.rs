@@ -8,6 +8,7 @@ use sqlx::sqlite::SqliteRow;
 
 use crate::auth::principal::Owner;
 use crate::db::{Db, uuid_db, uuid_from_db};
+use crate::py::py_truthy;
 use crate::time;
 
 pub const MAX_NUMBER_OF_SLIDES: i64 = 50;
@@ -126,23 +127,12 @@ impl Presentation {
         Self { id: uuid::Uuid::new_v4(), created_at: now, updated_at: now, ..self.clone() }
     }
 
-    fn truthy(v: &Value) -> bool {
-        match v {
-            Value::Null => false,
-            Value::Bool(b) => *b,
-            Value::Array(a) => !a.is_empty(),
-            Value::Object(o) => !o.is_empty(),
-            Value::String(s) => !s.is_empty(),
-            Value::Number(n) => n.as_f64() != Some(0.0),
-        }
-    }
-
     #[must_use]
     pub fn can_regenerate(&self) -> bool {
         if self.generation_mode == "smart" {
-            !self.content.trim().is_empty() || Self::truthy(&self.file_paths) || Self::truthy(&self.community_design_ids)
+            !self.content.trim().is_empty() || py_truthy(&self.file_paths) || py_truthy(&self.community_design_ids)
         } else {
-            Self::truthy(&self.outlines) && Self::truthy(&self.structure) && Self::truthy(&self.layout)
+            py_truthy(&self.outlines) && py_truthy(&self.structure) && py_truthy(&self.layout)
         }
     }
 
@@ -489,13 +479,6 @@ pub async fn save(db: &Db, p: &mut Presentation) -> sqlx::Result<()> {
 /// Insert a new presentation row without slides.
 pub async fn insert(db: &Db, p: &Presentation) -> sqlx::Result<()> {
     create(db, p, &[]).await
-}
-
-/// Delete every slide of a presentation (no owner filter, as the
-/// `delete(SlideModel).where(SlideModel.presentation == id)` statements).
-pub async fn delete_slides(db: &Db, presentation: uuid::Uuid) -> sqlx::Result<()> {
-    sqlx::query("DELETE FROM slides WHERE presentation = ?").bind(uuid_db(presentation)).execute(db).await?;
-    Ok(())
 }
 
 /// Insert slides.

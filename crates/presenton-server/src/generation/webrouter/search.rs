@@ -8,8 +8,10 @@ use serde_json::{Map, Value, json};
 
 use super::http::{self, HTTPX_UA, Http, Reply, Request, Transport};
 use super::pages::as_snippet;
-use super::pyval::{self, PyErr, PyResult, dict, get, get_or, items, join, or, truthy};
+use super::pyval::{self, PyErr, PyResult, dict, get, get_or, items, join, or};
 use super::{Deadline, Kind, SearchResponse, SearchResult, WrError, request_timeout};
+use crate::py::{py_isspace, py_str, py_truthy};
+use crate::pyjson::{dumps, float_repr};
 
 /// A member of `auto`'s keyless search chain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,7 +63,7 @@ pub fn nimble_headers(timeout: f64) -> Vec<(&'static str, String)> {
         ("x-stainless-async", "async:asyncio".into()),
         ("x-client-source", "sdk".into()),
         ("x-stainless-retry-count", "0".into()),
-        ("x-stainless-read-timeout", presenton_llm::pyjson::float_repr(timeout)),
+        ("x-stainless-read-timeout", float_repr(timeout)),
     ]
 }
 
@@ -92,9 +94,9 @@ pub fn transport_error(provider: &str, what: &str, t: &Transport) -> WrError {
 /// The Stainless SDK's `APIStatusError` for a non-2xx answer, wrapped.
 pub fn nimble_status_error(provider: &str, what: &str, reply: &Reply) -> WrError {
     let text = reply.text();
-    let stripped = text.trim_matches(crate::generation::pyhtml::is_py_space);
+    let stripped = text.trim_matches(py_isspace);
     let body = match http::json_loads(stripped) {
-        Ok(v) => format!("Error code: {} - {}", reply.status, pyval::py_str(&v)),
+        Ok(v) => format!("Error code: {} - {}", reply.status, py_str(&v)),
         Err(_) if stripped.is_empty() => format!("Error code: {}", reply.status),
         Err(_) => stripped.to_owned(),
     };
@@ -256,7 +258,7 @@ pub fn tavily_error(what: &str, reply: &Reply, url: &str) -> WrError {
     }
     let detail = match &body {
         Some(Value::Object(b)) => match b.get("detail") {
-            Some(Value::Object(d)) => d.get("error").filter(|e| truthy(e)).map(pyval::py_str).unwrap_or_default(),
+            Some(Value::Object(d)) => d.get("error").filter(|e| py_truthy(e)).map(py_str).unwrap_or_default(),
             _ => String::new(),
         },
         Some(Value::String(s)) => s.clone(),
@@ -290,7 +292,7 @@ pub fn tavily_error(what: &str, reply: &Reply, url: &str) -> WrError {
 
 async fn tavily(http: &Http<'_>, query: &str, max_results: usize, deadline: &Deadline) -> Result<SearchResponse, WrError> {
     let timeout = request_timeout(deadline, 60.0).min(120.0);
-    let body = presenton_llm::pyjson::dumps(&json!({"query": query, "max_results": max_results}));
+    let body = dumps(&json!({"query": query, "max_results": max_results}));
     let url = "https://api.tavily.com/search";
     let req = Request { method: Method::POST, url: url.into(), headers: tavily_headers(), body: Some(body.into_bytes()), timeout };
     let reply = match http.send(&req).await {
@@ -353,14 +355,14 @@ fn no_result(provider: &str) -> WrError {
 
 /// `_tool_error`: a JSON-RPC or tool error, `rate_limit` when it says so.
 fn tool_error(provider: &str, error: &Value) -> WrError {
-    let message = format!("MCP call failed: {}", pyval::py_str(error));
+    let message = format!("MCP call failed: {}", py_str(error));
     let kind = if http::throttled(&message) { Kind::RateLimit } else { http::classify_text(&message) };
     WrError::provider(provider, message, kind, None)
 }
 
 /// `_messages`: one JSON object, or each SSE `data:` line that parses.
 fn messages(body: &str) -> Vec<Value> {
-    let stripped = body.trim_start_matches(crate::generation::pyhtml::is_py_space);
+    let stripped = body.trim_start_matches(py_isspace);
     if stripped.starts_with('{') {
         return http::json_loads(stripped).map(|v| vec![v]).unwrap_or_default();
     }
@@ -399,7 +401,7 @@ fn mcp_payload(member: Member, reply: &Reply) -> PyResult<McpOutcome> {
     for message in messages(&reply.text()) {
         let message = dict(&message)?;
         let error = get(message, "error");
-        if truthy(error) {
+        if py_truthy(error) {
             return Ok(McpOutcome::Failed(tool_error(provider, error)));
         }
         if let Some(r) = message.get("result") {
@@ -409,7 +411,7 @@ fn mcp_payload(member: Member, reply: &Reply) -> PyResult<McpOutcome> {
     }
     let Some(result) = result else { return Ok(McpOutcome::Failed(no_result(provider))) };
     let result = dict(&result)?;
-    if truthy(get(result, "isError")) {
+    if py_truthy(get(result, "isError")) {
         return Ok(McpOutcome::Failed(tool_error(provider, &Value::Object(result.clone()))));
     }
     let mut text = String::new();
@@ -428,7 +430,7 @@ fn mcp_payload(member: Member, reply: &Reply) -> PyResult<McpOutcome> {
             if text.is_empty() {
                 return Ok(McpOutcome::Failed(no_result(provider)));
             }
-            match http::json_raw_decode(text.trim_start_matches(crate::generation::pyhtml::is_py_space)) {
+            match http::json_raw_decode(text.trim_start_matches(py_isspace)) {
                 Ok(v @ Value::Object(_)) => Ok(McpOutcome::Payload(v)),
                 _ => Ok(McpOutcome::Failed(no_result(provider))),
             }
@@ -441,7 +443,7 @@ fn mcp_payload(member: Member, reply: &Reply) -> PyResult<McpOutcome> {
             let Value::Object(map) = &payload else { return Ok(McpOutcome::Failed(no_result(provider))) };
             let hits = or(get(map, "results"), &EMPTY_LIST);
             let found = match hits {
-                Value::Array(a) => a.iter().any(|h| h.as_object().is_some_and(|h| truthy(get(h, "url")))),
+                Value::Array(a) => a.iter().any(|h| h.as_object().is_some_and(|h| py_truthy(get(h, "url")))),
                 Value::String(_) | Value::Object(_) => false,
                 _ => return Err(PyErr::Local),
             };
@@ -497,15 +499,15 @@ fn you_results(payload: &Value) -> PyResult<SearchResponse> {
             let description = or(get(hit, "description"), &EMPTY);
             let contents = dict(contents)?;
             let markdown = get(contents, "markdown");
-            let body = if truthy(markdown) {
+            let body = if py_truthy(markdown) {
                 markdown.clone()
             } else {
                 let parts = or(get(contents, "highlights"), or(get(hit, "snippets"), &EMPTY_LIST));
-                let joined = if truthy(parts) { join("\n\n", parts)? } else { String::new() };
+                let joined = if py_truthy(parts) { join("\n\n", parts)? } else { String::new() };
                 Value::String(joined)
             };
             let description_v = snippet(description)?;
-            let content = if truthy(&body) { body } else { description.clone() };
+            let content = if py_truthy(&body) { body } else { description.clone() };
             let fields = Fields {
                 url: get_or(hit, "url", &EMPTY),
                 title: or(get(hit, "title"), &EMPTY),
@@ -521,7 +523,7 @@ fn you_results(payload: &Value) -> PyResult<SearchResponse> {
     let mut answer = &pyval::NONE;
     for item in items(or(get(sections, "knowledge"), &EMPTY_LIST))? {
         let item = dict(item)?;
-        if get(item, "type").as_str() == Some("answer") && truthy(get(item, "description")) {
+        if get(item, "type").as_str() == Some("answer") && py_truthy(get(item, "description")) {
             answer = get(item, "description");
             break;
         }
@@ -538,14 +540,14 @@ fn exa_results(payload: &Value) -> PyResult<SearchResponse> {
         let hit = dict(hit)?;
         let text = or(get(hit, "text"), &EMPTY);
         let summary = get(hit, "summary");
-        let summary = if truthy(summary) {
+        let summary = if py_truthy(summary) {
             summary.clone()
         } else {
             let highlights = or(get(hit, "highlights"), &EMPTY_LIST);
-            Value::String(if truthy(highlights) { join(" ", highlights)? } else { String::new() })
+            Value::String(if py_truthy(highlights) { join(" ", highlights)? } else { String::new() })
         };
         let description = snippet(or(&summary, text))?;
-        let content = if truthy(text) { text.clone() } else if truthy(&summary) { summary.clone() } else { EMPTY.clone() };
+        let content = if py_truthy(text) { text.clone() } else if py_truthy(&summary) { summary.clone() } else { EMPTY.clone() };
         let fields = Fields {
             url: get_or(hit, "url", &EMPTY),
             title: or(get(hit, "title"), &EMPTY),
@@ -566,7 +568,7 @@ fn parallel_results(payload: &Value, max_results: usize) -> PyResult<SearchRespo
     for hit in items(or(get(payload, "results"), &EMPTY_LIST))? {
         let hit = dict(hit)?;
         let raw = or(get(hit, "excerpts"), &EMPTY_LIST);
-        let excerpts: Vec<Value> = if truthy(raw) { pyval::iter_values(raw)?.into_iter().filter(truthy).collect() } else { Vec::new() };
+        let excerpts: Vec<Value> = if py_truthy(raw) { pyval::iter_values(raw)?.into_iter().filter(py_truthy).collect() } else { Vec::new() };
         let description = match excerpts.first() {
             Some(first) => snippet(first)?,
             None => EMPTY.clone(),

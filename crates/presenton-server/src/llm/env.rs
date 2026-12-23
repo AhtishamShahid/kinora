@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use crate::provider_settings::Settings;
+use crate::py::{py_repr, py_strip, py_truthy};
 
 /// `models/user_config.py::UserConfig` fields, in declaration order.
 pub const USER_CONFIG_KEYS: &[&str] = &[
@@ -131,7 +132,7 @@ const POPPED_WHEN_ABSENT: &[&str] = &[
 ];
 
 /// Settings `update_env_with_user_config` exports when they are not `None`
-/// (rather than when truthy), as `str(value)`.
+/// (rather than when py_truthy), as `str(value)`.
 const EXPORTED_WHEN_SET: &[&str] = &[
     "OPENROUTER_ALLOW_FALLBACKS",
     "OPENROUTER_REQUIRE_PARAMETERS",
@@ -157,32 +158,6 @@ const BOOL_KEYS: &[&str] = &[
     "WEB_GROUNDING",
     "CODEX_IS_PRO",
 ];
-
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64() != Some(0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
-
-/// Python's `repr` of a JSON value (`str(list)` in `_environment`).
-fn py_repr(v: &Value) -> String {
-    match v {
-        Value::Null => "None".into(),
-        Value::Bool(b) => if *b { "True" } else { "False" }.into(),
-        Value::Number(n) => n.to_string(),
-        Value::String(s) => presenton_llm::generation::py_repr(s),
-        Value::Array(a) => format!("[{}]", a.iter().map(py_repr).collect::<Vec<_>>().join(", ")),
-        Value::Object(o) => format!(
-            "{{{}}}",
-            o.iter().map(|(k, v)| format!("{}: {}", presenton_llm::generation::py_repr(k), py_repr(v))).collect::<Vec<_>>().join(", ")
-        ),
-    }
-}
 
 /// `str(value)` of a validated `UserConfig` field as `set_*_env` exports it.
 fn exported(key: &str, v: &Value) -> String {
@@ -217,7 +192,7 @@ impl LlmEnv {
     /// [`LlmEnv::saved`] over an explicit base environment.
     #[must_use]
     pub fn saved_over(mut values: HashMap<String, String>, settings: &Settings) -> Self {
-        if !settings.get("LLM").is_some_and(truthy) {
+        if !settings.get("LLM").is_some_and(py_truthy) {
             values.remove("LLM");
         }
         for key in POPPED_WHEN_ABSENT {
@@ -227,7 +202,7 @@ impl LlmEnv {
         }
         for key in USER_CONFIG_KEYS {
             let Some(v) = settings.get(*key) else { continue };
-            let export = if EXPORTED_WHEN_SET.contains(key) { !v.is_null() } else { truthy(v) };
+            let export = if EXPORTED_WHEN_SET.contains(key) { !v.is_null() } else { py_truthy(v) };
             if export {
                 values.insert((*key).to_owned(), exported(key, v));
             }
@@ -286,7 +261,7 @@ impl LlmEnv {
     /// `_getenv(name) or ""`, stripped (`(get_x_env() or "").strip()`).
     #[must_use]
     pub fn stripped(&self, key: &str) -> &str {
-        presenton_llm::error::py_strip(self.get(key).unwrap_or(""))
+        py_strip(self.get(key).unwrap_or(""))
     }
 
     /// `_getenv(name)` when non-empty (`get_x_env() or None`).
@@ -310,12 +285,6 @@ impl LlmEnv {
 #[must_use]
 pub fn parse_bool_or_none(value: Option<&str>) -> Option<bool> {
     value.map(|v| v.to_lowercase() == "true")
-}
-
-/// `utils/get_env.py::_is_truthy`.
-#[must_use]
-pub fn is_truthy(value: Option<&str>) -> bool {
-    value.is_some_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"))
 }
 
 #[cfg(test)]

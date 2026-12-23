@@ -4,17 +4,11 @@
 
 use serde_json::Value;
 
-/// `json.dumps(v, ensure_ascii=False)`.
-#[must_use]
-pub fn dumps(v: &Value) -> String {
-    presenton_llm::pyjson::dumps_unicode(v)
-}
+use crate::py::py_repr;
+use crate::pyjson::dumps_unicode;
 
-/// `json.dumps(v)` (ASCII escapes).
-#[must_use]
-pub fn dumps_ascii(v: &Value) -> String {
-    presenton_llm::pyjson::dumps(v)
-}
+
+
 
 /// `json.dumps(v, sort_keys=True, ensure_ascii=False)`.
 #[must_use]
@@ -30,13 +24,7 @@ pub fn dumps_sorted(v: &Value) -> String {
             other => other.clone(),
         }
     }
-    dumps(&sort(v))
-}
-
-/// `len(s)` in code points.
-#[must_use]
-pub fn len(s: &str) -> usize {
-    s.chars().count()
+    dumps_unicode(&sort(v))
 }
 
 /// `s[start:end]` in code points (clamped like Python).
@@ -46,30 +34,6 @@ pub fn slice(s: &str, start: usize, end: usize) -> String {
         return String::new();
     }
     s.chars().skip(start).take(end - start).collect()
-}
-
-/// `s[:n]`.
-#[must_use]
-pub fn take(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
-
-/// `str.isspace()` for one character.
-#[must_use]
-pub fn is_space(c: char) -> bool {
-    c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
-}
-
-/// `" ".join(s.split())`.
-#[must_use]
-pub fn squash_ws(s: &str) -> String {
-    s.split(is_space).filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" ")
-}
-
-/// `s.strip()`.
-#[must_use]
-pub fn strip(s: &str) -> &str {
-    s.trim_matches(is_space)
 }
 
 /// `s.strip(chars)`.
@@ -88,7 +52,7 @@ pub fn find(s: &str, sub: &str) -> Option<usize> {
 /// code points when longer than 50.
 #[must_use]
 pub fn input_repr(v: &Value) -> String {
-    let r = crate::llm::utils::py_repr(v);
+    let r = py_repr(v);
     let n = r.chars().count();
     if n <= 50 {
         return r;
@@ -96,20 +60,6 @@ pub fn input_repr(v: &Value) -> String {
     let head: String = r.chars().take(25).collect();
     let tail: String = r.chars().skip(n - 24).collect();
     format!("{head}...{tail}")
-}
-
-/// Python type name of a JSON value.
-#[must_use]
-pub fn type_name(v: &Value) -> &'static str {
-    match v {
-        Value::Null => "NoneType",
-        Value::Bool(_) => "bool",
-        Value::Number(n) if n.is_f64() => "float",
-        Value::Number(_) => "int",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "dict",
-    }
 }
 
 /// `str(json.JSONDecodeError)` of `json.loads(text)`, or `None` when the

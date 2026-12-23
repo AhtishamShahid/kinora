@@ -11,6 +11,7 @@ use crate::auth::principal::Owner;
 use crate::chat::budget::{self, ChatContextBudget, CONTEXT_ERROR_DETAIL, TRUNCATED_ERROR_DETAIL};
 use crate::chat::history::{self, Resource};
 use crate::chat::memory::ChatMemory;
+use crate::chat::repairs::ui_context_message;
 use crate::chat::tools::ChatTools;
 use crate::chat::{attachments, mem0, prompts, py};
 use crate::error::ApiError;
@@ -18,6 +19,8 @@ use crate::generation::{GenError, GenResult};
 use crate::llm::ResolvedLlm;
 use crate::llm::errors::{LlmCallError, handle_llm_client_exceptions};
 use crate::llm::utils::{LlmUtilError, extract_text, get_generate_kwargs, stream_generate_events};
+use crate::py::{collapse_ws, py_isspace, py_len, py_prefix, py_str, py_strip, py_truthy};
+use crate::pyjson::dumps_unicode;
 use crate::state::AppState;
 
 const MAX_TOOL_ROUNDS: usize = 40;
@@ -71,42 +74,29 @@ pub enum ChatEvent {
     Complete(ChatTurnResult),
 }
 
-/// `_strip_ui_context_prefix` (service variant: no strip when unmarked).
-#[must_use]
-pub fn strip_ui_context_prefix(message: &str) -> String {
-    const MARKER: &str = "\nUser message:";
-    if !message.starts_with("UI context:") {
-        return message.to_owned();
-    }
-    match message.find(MARKER) {
-        Some(i) => message[i + MARKER.len()..].trim_start_matches(py::is_space).to_owned(),
-        None => message.to_owned(),
-    }
-}
-
 fn attachment_display_name(a: &ChatAttachment) -> String {
-    let name = py::strip(&a.name);
+    let name = py_strip(&a.name);
     if !name.is_empty() {
         return name.to_owned();
     }
-    let base = py::strip(a.file_path.rsplit('/').next().unwrap_or(""));
+    let base = py_strip(a.file_path.rsplit('/').next().unwrap_or(""));
     if base.is_empty() { "attachment".into() } else { base.to_owned() }
 }
 
 fn trim_attachment_text(text: &str, limit: usize) -> String {
-    let value = py::strip(text);
-    if py::len(value) <= limit {
+    let value = py_strip(text);
+    if py_len(value) <= limit {
         return value.to_owned();
     }
-    format!("{}\n[Attachment truncated]", py::take(value, limit).trim_end_matches(py::is_space))
+    format!("{}\n[Attachment truncated]", py_prefix(value, limit).trim_end_matches(py_isspace))
 }
 
 fn should_parse_attachments(message: &str, attachments: &[ChatAttachment]) -> bool {
     if attachments.is_empty() {
         return false;
     }
-    let stripped = strip_ui_context_prefix(message);
-    let text = py::strip(&stripped);
+    let stripped = ui_context_message(message).unwrap_or(message);
+    let text = py_strip(stripped);
     if text.is_empty() || DOCUMENT_CONTENT_INTENT.is_match(text) {
         return true;
     }
@@ -123,18 +113,18 @@ fn compose_user_message(message: &str, attachment_context: &str) -> String {
     {
         return format!(
             "{}\n{attachment_context}\n{}",
-            message[..i].trim_end_matches(py::is_space),
-            message[i..].trim_start_matches(py::is_space)
+            message[..i].trim_end_matches(py_isspace),
+            message[i..].trim_start_matches(py_isspace)
         );
     }
     format!("{attachment_context}\n\nUser message: {message}")
 }
 
 fn persisted_user_message(message: &str, attachments: &[ChatAttachment]) -> String {
-    let stripped = strip_ui_context_prefix(message);
-    let display = if stripped.is_empty() { message.to_owned() } else { stripped };
+    let stripped = ui_context_message(message).unwrap_or(message);
+    let display = if stripped.is_empty() { message } else { stripped };
     if attachments.is_empty() {
-        return display;
+        return display.to_owned();
     }
     let names: Vec<String> = attachments.iter().map(attachment_display_name).collect();
     format!("{display}\n\nAttached files: {}", names.join(", "))
@@ -142,16 +132,16 @@ fn persisted_user_message(message: &str, attachments: &[ChatAttachment]) -> Stri
 
 fn summarize_model_note(chunks: &[String]) -> String {
     let text = chunks.concat();
-    let text = py::strip(&text);
+    let text = py_strip(&text);
     if text.is_empty() || text == "{}" || text == "[]" {
         return String::new();
     }
-    let compact = py::squash_ws(text);
+    let compact = collapse_ws(text);
     if matches!(compact.to_lowercase().as_str(), "start" | "end") {
         return String::new();
     }
-    if py::len(&compact) > 600 {
-        return format!("{}...", py::take(&compact, 600).trim_end_matches(py::is_space));
+    if py_len(&compact) > 600 {
+        return format!("{}...", py_prefix(&compact, 600).trim_end_matches(py_isspace));
     }
     compact
 }
@@ -197,7 +187,7 @@ fn focus(payload: &serde_json::Map<String, Value>, index: Option<i64>) -> Option
     let pick = |a: &str, b: &str| {
         payload
             .get(a)
-            .filter(|v| crate::llm::utils::py_truthy(v))
+            .filter(|v| py_truthy(v))
             .or_else(|| payload.get(b))
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
@@ -237,10 +227,10 @@ fn focus_from_arguments(tool: &str, arguments: Option<&str>) -> Option<Value> {
     // Upstream reads `componentId or component_id` (snake-case key only
     // when the camel-case one is missing/falsy).
     let mut normalized = m.clone();
-    if !m.get("componentId").is_some_and(crate::llm::utils::py_truthy) {
+    if !m.get("componentId").is_some_and(py_truthy) {
         normalized.remove("componentId");
     }
-    if !m.get("elementPath").is_some_and(crate::llm::utils::py_truthy) {
+    if !m.get("elementPath").is_some_and(py_truthy) {
         normalized.remove("elementPath");
     }
     focus(&normalized, int_of(m.get("index")))
@@ -248,7 +238,7 @@ fn focus_from_arguments(tool: &str, arguments: Option<&str>) -> Option<Value> {
 
 /// `_tool_focus_from_result`.
 fn focus_from_result(tool: &str, result: &Value) -> Option<Value> {
-    if !FOCUS_TOOLS.contains(&tool) || !result.get("ok").is_some_and(crate::llm::utils::py_truthy) {
+    if !FOCUS_TOOLS.contains(&tool) || !result.get("ok").is_some_and(py_truthy) {
         return None;
     }
     let r = result.get("result")?.as_object()?;
@@ -301,13 +291,13 @@ fn tool_start_message(tool: &str) -> String {
 }
 
 fn nonempty_str(v: Option<&Value>) -> Option<String> {
-    v.and_then(Value::as_str).map(py::strip).filter(|s| !s.is_empty()).map(str::to_owned)
+    v.and_then(Value::as_str).map(py_strip).filter(|s| !s.is_empty()).map(str::to_owned)
 }
 
 /// `_build_tool_limit_fallback`.
 fn tool_limit_fallback(results: &[Value]) -> String {
     for entry in results.iter().rev() {
-        if !entry.get("ok").is_some_and(crate::llm::utils::py_truthy) {
+        if !entry.get("ok").is_some_and(py_truthy) {
             continue;
         }
         if let Some(m) = nonempty_str(entry.get("result").and_then(|r| r.get("message"))) {
@@ -319,11 +309,11 @@ fn tool_limit_fallback(results: &[Value]) -> String {
 
 /// `_summarize_tool_result`.
 fn summarize_tool_result(tool: &str, result: &Value) -> String {
-    if !result.get("ok").is_some_and(crate::llm::utils::py_truthy) {
+    if !result.get("ok").is_some_and(py_truthy) {
         if let Some(error) = nonempty_str(result.get("error")) {
             if let Some(g) = result.get("recovery").and_then(|r| r.get("guidance")).and_then(Value::as_array).and_then(|g| g.first()) {
-                let first = crate::llm::utils::py_str(g);
-                let first = py::strip(&first);
+                let first = py_str(g);
+                let first = py_strip(&first);
                 if !first.is_empty() {
                     return format!("{tool} failed: {error} Recovery: {first}");
                 }
@@ -363,7 +353,7 @@ fn assistant_tool_turn(text: Option<String>, calls: Vec<ToolCall>) -> Message {
 }
 
 fn tool_message(id: &str, result: &Value) -> Message {
-    Message::Tool { id: id.to_owned(), content: Some(vec![ContentPart::text(py::dumps(result))]) }
+    Message::Tool { id: id.to_owned(), content: Some(vec![ContentPart::text(dumps_unicode(result))]) }
 }
 
 fn llm_error(e: LlmCallError, codex: bool) -> GenError {
@@ -436,14 +426,14 @@ impl ChatService {
             let trimmed = trim_attachment_text(parsed, MAX_CHAT_ATTACHMENT_FILE_CHARS.min(remaining));
             lines.push(format!("Document {} ({name}):\n{trimmed}", i + 1));
             memory_lines.push(format!("Document {} ({name}):\n{trimmed}", i + 1));
-            remaining = remaining.saturating_sub(py::len(&trimmed));
+            remaining = remaining.saturating_sub(py_len(&trimmed));
         }
-        Ok((lines.join("\n"), py::strip(&memory_lines.join("\n\n")).to_owned()))
+        Ok((lines.join("\n"), py_strip(&memory_lines.join("\n\n")).to_owned()))
     }
 
     /// `_prepare_turn_context`.
     async fn prepare_turn(&self, message: &str, attachments: &[ChatAttachment]) -> GenResult<Turn> {
-        if py::strip(message).is_empty() {
+        if py_strip(message).is_empty() {
             return Err(ApiError::http(400, "Message is required").into());
         }
         let Some(presentation) = crate::presentations::get(&self.state.db, self.owner, self.presentation_id).await? else {
@@ -456,11 +446,11 @@ impl ChatService {
             self.attachment_context(message, attachments, Some(presentation.language.as_str())).await?;
         let conversation_id = self.conversation_id.unwrap_or_else(uuid::Uuid::new_v4);
         let history = history::load_history(&self.state.db, self.owner, &self.resource(), conversation_id).await?;
-        let normalized = strip_ui_context_prefix(message);
+        let normalized = ui_context_message(message).unwrap_or(message);
         let names: Vec<String> = attachments.iter().map(attachment_display_name).collect();
-        let first = if normalized.is_empty() { message.to_owned() } else { normalized };
+        let first = if normalized.is_empty() { message } else { normalized };
         let names = names.join(" ");
-        let query: Vec<&str> = [first.as_str(), names.as_str()].into_iter().map(py::strip).filter(|p| !p.is_empty()).collect();
+        let query: Vec<&str> = [first, names.as_str()].into_iter().map(py_strip).filter(|p| !p.is_empty()).collect();
         let query = query.join(" ");
         let presentation_memory = mem0::presentation_retrieve_context(self.presentation_id, &query).await;
         let chat_memory = history::retrieve_semantic_context(&self.resource(), conversation_id, &query).await;
@@ -473,7 +463,7 @@ impl ChatService {
                 continue;
             }
             match role.as_str() {
-                "user" => messages.push(Message::User { content: strip_ui_context_prefix(&content).into() }),
+                "user" => messages.push(Message::User { content: ui_context_message(&content).unwrap_or(&content).to_owned().into() }),
                 "assistant" => messages.push(Message::Assistant(AssistantMessage::text(content))),
                 _ => {}
             }
@@ -483,8 +473,8 @@ impl ChatService {
     }
 
     async fn persist(&self, conversation_id: uuid::Uuid, user_message: &str, response: String, tool_calls: Vec<String>) -> GenResult<ChatTurnResult> {
-        let stripped = strip_ui_context_prefix(user_message);
-        let user = if stripped.is_empty() { user_message } else { stripped.as_str() };
+        let stripped = ui_context_message(user_message).unwrap_or(user_message);
+        let user = if stripped.is_empty() { user_message } else { stripped };
         history::store_turn(&self.state.db, self.owner, &self.resource(), conversation_id, user, &response, &tool_calls).await?;
         Ok(ChatTurnResult { conversation_id, response_text: response, tool_calls })
     }
@@ -693,7 +683,7 @@ impl ChatService {
                     }
                     let _ = tx.send(ChatEvent::Trace(start));
                     let result = self.tools.execute_tool_call(call).await;
-                    let ok = result.get("ok").is_some_and(crate::llm::utils::py_truthy);
+                    let ok = result.get("ok").is_some_and(py_truthy);
                     let mut done = json!({
                         "kind": "tool_call",
                         "round": round,

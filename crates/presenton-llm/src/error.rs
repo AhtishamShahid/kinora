@@ -11,6 +11,8 @@ use std::fmt;
 
 use serde_json::Value;
 
+use crate::py::py_strip;
+
 /// llmai's error classes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {
@@ -186,12 +188,6 @@ pub fn payload_error_message(payload: &Value) -> Option<String> {
         }
         _ => None,
     }
-}
-
-/// `str.strip()` (Unicode whitespace).
-#[must_use]
-pub fn py_strip(s: &str) -> &str {
-    s.trim_matches(char::is_whitespace)
 }
 
 /// The reason phrase httpx reports for a status code.

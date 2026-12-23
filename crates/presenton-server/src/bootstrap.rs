@@ -9,6 +9,7 @@
 use std::path::Path;
 
 use anyhow::Result;
+use presenton_scene::html::js;
 use serde_json::{Map, Value};
 
 use crate::user_config;
@@ -95,17 +96,6 @@ fn parse_boolean_like(v: &Value) -> Option<bool> {
     }
 }
 
-/// JavaScript truthiness of a config value.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
-        Some(_) => true,
-    }
-}
-
 fn normalize_types(mut c: Map<String, Value>) -> Map<String, Value> {
     for k in BOOLEAN_CONFIG_KEYS {
         if let Some(b) = c.get(*k).and_then(parse_boolean_like) {
@@ -139,9 +129,9 @@ fn str_of<'a>(c: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
 fn normalize_image(mut c: Map<String, Value>) -> Map<String, Value> {
     let legacy_quality = c.get("GPT_IMAGE_1_5_QUALITY").cloned();
     let first_truthy = |c: &Map<String, Value>, k: &str, fallback: Value| -> Value {
-        if truthy(c.get(k)) {
+        if js::truthy(c.get(k)) {
             c[k].clone()
-        } else if truthy(legacy_quality.as_ref()) {
+        } else if js::truthy(legacy_quality.as_ref()) {
             legacy_quality.clone().unwrap_or(fallback)
         } else {
             fallback
@@ -155,16 +145,16 @@ fn normalize_image(mut c: Map<String, Value>) -> Map<String, Value> {
     c.remove("GPT_IMAGE_1_5_QUALITY");
     if str_of(&c, "IMAGE_PROVIDER") == Some("dall-e-3") {
         c.insert("IMAGE_PROVIDER".into(), "gpt-image-2".into());
-        if !truthy(c.get("GPT_IMAGE_2_QUALITY")) {
+        if !js::truthy(c.get("GPT_IMAGE_2_QUALITY")) {
             let q = if str_of(&c, "DALL_E_3_QUALITY") == Some("hd") { "high" } else { "medium" };
             c.insert("GPT_IMAGE_2_QUALITY".into(), q.into());
         }
     }
     c.remove("DALL_E_3_QUALITY");
-    if truthy(c.get("DISABLE_IMAGE_GENERATION")) || truthy(c.get("IMAGE_PROVIDER")) {
+    if js::truthy(c.get("DISABLE_IMAGE_GENERATION")) || js::truthy(c.get("IMAGE_PROVIDER")) {
         return c;
     }
-    let has = |k: &str| truthy(c.get(k));
+    let has = |k: &str| js::truthy(c.get(k));
     let llm = str_of(&c, "LLM");
     let provider = if has("OPENAI_COMPAT_IMAGE_BASE_URL") && has("OPENAI_COMPAT_IMAGE_API_KEY") && has("OPENAI_COMPAT_IMAGE_MODEL") {
         Some("openai_compatible")
@@ -203,7 +193,7 @@ fn normalize_image(mut c: Map<String, Value>) -> Map<String, Value> {
 #[must_use]
 pub fn build_user_config(mut existing: Map<String, Value>, from_env: Map<String, Value>) -> Map<String, Value> {
     if let Some(llm) = existing.get("LLM")
-        && truthy(Some(llm))
+        && js::truthy(Some(llm))
         && !llm.as_str().is_some_and(|s| VALID_LLM_PROVIDERS.contains(&s))
     {
         existing.remove("LLM");

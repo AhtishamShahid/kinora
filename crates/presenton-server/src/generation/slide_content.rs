@@ -10,6 +10,7 @@ use super::schema::{
 };
 use super::{GenResult, llm_failure, resolve_failure};
 use crate::llm::utils::{DisconnectChecker, generate_structured_with_schema_retries};
+use crate::pyjson::dumps_unicode;
 use crate::state::AppState;
 
 const SYSTEM_PROMPT: &str = r#"
@@ -112,7 +113,7 @@ pub fn system_prompt(tone: Option<&str>, verbosity: Option<&str>, instructions: 
     };
     let schema_md = match schema.filter(|s| s.as_object().is_some_and(|m| !m.is_empty())) {
         None => "- Follow the provided response schema strictly.".to_owned(),
-        Some(s) => format!("- Follow this response schema exactly: {}", presenton_llm::pyjson::dumps_unicode(s)),
+        Some(s) => format!("- Follow this response schema exactly: {}", dumps_unicode(s)),
     };
     SYSTEM_PROMPT
         .replace("{markdown_emphasis_rules}", emphasis)

@@ -5,7 +5,11 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::llm::utils::py_repr;
+use crate::py::{py_casefold, py_len, py_repr};
+
+
+
+
 
 const SUPPORTED_STRING_FORMATS: &[&str] = &["date-time", "time", "date", "duration", "email", "hostname", "ipv4", "ipv6", "uuid"];
 
@@ -297,10 +301,6 @@ fn is_py_int(v: &Value) -> bool {
     matches!(v, Value::Bool(_)) || v.as_number().is_some_and(|n| !n.is_f64())
 }
 
-fn py_len(s: &str) -> usize {
-    s.chars().count()
-}
-
 /// `truncate_text_on_word_boundary`.
 #[must_use]
 pub fn truncate_text_on_word_boundary(text: &str, limit: usize) -> String {
@@ -440,7 +440,7 @@ fn table_header_key(cells: &[Value]) -> Option<Vec<String>> {
         .map(|c| {
             c.as_str().map(|s| {
                 let cleaned: String = s.chars().filter(|ch| !matches!(ch, '*' | '_' | '`')).collect();
-                crate::generation::text::casefold(&cleaned.split_whitespace().collect::<Vec<_>>().join(" "))
+                py_casefold(&cleaned.split_whitespace().collect::<Vec<_>>().join(" "))
             })
         })
         .collect()
@@ -494,12 +494,18 @@ fn format_json_path(path: &[Guide]) -> String {
 #[must_use]
 pub fn get_schema_validation_errors(schema: &Value, instance: &Value, strict: bool) -> Vec<String> {
     let prepared = prepare_schema_for_validation(schema, strict);
-    let mut errors: Vec<(JsonPath, String)> = Vec::new();
-    let mut path = Vec::new();
-    descend(&prepared, &prepared, instance, &mut path, &mut errors);
-    let mut formatted: Vec<(String, String)> = errors.into_iter().map(|(p, m)| (format_json_path(&p), m)).collect();
+    let mut formatted: Vec<(String, String)> = schema_errors(&prepared, instance).into_iter().map(|(p, m)| (format_json_path(&p), m)).collect();
     formatted.sort();
     formatted.into_iter().map(|(p, m)| format!("{p}: {m}")).collect()
+}
+
+/// `Draft202012Validator(schema).iter_errors(instance)`: the instance path
+/// and message of each error, in jsonschema's order.
+#[must_use]
+pub fn schema_errors(schema: &Value, instance: &Value) -> Vec<(JsonPath, String)> {
+    let mut errors = Vec::new();
+    descend(schema, schema, instance, &mut Vec::new(), &mut errors);
+    errors
 }
 
 fn is_type(v: &Value, t: &str) -> bool {
@@ -516,9 +522,9 @@ fn is_type(v: &Value, t: &str) -> bool {
 }
 
 fn is_valid(root: &Value, schema: &Value, instance: &Value) -> bool {
-    let mut errs = Vec::new();
-    descend(root, schema, instance, &mut Vec::new(), &mut errs);
-    errs.is_empty()
+    let mut errors = Vec::new();
+    descend(root, schema, instance, &mut Vec::new(), &mut errors);
+    errors.is_empty()
 }
 
 fn num_cmp(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {

@@ -12,7 +12,8 @@ use super::schema::{
 };
 use super::{GenError, GenResult, llm_failure, resolve_failure};
 use crate::error::ApiError;
-use crate::llm::utils::{extract_text, generate_structured_with_schema_retries, get_generate_kwargs, py_repr};
+use crate::llm::utils::{extract_text, generate_structured_with_schema_retries, get_generate_kwargs};
+use crate::py::py_repr;
 use crate::state::AppState;
 
 fn codex(llm: &crate::llm::ResolvedLlm) -> bool {

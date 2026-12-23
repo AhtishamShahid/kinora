@@ -14,12 +14,10 @@ use serde_json::{Value, json};
 use zip::ZipArchive;
 
 use super::catalog::resolve_font_asset_url;
-use super::names::{
-    extract_weight_from_name, font_variant_display_name, is_truthy_ooxml_flag, matching_font_detail_index,
-    normalize_compact, normalize_font_family_name, normalize_font_variants, py_strip, variant_name,
-};
+use super::names::{extract_weight_from_name, font_variant_display_name, is_truthy_ooxml_flag, matching_font_detail_index, normalize_compact, normalize_font_family_name, normalize_font_variants, variant_name};
 use super::sfnt::{FontDetail, font_details_from_bytes};
 use super::xml::{self, Element, Ns};
+use crate::py::{py_int_from_str, py_strip};
 
 /// `MAX_FONT_CHECK_UPLOAD_SIZE_BYTES` (uploads of this size or more are rejected).
 pub const MAX_FONT_CHECK_UPLOAD_SIZE_BYTES: u64 = 100 * 1024 * 1024;
@@ -375,11 +373,11 @@ fn slide_paths(archive: &mut Archive<'_>) -> Result<Vec<String>, ()> {
     let presentation = read_xml(archive, "ppt/presentation.xml");
     let rels = relationships(archive, "ppt/presentation.xml");
     let Some(presentation) = presentation else {
-        let mut paths: Vec<(i64, String)> = Vec::new();
+        let mut paths: Vec<(i128, String)> = Vec::new();
         for name in archive.file_names() {
             if name.starts_with("ppt/slides/slide") && name.ends_with(".xml") {
                 let base = name.rsplit('/').next().unwrap_or(name);
-                let number = py_int(&base.replace("slide", "").replace(".xml", "")).ok_or(())?;
+                let number = py_int_from_str(&base.replace("slide", "").replace(".xml", "")).ok_or(())?;
                 paths.push((number, name.to_owned()));
             }
         }
@@ -396,24 +394,6 @@ fn slide_paths(archive: &mut Archive<'_>) -> Result<Vec<String>, ()> {
             rels.iter().find(|(i, _, kind)| i == id && kind.contains("slide")).map(|(_, path, _)| path.clone())
         })
         .collect())
-}
-
-/// Python `int(str)` for decimal strings (whitespace, sign, `_` separators).
-fn py_int(value: &str) -> Option<i64> {
-    let trimmed = py_strip(value);
-    let (negative, digits) = match trimmed.as_bytes().first() {
-        Some(b'-') => (true, &trimmed[1..]),
-        Some(b'+') => (false, &trimmed[1..]),
-        _ => (false, trimmed),
-    };
-    if digits.is_empty() || digits.starts_with('_') || digits.ends_with('_') || digits.contains("__") {
-        return None;
-    }
-    let mut number: i64 = 0;
-    for c in digits.chars().filter(|&c| c != '_') {
-        number = number.checked_mul(10)?.checked_add(i64::from(c.to_digit(10)?))?;
-    }
-    Some(if negative { -number } else { number })
 }
 
 const THEME_FONT_REFERENCES: [&str; 6] = ["+mn-lt", "+mj-lt", "+mn-ea", "+mj-ea", "+mn-cs", "+mj-cs"];
@@ -536,7 +516,7 @@ pub fn preview_scan(bytes: &[u8]) -> Result<PptxPreviewScan, FontCheckError> {
 /// `(ph type, idx)` of a placeholder shape.
 type PlaceholderKey = (String, Option<String>);
 /// Per placeholder: paragraph level -> inherited `defRPr` nodes.
-type PlaceholderStyles<'x> = HashMap<PlaceholderKey, HashMap<i64, Vec<&'x Element>>>;
+type PlaceholderStyles<'x> = HashMap<PlaceholderKey, HashMap<i128, Vec<&'x Element>>>;
 
 fn placeholder_key(shape: &Element) -> Option<PlaceholderKey> {
     let ph = shape.find(Ns::P, "nvSpPr")?.find(Ns::P, "nvPr")?.find(Ns::P, "ph")?;
@@ -555,8 +535,8 @@ fn is_hidden(shape: &Element) -> bool {
         .is_some_and(|h| h == "1" || h == "true")
 }
 
-fn level_def_rprs(lst_style: &Element) -> impl Iterator<Item = (i64, &Element)> {
-    (1..10_i64).filter_map(move |level| {
+fn level_def_rprs(lst_style: &Element) -> impl Iterator<Item = (i128, &Element)> {
+    (1..10_i128).filter_map(move |level| {
         let lvl = lst_style.find(Ns::A, &format!("lvl{level}pPr"))?;
         Some((level - 1, lvl.find(Ns::A, "defRPr")?))
     })
@@ -565,13 +545,13 @@ fn level_def_rprs(lst_style: &Element) -> impl Iterator<Item = (i64, &Element)> 
 /// `_build_placeholder_text_style_map`.
 fn placeholder_text_styles<'x>(layout: Option<&'x Element>, master: Option<&'x Element>) -> PlaceholderStyles<'x> {
     let mut style_map: PlaceholderStyles<'x> = HashMap::new();
-    let mut tx_defaults: HashMap<&str, HashMap<i64, &'x Element>> = HashMap::new();
+    let mut tx_defaults: HashMap<&str, HashMap<i128, &'x Element>> = HashMap::new();
     if let Some(tx_styles) = master.and_then(|m| m.find(Ns::P, "txStyles")) {
         for (tag, key) in [("titleStyle", "title"), ("bodyStyle", "body"), ("otherStyle", "other")] {
             let Some(style) = tx_styles.find(Ns::P, tag) else {
                 continue;
             };
-            let per_level: HashMap<i64, &Element> = level_def_rprs(style).collect();
+            let per_level: HashMap<i128, &Element> = level_def_rprs(style).collect();
             if !per_level.is_empty() {
                 tx_defaults.insert(key, per_level);
             }
@@ -593,7 +573,7 @@ fn placeholder_text_styles<'x>(layout: Option<&'x Element>, master: Option<&'x E
             };
             let base = tx_defaults.get(style_key).unwrap_or(&empty);
             let lst_style = child.find(Ns::P, "txBody").and_then(|t| t.find(Ns::A, "lstStyle"));
-            let mut per_level: HashMap<i64, Vec<&Element>> = HashMap::new();
+            let mut per_level: HashMap<i128, Vec<&Element>> = HashMap::new();
             for level in 0..9 {
                 let mut defaults: Vec<&Element> = Vec::new();
                 if let Some(def) = lst_style
@@ -649,10 +629,10 @@ fn text_body_fonts(
     theme: &ThemeFonts,
 ) -> FontVariants {
     let mut fonts = FontVariants::default();
-    let local_styles: HashMap<i64, &Element> =
+    let local_styles: HashMap<i128, &Element> =
         tx_body.find(Ns::A, "lstStyle").map(|l| level_def_rprs(l).collect()).unwrap_or_default();
     for paragraph in tx_body.findall(Ns::A, "p") {
-        let level = paragraph.find(Ns::A, "pPr").and_then(|p| p.get("lvl")).map_or(0, |l| py_int(l).unwrap_or(0));
+        let level = paragraph.find(Ns::A, "pPr").and_then(|p| p.get("lvl")).map_or(0, |l| py_int_from_str(l).unwrap_or(0));
         let mut defaults: Vec<&Element> = local_styles.get(&level).copied().into_iter().collect();
         if let (Some(styles), Some(key)) = (placeholder_styles, key) {
             let style_map =
@@ -886,8 +866,6 @@ mod tests {
     fn path_helpers() {
         assert_eq!(normpath("ppt/slides/../slideLayouts/slideLayout1.xml"), "ppt/slideLayouts/slideLayout1.xml");
         assert_eq!(normpath("ppt/../../x.xml"), "../x.xml");
-        assert_eq!(py_int(" 1_0 "), Some(10));
-        assert_eq!(py_int("x"), None);
     }
 
     #[test]

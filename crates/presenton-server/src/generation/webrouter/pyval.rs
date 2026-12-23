@@ -9,6 +9,11 @@
 
 use serde_json::{Map, Value};
 
+use crate::py::{py_int_from_str, py_truthy};
+
+
+
+
 /// Which Python exception a mapping raised.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PyErr {
@@ -22,23 +27,10 @@ pub type PyResult<T> = Result<T, PyErr>;
 
 pub static NONE: Value = Value::Null;
 
-/// Python truthiness of a JSON value.
-#[must_use]
-pub fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
-
 /// `a or b`.
 #[must_use]
 pub fn or<'a>(a: &'a Value, b: &'a Value) -> &'a Value {
-    if truthy(a) { a } else { b }
+    if py_truthy(a) { a } else { b }
 }
 
 /// The value as a dict for `.get` / `.items()`: anything else has no such attribute.
@@ -65,7 +57,7 @@ pub fn get_or<'a>(d: &'a Map<String, Value>, key: &str, default: &'a Value) -> &
 pub fn items(v: &Value) -> PyResult<&[Value]> {
     match v {
         Value::Array(a) => Ok(a),
-        v if !truthy(v) => Ok(&[]),
+        v if !py_truthy(v) => Ok(&[]),
         _ => Err(PyErr::Local),
     }
 }
@@ -155,18 +147,7 @@ pub fn py_int(v: &Value) -> PyResult<Option<i64>> {
         Value::Null => Ok(None),
         Value::Bool(b) => Ok(Some(i64::from(*b))),
         Value::Number(n) => n.as_i64().or_else(|| n.as_f64().filter(|f| f.is_finite()).map(f64::trunc).and_then(integral)).map(Some).ok_or(PyErr::Value),
-        Value::String(s) => s.trim().replace('_', "").parse::<i64>().map(Some).map_err(|_| PyErr::Value),
+        Value::String(s) => py_int_from_str(s).and_then(|n| i64::try_from(n).ok()).map(Some).ok_or(PyErr::Value),
         _ => Err(PyErr::Local),
-    }
-}
-
-/// `str(value)` (what goes into a failure's text).
-#[must_use]
-pub fn py_str(v: &Value) -> String {
-    match v {
-        Value::Null => "None".into(),
-        Value::Bool(true) => "True".into(),
-        Value::Bool(false) => "False".into(),
-        other => crate::llm::utils::py_str(other),
     }
 }

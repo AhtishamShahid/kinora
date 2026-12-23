@@ -14,6 +14,7 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
 
 use super::{CloudError, ISSUER, persistence};
+use crate::py::py_truthy;
 use crate::state::AppState;
 
 pub const COMMUNITY_PRESENTATIONS_PATH: &str = "/api/v1/ppt/community/presentations";
@@ -116,7 +117,7 @@ fn query_value(query: &str, key: &str) -> Option<String> {
 }
 
 fn smart_slide(slide: &Map<String, Value>, presentation: uuid::Uuid) -> Value {
-    let html = slide.get("html").filter(|v| truthy(v)).or_else(|| slide.get("html_content")).cloned().unwrap_or(Value::Null);
+    let html = slide.get("html").filter(|v| py_truthy(v)).or_else(|| slide.get("html_content")).cloned().unwrap_or(Value::Null);
     json!({
         "id": slide.get("id").cloned().unwrap_or(Value::Null),
         "presentation_id": presentation.hyphenated().to_string(),
@@ -124,17 +125,6 @@ fn smart_slide(slide: &Map<String, Value>, presentation: uuid::Uuid) -> Value {
         "html": html,
         "speaker_note": slide.get("speaker_note").cloned().unwrap_or(Value::Null),
     })
-}
-
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64() != Some(0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
 }
 
 fn smart_update_payload(payload: &Map<String, Value>, presentation: uuid::Uuid) -> Value {
@@ -219,7 +209,7 @@ async fn resolve_context(
     }
     let mut id = None;
     if let Some(p) = payload {
-        let v = p.get("presentation_id").filter(|v| truthy(v)).or_else(|| p.get("id"));
+        let v = p.get("presentation_id").filter(|v| py_truthy(v)).or_else(|| p.get("id"));
         id = parse_uuid(v);
         if id.is_none()
             && let Some(slide) = p.get("slide").and_then(Value::as_object)
@@ -245,7 +235,7 @@ async fn resolve_context(
     }
     let requested = payload
         .and_then(|p| p.get("presentation_type"))
-        .filter(|v| truthy(v))
+        .filter(|v| py_truthy(v))
         .and_then(Value::as_str)
         .map(str::to_owned)
         .or_else(|| query_value(query, "presentation_type"));
@@ -350,7 +340,7 @@ async fn proxy(state: &AppState, req: Request, owner: Option<uuid::Uuid>, path: 
         return crate::validate::too_large().into_response();
     };
     let payload = json_object(&body);
-    if !crate::community::enabled() && payload.as_ref().is_some_and(|p| p.get("community_design_ids").is_some_and(truthy)) {
+    if !crate::community::enabled() && payload.as_ref().is_some_and(|p| p.get("community_design_ids").is_some_and(py_truthy)) {
         return community_response(crate::community::http_error(
             422,
             "community_references_disabled",
@@ -426,7 +416,7 @@ async fn proxy(state: &AppState, req: Request, owner: Option<uuid::Uuid>, path: 
                 created.insert("id".into(), rp.get("presentation_id").cloned().unwrap_or(Value::Null));
                 created.insert("version".into(), json!("v2-standard"));
                 created.insert("generation_mode".into(), json!("smart"));
-                created.insert("fonts".into(), rp.get("fonts").filter(|f| truthy(f)).cloned().unwrap_or_else(|| json!({})));
+                created.insert("fonts".into(), rp.get("fonts").filter(|f| py_truthy(f)).cloned().unwrap_or_else(|| json!({})));
                 created.insert("slides".into(), json!([]));
                 body = Value::Object(created.clone()).to_string().into_bytes();
                 response_payload = Some(created);

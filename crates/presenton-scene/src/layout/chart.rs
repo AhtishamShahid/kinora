@@ -9,6 +9,7 @@ use serde_json::{Map, Value, json};
 
 use super::dom::Element;
 use super::snapshot::plain;
+use crate::html::js::truthy;
 
 fn obj(v: &mut Value) -> Option<&mut Map<String, Value>> {
     v.as_object_mut()
@@ -27,12 +28,12 @@ pub fn hydrate(mut config: Value) -> Value {
         if let Some(scales) = o.get_mut("scales").and_then(Value::as_object_mut) {
             for scale in scales.values_mut() {
                 if let Some(t) = scale.get_mut("ticks").and_then(Value::as_object_mut)
-                    && t.remove("presentonFormat").is_some_and(|v| truthy(&v))
+                    && t.remove("presentonFormat").is_some_and(|v| truthy(Some(&v)))
                 {
                     t.insert("callback".into(), json!("function"));
                 }
                 if let Some(t) = scale.get_mut("r").and_then(|r| r.get_mut("ticks")).and_then(Value::as_object_mut)
-                    && t.remove("presentonFormat").is_some_and(|v| truthy(&v))
+                    && t.remove("presentonFormat").is_some_and(|v| truthy(Some(&v)))
                 {
                     t.insert("callback".into(), json!("function"));
                 }
@@ -60,16 +61,6 @@ pub fn hydrate(mut config: Value) -> Value {
         }
     }
     config
-}
-
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0),
-        Value::String(s) => !s.is_empty(),
-        _ => true,
-    }
 }
 
 fn per_element(v: Option<&Value>, n: usize, default: &Value) -> Vec<Value> {
@@ -115,7 +106,7 @@ pub fn snapshot(el: &Element) -> Option<ChartSnapshot> {
         };
         resolved.push(json!({
             "type": ty,
-            "visible": !d.get("hidden").is_some_and(truthy),
+            "visible": !truthy(d.get("hidden")),
             "backgroundColor": bg,
             "borderColor": bc,
             "borderWidth": bw,

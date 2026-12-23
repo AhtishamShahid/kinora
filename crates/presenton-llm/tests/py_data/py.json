@@ -1,0 +1,1008 @@
+{
+ "space": [
+  "\t",
+  "\n",
+  "\u000b",
+  "\f",
+  "\r",
+  "\u001c",
+  "\u001d",
+  "\u001e",
+  "\u001f",
+  " ",
+  "\u0085",
+  "\u00a0",
+  "\u1680",
+  "\u2000",
+  "\u2001",
+  "\u2002",
+  "\u2003",
+  "\u2004",
+  "\u2005",
+  "\u2006",
+  "\u2007",
+  "\u2008",
+  "\u2009",
+  "\u200a",
+  "\u2028",
+  "\u2029",
+  "\u202f",
+  "\u205f",
+  "\u3000"
+ ],
+ "strings": [
+  {
+   "s": "",
+   "strip": "",
+   "split": [],
+   "lines": [],
+   "fold": "",
+   "repr": "''",
+   "len": 0,
+   "capitalize": ""
+  },
+  {
+   "s": " ",
+   "strip": "",
+   "split": [],
+   "lines": [
+    " "
+   ],
+   "fold": " ",
+   "repr": "' '",
+   "len": 1,
+   "capitalize": " "
+  },
+  {
+   "s": "a",
+   "strip": "a",
+   "split": [
+    "a"
+   ],
+   "lines": [
+    "a"
+   ],
+   "fold": "a",
+   "repr": "'a'",
+   "len": 1,
+   "capitalize": "A"
+  },
+  {
+   "s": "  a b\t\n c ",
+   "strip": "a b\t\n c",
+   "split": [
+    "a",
+    "b",
+    "c"
+   ],
+   "lines": [
+    "  a b\t",
+    " c "
+   ],
+   "fold": "  a b\t\n c ",
+   "repr": "'  a b\\t\\n c '",
+   "len": 10,
+   "capitalize": "  a b\t\n c "
+  },
+  {
+   "s": "\u001c a\u001d\u001fb\u0085 ",
+   "strip": "a\u001d\u001fb",
+   "split": [
+    "a",
+    "b"
+   ],
+   "lines": [
+    "",
+    " a",
+    "\u001fb",
+    " "
+   ],
+   "fold": "\u001c a\u001d\u001fb\u0085 ",
+   "repr": "'\\x1c a\\x1d\\x1fb\\x85 '",
+   "len": 8,
+   "capitalize": "\u001c a\u001d\u001fb\u0085 "
+  },
+  {
+   "s": "\ufeff a \ufeff",
+   "strip": "\ufeff a \ufeff",
+   "split": [
+    "\ufeff",
+    "a",
+    "\ufeff"
+   ],
+   "lines": [
+    "\ufeff a \ufeff"
+   ],
+   "fold": "\ufeff a \ufeff",
+   "repr": "'\\ufeff a \\ufeff'",
+   "len": 5,
+   "capitalize": "\ufeff a \ufeff"
+  },
+  {
+   "s": "\u200b a\u3000",
+   "strip": "\u200b a",
+   "split": [
+    "\u200b",
+    "a"
+   ],
+   "lines": [
+    "\u200b a\u3000"
+   ],
+   "fold": "\u200b a\u3000",
+   "repr": "'\\u200b a\\u3000'",
+   "len": 4,
+   "capitalize": "\u200b a\u3000"
+  },
+  {
+   "s": "\u00a0x\u2028y",
+   "strip": "x\u2028y",
+   "split": [
+    "x",
+    "y"
+   ],
+   "lines": [
+    "\u00a0x",
+    "y"
+   ],
+   "fold": "\u00a0x\u2028y",
+   "repr": "'\\xa0x\\u2028y'",
+   "len": 4,
+   "capitalize": "\u00a0x\u2028y"
+  },
+  {
+   "s": "a\r\nb\rc\n\nd\n",
+   "strip": "a\r\nb\rc\n\nd",
+   "split": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "",
+    "d"
+   ],
+   "fold": "a\r\nb\rc\n\nd\n",
+   "repr": "'a\\r\\nb\\rc\\n\\nd\\n'",
+   "len": 10,
+   "capitalize": "A\r\nb\rc\n\nd\n"
+  },
+  {
+   "s": "x\u000by\fz\u001cw\u001dv\u001eu\u001ft\u0085s\u2028r\u2029q",
+   "strip": "x\u000by\fz\u001cw\u001dv\u001eu\u001ft\u0085s\u2028r\u2029q",
+   "split": [
+    "x",
+    "y",
+    "z",
+    "w",
+    "v",
+    "u",
+    "t",
+    "s",
+    "r",
+    "q"
+   ],
+   "lines": [
+    "x",
+    "y",
+    "z",
+    "w",
+    "v",
+    "u\u001ft",
+    "s",
+    "r",
+    "q"
+   ],
+   "fold": "x\u000by\fz\u001cw\u001dv\u001eu\u001ft\u0085s\u2028r\u2029q",
+   "repr": "'x\\x0by\\x0cz\\x1cw\\x1dv\\x1eu\\x1ft\\x85s\\u2028r\\u2029q'",
+   "len": 19,
+   "capitalize": "X\u000by\fz\u001cw\u001dv\u001eu\u001ft\u0085s\u2028r\u2029q"
+  },
+  {
+   "s": "\r\n",
+   "strip": "",
+   "split": [],
+   "lines": [
+    ""
+   ],
+   "fold": "\r\n",
+   "repr": "'\\r\\n'",
+   "len": 2,
+   "capitalize": "\r\n"
+  },
+  {
+   "s": "it's",
+   "strip": "it's",
+   "split": [
+    "it's"
+   ],
+   "lines": [
+    "it's"
+   ],
+   "fold": "it's",
+   "repr": "\"it's\"",
+   "len": 4,
+   "capitalize": "It's"
+  },
+  {
+   "s": "say \"hi\"",
+   "strip": "say \"hi\"",
+   "split": [
+    "say",
+    "\"hi\""
+   ],
+   "lines": [
+    "say \"hi\""
+   ],
+   "fold": "say \"hi\"",
+   "repr": "'say \"hi\"'",
+   "len": 8,
+   "capitalize": "Say \"hi\""
+  },
+  {
+   "s": "it's \"both\"",
+   "strip": "it's \"both\"",
+   "split": [
+    "it's",
+    "\"both\""
+   ],
+   "lines": [
+    "it's \"both\""
+   ],
+   "fold": "it's \"both\"",
+   "repr": "'it\\'s \"both\"'",
+   "len": 11,
+   "capitalize": "It's \"both\""
+  },
+  {
+   "s": "back\\slash\ttab\u0000\u001b\u007f\u0080\u00a0\u00ad",
+   "strip": "back\\slash\ttab\u0000\u001b\u007f\u0080\u00a0\u00ad",
+   "split": [
+    "back\\slash",
+    "tab\u0000\u001b\u007f\u0080",
+    "\u00ad"
+   ],
+   "lines": [
+    "back\\slash\ttab\u0000\u001b\u007f\u0080\u00a0\u00ad"
+   ],
+   "fold": "back\\slash\ttab\u0000\u001b\u007f\u0080\u00a0\u00ad",
+   "repr": "'back\\\\slash\\ttab\\x00\\x1b\\x7f\\x80\\xa0\\xad'",
+   "len": 20,
+   "capitalize": "Back\\slash\ttab\u0000\u001b\u007f\u0080\u00a0\u00ad"
+  },
+  {
+   "s": "Stra\u00dfe \u1e9e \u038c\u03a3\u039f\u03a3 \u03c2 \u0149 \u017f \ufb03 \ufb06 \u0130 \u0131 \u1fb3 \uab70 \u13a0 \u00b5",
+   "strip": "Stra\u00dfe \u1e9e \u038c\u03a3\u039f\u03a3 \u03c2 \u0149 \u017f \ufb03 \ufb06 \u0130 \u0131 \u1fb3 \uab70 \u13a0 \u00b5",
+   "split": [
+    "Stra\u00dfe",
+    "\u1e9e",
+    "\u038c\u03a3\u039f\u03a3",
+    "\u03c2",
+    "\u0149",
+    "\u017f",
+    "\ufb03",
+    "\ufb06",
+    "\u0130",
+    "\u0131",
+    "\u1fb3",
+    "\uab70",
+    "\u13a0",
+    "\u00b5"
+   ],
+   "lines": [
+    "Stra\u00dfe \u1e9e \u038c\u03a3\u039f\u03a3 \u03c2 \u0149 \u017f \ufb03 \ufb06 \u0130 \u0131 \u1fb3 \uab70 \u13a0 \u00b5"
+   ],
+   "fold": "strasse ss \u03cc\u03c3\u03bf\u03c3 \u03c3 \u02bcn s ffi st i\u0307 \u0131 \u03b1\u03b9 \u13a0 \u13a0 \u03bc",
+   "repr": "'Stra\u00dfe \u1e9e \u038c\u03a3\u039f\u03a3 \u03c2 \u0149 \u017f \ufb03 \ufb06 \u0130 \u0131 \u1fb3 \uab70 \u13a0 \u00b5'",
+   "len": 35,
+   "capitalize": "Stra\u00dfe \u00df \u03cc\u03c3\u03bf\u03c2 \u03c2 \u0149 \u017f \ufb03 \ufb06 i\u0307 \u0131 \u1fb3 \uab70 \uab70 \u00b5"
+  },
+  {
+   "s": "\u00e9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \u200d \ue000 \u2028 \u0378 \udb40\udc01 \ud83e\udfff",
+   "strip": "\u00e9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \u200d \ue000 \u2028 \u0378 \udb40\udc01 \ud83e\udfff",
+   "split": [
+    "\u00e9",
+    "e\u0301",
+    "\u65e5\u672c",
+    "\ud83d\ude00",
+    "\ud83e\udee0",
+    "\u200d",
+    "\ue000",
+    "\u0378",
+    "\udb40\udc01",
+    "\ud83e\udfff"
+   ],
+   "lines": [
+    "\u00e9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \u200d \ue000 ",
+    " \u0378 \udb40\udc01 \ud83e\udfff"
+   ],
+   "fold": "\u00e9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \u200d \ue000 \u2028 \u0378 \udb40\udc01 \ud83e\udfff",
+   "repr": "'\u00e9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \\u200d \\ue000 \\u2028 \\u0378 \\U000e0001 \\U0001fbff'",
+   "len": 23,
+   "capitalize": "\u00c9 e\u0301 \u65e5\u672c \ud83d\ude00 \ud83e\udee0 \u200d \ue000 \u2028 \u0378 \udb40\udc01 \ud83e\udfff"
+  },
+  {
+   "s": "\u00dcn\u00efcode",
+   "strip": "\u00dcn\u00efcode",
+   "split": [
+    "\u00dcn\u00efcode"
+   ],
+   "lines": [
+    "\u00dcn\u00efcode"
+   ],
+   "fold": "\u00fcn\u00efcode",
+   "repr": "'\u00dcn\u00efcode'",
+   "len": 7,
+   "capitalize": "\u00dcn\u00efcode"
+  },
+  {
+   "s": "\uff11\uff12",
+   "strip": "\uff11\uff12",
+   "split": [
+    "\uff11\uff12"
+   ],
+   "lines": [
+    "\uff11\uff12"
+   ],
+   "fold": "\uff11\uff12",
+   "repr": "'\uff11\uff12'",
+   "len": 2,
+   "capitalize": "\uff11\uff12"
+  }
+ ],
+ "ints": [
+  [
+   "",
+   null
+  ],
+  [
+   " ",
+   null
+  ],
+  [
+   "0",
+   "0"
+  ],
+  [
+   "12",
+   "12"
+  ],
+  [
+   " 12 ",
+   "12"
+  ],
+  [
+   "+7",
+   "7"
+  ],
+  [
+   "-7",
+   "-7"
+  ],
+  [
+   "- 7",
+   null
+  ],
+  [
+   "+-7",
+   null
+  ],
+  [
+   "1_000",
+   "1000"
+  ],
+  [
+   "_1",
+   null
+  ],
+  [
+   "1_",
+   null
+  ],
+  [
+   "1__0",
+   null
+  ],
+  [
+   "0x10",
+   null
+  ],
+  [
+   "1.0",
+   null
+  ],
+  [
+   "1e3",
+   null
+  ],
+  [
+   "\u0661\u0662",
+   "12"
+  ],
+  [
+   "\uff11\uff12",
+   "12"
+  ],
+  [
+   "\u00b2",
+   null
+  ],
+  [
+   "\u001c5\u001f",
+   null
+  ],
+  [
+   "\u001c\u0665\u001f",
+   null
+  ],
+  [
+   "\u000b5\f",
+   "5"
+  ],
+  [
+   "\ufeff5",
+   null
+  ],
+  [
+   "007",
+   "7"
+  ],
+  [
+   "9223372036854775807",
+   "9223372036854775807"
+  ],
+  [
+   "9223372036854775808",
+   "9223372036854775808"
+  ],
+  [
+   "-9223372036854775808",
+   "-9223372036854775808"
+  ],
+  [
+   "-0",
+   "0"
+  ],
+  [
+   "\u0663_\u0664",
+   "34"
+  ]
+ ],
+ "values": [
+  {
+   "v": null,
+   "bool": false,
+   "repr": "None",
+   "str": "None",
+   "type": "NoneType",
+   "dumps": [
+    "null",
+    "null",
+    "null",
+    "null"
+   ]
+  },
+  {
+   "v": true,
+   "bool": true,
+   "repr": "True",
+   "str": "True",
+   "type": "bool",
+   "dumps": [
+    "true",
+    "true",
+    "true",
+    "true"
+   ]
+  },
+  {
+   "v": false,
+   "bool": false,
+   "repr": "False",
+   "str": "False",
+   "type": "bool",
+   "dumps": [
+    "false",
+    "false",
+    "false",
+    "false"
+   ]
+  },
+  {
+   "v": 0,
+   "bool": false,
+   "repr": "0",
+   "str": "0",
+   "type": "int",
+   "dumps": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "v": 1,
+   "bool": true,
+   "repr": "1",
+   "str": "1",
+   "type": "int",
+   "dumps": [
+    "1",
+    "1",
+    "1",
+    "1"
+   ]
+  },
+  {
+   "v": -1,
+   "bool": true,
+   "repr": "-1",
+   "str": "-1",
+   "type": "int",
+   "dumps": [
+    "-1",
+    "-1",
+    "-1",
+    "-1"
+   ]
+  },
+  {
+   "v": 0.0,
+   "bool": false,
+   "repr": "0.0",
+   "str": "0.0",
+   "type": "float",
+   "dumps": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ]
+  },
+  {
+   "v": -0.0,
+   "bool": false,
+   "repr": "-0.0",
+   "str": "-0.0",
+   "type": "float",
+   "dumps": [
+    "-0.0",
+    "-0.0",
+    "-0.0",
+    "-0.0"
+   ]
+  },
+  {
+   "v": 1.0,
+   "bool": true,
+   "repr": "1.0",
+   "str": "1.0",
+   "type": "float",
+   "dumps": [
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0"
+   ]
+  },
+  {
+   "v": 1.5,
+   "bool": true,
+   "repr": "1.5",
+   "str": "1.5",
+   "type": "float",
+   "dumps": [
+    "1.5",
+    "1.5",
+    "1.5",
+    "1.5"
+   ]
+  },
+  {
+   "v": 1e+16,
+   "bool": true,
+   "repr": "1e+16",
+   "str": "1e+16",
+   "type": "float",
+   "dumps": [
+    "1e+16",
+    "1e+16",
+    "1e+16",
+    "1e+16"
+   ]
+  },
+  {
+   "v": 1e-05,
+   "bool": true,
+   "repr": "1e-05",
+   "str": "1e-05",
+   "type": "float",
+   "dumps": [
+    "1e-05",
+    "1e-05",
+    "1e-05",
+    "1e-05"
+   ]
+  },
+  {
+   "v": 0.0001,
+   "bool": true,
+   "repr": "0.0001",
+   "str": "0.0001",
+   "type": "float",
+   "dumps": [
+    "0.0001",
+    "0.0001",
+    "0.0001",
+    "0.0001"
+   ]
+  },
+  {
+   "v": 1.2345678901234568e+17,
+   "bool": true,
+   "repr": "1.2345678901234568e+17",
+   "str": "1.2345678901234568e+17",
+   "type": "float",
+   "dumps": [
+    "1.2345678901234568e+17",
+    "1.2345678901234568e+17",
+    "1.2345678901234568e+17",
+    "1.2345678901234568e+17"
+   ]
+  },
+  {
+   "v": 5e-324,
+   "bool": true,
+   "repr": "5e-324",
+   "str": "5e-324",
+   "type": "float",
+   "dumps": [
+    "5e-324",
+    "5e-324",
+    "5e-324",
+    "5e-324"
+   ]
+  },
+  {
+   "v": 9223372036854775808,
+   "bool": true,
+   "repr": "9223372036854775808",
+   "str": "9223372036854775808",
+   "type": "int",
+   "dumps": [
+    "9223372036854775808",
+    "9223372036854775808",
+    "9223372036854775808",
+    "9223372036854775808"
+   ]
+  },
+  {
+   "v": "",
+   "bool": false,
+   "repr": "''",
+   "str": "",
+   "type": "str",
+   "dumps": [
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\""
+   ]
+  },
+  {
+   "v": "0",
+   "bool": true,
+   "repr": "'0'",
+   "str": "0",
+   "type": "str",
+   "dumps": [
+    "\"0\"",
+    "\"0\"",
+    "\"0\"",
+    "\"0\""
+   ]
+  },
+  {
+   "v": "it's\n",
+   "bool": true,
+   "repr": "\"it's\\n\"",
+   "str": "it's\n",
+   "type": "str",
+   "dumps": [
+    "\"it's\\n\"",
+    "\"it's\\n\"",
+    "\"it's\\n\"",
+    "\"it's\\n\""
+   ]
+  },
+  {
+   "v": "\u00e9\u007f",
+   "bool": true,
+   "repr": "'\u00e9\\x7f'",
+   "str": "\u00e9\u007f",
+   "type": "str",
+   "dumps": [
+    "\"\\u00e9\\u007f\"",
+    "\"\u00e9\u007f\"",
+    "\"\\u00e9\\u007f\"",
+    "\"\\u00e9\\u007f\""
+   ]
+  },
+  {
+   "v": [],
+   "bool": false,
+   "repr": "[]",
+   "str": "[]",
+   "type": "list",
+   "dumps": [
+    "[]",
+    "[]",
+    "[]",
+    "[]"
+   ]
+  },
+  {
+   "v": [
+    0
+   ],
+   "bool": true,
+   "repr": "[0]",
+   "str": "[0]",
+   "type": "list",
+   "dumps": [
+    "[0]",
+    "[0]",
+    "[\n  0\n]",
+    "[0]"
+   ]
+  },
+  {
+   "v": [
+    null,
+    "a",
+    1.0,
+    [
+     true
+    ]
+   ],
+   "bool": true,
+   "repr": "[None, 'a', 1.0, [True]]",
+   "str": "[None, 'a', 1.0, [True]]",
+   "type": "list",
+   "dumps": [
+    "[null, \"a\", 1.0, [true]]",
+    "[null, \"a\", 1.0, [true]]",
+    "[\n  null,\n  \"a\",\n  1.0,\n  [\n    true\n  ]\n]",
+    "[null,\"a\",1.0,[true]]"
+   ]
+  },
+  {
+   "v": {},
+   "bool": false,
+   "repr": "{}",
+   "str": "{}",
+   "type": "dict",
+   "dumps": [
+    "{}",
+    "{}",
+    "{}",
+    "{}"
+   ]
+  },
+  {
+   "v": {
+    "a": 1,
+    "b": {
+     "c": "d'"
+    }
+   },
+   "bool": true,
+   "repr": "{'a': 1, 'b': {'c': \"d'\"}}",
+   "str": "{'a': 1, 'b': {'c': \"d'\"}}",
+   "type": "dict",
+   "dumps": [
+    "{\"a\": 1, \"b\": {\"c\": \"d'\"}}",
+    "{\"a\": 1, \"b\": {\"c\": \"d'\"}}",
+    "{\n  \"a\": 1,\n  \"b\": {\n    \"c\": \"d'\"\n  }\n}",
+    "{\"a\":1,\"b\":{\"c\":\"d'\"}}"
+   ]
+  },
+  {
+   "v": {
+    "it's": []
+   },
+   "bool": true,
+   "repr": "{\"it's\": []}",
+   "str": "{\"it's\": []}",
+   "type": "dict",
+   "dumps": [
+    "{\"it's\": []}",
+    "{\"it's\": []}",
+    "{\n  \"it's\": []\n}",
+    "{\"it's\":[]}"
+   ]
+  }
+ ],
+ "eq": [
+  [
+   1,
+   1.0,
+   true
+  ],
+  [
+   true,
+   1,
+   true
+  ],
+  [
+   false,
+   0.0,
+   true
+  ],
+  [
+   true,
+   1.0,
+   true
+  ],
+  [
+   true,
+   2,
+   false
+  ],
+  [
+   false,
+   null,
+   false
+  ],
+  [
+   0,
+   null,
+   false
+  ],
+  [
+   "",
+   null,
+   false
+  ],
+  [
+   "1",
+   1,
+   false
+  ],
+  [
+   0.30000000000000004,
+   0.3,
+   false
+  ],
+  [
+   9223372036854775808,
+   9.223372036854776e+18,
+   true
+  ],
+  [
+   9007199254740993,
+   9007199254740992.0,
+   false
+  ],
+  [
+   [
+    1,
+    2.0
+   ],
+   [
+    1.0,
+    2
+   ],
+   true
+  ],
+  [
+   [
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   false
+  ],
+  [
+   {
+    "a": 1,
+    "b": 2
+   },
+   {
+    "b": 2.0,
+    "a": true
+   },
+   true
+  ],
+  [
+   {
+    "a": 1
+   },
+   {
+    "b": 1
+   },
+   false
+  ],
+  [
+   [],
+   {},
+   false
+  ],
+  [
+   1e-17,
+   0,
+   false
+  ]
+ ],
+ "round": [
+  [
+   2.675,
+   2,
+   2.67
+  ],
+  [
+   0.125,
+   2,
+   0.12
+  ],
+  [
+   0.375,
+   2,
+   0.38
+  ],
+  [
+   2.5,
+   0,
+   2.0
+  ],
+  [
+   3.5,
+   0,
+   4.0
+  ],
+  [
+   -2.5,
+   0,
+   -2.0
+  ],
+  [
+   1.005,
+   2,
+   1.0
+  ],
+  [
+   33.33333,
+   1,
+   33.3
+  ],
+  [
+   1e+22,
+   2,
+   1e+22
+  ],
+  [
+   0.05,
+   1,
+   0.1
+  ],
+  [
+   99.95,
+   1,
+   100.0
+  ],
+  [
+   -0.04,
+   1,
+   -0.0
+  ]
+ ],
+ "fold_crc": "086ca2ba5ad4df4a",
+ "printable_crc": "b952298e3b9e4805",
+ "decimal_crc": "c02a0278568bfc4d"
+}

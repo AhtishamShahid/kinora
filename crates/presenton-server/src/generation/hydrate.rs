@@ -4,13 +4,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
-use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use super::latex_text::{parse_latex_tags, replace_text_runs};
 use super::layout::{is_template_payload, template_slide_ui};
-use super::tv2;
-use crate::llm::utils::{py_str, py_truthy};
+use crate::py::{py_prefix, py_str, py_truthy};
+use crate::template_v2::content::{hydrate_repeated_top_level_groups, infographic_markdown_to_plain_text, repeated_child_source_index};
 
 const GENERATED_VALUE_TYPES: &[&str] = &["text", "math", "image", "text-list", "table", "chart", "infographic"];
 const STRONG: &[&str] = &["**", "__"];
@@ -23,8 +22,6 @@ const CHART_TYPES: &[&str] = &[
 
 #[allow(clippy::unwrap_used)]
 static NUMERIC_TOKEN: LazyLock<fancy_regex::Regex> = LazyLock::new(|| fancy_regex::Regex::new(r"_\d+(?=_|$)").unwrap());
-#[allow(clippy::unwrap_used)]
-static _UNUSED: LazyLock<Regex> = LazyLock::new(|| Regex::new("").unwrap());
 
 fn table_text_font() -> Value {
     json!({"family": "Sniglet", "size": 12, "color": "#082314"})
@@ -96,7 +93,7 @@ pub fn apply_content_to_ui(ui: &Value, content: &Value) -> Value {
         }
         let cc = cc.cloned().unwrap_or_else(|| Value::Object(Map::new()));
         if let Some(Value::Array(elements)) = component.get("elements") {
-            let groups = tv2::hydrate_repeated_top_level_groups(elements, &cc, |el, item| Some(apply_to_element(&el, item, true, None, None)));
+            let groups = hydrate_repeated_top_level_groups(elements, &cc, |el, item| Some(apply_to_element(&el, item, true, None, None)));
             let new = match groups {
                 Some(g) => g,
                 None => apply_to_element_list(elements, &cc, false, None),
@@ -120,7 +117,7 @@ pub fn hydrate_slide_ui(ui: &Value, layout_id: &str, content: &Value, payload: &
     }
 }
 
-fn name_candidates(name: &str) -> Vec<String> {
+pub(crate) fn name_candidates(name: &str) -> Vec<String> {
     let without = sub_numeric(name, "");
     let without_prefix = match without.split_once('_') {
         Some((_, rest)) => rest.to_owned(),
@@ -135,7 +132,7 @@ fn name_candidates(name: &str) -> Vec<String> {
     out
 }
 
-fn content_value<'a>(content: &'a Map<String, Value>, name: &str, preferred: Option<&[String]>) -> Option<&'a Value> {
+pub(crate) fn content_value<'a>(content: &'a Map<String, Value>, name: &str, preferred: Option<&[String]>) -> Option<&'a Value> {
     let mut cands: Vec<String> = Vec::new();
     for c in preferred.unwrap_or(&[]).iter().cloned().chain(name_candidates(name)) {
         if !c.is_empty() && !cands.contains(&c) {
@@ -246,7 +243,7 @@ fn py_index<T>(items: &[T], i: i64) -> &T {
 
 fn repeated_child(children: &[Value], index: usize, count: usize, center: bool) -> Value {
     let to_i = |n: usize| i64::try_from(n).unwrap_or(i64::MAX);
-    let src = tv2::repeated_child_source_index(to_i(index), to_i(children.len()), to_i(count), center);
+    let src = repeated_child_source_index(to_i(index), to_i(children.len()), to_i(count), center);
     let mut source = py_index(children, src).clone();
     if let Value::Object(m) = &mut source {
         m.remove("__presenton_manual_position");
@@ -299,7 +296,7 @@ fn apply_infographic(el: &Map<String, Value>, value: &Value) -> Value {
     let mut updated = el.clone();
     let Value::Object(v) = value else { return Value::Object(updated) };
     if let Some(data @ Value::Object(_)) = v.get("data") {
-        let mut incoming = tv2::infographic_markdown_to_plain_text(data);
+        let mut incoming = infographic_markdown_to_plain_text(data);
         match el.get("data") {
             Some(Value::Object(current)) => {
                 if let (Some(Value::String(t)), Value::Object(inc)) = (current.get("type"), &mut incoming) {
@@ -349,7 +346,7 @@ fn apply_math(el: &Map<String, Value>, value: &Value) -> Value {
         n
     };
     let mut updated = el.clone();
-    updated.insert("latex".into(), json!(super::text::take_chars(n, 4000)));
+    updated.insert("latex".into(), json!(py_prefix(n, 4000)));
     Value::Object(updated)
 }
 
@@ -443,7 +440,7 @@ fn primitive_table_text(v: &Value) -> Option<String> {
 }
 
 fn table_text(v: &Value) -> Option<String> {
-    let cut = |s: String| super::text::take_chars(&s, 80);
+    let cut = |s: String| py_prefix(&s, 80).to_owned();
     if let Some(t) = primitive_table_text(v) {
         return Some(cut(t));
     }
@@ -491,7 +488,8 @@ fn merge_row(template: &[Value], texts: &[Option<String>], header: bool) -> Vec<
     texts.iter().enumerate().map(|(i, t)| replace_cell(template.get(i).or(fallback), t.as_deref().unwrap_or(""), header)).collect()
 }
 
-fn truthy(v: Option<&Value>) -> Option<&Value> {
+/// `v or None`.
+fn or_none(v: Option<&Value>) -> Option<&Value> {
     v.filter(|x| py_truthy(x))
 }
 
@@ -509,11 +507,11 @@ fn replace_cell(cell: Option<&Value>, text: &str, header: bool) -> Value {
     let mut updated = cell.clone();
     let fr = first_run(cell.get("runs"));
     let run_font = fr.get("font").filter(|f| f.is_object());
-    let next_font = truthy(run_font).or_else(|| truthy(cell.get("font"))).cloned().unwrap_or(font);
-    let color = truthy(cell.get("color")).or_else(|| truthy(cell.get("fill"))).cloned().unwrap_or_else(table_cell_fill);
+    let next_font = or_none(run_font).or_else(|| or_none(cell.get("font"))).cloned().unwrap_or(font);
+    let color = or_none(cell.get("color")).or_else(|| or_none(cell.get("fill"))).cloned().unwrap_or_else(table_cell_fill);
     updated.insert("color".into(), color);
-    updated.insert("stroke".into(), truthy(cell.get("stroke")).cloned().unwrap_or_else(table_cell_stroke));
-    updated.insert("font".into(), truthy(cell.get("font")).cloned().unwrap_or_else(|| next_font.clone()));
+    updated.insert("stroke".into(), or_none(cell.get("stroke")).cloned().unwrap_or_else(table_cell_stroke));
+    updated.insert("font".into(), or_none(cell.get("font")).cloned().unwrap_or_else(|| next_font.clone()));
     updated.insert("runs".into(), Value::Array(runs_from_markdown(text, &fr, Some(&next_font))));
     updated.remove("text");
     updated.remove("fill");

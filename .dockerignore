@@ -3,7 +3,8 @@
 target
 .git
 goldens
-tools
+tools/*
+!tools/icons
 docs
 baseline
 **/*.md

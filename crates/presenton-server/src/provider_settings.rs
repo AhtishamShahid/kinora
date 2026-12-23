@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 use sqlx::Row;
 
 use crate::db::Db;
+use crate::py::{py_truthy, py_truthy_opt};
 use crate::{time, user_config};
 
 pub type Settings = Map<String, Value>;
@@ -43,31 +44,20 @@ const OPTIONAL_ADVANCED: &[&str] = &[
 ];
 const LEGACY_GPT_IMAGE: &[&str] = &["gpt-image-1.5", "gpt-image-1.5-2025-12-16"];
 
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Array(a)) => !a.is_empty(),
-        Some(Value::Object(o)) => !o.is_empty(),
-    }
-}
-
 /// `utils/image_config.py::migrate_legacy_image_config`.
 #[must_use]
 pub fn migrate_legacy_image_config(mut c: Settings) -> Settings {
     let provider = c.get("IMAGE_PROVIDER").and_then(Value::as_str).map(str::to_owned);
     if provider.as_deref() == Some("dall-e-3") {
         c.insert("IMAGE_PROVIDER".into(), "gpt-image-2".into());
-        if !truthy(c.get("GPT_IMAGE_2_QUALITY")) {
+        if !py_truthy_opt(c.get("GPT_IMAGE_2_QUALITY")) {
             let hd = c.get("DALL_E_3_QUALITY").and_then(Value::as_str) == Some("hd");
             c.insert("GPT_IMAGE_2_QUALITY".into(), (if hd { "high" } else { "medium" }).into());
         }
     } else if provider.as_deref().is_some_and(|p| LEGACY_GPT_IMAGE.contains(&p)) {
         c.insert("IMAGE_PROVIDER".into(), "gpt-image-2.5-flare".into());
-        if !truthy(c.get("GPT_IMAGE_2_5_QUALITY")) {
-            let q = c.get("GPT_IMAGE_1_5_QUALITY").filter(|v| truthy(Some(v))).cloned().unwrap_or_else(|| "medium".into());
+        if !py_truthy_opt(c.get("GPT_IMAGE_2_5_QUALITY")) {
+            let q = c.get("GPT_IMAGE_1_5_QUALITY").filter(|v| py_truthy(v)).cloned().unwrap_or_else(|| "medium".into());
             c.insert("GPT_IMAGE_2_5_QUALITY".into(), q);
         }
     }
@@ -106,7 +96,7 @@ pub fn merge(existing: &Settings, incoming: &Settings) -> Settings {
         }
     }
     for key in EMPTY_VALUE_PRESERVED {
-        if !truthy(sanitized.get(*key))
+        if !py_truthy_opt(sanitized.get(*key))
             && let Some(v) = existing.get(*key)
         {
             merged.insert((*key).into(), v.clone());

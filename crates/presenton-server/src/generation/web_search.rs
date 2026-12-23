@@ -9,17 +9,19 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
-use presenton_llm::{Message, ResponseFormat, pyjson};
+use presenton_llm::{Message, ResponseFormat};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use super::outline::{OutlineEvent, OutlineParams};
-use super::pyhtml::{collapse_ws, py_strip, unescape};
+use super::pyhtml::unescape;
 use super::schema::get_schema_validation_errors;
 use super::{GenError, GenResult};
 use crate::error::ApiError;
-use crate::llm::utils::{DisconnectChecker, LlmUtilError, generate_structured_with_schema_retries, py_str, py_truthy};
+use crate::llm::utils::{DisconnectChecker, LlmUtilError, generate_structured_with_schema_retries};
 use crate::llm::{LlmEnv, ResolvedLlm};
+use crate::py::{collapse_ws, py_int_from_str, py_str, py_str_or_empty, py_strip, py_truthy, py_truthy_opt};
+use crate::pyjson::dumps;
 use crate::state::AppState;
 
 const DEFAULT_MAX_RESULTS: i64 = 5;
@@ -178,14 +180,6 @@ fn clean_value(value: Option<&Value>) -> String {
     }
 }
 
-/// `str(value or "")`.
-fn str_or_empty(value: Option<&Value>) -> String {
-    match value {
-        Some(v) if py_truthy(v) => py_str(v),
-        _ => String::new(),
-    }
-}
-
 static MD_LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(https?://[^)]+\)").expect("regex"));
 static BARE_URL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"https?://[^\s\x1c-\x1f]+|www\.[^\s\x1c-\x1f]+").expect("regex"));
@@ -245,49 +239,12 @@ pub fn find_linked_urls(content: &str) -> Vec<String> {
     urls
 }
 
-/// The first code point (decimal value 0) of every run of Unicode `Nd`
-/// digits (Python 3.11's `unicodedata`).
-const ND_ZEROS: [u32; 66] = [
-    0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x1090,
-    0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0,
-    0xFF10, 0x104A0, 0x10D30, 0x11066, 0x110F0, 0x11136, 0x111D0, 0x112F0, 0x11450, 0x114D0, 0x11650, 0x116C0, 0x11730, 0x118E0, 0x11950,
-    0x11C50, 0x11D50, 0x11DA0, 0x16A60, 0x16AC0, 0x16B50, 0x1D7CE, 0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E950, 0x1FBF0,
-];
-
-/// `unicodedata.decimal(c)`, which `int()` accepts as a digit.
-fn py_decimal(c: char) -> Option<u32> {
-    let cp = u32::from(c);
-    ND_ZEROS.iter().find(|&&z| (z..z + 10).contains(&cp)).map(|z| cp - z)
-}
-
-/// `int(value)` for the `str` inputs `_get_max_results` sees.
-fn py_int(value: &str) -> Option<i128> {
-    let s = py_strip(value);
-    let (neg, digits) = match s.as_bytes().first() {
-        Some(b'-') => (true, &s[1..]),
-        Some(b'+') => (false, &s[1..]),
-        _ => (false, s),
-    };
-    if digits.is_empty() || digits.starts_with('_') || digits.ends_with('_') || digits.contains("__") {
-        return None;
-    }
-    let mut n: i128 = 0;
-    for c in digits.chars() {
-        if c == '_' {
-            continue;
-        }
-        let d = py_decimal(c)?;
-        n = n.saturating_mul(10).saturating_add(i128::from(d));
-    }
-    Some(if neg { -n } else { n })
-}
-
 /// `_get_max_results`.
 fn max_results(env: &LlmEnv) -> i64 {
     let raw = env.get("WEB_SEARCH_MAX_RESULTS").filter(|v| !v.is_empty());
     match raw {
         None => DEFAULT_MAX_RESULTS,
-        Some(v) => py_int(v).map_or(DEFAULT_MAX_RESULTS, |n| i64::try_from(n.clamp(1, 10)).unwrap_or(DEFAULT_MAX_RESULTS)),
+        Some(v) => py_int_from_str(v).map_or(DEFAULT_MAX_RESULTS, |n| i64::try_from(n.clamp(1, 10)).unwrap_or(DEFAULT_MAX_RESULTS)),
     }
 }
 
@@ -543,7 +500,7 @@ impl<'a> Searcher<'a> {
             .http
             .post((self.rewrite)(url))
             .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(pyjson::dumps(body));
+            .body(dumps(body));
         for (k, v) in headers {
             req = req.header(*k, v);
         }
@@ -613,17 +570,17 @@ impl<'a> Searcher<'a> {
         let mut out = Vec::new();
         for item in head(py_list(payload.get("results"))?, limit) {
             let item = as_dict(item)?;
-            if !truthy(item.get("title")) || !truthy(item.get("url")) {
+            if !py_truthy_opt(item.get("title")) || !py_truthy_opt(item.get("url")) {
                 continue;
             }
             let snippet = match item.get("highlights") {
                 Some(Value::Array(h)) if !h.is_empty() => clean_text(&h.iter().map(py_str).collect::<Vec<_>>().join(" ")),
                 _ => {
                     let summary = item.get("summary");
-                    clean_value(if truthy(summary) { summary } else { item.get("text") })
+                    clean_value(if py_truthy_opt(summary) { summary } else { item.get("text") })
                 }
             };
-            out.push(WebSearchResult { title: clean_value(item.get("title")), url: str_or_empty(item.get("url")), snippet });
+            out.push(WebSearchResult { title: clean_value(item.get("title")), url: py_str_or_empty(item.get("url")), snippet });
         }
         Ok(out)
     }
@@ -661,12 +618,12 @@ impl<'a> Searcher<'a> {
         let mut out = Vec::new();
         for item in head(py_list(payload.get("results"))?, limit) {
             let item = as_dict(item)?;
-            if truthy(item.get("title")) && truthy(item.get("url")) {
+            if py_truthy_opt(item.get("title")) && py_truthy_opt(item.get("url")) {
                 let snippet = item.get("snippet");
                 out.push(WebSearchResult {
                     title: clean_value(item.get("title")),
-                    url: str_or_empty(item.get("url")),
-                    snippet: clean_value(if truthy(snippet) { snippet } else { item.get("description") }),
+                    url: py_str_or_empty(item.get("url")),
+                    snippet: clean_value(if py_truthy_opt(snippet) { snippet } else { item.get("description") }),
                 });
             }
         }
@@ -723,10 +680,6 @@ impl<'a> Searcher<'a> {
     }
 }
 
-fn truthy(v: Option<&Value>) -> bool {
-    v.is_some_and(py_truthy)
-}
-
 /// `payload.get(key, [])` used as a sequence (a missing key is `[]`; an
 /// empty string slices to nothing; anything else that is not a list fails
 /// as upstream's slicing or `.get` on its items would).
@@ -752,10 +705,10 @@ fn simple_results(items: &[Value], limit: usize, url_key: &str, snippet_key: &st
     let mut out = Vec::new();
     for item in head(items, limit) {
         let item = as_dict(item)?;
-        if truthy(item.get("title")) && truthy(item.get(url_key)) {
+        if py_truthy_opt(item.get("title")) && py_truthy_opt(item.get(url_key)) {
             out.push(WebSearchResult {
                 title: clean_value(item.get("title")),
-                url: str_or_empty(item.get(url_key)),
+                url: py_str_or_empty(item.get(url_key)),
                 snippet: clean_value(item.get(snippet_key)),
             });
         }
@@ -1312,7 +1265,7 @@ mod query_fixture_tests {
             {
                 let mut sh = shared.lock().expect("lock");
                 sh.bodies.clear();
-                sh.reply = presenton_llm::pyjson::dumps(&case["reply"]);
+                sh.reply = dumps(&case["reply"]);
             }
             let with_objective = case["with_objective"].as_bool().expect("bool");
             let (query, objective) = generate_web_search_request(

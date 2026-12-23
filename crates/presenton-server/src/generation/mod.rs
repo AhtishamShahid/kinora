@@ -27,7 +27,6 @@ pub mod sse;
 pub mod standard;
 pub mod structure;
 pub mod text;
-pub mod tv2;
 pub mod web_search;
 pub mod webrouter;
 
@@ -36,6 +35,7 @@ use serde_json::{Value, json};
 use crate::error::{ApiError, SERVER_ERROR_MESSAGE};
 use crate::llm::errors::{LlmCallError, LlmHttpError, ProviderHttpError, handle_llm_client_exceptions};
 use crate::llm::utils::LlmUtilError;
+use crate::py::py_truthy;
 
 /// What a generation step failed with.
 #[derive(Debug)]
@@ -177,7 +177,7 @@ impl GenError {
                     }
                 }
                 let retryable = match nested.and_then(|m| m.get("retryable")) {
-                    Some(v) => crate::llm::utils::py_truthy(v),
+                    Some(v) => py_truthy(v),
                     None => matches!(status, 408 | 425 | 429 | 500 | 502 | 503 | 504),
                 };
                 json!({"detail": detail, "code": code, "status_code": status, "retryable": retryable, "source": source})

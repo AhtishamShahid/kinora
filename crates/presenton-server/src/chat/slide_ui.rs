@@ -4,13 +4,18 @@
 
 use serde_json::{Map, Value, json};
 
+use crate::py::{py_len, py_str, py_truthy};
+
+
+
+
 const CONTENT_EDITABLE_ELEMENT_TYPES: [&str; 8] = ["text", "math", "text-list", "table", "image", "chart", "vector", "infographic"];
 const VISIBLE_EXTRA_TYPES: [&str; 6] = ["container", "svg", "flex", "grid", "grid-view", "group"];
 
 fn str_of(v: Option<&Value>) -> String {
     match v {
         None | Some(Value::Null) => String::new(),
-        Some(v) => crate::llm::utils::py_str(v),
+        Some(v) => py_str(v),
     }
 }
 
@@ -25,12 +30,12 @@ pub fn runs_text(runs: &Value) -> String {
     let mut out = String::new();
     for run in runs.iter().filter(|r| r.is_object()) {
         if run.get("type").and_then(Value::as_str) == Some("latex") {
-            let latex = run.get("latex").filter(|v| crate::llm::utils::py_truthy(v));
+            let latex = run.get("latex").filter(|v| py_truthy(v));
             out.push_str("<latex>");
             out.push_str(&str_of(latex));
             out.push_str("</latex>");
         } else {
-            let text = run.get("text").filter(|v| crate::llm::utils::py_truthy(v));
+            let text = run.get("text").filter(|v| py_truthy(v));
             out.push_str(&str_of(text));
         }
     }
@@ -57,7 +62,7 @@ pub fn table_value_text(value: &Value) -> String {
         }
         Value::Array(items) => items.iter().map(table_value_text).collect(),
         Value::Null => String::new(),
-        other => crate::llm::utils::py_str(other),
+        other => py_str(other),
     }
 }
 
@@ -92,7 +97,7 @@ pub fn collect_editable_elements(layout: &Value, include_visual: bool) -> Vec<Ma
     let Some(components) = layout.get("components").and_then(Value::as_array) else { return out };
     for (ci, c) in components.iter().enumerate().filter(|(_, c)| c.is_object()) {
         let cid = match c.get("id") {
-            Some(v) if crate::llm::utils::py_truthy(v) => crate::llm::utils::py_str(v),
+            Some(v) if py_truthy(v) => py_str(v),
             _ => String::new(),
         };
         let Some(elements) = c.get("elements").and_then(Value::as_array) else { continue };
@@ -105,7 +110,7 @@ pub fn collect_editable_elements(layout: &Value, include_visual: bool) -> Vec<Ma
 
 fn visit(element: &Value, path: &str, cid: &str, out: &mut Vec<Map<String, Value>>, include_visual: bool) {
     let kind = match element.get("type") {
-        Some(v) if crate::llm::utils::py_truthy(v) => crate::llm::utils::py_str(v),
+        Some(v) if py_truthy(v) => py_str(v),
         _ => String::new(),
     };
     let content_editable = CONTENT_EDITABLE_ELEMENT_TYPES.contains(&kind.as_str());
@@ -182,7 +187,7 @@ pub fn element_content(e: &Value) -> Value {
         }
         Some("image") => json!({"data": get(e, "data"), "is_icon": get(e, "is_icon")}),
         Some("vector") => {
-            let shape = e.get("shape").filter(|v| crate::llm::utils::py_truthy(v)).cloned().unwrap_or(json!("polygon"));
+            let shape = e.get("shape").filter(|v| py_truthy(v)).cloned().unwrap_or(json!("polygon"));
             json!({
                 "shape": shape,
                 "points": get(e, "points"),
@@ -193,7 +198,7 @@ pub fn element_content(e: &Value) -> Value {
         }
         Some("infographic") => json!({"data": get(e, "data"), "colors": get(e, "colors")}),
         Some("svg") => {
-            let len = e.get("svg").and_then(Value::as_str).map_or(0, crate::chat::py::len);
+            let len = e.get("svg").and_then(Value::as_str).map_or(0, py_len);
             json!({"svg_length": len})
         }
         _ => Value::Null,

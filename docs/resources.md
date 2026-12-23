@@ -32,7 +32,7 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 |---|---|---|---|
 | Ubuntu 24.04 base | 28.4 | 77.0 | same release as the parity golden environment |
 | apt layer | 64.1 | 137.7 | see below; `INSTALL_TESSERACT=false` saves ~60 MB unpacked |
-| Icon search model (all-MiniLM-L6-v2 ONNX, fp32) | 79.2 | 86.9 | needed for icon search; an f16/int8 copy would be ~23–45 MB (code change in `icons/`) |
+| Icon search model (all-MiniLM-L6-v2 ONNX, fp32) | 79.2 | 86.9 | needed for icon search; since this measurement converted to int16 at image build (`tools/icons/shrink-model.rs`): the file is 45.9 MB, 44.8 MB gzipped |
 | Bundled templates (16) | 52.2 | 79.1 | upstream assets, unchanged |
 | Static assets (9,072 icon SVGs, placeholders) | 1.0 | 12.9 | |
 | Next.js `public/` (vendored fonts 76 MB, UI media) | 52.6 | 90.7 | also read by native export (`/vendor/fonts`) |
@@ -89,19 +89,34 @@ phase (includes everything still resident from earlier phases).
 
 ### Allocator
 
-The image sets `MALLOC_ARENA_MAX=1`, `MALLOC_TRIM_THRESHOLD_=131072`,
-`MALLOC_MMAP_THRESHOLD_=131072`. With glibc's defaults the binary keeps per-thread arenas and
-never returns their memory, so RSS only grows:
+glibc's `malloc` keeps per-thread arenas and hardly ever returns their memory, so RSS only grows.
+On Linux the server therefore uses jemalloc (`tikv-jemallocator`), with its options compiled in
+from `.cargo/config.toml` (`narenas:2,dirty_decay_ms:0,muzzy_decay_ms:0`): it needs no environment
+variables, so desktop builds behave like the image. `_RJEM_MALLOC_CONF` overrides them at run time.
 
-| Same run | Defaults | `MALLOC_ARENA_MAX=2` | `=1` | `=1` + thresholds (image) |
-|---|---|---|---|---|
-| Template export peak | 431 | 288 | 198 | **188** |
-| OCR peak | 352 | 289 | 201 | **198** |
-| After the suite | 772 | 324 | 226 | **225** |
-| Suite duration | 35.3 s | 34.7 s | 33.9 s | 35.5 s |
+RSS of the server process alone (MiB), release binary on the host, parity suite, one run each
+(two for the last row):
 
-A process-level fix (a returning allocator such as mimalloc, or `malloc_trim` after exports)
-would make this independent of the environment (desktop builds); not done here.
+| Allocator | Idle | Template export peak | Export time | Suite peak | After the suite | 60 s later | Suite | Binary (bytes) |
+|---|---|---|---|---|---|---|---|---|
+| glibc, defaults | 59 | 386 | 1.42 s | 718 | 664 | 623 | 40.4 s | 31,438,744 |
+| glibc + the three `MALLOC_*` variables | 52 | 186 | 1.41 s | 287 | 223 | 223 | 39.5 s | same |
+| mimalloc 0.1.52, defaults | 105 | 313 | 1.14 s | 499 | 377 | 314 | 35.8 s | 31,681,904 |
+| mimalloc, `MIMALLOC_PURGE_DELAY=0` | 39 | 241 | 1.08 s | 353 | 279 | 240 | 37.2 s | same |
+| jemalloc 0.7, defaults | 63 | 233 | 1.08 s | 404 | 363 | 205 | 35.8 s | 32,167,024 |
+| jemalloc, 2 arenas, background purge after 1 s | 28 | 181 | 1.33 s | 248 | 171 | 164 | 36.9 s | same |
+| **jemalloc, 2 arenas, immediate purge (built in)** | **28** | **164–174** | 1.13–1.16 s | **208–230** | **153–166** | **150–163** | 36.9–38.1 s | 32,166,832 |
+
+Reproduce: `python3 tools/docker/measure.py --binary target/release/presenton --out <json>`.
+The container tables above were measured before this change (glibc with the `MALLOC_*` variables)
+and have not been repeated.
+
+- The image still sets the `MALLOC_*` variables: they apply to its child processes (Node,
+  tesseract) and to SQLite, which allocates through the C library.
+- macOS and Windows keep the system allocator; not measured.
+- jemalloc fixes the largest supported page size when it is built: a Linux arm64 binary built on a
+  4 KiB-page machine does not start on 16/64 KiB-page kernels. Build those with
+  `JEMALLOC_SYS_WITH_LG_PAGE=16`.
 
 ## Startup and shutdown
 

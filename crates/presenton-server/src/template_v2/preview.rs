@@ -21,6 +21,7 @@ use crate::auth::principal::Owner;
 use crate::error::ApiError;
 use crate::font_uploads::{self, FontUpload};
 use crate::fonts::{self, FontDetail};
+use crate::py::{py_casefold, py_strip};
 use crate::state::AppState;
 
 type Res<T> = Result<T, ApiError>;
@@ -90,10 +91,6 @@ type VariantMapping = HashMap<String, StrMap>;
 
 fn variant_set(m: &mut VariantMapping, name: &str, variant: &str, value: &str) {
     m.entry(name.to_owned()).or_default().set(variant, value);
-}
-
-fn py_strip(s: &str) -> &str {
-    super::pyutil::py_strip(s)
 }
 
 /// `_selected_google_font_maps`: (selected fonts, original -> replacement).
@@ -223,7 +220,7 @@ fn modified_pptx_filename(original: &str) -> String {
     let safe = basename(py_strip(original));
     let (stem, ext) = font_uploads::split_name(safe);
     let cleaned = py_strip(stem);
-    let lowered = fonts::casefold(cleaned);
+    let lowered = py_casefold(cleaned);
     let mut base = cleaned.to_owned();
     for suffix in ["-modified", "_modified", " modified"] {
         if lowered.ends_with(suffix) {
@@ -705,7 +702,7 @@ type FaceKey = (String, Option<i64>, &'static str);
 
 /// `_normalized_css_font_family`.
 fn normalized_css_family(v: &str) -> String {
-    fonts::casefold(&v.replace('_', " ").split_whitespace().collect::<Vec<_>>().join(" "))
+    py_casefold(&v.replace('_', " ").split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
 fn css_string(v: &str) -> String {
