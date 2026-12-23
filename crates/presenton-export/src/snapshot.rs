@@ -134,6 +134,10 @@ pub struct Node {
     /// it is the identity.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matrix: Option<[f64; 4]>,
+    /// The boxes of an inline element on more than one line, in order, when it is painted; only
+    /// the native layout knows them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fragments: Vec<Rect>,
     /// Computed styles that differ from [`STYLE_PROPERTIES`] defaults.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub style: BTreeMap<String, String>,
@@ -208,14 +212,30 @@ pub struct TextLine {
     pub rect: Rect,
 }
 
-/// `::before` / `::after` generated content.
+/// `::before` / `::after` generated content, and list markers.
+///
+/// Browsers do not tell where generated content is; the native layout fills in `rect`, `size`,
+/// `matrix` and `lines` and adds the `marker`s.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Pseudo {
-    /// `before` or `after`.
+    /// `before`, `after` or `marker`.
     pub which: String,
-    /// Computed `content` value (e.g. `"\"•\""`, `counter(…)` resolved is not available).
+    /// Computed `content` value (e.g. `"\"•\""`, `counter(…)` resolved is not available); the
+    /// text of a `marker`, empty when it is a symbol.
     pub content: String,
+    /// Like [`Node::rect`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rect: Option<Rect>,
+    /// Like [`Node::size`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<Size>,
+    /// Like [`Node::matrix`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<[f64; 4]>,
+    /// The generated text's fragments.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lines: Vec<TextLine>,
     /// Computed styles that differ from the defaults, like [`Node::style`].
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub style: BTreeMap<String, String>,

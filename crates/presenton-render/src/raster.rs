@@ -21,7 +21,7 @@ use crate::paint::{
 enum Push {
     Transform(Transform),
     Clip(Option<Mask>),
-    Opacity(f32),
+    Layer(f32, tiny_skia::BlendMode),
 }
 
 /// Glyph outline cache shared between canvases of one render (font id, variations, glyph).
@@ -116,6 +116,49 @@ pub struct RasterCanvas<'g> {
     images: HashMap<(u64, u32), Option<Pixmap>>,
 }
 
+/// Longest side of a canvas, in device px.
+pub const MAX_SIDE: u32 = 16_384;
+
+/// Coordinates the rasteriser is not trusted with, in device px.
+const FAR: f32 = 30_000.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Reach {
+    Outside,
+    Near,
+    /// On the canvas, but reaching further than [`FAR`].
+    Far,
+}
+
+/// `path` with its points moved to within [`FAR`].
+fn pulled_in(path: &Path) -> Option<Path> {
+    use tiny_skia::PathSegment as S;
+    let near = |p: tiny_skia::Point| (p.x.clamp(-FAR, FAR), p.y.clamp(-FAR, FAR));
+    let mut pb = tiny_skia::PathBuilder::new();
+    for seg in path.segments() {
+        match seg {
+            S::MoveTo(p) => {
+                let p = near(p);
+                pb.move_to(p.0, p.1);
+            }
+            S::LineTo(p) => {
+                let p = near(p);
+                pb.line_to(p.0, p.1);
+            }
+            S::QuadTo(a, p) => {
+                let (a, p) = (near(a), near(p));
+                pb.quad_to(a.0, a.1, p.0, p.1);
+            }
+            S::CubicTo(a, b, p) => {
+                let (a, b, p) = (near(a), near(b), near(p));
+                pb.cubic_to(a.0, a.1, b.0, b.1, p.0, p.1);
+            }
+            S::Close => pb.close(),
+        }
+    }
+    pb.finish()
+}
+
 impl<'g> RasterCanvas<'g> {
     /// A transparent canvas of `width`×`height` device pixels; `base` maps CSS px to device
     /// pixels (e.g. a scale).
@@ -126,6 +169,9 @@ impl<'g> RasterCanvas<'g> {
         base: Transform,
         glyphs: &'g mut GlyphCache,
     ) -> Option<Self> {
+        if width.max(height) > MAX_SIDE {
+            return None;
+        }
         Some(Self {
             layers: vec![Pixmap::new(width.max(1), height.max(1))?],
             ts: base,
@@ -152,9 +198,63 @@ impl<'g> RasterCanvas<'g> {
         self.layers.swap_remove(0)
     }
 
+    /// Fill `path`, wherever it reaches.
+    fn fill(
+        &mut self,
+        path: &Path,
+        mut p: tiny_skia::Paint<'_>,
+        rule: FillRule,
+        mask: Option<&Mask>,
+    ) {
+        let ts = self.ts;
+        match self.reach(path, 0.0) {
+            Reach::Near => self.target().fill_path(path, &p, rule, ts, mask),
+            Reach::Far => {
+                if let Some(path) = path.clone().transform(ts).as_ref().and_then(pulled_in) {
+                    p.shader.transform(ts);
+                    self.target()
+                        .fill_path(&path, &p, rule, Transform::identity(), mask);
+                }
+            }
+            Reach::Outside => {}
+        }
+    }
+
+    /// Where `path`, widened by `more`, is on the canvas.
+    fn reach(&self, path: &Path, more: f32) -> Reach {
+        let Some(b) = path
+            .bounds()
+            .outset(more, more)
+            .and_then(|b| b.transform(self.ts))
+        else {
+            return Reach::Outside;
+        };
+        let (w, h) = (
+            self.layers[0].width() as f32,
+            self.layers[0].height() as f32,
+        );
+        if b.right() < 0.0 || b.bottom() < 0.0 || b.left() > w || b.top() > h {
+            Reach::Outside
+        } else if b.left() < -FAR || b.top() < -FAR || b.right() > FAR || b.bottom() > FAR {
+            Reach::Far
+        } else {
+            Reach::Near
+        }
+    }
+
     fn target(&mut self) -> &mut Pixmap {
         let i = self.layers.len() - 1;
         &mut self.layers[i]
+    }
+
+    fn push_layer(&mut self, alpha: f32, blend: tiny_skia::BlendMode) {
+        let (w, h) = (self.layers[0].width(), self.layers[0].height());
+        if let Some(p) = Pixmap::new(w, h) {
+            self.layers.push(p);
+            self.stack.push(Push::Layer(alpha, blend));
+        } else {
+            self.stack.push(Push::Transform(self.ts));
+        }
     }
 
     /// The image prepared for drawing at `tw`×`th` device px: halved with a box filter
@@ -320,15 +420,28 @@ impl Canvas for RasterCanvas<'_> {
     fn push_clip(&mut self, path: &Path, rule: FillRule) {
         let (w, h) = (self.layers[0].width(), self.layers[0].height());
         let prev = self.mask.clone();
-        let mask = match &mut self.mask {
-            Some(m) => {
-                m.intersect_path(path, rule, true, self.ts);
-                m.clone()
+        // Nothing of a clip off the canvas is on it.
+        let mut clip = Mask::new(w, h).unwrap_or_else(|| Mask::new(1, 1).expect("1x1 mask"));
+        let far = match self.reach(path, 0.0) {
+            Reach::Near => None,
+            Reach::Far => path.clone().transform(self.ts).as_ref().and_then(pulled_in),
+            Reach::Outside => {
+                self.mask = Some(clip);
+                self.stack.push(Push::Clip(prev));
+                return;
+            }
+        };
+        let (path, ts) = far
+            .as_ref()
+            .map_or((path, self.ts), |p| (p, Transform::identity()));
+        let mask = match self.mask.take() {
+            Some(mut m) => {
+                m.intersect_path(path, rule, true, ts);
+                m
             }
             None => {
-                let mut m = Mask::new(w, h).unwrap_or_else(|| Mask::new(1, 1).expect("1x1 mask"));
-                m.fill_path(path, rule, true, self.ts);
-                m
+                clip.fill_path(path, rule, true, ts);
+                clip
             }
         };
         self.mask = Some(mask);
@@ -336,23 +449,42 @@ impl Canvas for RasterCanvas<'_> {
     }
 
     fn push_opacity(&mut self, alpha: f32) {
-        let (w, h) = (self.layers[0].width(), self.layers[0].height());
-        if let Some(p) = Pixmap::new(w, h) {
-            self.layers.push(p);
-            self.stack.push(Push::Opacity(alpha));
-        } else {
-            self.stack.push(Push::Transform(self.ts));
-        }
+        self.push_layer(alpha, tiny_skia::BlendMode::SourceOver);
+    }
+
+    fn push_blend(&mut self, mode: &str) {
+        use tiny_skia::BlendMode as B;
+        let mode = match mode {
+            "multiply" => B::Multiply,
+            "screen" => B::Screen,
+            "overlay" => B::Overlay,
+            "darken" => B::Darken,
+            "lighten" => B::Lighten,
+            "color-dodge" => B::ColorDodge,
+            "color-burn" => B::ColorBurn,
+            "hard-light" => B::HardLight,
+            "soft-light" => B::SoftLight,
+            "difference" => B::Difference,
+            "exclusion" => B::Exclusion,
+            "hue" => B::Hue,
+            "saturation" => B::Saturation,
+            "color" => B::Color,
+            "luminosity" => B::Luminosity,
+            "plus-lighter" => B::Plus,
+            _ => B::SourceOver,
+        };
+        self.push_layer(1.0, mode);
     }
 
     fn pop(&mut self) {
         match self.stack.pop() {
             Some(Push::Transform(t)) => self.ts = t,
             Some(Push::Clip(m)) => self.mask = m,
-            Some(Push::Opacity(a)) => {
+            Some(Push::Layer(a, blend_mode)) => {
                 if let Some(layer) = self.layers.pop() {
                     let paint = PixmapPaint {
                         opacity: a.clamp(0.0, 1.0),
+                        blend_mode,
                         ..PixmapPaint::default()
                     };
                     self.target().draw_pixmap(
@@ -370,15 +502,23 @@ impl Canvas for RasterCanvas<'_> {
     }
 
     fn fill_path(&mut self, path: &Path, paint: &Paint, rule: FillRule) {
-        let Some(p) = sk_paint(paint) else { return };
-        let (ts, mask) = (self.ts, self.mask.take());
-        self.target().fill_path(path, &p, rule, ts, mask.as_ref());
-        self.mask = mask;
+        if let Some(p) = sk_paint(paint) {
+            let mask = self.mask.take();
+            self.fill(path, p, rule, mask.as_ref());
+            self.mask = mask;
+        }
     }
 
     fn stroke_path(&mut self, path: &Path, paint: &Paint, stroke: &StrokeStyle) {
         let Some(p) = sk_paint(paint) else { return };
         let s = sk_stroke(stroke);
+        if self.reach(path, stroke.width) != Reach::Near {
+            // Its inside and outside are the same colour as far as the slide shows it.
+            if let Some(outline) = path.stroke(&tiny_skia::Stroke { dash: None, ..s }, 1.0) {
+                self.fill_path(&outline, paint, FillRule::Winding);
+            }
+            return;
+        }
         let (ts, mask) = (self.ts, self.mask.take());
         self.target().stroke_path(path, &p, &s, ts, mask.as_ref());
         self.mask = mask;
@@ -410,7 +550,12 @@ impl Canvas for RasterCanvas<'_> {
                 ..tiny_skia::Paint::default()
             };
             if let Some(r) = tiny_skia::Rect::from_xywh(0.0, 0.0, w, h) {
-                self.target().fill_rect(r, &paint, ts, mask.as_ref());
+                self.fill(
+                    &tiny_skia::PathBuilder::from_rect(r),
+                    paint,
+                    FillRule::Winding,
+                    mask.as_ref(),
+                );
             }
         }
         self.mask = mask;
@@ -443,6 +588,8 @@ impl Canvas for RasterCanvas<'_> {
 
 /// Gaussian blur (three box passes) of a premultiplied RGBA pixmap, in place.
 pub fn blur(pixmap: &mut Pixmap, sigma: f32) {
+    // Further out there is nothing left to see.
+    let sigma = sigma.min(2000.0);
     if sigma <= 0.0 {
         return;
     }

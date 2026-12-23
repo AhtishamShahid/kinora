@@ -10,7 +10,8 @@ use serde_json::{Map, Value};
 
 use super::css::{split_top, split_ws};
 use super::dom::NodeData;
-use super::engine::{Engine, SKIP_TAGS, to_px};
+use super::boxes::Role;
+use super::engine::{Engine, Origin, SKIP_TAGS, to_px};
 use super::font::is_generic;
 use super::style::{Style, color_value, fmt_num, fmt_px, is_modern, len_pct, parse_px};
 
@@ -217,20 +218,22 @@ impl<'a, 'r> Emitter<'a, 'r> {
     }
 
     fn compute_positions(&mut self) {
-        let order = self.e.dom.descendants(0);
+        let order = self.e.box_descendants(0);
         for i in order {
             if self.e.dom.element(i).is_none() || self.e.styles[i].is_none() {
                 continue;
             }
-            let parent = self.e.dom.nodes[i].parent.filter(|&p| self.e.dom.element(p).is_some());
+            let parent = self.e.up[i].filter(|&p| self.e.dom.element(p).is_some());
             let g = self.e.geo[i];
-            let (base, parent_acc) = if let Some(cb) = g.abs_cb {
-                let b = self.e.border(cb);
-                ((self.abs[cb].0 + to_px(b.left), self.abs[cb].1 + to_px(b.top)), self.parent_acc_for(cb, i))
-            } else if let Some(p) = parent {
-                (self.abs[p], self.acc[p])
-            } else {
-                ((0.0, 0.0), IDENTITY)
+            // Transforms of the boxes between a box and its containing block move it too.
+            let parent_acc = parent.map_or(IDENTITY, |p| self.acc[p]);
+            let base = match g.origin {
+                Origin::Parent => parent.map_or((0.0, 0.0), |p| self.abs[p]),
+                Origin::Border(b) => self.abs[b],
+                Origin::Padding(b) => {
+                    let border = self.e.border(b);
+                    (self.abs[b].0 + to_px(border.left), self.abs[b].1 + to_px(border.top))
+                }
             };
             let pos = if self.inline_like(i) {
                 // Inline boxes: position from their fragments.
@@ -254,15 +257,9 @@ impl<'a, 'r> Emitter<'a, 'r> {
         }
     }
 
-    /// Accumulated transform of the chain between the containing block and the element's
-    /// parent applies too (CSS transforms of intermediate ancestors move abspos boxes).
-    fn parent_acc_for(&self, _cb: usize, i: usize) -> Affine {
-        let parent = self.e.dom.nodes[i].parent.unwrap_or(0);
-        self.acc[parent]
-    }
-
     fn inline_like(&self, i: usize) -> bool {
         self.e.styles[i].as_ref().is_some_and(|s| s.display() == "inline")
+            && !self.e.block_inlines.contains(&i)
             && !self.e.dom.element(i).is_some_and(|el| super::engine::is_replaced(&el.tag))
     }
 
@@ -287,15 +284,12 @@ impl<'a, 'r> Emitter<'a, 'r> {
 
     /// Width of the containing block percentages of `i` resolve against.
     fn cb_width(&self, i: usize) -> f64 {
-        if let Some(cb) = self.e.geo[i].abs_cb {
-            let b = self.e.border(cb);
-            return to_px(self.e.geo[cb].w - b.left - b.right);
+        if let Origin::Padding(cb) = self.e.geo[i].origin {
+            return to_px(self.e.geo[cb].w - self.e.border(cb).h());
         }
-        let Some(p) = self.e.dom.nodes[i].parent.filter(|&p| self.e.dom.element(p).is_some()) else { return f64::from(self.e.vp.width) };
-        let b = self.e.border(p);
+        let Some(p) = self.e.up[i].filter(|&p| self.e.dom.element(p).is_some()) else { return f64::from(self.e.vp.width) };
         let pw = self.e.geo[p].w;
-        let pad = self.e.padding(p, pw);
-        to_px(pw - b.left - b.right - pad.left - pad.right)
+        to_px(pw - self.e.bs[p].frame(pw).h())
     }
 
     fn rect_of(&self, i: usize) -> (f64, f64, f64, f64) {
@@ -436,16 +430,32 @@ impl<'a, 'r> Emitter<'a, 'r> {
             }
         }
         node.style = self.style_map(i, &s, bw, bh);
+        let edges = ["border-left-width", "border-right-width", "border-top-width", "border-bottom-width"];
+        if identity && self.inline_like(i) && ["background-color", "background-image"].iter().chain(&edges).any(|p| node.style.contains_key(*p)) {
+            node.fragments = self.fragments_of(i, o);
+        }
         let index = nodes.len();
         nodes.push(node);
         let mut pseudo = Vec::new();
-        for (which, ps) in [("before", self.e.before[i].clone()), ("after", self.e.after[i].clone())] {
+        for (which, role, ps) in [("before", Role::Before, self.e.before[i].clone()), ("after", Role::After, self.e.after[i].clone())] {
             if let Some(ps) = ps {
                 let content = ps.get("content").to_owned();
-                pseudo.push(Pseudo { which: which.to_owned(), content, style: self.style_map(i, &ps, 0.0, 0.0) });
+                let id = self.e.made_by.get(&(i, role)).copied().filter(|&id| self.e.has_box(id));
+                let mut p = Pseudo { which: which.to_owned(), content, style: self.style_map(i, &ps, 0.0, 0.0), ..Pseudo::default() };
+                if let Some(id) = id {
+                    self.locate(&mut p, id, o);
+                }
+                pseudo.push(p);
             }
         }
         let has_pseudo = !pseudo.is_empty();
+        if s.display() == "list-item"
+            && let Some(content) = self.e.marker_label(i)
+        {
+            let look = self.e.marker.get(&i).unwrap_or(&s);
+            let style = self.style_map(i, look, 0.0, 0.0);
+            pseudo.push(Pseudo { which: "marker".to_owned(), content, style, ..Pseudo::default() });
+        }
         nodes[index].pseudo = pseudo;
         match el.tag.as_str() {
             "img" => {
@@ -483,15 +493,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
         }
         let mut children = Vec::new();
         let mut has_text = false;
-        let mut kids: Vec<usize> = Vec::new();
         for c in self.e.dom.nodes[i].children.clone() {
-            if self.e.dom.element(c).is_some_and(|el| el.tag == super::engine::ANON_TAG) {
-                kids.extend(self.e.dom.nodes[c].children.iter().copied());
-            } else {
-                kids.push(c);
-            }
-        }
-        for c in kids {
             match &self.e.dom.nodes[c].data {
                 NodeData::Text(t) => {
                     if t.is_empty() {
@@ -518,16 +520,48 @@ impl<'a, 'r> Emitter<'a, 'r> {
         Some(index)
     }
 
+    /// The fragments of an inline box, if there are several.
+    fn fragments_of(&self, i: usize, o: (f64, f64)) -> Vec<Rect> {
+        let Some(r) = self.e.inline_rects.get(&i).filter(|r| r.rects.len() > 1) else { return Vec::new() };
+        let (x, y) = self.abs[r.ifc_root];
+        r.rects.iter().map(|f| Rect { x: x + f.0 - o.0, y: y + f.1 - o.1, w: f.2, h: f.3 }).collect()
+    }
+
+    /// Fill in where the generated box `id` is.
+    fn locate(&self, p: &mut Pseudo, id: usize, o: (f64, f64)) {
+        let Some(s) = &self.e.styles[id] else { return };
+        let (x, y, w, h) = self.rect_of(id);
+        let g = self.e.geo[id];
+        let m = self.acc[id];
+        let turned = (m[0] - 1.0).abs() > 1e-9 || m[1].abs() > 1e-9 || m[2].abs() > 1e-9 || (m[3] - 1.0).abs() > 1e-9;
+        let (bw, bh) = if self.inline_like(id) { self.inline_size(id) } else { (to_px(g.w), to_px(g.h)) };
+        p.style = self.style_map(id, s, bw, bh);
+        p.rect = Some(Rect { x: x - o.0, y: y - o.1, w, h });
+        p.size = Some(if turned { Size { w: bw, h: bh } } else { Size { w, h } });
+        p.matrix = turned.then_some([m[0], m[1], m[2], m[3]]);
+        for &t in &self.e.kids[id] {
+            if let NodeData::Text(text) = &self.e.dom.nodes[t].data {
+                p.lines.extend(self.text_lines(t, text, id));
+            }
+        }
+    }
+
     /// `snapshot.js` `textLines`: the node's fragments (AABBs) of non-zero width are its
     /// lines; with several, each character goes to the line containing its box centre.
     fn text_lines(&self, node: usize, data: &str, parent: usize) -> Vec<TextLine> {
-        let Some(frags) = self.e.frags.get(&node) else { return Vec::new() };
-        let Some(&root) = self.e.frag_root.get(&node) else { return Vec::new() };
         let m = self.acc[parent];
         let origin = self.slide_origin_of(parent);
-        let (rx, ry) = self.abs[root];
-        let boxed = |x: f64, y: f64, w: f64, h: f64| Self::aabb(rx + x, ry + y, w, h, &m);
-        let all: Vec<(f64, f64, f64, f64)> = frags.iter().map(|f| boxed(f.x, f.y, f.w, f.h)).collect();
+        // The node's own fragments, after those of its `::first-letter`.
+        let letter = self.e.letter_of.get(&node).map(|l| l.0);
+        let mut all: Vec<(f64, f64, f64, f64)> = Vec::new();
+        let mut boxes: HashMap<usize, Option<(f64, f64, f64, f64)>> = HashMap::new();
+        for n in letter.into_iter().chain([node]) {
+            let (Some(frags), Some(&root)) = (self.e.frags.get(&n), self.e.frag_root.get(&n)) else { continue };
+            let (rx, ry) = self.abs[root];
+            let boxed = |x: f64, y: f64, w: f64, h: f64| Self::aabb(rx + x, ry + y, w, h, &m);
+            all.extend(frags.iter().map(|f| boxed(f.x, f.y, f.w, f.h)));
+            boxes.extend(self.e.char_boxes.get(&n).into_iter().flatten().map(|(at, b)| (*at, b.map(|b| boxed(b[0], b[1], b[2], b[3])))));
+        }
         if !all.iter().any(|r| r.2 > 0.0 || r.3 > 0.0) {
             return Vec::new();
         }
@@ -538,13 +572,11 @@ impl<'a, 'r> Emitter<'a, 'r> {
             1 => return vec![out(&lines[0], data.to_owned())],
             _ => {}
         }
-        let boxes: HashMap<usize, Option<[f64; 4]>> = self.e.char_boxes.get(&node).map(|v| v.iter().copied().collect()).unwrap_or_default();
         let mut texts = vec![String::new(); lines.len()];
         let mut cur = 0;
         for (bi, ch) in data.char_indices() {
-            if let Some(Some(b)) = boxes.get(&bi) {
-                let r = boxed(b[0], b[1], b[2], b[3]);
-                if r.2 > 0.0 || r.3 > 0.0 {
+            if let Some(Some(r)) = boxes.get(&bi)
+                && (r.2 > 0.0 || r.3 > 0.0) {
                     let cx = r.0 + r.2 / 2.0;
                     let cy = r.1 + r.3 / 2.0;
                     for (k, l) in lines.iter().enumerate().skip(cur) {
@@ -554,7 +586,6 @@ impl<'a, 'r> Emitter<'a, 'r> {
                         }
                     }
                 }
-            }
             texts[cur].push(ch);
         }
         lines.iter().zip(texts).map(|(r, t)| out(r, t)).collect()

@@ -1,174 +1,63 @@
-//! Inline formatting contexts: white-space processing, shaping and line breaking with parley,
-//! Chromium's line box model (rounded font metrics, half-leading floored to whole pixels,
-//! LayoutUnit accumulation) and per-text-node line fragments.
+//! Inline formatting contexts: shaping and line breaking with parley, then Chromium's line box
+//! model: a line holds items (one per text node, direction, script and run of white space, plus
+//! atomic inlines and the edges of inline boxes) whose widths are rounded up to a LayoutUnit;
+//! ascents and descents come from rounded font metrics with half-leading in whole pixels.
+//! White-space processing is in [`super::para`].
 
 use std::borrow::Cow;
+use std::collections::HashMap;
 
+use parley::layout::YieldData;
+use parley::setting::Tag;
 use parley::{
-    FontFamily, FontFamilyName, FontStyle, FontVariation, FontWeight, InlineBox, Layout, LineHeight, OverflowWrap,
-    PositionedLayoutItem, StyleProperty, TextWrapMode, WordBreak,
+    BreakReason, FloatedBox, FontFamily, FontFamilyName, FontFeature, FontFeatures, FontStyle, FontVariation, FontWeight, InlineBox,
+    Layout, LineHeight, OverflowWrap, PositionedLayoutItem, StyleProperty, TextWrapMode, WordBreak,
 };
 
-use super::dom::NodeData;
-use super::engine::{Avail, Engine, Frag, Gap, InlineRects, Lu, lu, lu_ceil, lu_round, to_px};
+use super::engine::{Engine, Frag, Gap, InlineRects, Lu, LU_MAX, StaticPos, lu, lu_ceil, lu_round, to_px};
+use presenton_export::emoji::emoji_runs;
+use super::para::{Object, Para};
+use super::sizing::{Avail, Cb, Contents, Inner};
 use super::style::Style;
-
-/// A collected paragraph.
-#[derive(Default)]
-struct Para {
-    text: String,
-    /// (para start, para end, text node, node byte start, node byte end) for emitted text.
-    segs: Vec<(usize, usize, usize, usize)>,
-    /// (para start, para end, style element).
-    ranges: Vec<(usize, usize, usize)>,
-    /// Inline elements: (element, para start, para end).
-    inlines: Vec<(usize, usize, usize)>,
-    /// Atomic inlines: (element, para index, width, height).
-    atomics: Vec<(usize, usize, Lu, Lu)>,
-    /// Text nodes that took part (all of them, even fully collapsed).
-    nodes: Vec<usize>,
-    last_space: bool,
-}
-
-fn collapses(ws: &str) -> (bool, bool) {
-    // (collapse spaces, preserve newlines)
-    match ws {
-        "pre" | "pre-wrap" | "break-spaces" => (false, true),
-        "pre-line" => (true, true),
-        _ => (true, false),
-    }
-}
-
-fn transform(s: &str, tt: &str) -> String {
-    match tt {
-        "uppercase" => s.to_uppercase(),
-        "lowercase" => s.to_lowercase(),
-        "capitalize" => {
-            let mut out = String::new();
-            let mut start = true;
-            for c in s.chars() {
-                if start && c.is_alphabetic() {
-                    out.extend(c.to_uppercase());
-                    start = false;
-                } else {
-                    out.push(c);
-                    if c.is_whitespace() {
-                        start = true;
-                    }
-                }
-            }
-            out
-        }
-        _ => s.to_owned(),
-    }
-}
-
-fn collect(e: &mut Engine<'_>, el: usize, p: &mut Para) {
-    let kids = e.box_children(el);
-    for c in kids {
-        match &e.dom.nodes[c].data {
-            NodeData::Text(t) => {
-                let t = t.clone();
-                p.nodes.push(c);
-                let style = e.style(el).expect("style");
-                let (collapse, keep_nl) = collapses(style.get("white-space"));
-                let tt = style.get("text-transform").to_owned();
-                let start = p.text.len();
-                for (bi, ch) in t.char_indices() {
-                    let _blen = ch.len_utf8();
-                    let is_ws = matches!(ch, ' ' | '\t' | '\n' | '\r');
-                    let out: Option<String> = if collapse && is_ws {
-                        if ch == '\n' && keep_nl {
-                            p.last_space = false;
-                            Some("\n".into())
-                        } else if p.last_space || p.text.is_empty() || p.text.ends_with('\n') {
-                            None
-                        } else {
-                            p.last_space = true;
-                            Some(" ".into())
-                        }
-                    } else if ch == '\r' {
-                        None
-                    } else {
-                        p.last_space = false;
-                        Some(if ch == '\t' && !collapse { "\t".into() } else { transform(&ch.to_string(), &tt) })
-                    };
-                    if let Some(o) = out {
-                        let ps = p.text.len();
-                        p.text.push_str(&o);
-                        p.segs.push((ps, p.text.len(), c, bi));
-                    }
-                }
-                let end = p.text.len();
-                if end > start {
-                    p.ranges.push((start, end, el));
-                }
-            }
-            NodeData::Element(_) => {
-                let Some(cs) = e.style(c) else { continue };
-                if matches!(cs.get("position"), "absolute" | "fixed") {
-                    continue;
-                }
-                let display = cs.display().to_owned();
-                let tag = e.dom.element(c).map(|x| x.tag.clone()).unwrap_or_default();
-                if tag == "br" {
-                    let ps = p.text.len();
-                    p.text.push('\n');
-                    p.ranges.push((ps, ps + 1, el));
-                    p.last_space = false;
-                    continue;
-                }
-                if display == "inline" && !super::engine::is_replaced(&tag) {
-                    let start = p.text.len();
-                    collect(e, c, p);
-                    p.inlines.push((c, start, p.text.len()));
-                } else {
-                    // Atomic inline.
-                    let cb_w = e.geo[el].w.max(0);
-                    let (w, h) = e.layout(c, Avail { cb_w, cb_h: None, w: None, h: None, shrink: true });
-                    let (m, _) = e.margin(c, cb_w);
-                    let ps = p.text.len();
-                    p.text.push('\u{FFFC}');
-                    p.ranges.push((ps, p.text.len(), el));
-                    p.atomics.push((c, ps, w + m.left + m.right, h + m.top + m.bottom));
-                    p.last_space = false;
-                }
-            }
-            NodeData::Document => {}
-        }
-    }
-}
-
-/// Map from para byte offset to (node, node byte offset).
-fn para_to_node(p: &Para, pos: usize) -> Option<(usize, usize)> {
-    let k = p.segs.partition_point(|s| s.1 <= pos);
-    p.segs.get(k).map(|s| (s.2, s.3))
-}
 
 /// A shaped paragraph, cached per IFC root on the engine until a restyle touches it.
 pub struct Built {
     layout: Layout<u32>,
     para: Para,
-    /// Text actually shaped (trailing preserved newline removed).
-    shaped_len: usize,
-    /// Advances of white-space clusters shaped in the unbroken paragraph.
-    context_adv: Option<std::collections::HashMap<usize, f32>>,
-    /// (min-content, max-content) widths, without text-indent.
+    /// Characters in fallback fonts that count for the height of their line.
+    tall: Vec<Tall>,
+    /// Advances of white space in the unbroken paragraph, by offset.
+    context_adv: Option<HashMap<usize, f32>>,
+    /// (min-content, max-content) widths, without `text-indent`.
     intrinsic: Option<(Lu, Lu)>,
 }
 
-/// Cache `built` unless it holds atomic inlines, whose sizes depend on the pass.
-fn keep_built(e: &mut Engine<'_>, root: usize, built: Built) {
-    if built.para.atomics.is_empty() {
-        e.text_cache.insert(root, built);
+/// Characters `start..end` of a range with `line-height: normal`, in a fallback font reaching
+/// `a` above and `d` below the baseline: such a font counts besides the first one.
+#[derive(Debug, Clone, Copy)]
+struct Tall {
+    range: usize,
+    start: usize,
+    end: usize,
+    a: Lu,
+    d: Lu,
+}
+
+impl Built {
+    /// Whether the paragraph makes any line.
+    fn has_lines(&self) -> bool {
+        !self.para.text.is_empty() || self.para.forced_line
     }
 }
 
-fn take_built(e: &mut Engine<'_>, root: usize) -> Built {
-    match e.text_cache.remove(&root) {
+fn with_built<T>(e: &mut Engine<'_>, root: usize, f: impl FnOnce(&mut Engine<'_>, &mut Built) -> T) -> T {
+    let mut built = match e.text_cache.remove(&root) {
         Some(b) => b,
         None => build(e, root),
-    }
+    };
+    let out = f(e, &mut built);
+    e.text_cache.insert(root, built);
+    out
 }
 
 /// The size glyphs are scaled at: Skia hands FreeType the text size in 26.6 fixed point
@@ -177,122 +66,215 @@ fn shaping_size(size: f32) -> f32 {
     (size * 64.0).floor() / 64.0
 }
 
-fn face_aliases(e: &mut Engine<'_>, s: &Style) -> (Vec<String>, Option<usize>) {
-    let families = s.families();
-    let (stack, primary) = e.fonts.stack(&families, s.font_weight(), s.italic());
-    (stack.iter().map(|&f| e.fonts.faces[f].alias.clone()).collect(), primary)
+/// OpenType features the style asks for.
+fn features(s: &Style) -> Vec<FontFeature> {
+    let mut out = Vec::new();
+    let mut on = |tag: &[u8; 4], value: u16| out.push(FontFeature { tag: Tag::new(tag), value });
+    for (keyword, tag) in [
+        ("tabular-nums", b"tnum"),
+        ("proportional-nums", b"pnum"),
+        ("lining-nums", b"lnum"),
+        ("oldstyle-nums", b"onum"),
+        ("diagonal-fractions", b"frac"),
+        ("stacked-fractions", b"afrc"),
+        ("ordinal", b"ordn"),
+        ("slashed-zero", b"zero"),
+    ] {
+        if s.get("font-variant-numeric").split_whitespace().any(|k| k == keyword) {
+            on(tag, 1);
+        }
+    }
+    match s.get("font-variant-caps") {
+        "small-caps" => on(b"smcp", 1),
+        "all-small-caps" => {
+            on(b"smcp", 1);
+            on(b"c2sc", 1);
+        }
+        _ => {}
+    }
+    if s.get("font-kerning") == "none" {
+        on(b"kern", 0);
+    }
+    for f in super::css::split_top(s.get("font-feature-settings"), b',') {
+        let mut parts = f.split_whitespace();
+        if let Some(tag) = parts.next().map(super::css::unquote)
+            && let Ok(tag) = <&[u8; 4]>::try_from(tag.as_bytes())
+        {
+            on(tag, match parts.next() {
+                Some("off") => 0,
+                Some(n) => n.parse().unwrap_or(1),
+                None => 1,
+            });
+        }
+    }
+    out
+}
+
+/// Advance of `0` and the x-height of a font, in em.
+pub fn font_units(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey) -> (f32, f32) {
+    let x_height = first_face(fonts, key).map_or(0.5, |f| fonts.faces[f].metrics(UNITS_SIZE).x_height / UNITS_SIZE);
+    (advance(fonts, lcx, key, "0"), x_height)
+}
+
+/// Font size to measure font-relative units at.
+const UNITS_SIZE: f32 = 100.0;
+
+fn first_face(fonts: &mut super::font::FontDb<'_>, key: &super::style::FontKey) -> Option<usize> {
+    let families: Vec<String> = super::css::split_top(&key.0, b',').iter().map(|f| super::css::unquote(f.trim()).to_owned()).collect();
+    fonts.stack(&families, key.1 as f32, key.2).first().copied()
+}
+
+/// Advance of a short text in the first available font, in em.
+fn advance(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey, text: &str) -> f32 {
+    const SIZE: f32 = UNITS_SIZE;
+    let Some(face) = first_face(fonts, key) else { return 0.5 };
+    let names: Vec<FontFamilyName<'_>> = vec![FontFamilyName::Named(Cow::Owned(fonts.faces[face].alias.clone()))];
+    let mut b = lcx.ranged_builder(&mut fonts.fcx, text, 1.0, false);
+    b.push_default(StyleProperty::FontFamily(FontFamily::List(Cow::Owned(names))));
+    b.push_default(StyleProperty::FontSize(SIZE));
+    b.push_default(StyleProperty::FontWeight(FontWeight::new(key.1 as f32)));
+    if key.2 {
+        b.push_default(StyleProperty::FontStyle(FontStyle::Italic));
+    }
+    let mut layout: Layout<u32> = b.build(text);
+    layout.break_all_lines(None);
+    layout.lines().next().map_or(0.5 * SIZE, |l| l.metrics().advance) / SIZE
+}
+
+/// `word-break: break-all`: Chromium's table keeps letters together, so ask before it.
+static BREAK_ALL: &parley::LineBreakOverrideFn = &(break_all as fn(parley::LineBreakContext) -> Option<bool>);
+
+fn break_all(cx: parley::LineBreakContext) -> Option<bool> {
+    if cx.before.is_alphanumeric() && cx.after.is_alphanumeric() { Some(true) } else { parley::CHROMIUM_LINE_BREAK_OVERRIDE(cx) }
+}
+
+/// Room for a line `width` wide: Chromium lets a line be 1/64 px longer.
+fn room(width: Lu) -> f32 {
+    to_px(width.saturating_add(1)) as f32
+}
+
+struct RangeStyle {
+    start: usize,
+    end: usize,
+    aliases: Vec<String>,
+    opsz: bool,
+    style: Style,
 }
 
 fn build(e: &mut Engine<'_>, root: usize) -> Built {
-    let mut para = Para::default();
-    collect(e, root, &mut para);
-    // Trailing collapsible space at the end of the paragraph.
-    let root_ws = e.style(root).map_or("normal", |s| s.get("white-space")).to_owned();
-    if para.text.ends_with(' ') && collapses(&root_ws).0 && para.last_space {
-        para.text.pop();
-        let l = para.text.len();
-        para.segs.retain(|s| s.0 < l);
-        for r in &mut para.ranges {
-            r.1 = r.1.min(l);
+    let para = Para::collect(e, root);
+    let text = para.text.clone();
+    let mut ranges = Vec::with_capacity(para.ranges.len());
+    let emoji_runs = emoji_runs(&text);
+    let mut tall: Vec<Tall> = Vec::new();
+    let emoji_face = if emoji_runs.is_empty() { None } else { e.fonts.emoji_face() };
+    let families = |e: &mut Engine<'_>, s: &Style, text: &str| -> (Vec<usize>, bool) {
+        let mut stack = e.fonts.stack(&s.families(), s.font_weight(), s.italic());
+        let opsz = stack.first().is_some_and(|&f| e.fonts.faces[f].has_opsz) && s.get("font-optical-sizing") == "auto";
+        stack.extend(e.fonts.fallback(&stack, text, s.font_weight(), s.italic()));
+        (stack, opsz)
+    };
+    let names = |e: &Engine<'_>, stack: &[usize]| -> Vec<String> { stack.iter().map(|&f| e.fonts.faces[f].alias.clone()).collect() };
+    for (k, r) in para.ranges.iter().enumerate() {
+        let Some(style) = e.styles[r.el].clone() else { continue };
+        let (stack, opsz) = families(e, &style, &text[r.start..r.end]);
+        if style.get("line-height") == "normal" && (stack.len() > 1 || emoji_face.is_some()) {
+            for (at, c) in text[r.start..r.end].char_indices().filter(|(_, c)| !c.is_whitespace() && !c.is_control()) {
+                let at = r.start + at;
+                let run = emoji_runs.partition_point(|run| run.end <= at);
+                let face = emoji_face.filter(|_| emoji_runs.get(run).is_some_and(|run| run.contains(&at))).or_else(|| stack.iter().copied().find(|&f| e.fonts.faces[f].covers(c)));
+                let Some(face) = face.filter(|&f| Some(&f) != stack.first()) else { continue };
+                let (_, _, a, d) = leaded(&e.fonts.faces[face].metrics(style.font_size), None);
+                match tall.last_mut() {
+                    Some(t) if t.range == k && t.end == at && (t.a, t.d) == (a, d) => t.end = at + c.len_utf8(),
+                    _ => tall.push(Tall { range: k, start: at, end: at + c.len_utf8(), a, d }),
+                }
+            }
         }
+        let aliases = names(e, &stack);
+        ranges.push(RangeStyle { start: r.start, end: r.end, aliases, opsz, style });
     }
-    let mut shaped_len = para.text.len();
-    if para.text.ends_with('\n') {
-        shaped_len -= 1;
-    }
-    let text = para.text[..shaped_len].to_owned();
-    // Styles per range.
-    struct RangeStyle {
-        start: usize,
-        end: usize,
-        aliases: Vec<String>,
-        size: f32,
-        weight: f32,
-        italic: bool,
-        ls: f32,
-        ws: f32,
-        opsz: Option<f32>,
-        nowrap: bool,
-        anywhere: bool,
-        break_all: bool,
-    }
-    let mut rs = Vec::new();
-    for &(start, end, el) in &para.ranges {
-        let s = e.style(el).expect("style").clone();
-        let (aliases, primary) = face_aliases(e, &s);
-        let opsz = primary.filter(|&f| e.fonts.faces[f].has_opsz && s.get("font-optical-sizing") == "auto").map(|_| s.font_size);
-        let ws = s.get("white-space");
-        let ow = s.get("overflow-wrap");
-        let wb = s.get("word-break");
-        rs.push(RangeStyle {
-            start: start.min(shaped_len),
-            end: end.min(shaped_len),
-            aliases,
-            size: s.font_size,
-            weight: s.font_weight(),
-            italic: s.italic(),
-            ls: s.letter_spacing(),
-            ws: s.px("word-spacing").unwrap_or(0.0),
-            opsz,
-            nowrap: matches!(ws, "nowrap" | "pre"),
-            anywhere: matches!(ow, "anywhere" | "break-word") || wb == "break-word",
-            break_all: wb == "break-all",
-        });
-    }
-    let root_style = e.style(root).expect("style").clone();
-    let (root_aliases, _) = face_aliases(e, &root_style);
+    let root_style = e.styles[root].clone().unwrap_or_else(Style::initial);
+    let root_stack = families(e, &root_style, "").0;
+    let root_aliases = names(e, &root_stack);
+    let emoji = emoji_face.map(|f| e.fonts.faces[f].alias.clone());
     let mut b = e.lcx.ranged_builder(&mut e.fonts.fcx, &text, 1.0, false);
-    b.set_line_break_override(Some(parley::CHROMIUM_LINE_BREAK_OVERRIDE));
-    b.set_base_direction(if root_style.get("direction") == "rtl" { parley::BaseDirection::Rtl } else { parley::BaseDirection::Ltr });
+    let anywhere = ranges.iter().any(|r| r.style.get("word-break") == "break-all");
+    b.set_line_break_override(Some(if anywhere { BREAK_ALL } else { parley::CHROMIUM_LINE_BREAK_OVERRIDE }));
+    b.set_base_direction(match (root_style.get("unicode-bidi"), root_style.get("direction")) {
+        ("plaintext", _) => parley::BaseDirection::Auto,
+        (_, "rtl") => parley::BaseDirection::Rtl,
+        _ => parley::BaseDirection::Ltr,
+    });
     let fam = |a: &[String]| FontFamily::List(Cow::Owned(a.iter().map(|x| FontFamilyName::Named(Cow::Owned(x.clone()))).collect()));
     b.push_default(StyleProperty::FontFamily(fam(&root_aliases)));
     b.push_default(StyleProperty::FontSize(shaping_size(root_style.font_size)));
     b.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(1.0)));
-    for r in &rs {
-        if r.start >= r.end {
-            continue;
-        }
+    if e.bs[root].nowrap {
+        b.push_default(StyleProperty::TextWrapMode(TextWrapMode::NoWrap));
+    }
+    for r in ranges.iter().filter(|r| r.start < r.end) {
+        let s = &r.style;
         let range = r.start..r.end;
         b.push(StyleProperty::FontFamily(fam(&r.aliases)), range.clone());
-        b.push(StyleProperty::FontSize(shaping_size(r.size)), range.clone());
-        b.push(StyleProperty::FontWeight(FontWeight::new(r.weight)), range.clone());
-        if r.italic {
+        b.push(StyleProperty::FontSize(shaping_size(s.font_size)), range.clone());
+        b.push(StyleProperty::FontWeight(FontWeight::new(s.font_weight())), range.clone());
+        if s.italic() {
             b.push(StyleProperty::FontStyle(FontStyle::Italic), range.clone());
         }
-        if r.ls != 0.0 {
-            b.push(StyleProperty::LetterSpacing(r.ls), range.clone());
+        let (letter, word) = (s.letter_spacing(), s.px("word-spacing").unwrap_or(0.0));
+        if letter != 0.0 {
+            b.push(StyleProperty::LetterSpacing(letter), range.clone());
         }
-        if r.ws != 0.0 {
-            b.push(StyleProperty::WordSpacing(r.ws), range.clone());
+        if word != 0.0 {
+            b.push(StyleProperty::WordSpacing(word), range.clone());
         }
-        if let Some(o) = r.opsz {
-            let v = [FontVariation { tag: parley::setting::Tag::new(b"opsz"), value: o }];
+        if r.opsz {
+            let v = [FontVariation { tag: Tag::new(b"opsz"), value: s.font_size }];
             b.push(StyleProperty::FontVariations(parley::FontVariations::List(Cow::Owned(v.to_vec()))), range.clone());
         }
-        if r.nowrap {
-            b.push(StyleProperty::TextWrapMode(TextWrapMode::NoWrap), range.clone());
+        let features = features(s);
+        if !features.is_empty() {
+            b.push(StyleProperty::FontFeatures(FontFeatures::List(Cow::Owned(features))), range.clone());
         }
-        if r.anywhere {
+        let ws = s.get("white-space");
+        b.push(StyleProperty::TextWrapMode(if matches!(ws, "nowrap" | "pre") { TextWrapMode::NoWrap } else { TextWrapMode::Wrap }), range.clone());
+        let wb = s.get("word-break");
+        if matches!(s.get("overflow-wrap"), "anywhere" | "break-word") || wb == "break-word" {
             b.push(StyleProperty::OverflowWrap(OverflowWrap::Anywhere), range.clone());
         }
-        if r.break_all {
-            b.push(StyleProperty::WordBreak(WordBreak::BreakAll), range.clone());
+        match wb {
+            "break-all" => b.push(StyleProperty::WordBreak(WordBreak::BreakAll), range.clone()),
+            "keep-all" => b.push(StyleProperty::WordBreak(WordBreak::KeepAll), range.clone()),
+            _ => {}
         }
     }
-    for (k, &(_, idx, w, h)) in para.atomics.iter().enumerate() {
-        if idx < shaped_len {
-            b.push_inline_box(InlineBox {
-                id: k as u64,
-                index: idx,
-                width: to_px(w) as f32,
-                height: to_px(h) as f32,
-                baseline: None,
-                vertical_align: parley::VerticalAlign::BASELINE,
-            });
+    if let Some(alias) = emoji {
+        for run in &emoji_runs {
+            for r in ranges.iter().filter(|r| r.start < run.end && r.end > run.start) {
+                let range = r.start.max(run.start)..r.end.min(run.end);
+                let mut stack = vec![alias.clone()];
+                stack.extend(r.aliases.iter().cloned());
+                b.push(StyleProperty::FontFamily(fam(&stack)), range.clone());
+                b.push(StyleProperty::LetterSpacing(r.style.letter_spacing() + super::font::EMOJI_EXTRA_ADVANCE * r.style.font_size), range);
+            }
         }
+    }
+    for (k, o) in para.objects.iter().enumerate() {
+        b.push_inline_box(InlineBox {
+            id: k as u64,
+            index: o.at,
+            width: 0.0,
+            height: 0.0,
+            baseline: None,
+            vertical_align: parley::VerticalAlign::BASELINE,
+        });
+    }
+    for (k, f) in para.floats.iter().enumerate() {
+        b.push_floated_box(FloatedBox { id: k as u64, index: f.at });
     }
     let layout = b.build(&text);
-    Built { layout, para, shaped_len, context_adv: None, intrinsic: None }
+    Built { layout, para, tall, context_adv: None, intrinsic: None }
 }
 
 /// Used line height (`ComputedLineHeightAsFixed`): a number multiplies the font size
@@ -308,328 +290,823 @@ pub fn line_height_lu(s: &Style) -> Option<Lu> {
     s.line_height_px().map(lu_round)
 }
 
-/// Inline box metrics of a style: (ascent, descent) of the content area and the
-/// leading-adjusted (ascent, descent) for the line box, in Lu.
-fn box_metrics(e: &mut Engine<'_>, s: &Style) -> (Lu, Lu, Lu, Lu) {
-    let (_, primary) = e.fonts.stack(&s.families(), s.font_weight(), s.italic());
-    let m = primary.map(|f| e.fonts.faces[f].metrics(s.font_size)).unwrap_or_default();
-    let asc = lu(m.ascent);
-    let desc = lu(m.descent);
-    let lh = line_height_lu(s).unwrap_or_else(|| lu(m.line_spacing()));
+/// Vertical metrics of an inline box.
+#[derive(Debug, Clone, Copy, Default)]
+struct Metrics {
+    /// Content area above and below the baseline.
+    asc: Lu,
+    desc: Lu,
+    /// The same with half-leading: what counts for the line.
+    a: Lu,
+    d: Lu,
+    x_height: f32,
+}
+
+fn metrics(e: &mut Engine<'_>, el: usize) -> Metrics {
+    let Some(s) = e.styles[el].clone() else { return Metrics::default() };
+    let m = e.fonts.stack(&s.families(), s.font_weight(), s.italic()).first().copied().map(|f| e.fonts.faces[f].metrics(s.font_size)).unwrap_or_default();
+    let (asc, desc, a, d) = leaded(&m, line_height_lu(&s));
+    Metrics { asc, desc, a, d, x_height: m.x_height }
+}
+
+/// Ascent and descent of a font, without and with half-leading to `height` (or its own).
+fn leaded(m: &super::font::Metrics, height: Option<Lu>) -> (Lu, Lu, Lu, Lu) {
+    let (asc, desc) = (lu(m.ascent), lu(m.descent));
+    let lh = height.unwrap_or_else(|| lu(m.line_spacing()));
     let half = (lh - (asc + desc)) / 2;
     // NGLineHeightMetrics::AddLeading: ascent += half_leading.Floor() (whole pixels).
-    let half_floor = half.div_euclid(64) * 64;
-    let a = asc + half_floor;
-    let d = lh - a;
-    (asc, desc, a, d)
+    let a = asc + half.div_euclid(64) * 64;
+    (asc, desc, a, lh - a)
 }
 
-/// Lay out the IFC rooted at `root` with content width `cw`; `origin` is the content box
-/// origin in the root's border box. Returns the content height.
-pub fn layout_ifc(e: &mut Engine<'_>, root: usize, cw: Lu, origin: (Lu, Lu)) -> Lu {
-    let mut built = take_built(e, root);
-    let h = layout_built(e, root, &mut built, cw, origin);
-    keep_built(e, root, built);
-    h
+/// A cluster on a line.
+#[derive(Debug, Clone, Copy)]
+struct Piece {
+    start: usize,
+    end: usize,
+    x: f32,
+    adv: f32,
+    rtl: bool,
+    /// Index into `para.ranges`, if any.
+    range: Option<usize>,
+    /// 0: preserved spaces that start a line, 1: text, 2: spaces that hang at its end.
+    class: u8,
 }
 
-#[allow(clippy::too_many_lines)]
-fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, cw: Lu, origin: (Lu, Lu)) -> Lu {
-    if built.para.text.trim_matches('\u{0}').is_empty() || built.shaped_len == 0 && built.para.atomics.is_empty() {
-        for &n in &built.para.nodes {
-            e.frags.insert(n, Vec::new());
-            e.frag_root.insert(n, root);
-        }
-        if built.shaped_len == 0 && built.para.text.ends_with('\n') {
-            // A lone preserved newline still makes one line.
-        } else {
-            e.scroll_w.insert(root, (0, 0));
-            return 0;
-        }
-    }
-    let width = to_px(cw) as f32;
-    let root_style = e.style(root).expect("style").clone();
-    let align = root_style.get("text-align").to_owned();
-    let rtl = root_style.get("direction") == "rtl";
-    if align == "justify" {
-        e.note_gap(root, Gap::Justify);
-        built.layout.set_alignment(parley::Alignment::Justify, parley::AlignmentOptions::default());
-    }
-    // Advances of white space shaped in full context: Chromium keeps the paragraph's shape
-    // result for spaces that hang at a line end (kerning with the next word included).
-    if built.context_adv.is_none() {
-        let mut context_adv = std::collections::HashMap::new();
-        if built.para.text.contains([' ', '\u{3000}']) {
-        let mut unbroken = built.layout.clone();
-        unbroken.break_all_lines(None);
-        for line in unbroken.lines() {
-            for item in line.items() {
-                if let PositionedLayoutItem::GlyphRun(gr) = item {
-                    for cl in gr.run().visual_clusters() {
-                        let r = cl.text_range();
-                        if built.para.text[r.clone()].chars().all(|c| c == ' ' || c == '\u{3000}') {
-                            context_adv.insert(r.start, cl.advance());
-                        }
-                    }
-                }
-            }
-        }
-        }
-        built.context_adv = Some(context_adv);
-    }
-    built.layout.break_all_lines(Some(width));
-    let context_adv = built.context_adv.as_ref().expect("context advances");
-    let indent = lu(root_style.px("text-indent").unwrap_or(0.0));
-    let strut = box_metrics(e, &root_style);
-    // Style metrics cache per style element.
-    let mut metrics_of: std::collections::HashMap<usize, (Lu, Lu, Lu, Lu)> = std::collections::HashMap::new();
+/// A piece of a line that Chromium positions as one fragment.
+#[derive(Debug, Clone, Copy)]
+struct Item {
+    /// Text node, or none for objects.
+    node: Option<usize>,
+    object: Option<usize>,
+    class: u8,
+    rtl: bool,
+    start: usize,
+    x0: f32,
+    x1: f32,
+    /// Position from the line's start edge, and width.
+    rel: Lu,
+    w: Lu,
+}
+
+#[derive(Default)]
+struct LineItems {
+    pieces: Vec<Piece>,
+    items: Vec<Item>,
+    /// Offsets of spaces a soft wrap swallowed.
+    collapsed: Vec<usize>,
+    /// Width without hanging spaces, and how much hangs at the left.
+    width: Lu,
+    hang_left: Lu,
+    start: usize,
+    end: usize,
+}
+
+/// Group the clusters of parley's line `li` into items. `avail` is the line's room.
+fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool) -> Option<LineItems> {
     let para = &built.para;
-    let mut frags: std::collections::HashMap<usize, Vec<Frag>> = para.nodes.iter().map(|&n| (n, Vec::new())).collect();
-    let mut inline_rects: std::collections::HashMap<usize, Vec<(f64, f64, f64, f64)>> = std::collections::HashMap::new();
-    let mut y: Lu = 0;
-    let mut max_w: Lu = 0;
-    let mut min_x: Lu = 0;
-    let lines: Vec<_> = built.layout.lines().collect();
-    let mut char_boxes: std::collections::HashMap<usize, Vec<(usize, Option<[f64; 4]>)>> = std::collections::HashMap::new();
-    let mut pending_collapsed: Vec<(usize, usize)> = Vec::new();
-    let n_lines = lines.len();
-    for (li, line) in lines.iter().enumerate() {
-        let lm = line.metrics();
-        // Pieces: (para start, para end, x float, advance float, style element)
-        let mut pieces: Vec<(usize, usize, f32, f32, usize)> = Vec::new();
-        let mut boxes: Vec<(usize, f32, f32)> = Vec::new();
-        for item in line.items() {
-            match item {
-                PositionedLayoutItem::GlyphRun(gr) => {
-                    let run = gr.run();
-                    let mut x = gr.offset();
-                    for cl in run.visual_clusters() {
-                        let r = cl.text_range();
-                        let adv = cl.advance();
-                        let el = para.ranges.iter().find(|q| q.0 <= r.start && r.start < q.1).map_or(root, |q| q.2);
-                        pieces.push((r.start, r.end, x, adv, el));
-                        x += adv;
+    let line = built.layout.get(li)?;
+    let n_lines = built.layout.len();
+    let range = line.text_range();
+    let mut out = LineItems { start: range.start, end: range.end, ..LineItems::default() };
+    let mut boxes: Vec<(usize, f32, usize)> = Vec::new();
+    let mut last_run = None;
+    for item in line.items() {
+        match item {
+            PositionedLayoutItem::GlyphRun(gr) => {
+                // A run comes once for each style in it, with all its clusters.
+                let run = gr.run();
+                if last_run.replace(run.index()) == Some(run.index()) {
+                    continue;
+                }
+                let rtl = run.is_rtl();
+                let mut x = gr.offset();
+                for cl in run.visual_clusters() {
+                    let r = cl.text_range();
+                    let adv = cl.advance();
+                    let k = para.ranges.partition_point(|q| q.end <= r.start);
+                    let range = para.ranges.get(k).filter(|q| q.start <= r.start).map(|_| k);
+                    if !para.is_control(r.start) {
+                        out.pieces.push(Piece { start: r.start, end: r.end, x, adv, rtl, range, class: 1 });
                     }
-                }
-                PositionedLayoutItem::InlineBox(ib) => boxes.push((ib.id as usize, ib.x, ib.width)),
-            }
-        }
-        let avail = cw - if li == 0 { indent } else { 0 };
-        // White space that becomes an item of its own: Chromium's line breaker splits
-        // preserved spaces at the start of a line, and trailing spaces at a soft wrap or
-        // when they overflow; collapsible spaces at a soft wrap have no box on the line.
-        let mut order: Vec<usize> = (0..pieces.len()).collect();
-        order.sort_by_key(|&k| pieces[k].0);
-        let text_of = |k: usize| &para.text[pieces[k].0..pieces[k].1.min(para.text.len())];
-        let is_space = |t: &str, nl: bool| !t.is_empty() && t.chars().all(|c| c == ' ' || c == '\t' || c == '\u{3000}' || (nl && c == '\n'));
-        let preserved_el = |el: usize| e.styles[el].as_ref().is_some_and(|s| matches!(s.get("white-space"), "pre" | "pre-wrap" | "break-spaces"));
-        let explicit = matches!(line.break_reason(), parley::BreakReason::Explicit);
-        let soft_wrap = li + 1 < n_lines && !explicit;
-        let hang = soft_wrap || lu_round(lm.advance) > avail;
-        // 0 = leading, 1 = main, 2 = trailing.
-        let mut class = vec![1u8; pieces.len()];
-        if hang {
-            for &k in order.iter().rev() {
-                if is_space(text_of(k), explicit) {
-                    class[k] = 2;
-                } else {
-                    break;
+                    x += adv;
                 }
             }
+            PositionedLayoutItem::InlineBox(ib) => boxes.push((ib.id as usize, ib.x, out.pieces.len())),
         }
-        for &k in &order {
-            if class[k] == 1 && preserved_el(pieces[k].4) && is_space(text_of(k), false) {
-                class[k] = 0;
-            } else {
+    }
+    let pieces = &mut out.pieces;
+    // White space that becomes an item of its own: Chromium's line breaker splits preserved
+    // spaces at the start of a line, and trailing spaces at a soft wrap or when they overflow;
+    // collapsible spaces at a soft wrap have no box on the line.
+    let mut order: Vec<usize> = (0..pieces.len()).collect();
+    order.sort_by_key(|&k| pieces[k].start);
+    let is_space = |p: &Piece, nl: bool| {
+        let t = &para.text[p.start..p.end];
+        !t.is_empty() && t.chars().all(|c| matches!(c, ' ' | '\t' | '\u{3000}') || nl && c == '\n')
+    };
+    let preserved = |p: &Piece| p.range.is_some_and(|r| !e.bs[para.ranges[r].el].collapse_spaces);
+    let explicit = matches!(line.break_reason(), BreakReason::Explicit);
+    let soft_wrap = li + 1 < n_lines && !explicit;
+    if soft_wrap || lu_round(line.metrics().advance) > avail {
+        let last_box = boxes.iter().map(|b| para.objects[b.0]).filter(|o| matches!(o.kind, Object::Atomic)).map(|o| o.at).max();
+        for &k in order.iter().rev() {
+            if !is_space(&pieces[k], explicit) || last_box.is_some_and(|b| b > pieces[k].start) {
                 break;
             }
+            pieces[k].class = 2;
         }
-        if order.iter().all(|&k| class[k] == 0) {
-            class.fill(1);
+    }
+    for &k in &order {
+        let wraps = pieces[k].range.is_some_and(|r| !e.bs[para.ranges[r].el].nowrap);
+        if pieces[k].class != 1 || !wraps || !preserved(&pieces[k]) || !is_space(&pieces[k], false) {
+            break;
         }
-        // Items: (node, class) groups of clusters, plus atomic inlines.
-        struct Item {
-            node: Option<usize>,
-            atomic: Option<usize>,
-            class: u8,
-            nb: usize,
-            pstart: usize,
-            x0: f32,
-            x1: f32,
-            el: usize,
-            rel: Lu,
-            w: Lu,
+        pieces[k].class = 0;
+    }
+    if order.iter().all(|&k| pieces[k].class == 0) {
+        for p in pieces.iter_mut() {
+            p.class = 1;
         }
-        let mut items: Vec<Item> = Vec::new();
-        let mut line_chars: Vec<(usize, usize, f32, f32, usize, bool)> = Vec::new();
-        let mut collapsed_wrap: Vec<(usize, usize)> = Vec::new();
-        for (k, &(ps, pe, x, adv, el)) in pieces.iter().enumerate() {
-            let adv = if class[k] == 2 { context_adv.get(&ps).copied().unwrap_or(adv) } else { adv };
-            let hidden = class[k] == 2 && soft_wrap && !preserved_el(el);
-            // `segs` is sorted by para offset.
-            let lo = para.segs.partition_point(|sg| sg.0 < ps);
-            let hi = lo + para.segs[lo..].partition_point(|sg| sg.0 < pe);
-            let segs = &para.segs[lo..hi];
-            let n = segs.len().max(1) as f32;
-            for (j, sg) in segs.iter().enumerate() {
-                if hidden {
-                    collapsed_wrap.push((sg.2, sg.3));
-                } else {
-                    line_chars.push((sg.2, sg.3, x + adv * j as f32 / n, adv / n, el, para.text[sg.0..sg.1].starts_with('\n')));
-                }
-            }
-            if hidden {
+    }
+    if justify && soft_wrap {
+        justify_line(para, pieces, &mut boxes, avail, built.layout.get(li).map_or(0.0, |l| l.metrics().advance - l.metrics().hanging_advance));
+    }
+    let context = built.context_adv.as_ref();
+    let mut boxes = boxes.into_iter().peekable();
+    let add_box = |items: &mut Vec<Item>, id: usize, x: f32| {
+        let o = &para.objects[id];
+        items.push(Item { node: None, object: Some(id), class: 1, rtl: false, start: o.at, x0: x, x1: x, rel: 0, w: o.width });
+    };
+    for (k, p) in pieces.iter_mut().enumerate() {
+        while let Some((id, x, _)) = boxes.next_if(|b| b.2 <= k) {
+            add_box(&mut out.items, id, x);
+        }
+        if p.class == 2 {
+            p.adv = context.and_then(|c| c.get(&p.start)).copied().unwrap_or(p.adv);
+            if soft_wrap && p.range.is_none_or(|r| e.bs[para.ranges[r].el].collapse_spaces) {
+                out.collapsed.push(p.start);
+                p.range = None;
                 continue;
             }
-            let Some((node, nb)) = para_to_node(para, ps) else { continue };
-            if let Some(it) = items.iter_mut().find(|it| it.node == Some(node) && it.class == class[k]) {
-                it.nb = it.nb.min(nb);
-                it.pstart = it.pstart.min(ps);
-                it.x0 = it.x0.min(x);
-                it.x1 = it.x1.max(x + adv);
-            } else {
-                items.push(Item { node: Some(node), atomic: None, class: class[k], nb, pstart: ps, x0: x, x1: x + adv, el, rel: 0, w: 0 });
+        }
+        let Some(r) = p.range else { continue };
+        let r = &para.ranges[r];
+        match out.items.last_mut() {
+            Some(it) if it.node == Some(r.node) && it.class == p.class && it.rtl == p.rtl => {
+                it.start = it.start.min(p.start);
+                it.x0 = it.x0.min(p.x);
+                it.x1 = it.x1.max(p.x + p.adv);
+            }
+            _ => out.items.push(Item {
+                node: Some(r.node),
+                object: None,
+                class: p.class,
+                rtl: p.rtl,
+                start: p.start,
+                x0: p.x,
+                x1: p.x + p.adv,
+                rel: 0,
+                w: 0,
+            }),
+        }
+    }
+    for (id, x, _) in boxes {
+        add_box(&mut out.items, id, x);
+    }
+    let mut pos: Lu = 0;
+    let mut hanging = 0;
+    for it in &mut out.items {
+        it.rel = pos;
+        if it.object.is_none() {
+            it.w = lu_ceil(it.x1 - it.x0);
+        }
+        pos += it.w;
+        if it.class == 2 {
+            hanging += it.w;
+            if it.rel == out.hang_left {
+                out.hang_left += it.w;
             }
         }
-        for &(id, x, _) in &boxes {
-            let (el, idx, w, _) = para.atomics[id];
-            items.push(Item { node: None, atomic: Some(id), class: 1, nb: 0, pstart: idx, x0: x, x1: x + to_px(w) as f32, el, rel: 0, w });
+    }
+    if hanging == out.hang_left && pos > hanging && !out.items.first().is_some_and(|it| it.rtl) {
+        out.hang_left = 0;
+    }
+    if !out.items.first().is_some_and(|it| it.class == 2 && it.rtl) {
+        out.hang_left = 0;
+    }
+    out.width = pos - hanging;
+    Some(out)
+}
+
+/// Whether `text-align: justify` may also open gaps around a character.
+fn spreads(c: char) -> bool {
+    matches!(u32::from(c), 0x2e80..=0x312f | 0x3190..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0xfe30..=0xfe4f | 0xff00..=0xffef | 0x20000..=0x3ffff)
+}
+
+/// `text-align: justify`: spread what is left over the spaces of the line, and around its
+/// Chinese and Japanese characters.
+fn justify_line(para: &Para, pieces: &mut [Piece], boxes: &mut [(usize, f32, usize)], avail: Lu, used: f32) {
+    let free = to_px(avail) as f32 - used;
+    // Gaps before and after each piece; those after the last one do not count.
+    let mut gaps: Vec<(bool, bool)> = Vec::with_capacity(pieces.len());
+    let mut open = true;
+    for p in pieces.iter() {
+        let text = &para.text[p.start..p.end];
+        let gap = match text.chars().next() {
+            _ if p.class != 1 => (false, false),
+            Some(' ' | '\u{a0}') => (false, true),
+            Some(c) if spreads(c) => (!open, true),
+            _ => (false, false),
+        };
+        open = gap.1 || p.class != 1 && open;
+        gaps.push(gap);
+    }
+    if let Some(k) = pieces.iter().rposition(|p| p.class == 1) {
+        gaps[k].1 = false;
+    }
+    let n = gaps.iter().map(|g| usize::from(g.0) + usize::from(g.1)).sum::<usize>();
+    if n == 0 || free <= 0.0 {
+        return;
+    }
+    let share = free / n as f32;
+    let mut moved = 0.0;
+    let mut boxes = boxes.iter_mut().peekable();
+    for (k, p) in pieces.iter_mut().enumerate() {
+        while let Some(b) = boxes.next_if(|b| b.2 <= k) {
+            b.1 += moved;
         }
-        items.sort_by(|p, q| p.x0.total_cmp(&q.x0));
-        // Item positions accumulate snapped (ceiled) item widths.
-        let mut pos: Lu = 0;
-        for it in &mut items {
-            it.rel = pos;
-            if it.atomic.is_none() {
-                it.w = lu_ceil(it.x1 - it.x0);
+        moved += if gaps[k].0 { share } else { 0.0 };
+        p.x += moved;
+        if gaps[k].1 {
+            p.adv += share;
+            moved += share;
+        }
+    }
+    for b in boxes {
+        b.1 += moved;
+    }
+}
+
+/// The room of a line: left edge and width in the content box, and how far floats pushed it down.
+#[derive(Debug, Clone, Copy)]
+struct Band {
+    x: Lu,
+    w: Lu,
+    skip: Lu,
+}
+
+/// Break the paragraph at `width`, around the floats of the formatting context.
+fn break_lines(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inner, width: Lu, indent: Lu, strut: Lu) -> Vec<Band> {
+    let cb = Cb { w: inner.w, h: inner.h };
+    let floating = e.bfc.is_some() && (!built.para.floats.is_empty() || e.bfc.as_ref().is_some_and(|b| !b.is_empty()));
+    if !floating && indent == 0 {
+        built.layout.break_all_lines(Some(self::room(width)));
+        return vec![Band { x: 0, w: width, skip: 0 }; built.layout.len()];
+    }
+    let mut bands = Vec::new();
+    let mut y: Lu = 0;
+    let band_at = |e: &Engine<'_>, y: Lu| -> (Lu, Lu) {
+        let Some(b) = &e.bfc else { return (0, width) };
+        let left = b.origin.0 + inner.origin.0;
+        let (l, r) = b.band(b.origin.1 + inner.origin.1 + y, strut, left, left + width);
+        (l - left, (r - l).max(0))
+    };
+    let mut below: Vec<usize> = Vec::new();
+    // Floats seen so far: a line that is tried again further down meets its own once more.
+    let mut seen = 0;
+    let mut lines = built.layout.break_lines();
+    loop {
+        // Floats that did not fit beside the last line.
+        for c in below.drain(..) {
+            e.layout_float(c, inner.origin.0, inner.origin.1 + y, cb);
+        }
+        let mut skip = 0;
+        let first = bands.is_empty();
+        let start = lines.state().clone();
+        let (reason, band) = loop {
+            let (x, w) = band_at(e, y);
+            let room = w - if first { indent } else { 0 };
+            lines.state_mut().set_layout_max_advance(f32::INFINITY);
+            lines.state_mut().set_line_max_advance(self::room(room));
+            match lines.break_next() {
+                Some(YieldData::FloatedBox(f)) => {
+                    let Some(float) = built.para.floats.get(f.id as usize).filter(|_| f.index >= seen) else { continue };
+                    seen = f.index + 1;
+                    let outer = e.measure(float.el, Avail { cb_w: cb.w, cb_h: cb.h, shrink: true, ..Avail::default() }).w + e.bs[float.el].margin_px(cb.w).h();
+                    if f.advance == 0.0 || lu_ceil(f.advance) + outer <= room {
+                        e.layout_float(float.el, inner.origin.0, inner.origin.1 + y, cb);
+                    } else {
+                        below.push(float.el);
+                    }
+                }
+                Some(YieldData::LineBreak(l)) => {
+                    // Too narrow beside the floats for a single word: try further down.
+                    let used = l.metrics.advance - l.metrics.hanging_advance;
+                    let next = e.bfc.as_ref().and_then(|b| b.next_edge(b.origin.1 + inner.origin.1 + y).map(|v| v - b.origin.1 - inner.origin.1));
+                    if w < width
+                        && lu_round(used) > room
+                        && let Some(next) = next
+                    {
+                        skip += next - y;
+                        y = next;
+                        lines.revert_to(start.clone());
+                        continue;
+                    }
+                    break (Some(l.reason), Band { x, w, skip });
+                }
+                Some(YieldData::MaxHeightExceeded(_)) | None => break (None, Band { x, w, skip }),
             }
-            pos += it.w;
+        };
+        let Some(_) = reason else { break };
+        bands.push(band);
+        y += strut;
+        if e.budget == 0 {
+            break;
         }
-        let hanging: Lu = items.iter().filter(|it| it.class == 2 && preserved_el(it.el)).map(|it| it.w).sum();
-        let line_w = pos - hanging;
-        let free = avail - line_w;
-        let mut off = match align.as_str() {
+    }
+    lines.finish();
+    for c in below {
+        e.layout_float(c, inner.origin.0, inner.origin.1 + y, cb);
+    }
+    let _ = root;
+    bands
+}
+
+/// `text-wrap: balance`: the narrowest width that needs no more lines.
+fn balanced(built: &mut Built, width: Lu) -> Lu {
+    /// Chromium leaves longer paragraphs alone.
+    const MOST_LINES: usize = 10;
+    built.layout.break_all_lines(Some(room(width)));
+    let n = built.layout.len();
+    if !(2..=MOST_LINES).contains(&n) {
+        return width;
+    }
+    let (mut low, mut high) = (0, width);
+    while high - low > 16 {
+        let mid = low + (high - low) / 2;
+        built.layout.break_all_lines(Some(room(mid)));
+        let fits = built.layout.len() <= n && built.layout.lines().all(|l| l.metrics().advance - l.metrics().hanging_advance <= to_px(mid) as f32 + 0.01);
+        if fits { high = mid } else { low = mid }
+    }
+    high
+}
+
+/// Where an inline box or atomic sits: distance of its baseline below the root's, or below the
+/// baseline of the `top` / `bottom` aligned box it belongs to.
+#[derive(Debug, Clone, Copy, Default)]
+struct Shift {
+    down: Lu,
+    /// Object or inline box aligned with the line box itself.
+    anchor: Option<Anchor>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Anchor {
+    Inline(usize),
+    Object(usize),
+}
+
+/// The baseline shift of `vertical-align` in a parent with metrics `parent` for a box reaching
+/// `a` above and `d` below its baseline. `None` for `top` and `bottom`.
+fn vertical_shift(s: &Style, parent: &Style, m: &Metrics, a: Lu, d: Lu) -> Option<Lu> {
+    let size = parent.font_size;
+    Some(match s.get("vertical-align") {
+        "sub" => lu(size / 5.0 + 1.0),
+        "super" => -lu(size / 3.0 + 1.0),
+        "middle" => (a - d) / 2 - lu_round(m.x_height / 2.0),
+        "text-top" => a - m.asc,
+        "text-bottom" => m.desc - d,
+        "top" | "bottom" => return None,
+        v => match super::style::len_pct(v) {
+            Some((px, pct)) => {
+                let lh = line_height_lu(s).map_or(0.0, |l| to_px(l) as f32);
+                -lu(px + pct / 100.0 * lh)
+            }
+            None => 0,
+        },
+    })
+}
+
+/// Lay out the IFC rooted at `root` in a content box.
+pub fn layout_ifc(e: &mut Engine<'_>, root: usize, inner: &Inner) -> Contents {
+    with_built(e, root, |e, b| layout_built(e, root, b, inner))
+}
+
+/// Lay out atomic inlines and give parley their widths and those of inline box edges.
+fn size_objects(e: &mut Engine<'_>, built: &mut Built, inner: &Inner) {
+    for k in 0..built.para.objects.len() {
+        let o = built.para.objects[k];
+        let margin = e.bs[o.el].margin_px(inner.w);
+        let (w, height, baseline) = match o.kind {
+            Object::Atomic => {
+                let laid = e.layout(o.el, Avail { cb_w: inner.w, cb_h: inner.h, shrink: true, ..Avail::default() });
+                let b = &e.bs[o.el];
+                // An inline block's last line; other atomics' first baseline.
+                let own = if e.is_replaced_box(o.el) {
+                    None
+                } else if b.display == super::boxstyle::Display::InlineBlock {
+                    laid.last.filter(|_| !b.scrolls)
+                } else {
+                    laid.first
+                };
+                let h = laid.h + margin.v();
+                (laid.w + margin.h(), h, own.map_or(h, |v| v + margin.top))
+            }
+            Object::Open | Object::Close => {
+                let f = e.bs[o.el].frame(inner.w);
+                let left = (o.kind == Object::Open) != e.bs[o.el].rtl;
+                (if left { margin.left + f.left } else { margin.right + f.right }, 0, 0)
+            }
+        };
+        let object = &mut built.para.objects[k];
+        (object.height, object.baseline) = (height, baseline);
+        if object.width != w {
+            object.width = w;
+            built.layout.edit_inline_box(k, |b| b.width = to_px(w) as f32);
+        }
+    }
+}
+
+fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inner) -> Contents {
+    let origin = inner.origin;
+    let cw = inner.w;
+    size_objects(e, built, inner);
+    if let Some(lines) = &mut e.line_extents {
+        lines.remove(&root);
+    }
+    for &n in &built.para.nodes {
+        e.frags.insert(n, Vec::new());
+        e.frag_root.insert(n, root);
+        e.char_boxes.remove(&n);
+    }
+    for il in &built.para.inlines {
+        e.inline_rects.insert(il.el, InlineRects { ifc_root: root, rects: Vec::new() });
+    }
+    let rtl = e.bs[root].rtl;
+    if !built.has_lines() {
+        e.scroll_w.insert(root, (0, 0));
+        for f in built.para.floats.clone() {
+            e.layout_float(f.el, origin.0, origin.1, Cb { w: cw, h: inner.h });
+        }
+        for m in &built.para.marks {
+            e.static_pos.insert(m.el, StaticPos { of: root, x: origin.0 + if rtl { cw } else { 0 }, y: origin.1, right: rtl });
+        }
+        for il in &built.para.inlines {
+            e.inline_rects.insert(il.el, InlineRects { ifc_root: root, rects: vec![(to_px(origin.0), to_px(origin.1), 0.0, 0.0)] });
+        }
+        return Contents { through: inner.open.0, ..Contents::default() };
+    }
+    let Some(root_style) = e.styles[root].clone() else { return Contents::default() };
+    let align = root_style.get("text-align").to_owned();
+    let align_last = root_style.get("text-align-last").to_owned();
+    if built.context_adv.is_none() {
+        built.context_adv = Some(space_advances(built));
+    }
+    let indent = root_style.len_pct("text-indent").map_or(0, |(px, pct)| super::boxstyle::LenPct { px, pct }.of(cw));
+    let strut = metrics(e, root);
+    if root_style.get("text-wrap-style") == "pretty" { e.note_gap(root, Gap::TextFeature) }
+    let ellipsis = if e.bs[root].scrolls && root_style.get("text-overflow").contains("ellipsis") {
+        let key = (root_style.get("font-family").to_owned(), root_style.font_weight() as u32, root_style.italic());
+        Some(advance(&mut e.fonts, &mut e.lcx, &key, "\u{2026}") * root_style.font_size)
+    } else {
+        None
+    };
+    let width = if root_style.get("text-wrap-style") == "balance" && indent == 0 && !e.bs[root].nowrap && built.para.floats.is_empty() {
+        balanced(built, cw)
+    } else {
+        cw
+    };
+    let bands = break_lines(e, root, built, inner, width, indent, strut.a + strut.d);
+    let para = &built.para;
+    let inline_metrics: Vec<Metrics> = para.inlines.iter().map(|il| metrics(e, il.el)).collect();
+    let mut range_metrics: HashMap<usize, Metrics> = HashMap::from([(root, strut)]);
+    for (il, m) in para.inlines.iter().zip(&inline_metrics) {
+        range_metrics.insert(il.el, *m);
+    }
+    let mut offsets: Vec<(Lu, Lu)> = Vec::with_capacity(para.inlines.len());
+    for il in &para.inlines {
+        let (dx, dy) = e.relative_offset(il.el, Cb { w: cw, h: inner.h });
+        let (px, py) = il.parent.map_or((0, 0), |p| offsets[p]);
+        offsets.push((px + dx, py + dy));
+    }
+    let mut char_boxes: HashMap<usize, Vec<(usize, Option<[f64; 4]>)>> = HashMap::new();
+    let mut inline_rects: Vec<Vec<(f64, f64, f64, f64)>> = vec![Vec::new(); para.inlines.len()];
+    let mut out = Contents::default();
+    let mut y: Lu = 0;
+    let (mut min_x, mut max_x) = (0, 0);
+    let mut swallowed: Vec<usize> = Vec::new();
+    let clamp = e.bs[root].line_clamp;
+    let n_lines = bands.len().min(built.layout.len());
+    for (li, band) in bands.iter().enumerate().take(n_lines) {
+        let band = Band { w: if width < cw { cw } else { band.w }, ..*band };
+        let first_indent = if li == 0 { indent } else { 0 };
+        let avail = band.w - first_indent;
+        let Some(line) = line_items(e, built, li, avail, align == "justify") else { break };
+        y += band.skip;
+        let free = avail - line.width;
+        let ends = li + 1 == n_lines || built.layout.get(li).is_some_and(|l| matches!(l.break_reason(), BreakReason::Explicit));
+        let off = match if ends && align_last != "auto" { align_last.as_str() } else { align.as_str() } {
             "center" | "-webkit-center" => free / 2,
             "right" | "-webkit-right" => free,
+            "left" | "-webkit-left" => 0,
             "end" if !rtl => free,
-            "start" | "match-parent" if rtl => free,
+            "end" => 0,
+            _ if rtl => free,
             _ => 0,
         };
-        if li == 0 {
-            off += indent;
-        }
-        if align == "justify" && li + 1 < n_lines {
-            off = if li == 0 { indent } else { 0 };
-        }
-        min_x = min_x.min(off);
-        max_w = max_w.max(off + line_w);
-        // Vertical metrics.
-        let (mut a, mut d) = (strut.2, strut.3);
-        let mut els: Vec<usize> = pieces.iter().map(|p| p.4).collect();
-        els.sort_unstable();
-        els.dedup();
-        let mut line_inlines: Vec<usize> = Vec::new();
-        for &(il, s0, e0) in &para.inlines {
-            if pieces.iter().any(|p| p.0 >= s0 && p.0 < e0) {
-                line_inlines.push(il);
+        let off = band.x + off - line.hang_left + if rtl { 0 } else { first_indent };
+        min_x = min_x.min(off + line.hang_left);
+        max_x = max_x.max(off + line.hang_left + line.width);
+        // Which inline boxes are on the line: with something on it, or empty but here. One with
+        // nothing but a preserved newline counts for the line's height only.
+        let newline = (line.start..line.end).find(|&at| para.text.as_bytes()[at] == b'\n' && !para.is_control(at));
+        let last = li + 1 == n_lines;
+        let on_line = |s: usize, t: usize| if s == t { (line.start..line.end).contains(&s) || last && s >= line.end || li == 0 && s < line.start } else { s < line.end && t > line.start };
+        let present: Vec<bool> = para.inlines.iter().map(|il| {
+            on_line(il.start, il.end) && (il.start == il.end || line.items.iter().any(|it| (il.start..il.end).contains(&it.start)) )
+        }).collect();
+        // Vertical extents: of the line, and of each `top` / `bottom` aligned subtree.
+        let (mut a, mut d) = (strut.a, strut.d);
+        let mut aligned: Vec<(Anchor, bool, Lu, Lu)> = Vec::new();
+        let mut shifts: Vec<Shift> = vec![Shift::default(); para.inlines.len()];
+        let mut object_shifts: HashMap<usize, Shift> = HashMap::new();
+        let mut enter = |shift: Shift, above: Lu, below: Lu, bottom: bool| {
+            let Some(anchor) = shift.anchor else {
+                a = a.max(above - shift.down);
+                d = d.max(below + shift.down);
+                return;
+            };
+            if let Some(g) = aligned.iter_mut().find(|g| g.0 == anchor) {
+                g.2 = g.2.max(above - shift.down);
+                g.3 = g.3.max(below + shift.down);
+            } else {
+                aligned.push((anchor, bottom, above, below));
+            }
+        };
+        let context = |shifts: &[Shift], parent: Option<usize>| -> (usize, Metrics, Shift) {
+            parent.map_or((root, strut, Shift::default()), |p| (para.inlines[p].el, inline_metrics[p], shifts[p]))
+        };
+        let place = |e: &Engine<'_>, shifts: &[Shift], el: usize, parent: Option<usize>, above: Lu, below: Lu, anchor: Anchor| -> (Shift, bool) {
+            let (pel, pm, ps) = context(shifts, parent);
+            let (Some(s), Some(parent_style)) = (&e.styles[el], &e.styles[pel]) else { return (ps, false) };
+            match vertical_shift(s, parent_style, &pm, above, below) {
+                Some(v) => (Shift { down: ps.down + v, anchor: ps.anchor }, false),
+                None => (Shift { down: 0, anchor: Some(anchor) }, s.get("vertical-align") == "bottom"),
+            }
+        };
+        for (k, il) in para.inlines.iter().enumerate() {
+            let m = inline_metrics[k];
+            let (shift, bottom) = place(e, &shifts, il.el, il.parent, m.a, m.d, Anchor::Inline(k));
+            shifts[k] = shift;
+            if present[k] || newline.is_some_and(|at| (il.start..il.end).contains(&at)) {
+                enter(shift, m.a, m.d, bottom);
             }
         }
-        for &el in els.iter().chain(line_inlines.iter()) {
-            if el == root {
-                continue;
-            }
-            let m = *metrics_of.entry(el).or_insert_with(|| {
-                let s = e.styles[el].clone().expect("style");
-                box_metrics(e, &s)
-            });
-            a = a.max(m.2);
-            d = d.max(m.3);
+        for t in built.tall.iter().filter(|t| t.start < line.end && t.end > line.start) {
+            enter(para.ranges[t.range].inline.map_or(Shift::default(), |k| shifts[k]), t.a, t.d, false);
         }
-        for &(id, _, _) in &boxes {
-            let (_, _, _, h) = para.atomics[id];
-            a = a.max(h);
+        for it in &line.items {
+            let Some(id) = it.object else { continue };
+            let o = &para.objects[id];
+            if o.kind == Object::Atomic {
+                let (above, below) = (o.baseline, o.height - o.baseline);
+                let (shift, bottom) = place(e, &shifts, o.el, o.parent, above, below, Anchor::Object(id));
+                object_shifts.insert(id, shift);
+                enter(shift, above, below, bottom);
+            }
+        }
+        for &(_, bottom, above, below) in &aligned {
+            let more = above + below - (a + d);
+            if more > 0 {
+                if bottom { a += more } else { d += more }
+            }
         }
         let baseline = y + a;
-        let ox = origin.0 + off;
-        let vert = |el: usize| {
-            let m = if el == root { strut } else { metrics_of[&el] };
-            (origin.1 + baseline - m.0, m.0 + m.1)
+        let base_of = |s: Shift| -> Lu {
+            let anchor = s.anchor.map_or(baseline, |k| {
+                aligned.iter().find(|g| g.0 == k).map_or(baseline, |g| if g.1 { baseline + d - g.3 } else { y + g.2 })
+            });
+            origin.1 + anchor + s.down
         };
-        let mut first_x: std::collections::HashMap<usize, (Lu, Lu, Lu)> = std::collections::HashMap::new();
-        for it in &items {
+        let shift_of = |parent: Option<usize>| parent.map_or(Shift::default(), |p| shifts[p]);
+        let vert = |range: usize| -> (Lu, Lu) {
+            let r = &para.ranges[range];
+            let m = r.inline.map_or(strut, |k| inline_metrics[k]);
+            (base_of(shift_of(r.inline)) - m.asc, m.asc + m.desc)
+        };
+        let ox = origin.0 + off;
+        // What `position: relative` adds, by inline box.
+        let moved = |parent: Option<usize>| parent.map_or((0, 0), |p| offsets[p]);
+        let visible = clamp.is_none_or(|n| li < n as usize);
+        // The first fragment of each text node in reading order, for spaces the last wrap took.
+        let mut first_x: HashMap<usize, (usize, Lu, Lu, Lu)> = HashMap::new();
+        for it in &line.items {
             let fx = ox + it.rel;
-            if let Some(id) = it.atomic {
-                let (el, _, _, h) = para.atomics[id];
-                let (m, _) = e.margin(el, cw);
-                e.geo[el].x = fx + m.left;
-                e.geo[el].y = origin.1 + baseline - h + m.top;
+            if let Some(id) = it.object {
+                let o = &para.objects[id];
+                if o.kind == Object::Atomic {
+                    let m = e.bs[o.el].margin_px(cw);
+                    let top = base_of(object_shifts.get(&id).copied().unwrap_or_default()) - o.baseline;
+                    let (dx, dy) = moved(o.parent);
+                    e.place(o.el, fx + m.left + dx, top + m.top + dy, Cb { w: cw, h: inner.h });
+                    e.geo[o.el].origin = super::engine::Origin::Border(root);
+                }
                 continue;
             }
-            let node = it.node.expect("text item");
-            let (fy, fh) = vert(it.el);
-            first_x.entry(node).or_insert((fx, fy, fh));
-            frags.entry(node).or_default().push(Frag { x: to_px(fx), y: to_px(fy), w: to_px(it.w), h: to_px(fh) });
-        }
-        for (node, nb) in pending_collapsed.drain(..) {
-            let rect = first_x.get(&node).map(|&(fx, fy, fh)| [to_px(fx), to_px(fy), 0.0, to_px(fh)]);
-            char_boxes.entry(node).or_default().push((nb, rect));
-        }
-        for (node, nb, x, w, el, newline) in line_chars {
-            let Some(it) = items.iter().find(|it| it.node == Some(node) && x >= it.x0 - 0.001 && x <= it.x1 + 0.001) else { continue };
-            let (fy, fh) = vert(el);
-            let cx = ox + it.rel + lu_round(x - it.x0);
-            let cw = if newline { 0 } else { lu_round(x + w - it.x0) - lu_round(x - it.x0) };
-            char_boxes.entry(node).or_default().push((nb, Some([to_px(cx), to_px(fy), to_px(cw), to_px(fh)])));
-        }
-        pending_collapsed = collapsed_wrap;
-        for &il in &line_inlines {
-            let (_, s0, e0) = *para.inlines.iter().find(|q| q.0 == il).expect("inline");
-            let inside: Vec<&Item> = items.iter().filter(|it| it.pstart >= s0 && it.pstart < e0).collect();
-            if inside.is_empty() {
-                continue;
+            let Some(node) = it.node else { continue };
+            let r = para.ranges.partition_point(|q| q.end <= it.start);
+            let (fy, fh) = vert(r);
+            let (dx, dy) = moved(para.ranges[r].inline);
+            let (fx, fy) = (fx + dx, fy + dy);
+            let edge = if it.rtl { fx + it.w } else { fx };
+            let start = first_x.entry(node).or_insert((it.start, edge, fy, fh));
+            if it.start < start.0 {
+                *start = (it.start, edge, fy, fh);
             }
-            let x0 = inside.iter().map(|it| it.rel).min().unwrap_or(0);
-            let x1 = inside.iter().map(|it| it.rel + it.w).max().unwrap_or(0);
-            let m = metrics_of[&il];
-            inline_rects.entry(il).or_default().push((to_px(ox + x0), to_px(origin.1 + baseline - m.0), to_px(x1 - x0), to_px(m.0 + m.1)));
+            {
+                e.frags.entry(node).or_default().push(Frag { x: to_px(fx), y: to_px(fy), w: to_px(it.w), h: to_px(fh) });
+            }
+        }
+        // What an ellipsis leaves of the text is a fragment of its own beside the whole one.
+        if let Some(room) = ellipsis.filter(|_| free < 0 && !rtl).map(|w| to_px(avail) as f32 - w) {
+            let fits = line.pieces.iter().take_while(|p| p.x + p.adv <= room).last().map(|p| p.x + p.adv);
+            let cut = line.items.iter().find(|it| it.node.is_some() && it.x1 > room);
+            if let (Some(end), Some(it)) = (fits, cut)
+                && let Some(node) = it.node
+                && end > it.x0
+            {
+                let (y, h) = vert(para.ranges.partition_point(|q| q.end <= it.start));
+                e.frags.entry(node).or_default().push(Frag { x: to_px(ox + it.rel), y: to_px(y), w: to_px(lu_ceil(end - it.x0)), h: to_px(h) });
+            }
+        }
+        for at in swallowed.drain(..) {
+            let Some(s) = para.source(at) else { continue };
+            let rect = first_x.get(&s.node).map(|&(_, fx, fy, fh)| [to_px(fx), to_px(fy), 0.0, to_px(fh)]);
+            char_boxes.entry(s.node).or_default().push((s.byte, rect));
+        }
+        for p in &line.pieces {
+            let Some(range) = p.range else { continue };
+            let node = para.ranges[range].node;
+            let Some(it) = line.items.iter().find(|it| it.node == Some(node) && p.x >= it.x0 - 0.001 && p.x <= it.x1 + 0.001) else { continue };
+            let (fy, fh) = vert(range);
+            let (dx, dy) = moved(para.ranges[range].inline);
+            let fy = fy + dy;
+            let chars = para.sources(p.start, p.end);
+            let share = p.adv / chars.len().max(1) as f32;
+            for (j, s) in chars.iter().enumerate() {
+                let j = if p.rtl { chars.len() - 1 - j } else { j };
+                let x = p.x + share * j as f32 - it.x0;
+                let cx = ox + it.rel + lu_round(x) + dx;
+                let w = if para.text[s.start..].starts_with('\n') { 0 } else { lu_round(x + share) - lu_round(x) };
+                char_boxes.entry(s.node).or_default().push((s.byte, Some([to_px(cx), to_px(fy), to_px(w), to_px(fh)])));
+            }
+        }
+        swallowed.clone_from(&line.collapsed);
+        // Inline boxes: around their items, with their own edges.
+        for (k, il) in para.inlines.iter().enumerate().filter(|(k, _)| present[*k]) {
+            let m = inline_metrics[k];
+            let b = &e.bs[il.el];
+            let (frame, margin) = (b.frame(cw), b.margin_px(cw));
+            let inside = line.items.iter().filter(|it| (il.start..il.end).contains(&it.start));
+            let (mut x0, mut x1) = inside.fold((LU_MAX, -LU_MAX), |(l, r), it| (l.min(it.rel), r.max(it.rel + it.w)));
+            if x0 > x1 {
+                // Nothing in it: between the items around.
+                let at = line.items.iter().filter(|it| it.start < il.start).map(|it| it.rel + it.w).max().unwrap_or(line.hang_left);
+                (x0, x1) = (at, at);
+            }
+            for it in &line.items {
+                // An edge says where the box ends; margins may be negative.
+                if let Some(o) = it.object.map(|id| &para.objects[id]).filter(|o| o.el == il.el && o.kind != Object::Atomic) {
+                    if (o.kind == Object::Open) == b.rtl { x1 = it.rel + it.w - margin.right } else { x0 = it.rel + margin.left }
+                }
+            }
+            let top = base_of(shifts[k]) - m.asc - frame.top;
+            {
+                inline_rects[k].push((to_px(ox + x0 + offsets[k].0), to_px(top + offsets[k].1), to_px(x1 - x0), to_px(m.asc + m.desc + frame.v())));
+            }
+        }
+        for br in para.breaks.iter().filter(|br| (line.start..line.end).contains(&br.at) || last && br.at >= line.end) {
+            let at = if rtl { line.hang_left } else { line.items.last().map_or(0, |it| it.rel + it.w) };
+            let m = metrics(e, br.el);
+            let (dx, dy) = moved(br.parent);
+            let (at, top) = (at + dx, base_of(shift_of(br.parent)) - m.asc + dy);
+            e.inline_rects.insert(br.el, InlineRects { ifc_root: root, rects: vec![(to_px(ox + at), to_px(top), 0.0, to_px(m.asc + m.desc))] });
+        }
+        for m in para.marks.iter().filter(|m| (line.start..line.end).contains(&m.at) || last && m.at >= line.end || li == 0 && m.at < line.start) {
+            let before = line.items.iter().filter(|it| it.start < m.at).map(|it| it.rel + it.w).max();
+            let (x, top) = if m.inline {
+                (ox + before.unwrap_or(line.hang_left), y)
+            } else {
+                (origin.0 + if rtl { cw } else { 0 }, if before.is_some() { y + a + d } else { y })
+            };
+            e.static_pos.insert(m.el, StaticPos { of: root, x, y: origin.1 + top, right: rtl && !m.inline });
+        }
+        if visible {
+            out.first = out.first.or(Some(origin.1 + baseline));
+            out.last = Some(origin.1 + baseline);
+        }
+        if let Some(lines) = &mut e.line_extents {
+            lines.entry(root).or_default().push((origin.1 + y, origin.1 + y + a + d));
         }
         y += a + d;
+        if visible {
+            out.h = y;
+        }
     }
-    for (node, nb) in pending_collapsed {
-        char_boxes.entry(node).or_default().push((nb, None));
-    }
-    for (node, v) in frags {
-        e.frags.insert(node, v);
-        e.frag_root.insert(node, root);
+    for at in swallowed {
+        if let Some(s) = para.source(at) {
+            char_boxes.entry(s.node).or_default().push((s.byte, None));
+        }
     }
     for (node, mut v) in char_boxes {
         v.sort_by_key(|c| c.0);
         e.char_boxes.insert(node, v);
     }
-    for (il, rects) in inline_rects {
-        e.inline_rects.insert(il, InlineRects { ifc_root: root, rects });
+    for (il, rects) in para.inlines.iter().zip(inline_rects) {
+        e.inline_rects.insert(il.el, InlineRects { ifc_root: root, rects });
     }
-    e.scroll_w.insert(root, (origin.0 + min_x, origin.0 + max_w));
-    y
+    e.scroll_w.insert(root, (origin.0 + min_x, origin.0 + max_x));
+    out
+}
+
+/// Advances of white space shaped in full context: Chromium keeps the paragraph's shape result
+/// for spaces that hang at a line end (kerning with the next word included).
+fn space_advances(built: &mut Built) -> HashMap<usize, f32> {
+    let mut out = HashMap::new();
+    let text = &built.para.text;
+    if !text.contains([' ', '\u{3000}']) {
+        return out;
+    }
+    built.layout.break_all_lines(None);
+    for line in built.layout.lines() {
+        for item in line.items() {
+            if let PositionedLayoutItem::GlyphRun(gr) = item {
+                for cl in gr.run().visual_clusters() {
+                    let r = cl.text_range();
+                    if text[r.clone()].chars().all(|c| c == ' ' || c == '\u{3000}') {
+                        out.insert(r.start, cl.advance());
+                    }
+                }
+            }
+        }
+    }
+    out
 }
 
 /// (min-content, max-content) widths of an IFC (content box).
 pub fn ifc_intrinsic(e: &mut Engine<'_>, root: usize) -> (Lu, Lu) {
-    let mut built = take_built(e, root);
-    let (min, max) = match built.intrinsic {
-        Some(v) => v,
-        None if built.shaped_len == 0 => (0, 0),
-        None => {
-            built.layout.break_all_lines(None);
-            let cw = built.layout.calculate_content_widths();
-            (lu_ceil(cw.min), lu_ceil(cw.max))
+    let (min, max) = with_built(e, root, |e, b| {
+        if let Some(v) = b.intrinsic {
+            return v;
         }
-    };
-    built.intrinsic = Some((min, max));
-    keep_built(e, root, built);
-    if max == 0 && min == 0 {
+        let v = measure_intrinsic(e, b);
+        b.intrinsic = Some(v);
+        v
+    });
+    if (min, max) == (0, 0) {
         return (0, 0);
     }
-    let indent = lu(e.style(root).and_then(|s| s.px("text-indent")).unwrap_or(0.0));
+    let indent = lu(e.styles[root].as_ref().and_then(|s| s.px("text-indent")).unwrap_or(0.0));
     (min + indent, max + indent)
+}
+
+fn measure_intrinsic(e: &mut Engine<'_>, built: &mut Built) -> (Lu, Lu) {
+    let (mut float_min, mut float_max) = (0, 0);
+    for f in built.para.floats.clone() {
+        let (mn, mx) = e.outer_widths(f.el);
+        float_min = float_min.max(mn);
+        float_max += mx;
+    }
+    if built.para.text.is_empty() {
+        return (float_min, float_max);
+    }
+    let set = |e: &mut Engine<'_>, built: &mut Built, min: bool| {
+        for k in 0..built.para.objects.len() {
+            let o = built.para.objects[k];
+            let w = match o.kind {
+                Object::Atomic => {
+                    let (mn, mx) = e.outer_widths(o.el);
+                    if min { mn } else { mx }
+                }
+                Object::Open | Object::Close => {
+                    let b = &e.bs[o.el];
+                    let (f, m) = (b.frame(0), b.margin_px(0));
+                    if (o.kind == Object::Open) == b.rtl { f.right + m.right } else { f.left + m.left }
+                }
+            };
+            built.para.objects[k].width = w;
+            built.layout.edit_inline_box(k, |b| b.width = to_px(w) as f32);
+        }
+    };
+    set(e, built, false);
+    built.layout.break_all_lines(None);
+    let mut max = 0;
+    for li in 0..built.layout.len() {
+        max = max.max(line_items(e, built, li, LU_MAX, false).map_or(0, |l| l.width));
+    }
+    set(e, built, true);
+    built.layout.break_all_lines(None);
+    let min = lu_ceil(built.layout.calculate_content_widths().min);
+    (min.min(max).max(float_min), max + float_max)
 }

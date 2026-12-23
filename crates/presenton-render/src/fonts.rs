@@ -11,11 +11,13 @@
 //! | CSS | Family | Files |
 //! |---|---|---|
 //! | no family available, `serif`, `Times New Roman` | Liberation Serif | `LiberationSerif-*.ttf` |
-//! | `sans-serif`, `Arial`, `Helvetica`, `system-ui` | Liberation Sans | `LiberationSans-*.ttf` |
-//! | `monospace`, `Courier New` | Liberation Mono | `LiberationMono-*.ttf` |
-//! | characters missing from the list: general | DejaVu Sans | `DejaVuSans*.ttf` |
-//! | CJK, Hangul, full-width forms | WenQuanYi Zen Hei | `wqy-zenhei.ttc` |
-//! | emoji | Noto Color Emoji (not drawable: no outlines) | — |
+//! | `sans-serif`, `Arial`, `Helvetica` | Liberation Sans | `LiberationSans-*.ttf` |
+//! | `Courier New` | Liberation Mono | `LiberationMono-*.ttf` |
+//! | `Inter`, `system-ui`, `ui-sans-serif`, `Segoe UI` | Inter | `Inter-*.otf` |
+//! | `monospace` | DejaVu Sans Mono | `DejaVuSansMono*.ttf` |
+//! | `Calibri`, `Cambria` | Carlito, Caladea | `Carlito-*.ttf`, `Caladea-*.ttf` |
+//! | emoji (by default or with a variation selector) | Noto Color Emoji | `NotoColorEmoji.ttf` |
+//! | characters missing from the list | the first with them of Liberation Serif, Inter, DejaVu Sans, WenQuanYi Zen Hei, `FreeSans`, Loma, `FreeSerif`, DejaVu Sans Mono, Unifont, all but the first in the regular weight | [`CHAR_FALLBACK`] |
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -51,6 +53,8 @@ struct FaceDecl {
 /// What [`FontLibrary`] knows of a registered face.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct FaceMeta {
+    /// Taken for single characters: Blink synthesises bold from 600.
+    pub fallback: bool,
     pub lo: f32,
     pub hi: f32,
     pub web: bool,
@@ -60,17 +64,11 @@ pub(crate) struct FaceMeta {
 #[derive(Debug, Clone)]
 struct Registered {
     name: String,
+    /// [`FontFace::id`] of the face.
+    key: u64,
     lo: f32,
     hi: f32,
     italic: bool,
-}
-
-/// A fallback family used for characters that the requested families do not cover.
-#[derive(Debug, Clone)]
-struct Fallback {
-    family: String,
-    /// Inclusive code point ranges the family is tried for.
-    ranges: Vec<(u32, u32)>,
 }
 
 /// Font registry plus the shaping contexts (one per render; not `Sync`).
@@ -81,7 +79,8 @@ pub struct FontLibrary {
     loaded: HashMap<String, (Arc<Vec<u8>>, Blob<u8>)>,
     generic: HashMap<String, String>,
     default_family: String,
-    fallbacks: Vec<Fallback>,
+    fallbacks: Vec<String>,
+    emoji: Option<String>,
     blobs: HashMap<u64, FontFace>,
     pub(crate) fcx: FontContext,
     pub(crate) lcx: LayoutContext<()>,
@@ -111,7 +110,85 @@ pub const DEFAULT_FONT_DIRS: &[&str] = &[
     "/usr/share/fonts/dejavu",
     "/usr/share/fonts/truetype/wqy",
     "/usr/share/fonts/wqy-zenhei",
+    "/usr/share/fonts/opentype/inter",
+    "/usr/share/fonts/opentype/unifont",
+    "/usr/share/fonts/truetype/crosextra",
+    "/usr/share/fonts/opentype/tlwg",
+    "/usr/share/fonts/truetype/freefont",
+    "/usr/share/fonts/truetype/noto",
 ];
+
+/// Files Chromium takes characters from that no family of an element has, in this order; the
+/// layout engine measures with the same ones. Not every installation has all of them.
+pub const CHAR_FALLBACK: &[&str] = &[
+    "Inter-Regular.otf",
+    "DejaVuSans.ttf",
+    "wqy-zenhei.ttc",
+    "FreeSans.ttf",
+    "Loma.otf",
+    "FreeSerif.ttf",
+    "DejaVuSansMono.ttf",
+    "unifont.otf",
+];
+
+/// Families the fallback files are registered under.
+const FALLBACK_PREFIX: &str = "\u{2}fallback ";
+
+/// Installed families are kept apart from web fonts of the same name, which `Segoe UI` and the
+/// like do not mean.
+const SYSTEM_PREFIX: &str = "\u{2}system ";
+
+/// Installed families besides the Liberation ones: name, file name before the style, styles as
+/// weight, italic and file name end. The layout engine measures with the same files.
+const INSTALLED: &[(&str, &str, &[(f32, bool, &str)])] = &[
+    (
+        "Inter",
+        "Inter",
+        &[
+            (100.0, false, "-Thin.otf"),
+            (200.0, false, "-ExtraLight.otf"),
+            (300.0, false, "-Light.otf"),
+            (400.0, false, "-Regular.otf"),
+            (500.0, false, "-Medium.otf"),
+            (600.0, false, "-SemiBold.otf"),
+            (700.0, false, "-Bold.otf"),
+            (800.0, false, "-ExtraBold.otf"),
+            (900.0, false, "-Black.otf"),
+            (100.0, true, "-ThinItalic.otf"),
+            (200.0, true, "-ExtraLightItalic.otf"),
+            (300.0, true, "-LightItalic.otf"),
+            (400.0, true, "-Italic.otf"),
+            (500.0, true, "-MediumItalic.otf"),
+            (600.0, true, "-SemiBoldItalic.otf"),
+            (700.0, true, "-BoldItalic.otf"),
+            (800.0, true, "-ExtraBoldItalic.otf"),
+            (900.0, true, "-BlackItalic.otf"),
+        ],
+    ),
+    ("DejaVu Sans", "DejaVuSans", DEJAVU_STYLES),
+    ("DejaVu Sans Mono", "DejaVuSansMono", DEJAVU_STYLES),
+    ("Carlito", "Carlito", CROS_STYLES),
+    ("Caladea", "Caladea", CROS_STYLES),
+];
+const DEJAVU_STYLES: &[(f32, bool, &str)] = &[
+    (400.0, false, ".ttf"),
+    (700.0, false, "-Bold.ttf"),
+    (400.0, true, "-Oblique.ttf"),
+    (700.0, true, "-BoldOblique.ttf"),
+];
+const CROS_STYLES: &[(f32, bool, &str)] = &[
+    (400.0, false, "-Regular.ttf"),
+    (700.0, false, "-Bold.ttf"),
+    (400.0, true, "-Italic.ttf"),
+    (700.0, true, "-BoldItalic.ttf"),
+];
+
+/// The font of characters shown as emoji.
+pub const EMOJI: &str = "NotoColorEmoji.ttf";
+
+/// The strike of the emoji font is 136 px wide at 109 px per em, where the font's metrics say
+/// 2550/2048 em; Chromium advances by the strike.
+pub(crate) const EMOJI_EXTRA_ADVANCE: f32 = 136.0 / 109.0 - 2550.0 / 2048.0;
 
 impl FontLibrary {
     #[must_use]
@@ -124,6 +201,7 @@ impl FontLibrary {
             generic: HashMap::new(),
             default_family: "Liberation Serif".to_owned(),
             fallbacks: Vec::new(),
+            emoji: None,
             blobs: HashMap::new(),
             fcx: FontContext::new(),
             lcx: LayoutContext::new(),
@@ -157,13 +235,18 @@ impl FontLibrary {
                 }
             }
         }
-        for (file, weight) in [("DejaVuSans.ttf", 400.0), ("DejaVuSans-Bold.ttf", 700.0)] {
-            if let Some(p) = find(file) {
-                lib.add_file("DejaVu Sans", &p, Some(weight), Some(false));
+        for (family, stem, styles) in INSTALLED {
+            for (weight, italic, end) in *styles {
+                if let Some(p) = find(&format!("{stem}{end}")) {
+                    lib.add_file(
+                        &format!("{SYSTEM_PREFIX}{family}"),
+                        &p,
+                        Some(*weight),
+                        Some(*italic),
+                    );
+                }
             }
-        }
-        if let Some(p) = find("wqy-zenhei.ttc") {
-            lib.add_file("WenQuanYi Zen Hei", &p, None, None);
+            lib.set_alias(family, &format!("{SYSTEM_PREFIX}{family}"));
         }
         for (css, family) in [
             ("serif", "Liberation Serif"),
@@ -172,29 +255,41 @@ impl FontLibrary {
             ("sans-serif", "Liberation Sans"),
             ("arial", "Liberation Sans"),
             ("helvetica", "Liberation Sans"),
-            ("system-ui", "Liberation Sans"),
-            ("ui-sans-serif", "Liberation Sans"),
-            ("-apple-system", "Liberation Sans"),
-            ("monospace", "Liberation Mono"),
-            ("ui-monospace", "Liberation Mono"),
+            ("arimo", "Liberation Sans"),
+            ("tinos", "Liberation Serif"),
+            ("cousine", "Liberation Mono"),
+            ("system-ui", "Inter"),
+            ("ui-sans-serif", "Inter"),
+            ("segoe ui", "Inter"),
+            ("monospace", "DejaVu Sans Mono"),
             ("courier new", "Liberation Mono"),
-            ("courier", "Liberation Mono"),
+            ("calibri", "Carlito"),
+            ("cambria", "Caladea"),
         ] {
+            let instead = match family {
+                "Inter" => "Liberation Sans",
+                "DejaVu Sans Mono" => "Liberation Mono",
+                other => other,
+            };
+            let system = format!("{SYSTEM_PREFIX}{family}");
+            let family = [system.as_str(), family]
+                .into_iter()
+                .find(|f| lib.has_family(f))
+                .unwrap_or(instead);
             lib.set_alias(css, family);
         }
         "Liberation Serif".clone_into(&mut lib.default_family);
-        lib.add_fallback("DejaVu Sans", &[(0x80, 0x2FFF), (0xFB00, 0xFFFF)]);
-        lib.add_fallback(
-            "WenQuanYi Zen Hei",
-            &[
-                (0x2E80, 0x9FFF),
-                (0xAC00, 0xD7AF),
-                (0xF900, 0xFAFF),
-                (0xFE30, 0xFE4F),
-                (0xFF00, 0xFFEF),
-                (0x20000, 0x2FFFF),
-            ],
-        );
+        for file in CHAR_FALLBACK {
+            if let Some(p) = find(file) {
+                let family = format!("{FALLBACK_PREFIX}{file}");
+                lib.add_file(&family, &p, None, None);
+                lib.add_fallback(&family);
+            }
+        }
+        if let Some(p) = find(EMOJI) {
+            lib.add_file(EMOJI, &p, None, None);
+            lib.emoji = Some(EMOJI.to_owned());
+        }
         lib
     }
 
@@ -205,12 +300,10 @@ impl FontLibrary {
             .insert(css_name.to_lowercase(), family.to_owned());
     }
 
-    /// A fallback family for characters in `ranges` that the requested families lack.
-    pub fn add_fallback(&mut self, family: &str, ranges: &[(u32, u32)]) {
-        self.fallbacks.push(Fallback {
-            family: family.to_owned(),
-            ranges: ranges.to_vec(),
-        });
+    /// A registered family for characters that neither the requested families nor the
+    /// fallbacks added before have.
+    pub fn add_fallback(&mut self, family: &str) {
+        self.fallbacks.push(family.to_owned());
     }
 
     fn add_decl(&mut self, decl: FaceDecl) {
@@ -330,16 +423,19 @@ impl FontLibrary {
                             id: key,
                         },
                     );
-                    let m = self
-                        .meta
-                        .entry(key)
-                        .or_insert(FaceMeta { lo, hi, web: d.web });
+                    let m = self.meta.entry(key).or_insert(FaceMeta {
+                        fallback: d.family.starts_with(FALLBACK_PREFIX),
+                        lo,
+                        hi,
+                        web: d.web,
+                    });
                     m.lo = m.lo.min(lo);
                     m.hi = m.hi.max(hi);
                 }
             }
             out.push(Registered {
                 name,
+                key: face_key(id, info.index()),
                 lo,
                 hi,
                 italic,
@@ -378,7 +474,7 @@ impl FontLibrary {
 
     /// The font stack for a computed `font-family` value and the text to draw: the
     /// available listed families, then the default family when none is, then the fallbacks
-    /// covering characters of `text`.
+    /// that have characters of `text` the others lack.
     pub(crate) fn stack(
         &mut self,
         font_family: &str,
@@ -387,41 +483,68 @@ impl FontLibrary {
         italic: bool,
         res: &dyn Resources,
     ) -> Vec<String> {
-        let mut out: Vec<String> = Vec::new();
+        let mut out: Vec<Registered> = Vec::new();
         for name in parse_family_list(font_family) {
             if let Some(f) = self
                 .ensure(&name, res)
                 .and_then(|faces| select_face(&faces, weight, italic))
-                && !out.contains(&f)
+                && !out.iter().any(|o| o.name == f.name)
             {
                 out.push(f);
             }
         }
-        if out.is_empty() {
-            let d = self.default_family.clone();
-            if let Some(f) = self
-                .ensure(&d, res)
+        let mut missing: Vec<char> = text
+            .chars()
+            .filter(|c| !c.is_whitespace() && !c.is_control() && !matches!(c, '\u{61c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{fe00}'..='\u{fe0f}'))
+            .collect();
+        missing.sort_unstable();
+        missing.dedup();
+        let listed = !out.is_empty();
+        for f in &out {
+            self.drop_covered(&mut missing, f.key);
+        }
+        let default = std::iter::once(self.default_family.clone());
+        let chain: Vec<String> = default.chain(self.fallbacks.iter().cloned()).collect();
+        for (k, family) in chain.iter().enumerate() {
+            if missing.is_empty() && (k > 0 || listed) {
+                break;
+            }
+            let Some(f) = self
+                .ensure(family, res)
                 .and_then(|faces| select_face(&faces, weight, italic))
+            else {
+                continue;
+            };
+            let before = missing.len();
+            self.drop_covered(&mut missing, f.key);
+            if (missing.len() < before || k == 0 && !listed)
+                && !out.iter().any(|o| o.name == f.name)
             {
                 out.push(f);
             }
         }
-        let fallbacks = self.fallbacks.clone();
-        for fb in fallbacks {
-            let needed = text.chars().any(|c| {
-                let c = c as u32;
-                fb.ranges.iter().any(|&(a, b)| (a..=b).contains(&c))
-            });
-            if needed
-                && let Some(f) = self
-                    .ensure(&fb.family, res)
-                    .and_then(|faces| select_face(&faces, weight, italic))
-                && !out.contains(&f)
-            {
-                out.push(f);
-            }
+        out.into_iter().map(|f| f.name).collect()
+    }
+
+    /// Remove the characters a face has from `missing`.
+    fn drop_covered(&self, missing: &mut Vec<char>, key: u64) {
+        use skrifa::MetadataProvider;
+        if missing.is_empty() {
+            return;
         }
-        out
+        let Some(face) = self.blobs.get(&key) else {
+            return;
+        };
+        if let Ok(font) = skrifa::FontRef::from_index(&face.data, face.index) {
+            let map = font.charmap();
+            missing.retain(|&c| map.map(c).is_none_or(|g| g.to_u32() == 0));
+        }
+    }
+
+    /// The registered name of the emoji font, if it is installed.
+    pub(crate) fn emoji_face(&mut self, res: &dyn Resources) -> Option<String> {
+        let family = self.emoji.clone()?;
+        Some(self.ensure(&family, res)?.first()?.name.clone())
     }
 
     /// The [`FontFace`] for a shaped run's font data.
@@ -442,7 +565,7 @@ impl FontLibrary {
 
 /// CSS Fonts 4 font matching (§5.2) over one family's faces: style first, then weight;
 /// among equally good faces the one declared last wins, as in Blink.
-fn select_face(faces: &[Registered], weight: f32, italic: bool) -> Option<String> {
+fn select_face(faces: &[Registered], weight: f32, italic: bool) -> Option<Registered> {
     let styled: Vec<&Registered> = {
         let want: Vec<&Registered> = faces.iter().filter(|f| f.italic == italic).collect();
         if want.is_empty() {
@@ -484,7 +607,7 @@ fn select_face(faces: &[Registered], weight: f32, italic: bool) -> Option<String
             best = Some((f, s));
         }
     }
-    best.map(|(f, _)| f.name.clone())
+    best.map(|(f, _)| f.clone())
 }
 
 fn face_key(blob: u64, index: u32) -> u64 {

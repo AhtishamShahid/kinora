@@ -130,7 +130,65 @@ pub const PROPS: &[(&str, bool, &str)] = &[
     ("order", false, "0"),
     ("aspect-ratio", false, "auto"),
     ("-webkit-text-stroke-color", true, "currentcolor"),
+    ("clear", false, "none"),
+    ("border-collapse", true, "separate"),
+    ("border-spacing", true, "0px"),
+    ("table-layout", false, "auto"),
+    ("caption-side", true, "top"),
+    ("column-count", false, "auto"),
+    ("column-width", false, "auto"),
+    ("column-fill", false, "balance"),
+    ("column-span", false, "none"),
+    ("break-inside", false, "auto"),
+    ("grid-auto-columns", false, "auto"),
+    ("grid-auto-rows", false, "auto"),
+    ("grid-template-areas", false, "none"),
+    ("text-overflow", false, "clip"),
+    ("-webkit-line-clamp", false, "none"),
+    ("line-clamp", false, "none"),
+    ("text-wrap-mode", true, "wrap"),
+    ("text-wrap-style", true, "auto"),
+    ("font-variant-numeric", true, "normal"),
+    ("font-variant-caps", true, "normal"),
+    ("font-kerning", true, "auto"),
+    ("hyphens", true, "manual"),
+    ("text-orientation", true, "mixed"),
+    ("unicode-bidi", false, "normal"),
+    ("contain", false, "none"),
+    ("backdrop-filter", false, "none"),
+    ("perspective", false, "none"),
+    ("will-change", false, "auto"),
+    ("list-style-image", true, "none"),
+    ("background-origin", false, "padding-box"),
+    ("text-align-last", true, "auto"),
 ];
+
+/// Properties layout does not know, with the values that change nothing.
+const UNSUPPORTED: &[(&str, &[&str])] = &[
+    ("zoom", &["1", "normal", "100%"]),
+    ("shape-outside", &["none"]),
+    ("initial-letter", &["normal"]),
+    ("offset-path", &["none"]),
+    ("text-combine-upright", &["none"]),
+    ("box-decoration-break", &["slice"]),
+    ("-webkit-box-decoration-break", &["slice"]),
+    ("position-area", &["none"]),
+    ("line-break", &["auto", "normal", "strict"]),
+    ("contain-intrinsic-size", &["none"]),
+    ("break-before", &["auto", "avoid"]),
+    ("break-after", &["auto", "avoid"]),
+];
+
+/// Font-relative units of fonts, measured when some length first asks for them.
+#[derive(Debug, Default)]
+pub struct FontUnits {
+    /// By family list, weight and slant: advance of `0` and x-height, in em.
+    pub known: HashMap<FontKey, (f32, f32)>,
+    pub missing: Option<FontKey>,
+}
+
+/// Computed `font-family`, weight, italic.
+pub type FontKey = (String, u32, bool);
 
 fn prop_index(name: &str) -> Option<usize> {
     static INDEX: std::sync::LazyLock<HashMap<&'static str, usize, Fnv>> =
@@ -173,6 +231,10 @@ pub struct Style {
     own_vars: HashMap<String, String>,
     /// Computed font size in px.
     pub font_size: f32,
+    /// The size goes back to a length in px, not to a keyword: it is the same in every font.
+    absolute_size: bool,
+    /// Some declaration asks for something layout does not do.
+    pub unsupported: bool,
 }
 
 impl Style {
@@ -183,6 +245,8 @@ impl Style {
             vars: std::sync::Arc::default(),
             own_vars: HashMap::new(),
             font_size: 16.0,
+            absolute_size: false,
+            unsupported: false,
         };
         s.finish_initial();
         s
@@ -198,6 +262,18 @@ impl Style {
         }
         self.set("outline-width", "3px".into());
         self.set("background-color", "rgba(0, 0, 0, 0)".into());
+    }
+
+    /// Take the inherited properties of `parent`.
+    pub fn inherit_from(&mut self, parent: &Self) {
+        for (i, (_, inherited, _)) in PROPS.iter().enumerate() {
+            if *inherited {
+                self.values[i] = std::sync::Arc::clone(&parent.values[i]);
+            }
+        }
+        self.vars = std::sync::Arc::clone(&parent.vars);
+        self.font_size = parent.font_size;
+        self.absolute_size = parent.absolute_size;
     }
 
     #[must_use]
@@ -362,6 +438,9 @@ pub struct LenCtx {
     pub root_font_size: f32,
     pub vw: f32,
     pub vh: f32,
+    /// Advance of `0` and x-height in em.
+    pub ch: f32,
+    pub ex: f32,
 }
 
 /// Resolve a specified length to a computed `px`/`%` string; `None` if not a length.
@@ -394,8 +473,14 @@ fn dimension(v: &str, cx: LenCtx) -> Option<String> {
         "vw" => num * cx.vw / 100.0,
         "vh" | "dvh" | "svh" | "lvh" => num * cx.vh / 100.0,
         "dvw" | "svw" | "lvw" => num * cx.vw / 100.0,
-        // Advance of `0`: half an em in the fonts slides use, as the specification falls back to.
-        "ch" => num * cx.font_size * 0.5,
+        "ch" => num * cx.font_size * cx.ch,
+        "ex" => num * cx.font_size * cx.ex,
+        "vmin" => num * cx.vw.min(cx.vh) / 100.0,
+        "vmax" => num * cx.vw.max(cx.vh) / 100.0,
+        "vi" => num * cx.vw / 100.0,
+        "vb" => num * cx.vh / 100.0,
+        "pc" => num * 16.0,
+        "q" | "Q" => num * 96.0 / 101.6,
         "pt" => num * 4.0 / 3.0,
         "in" => num * 96.0,
         "cm" => num * 96.0 / 2.54,
@@ -866,7 +951,10 @@ fn named_color(n: &str) -> Option<[f32; 4]> {
         "pink" => 0xffc0cb,
         "brown" => 0xa52a2a,
         "canvastext" => 0x000000,
-        "canvas" => 0xffffff,
+        "canvas" | "field" => 0xffffff,
+        "fieldtext" | "buttontext" | "buttonborder" => 0x000000,
+        "buttonface" => 0xefefef,
+        "-webkit-link" | "linktext" => 0x0000ee,
         _ => return None,
     };
     Some([((rgb >> 16) & 255) as f32, ((rgb >> 8) & 255) as f32, (rgb & 255) as f32, 1.0])
@@ -995,11 +1083,16 @@ fn substitute(v: &str, vars: &Vars<'_>, depth: u32) -> Option<String> {
     Some(out)
 }
 
+/// Cascade position of presentational attributes: after the user agent's styles, before all of
+/// the author's.
+const HINT_RANK: u32 = (1 << 16) - 1;
+
 /// Inputs to computing one element's style.
 pub struct StyleInput<'a> {
     pub cascade: &'a Cascade<'a>,
     pub dom: &'a Dom,
     pub vp: (f32, f32),
+    pub units: &'a std::cell::RefCell<FontUnits>,
 }
 
 /// Parsed declarations of a `style` attribute, memoised per thread (style attributes repeat
@@ -1030,7 +1123,10 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     let mut decls: Vec<(CascadeKey, &Decl)> = matched.iter().map(|m| (m.key, m.decl)).collect();
     let inline_owned: Vec<Decl>;
     let inline_base: std::rc::Rc<Vec<Decl>>;
+    let hints: Vec<Decl>;
     if pseudo.is_none() {
+        hints = super::hints::declarations(input.dom, el);
+        decls.extend(hints.iter().enumerate().map(|(i, d)| ((HINT_RANK, (0, 0, 0, 0), i), d)));
         inline_base = parsed_style_attr(element.attr("style").unwrap_or(""));
         inline_owned = extra_inline.map(parse_declarations).unwrap_or_default();
         for (i, d) in inline_base.iter().chain(inline_owned.iter()).enumerate() {
@@ -1038,9 +1134,13 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
             let rank = if d.important { author_rank(true) + 0xffff } else { author_rank(false) };
             decls.push(((rank, (u32::MAX, 0, 0, 0), i), d));
         }
-        // Presentation attributes of replaced elements (width/height on img/canvas/svg).
     }
-    if pseudo.is_some() && !decls.iter().any(|d| d.1.name == "content") {
+    let generated = match pseudo {
+        None => true,
+        Some(PseudoElement::FirstLetter | PseudoElement::FirstLine | PseudoElement::Marker) => !decls.is_empty(),
+        Some(_) => decls.iter().any(|d| d.1.name == "content"),
+    };
+    if !generated {
         return None;
     }
     decls.sort_by_key(|d| d.0);
@@ -1059,6 +1159,19 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         .any(|(_, d)| d.name.starts_with("--") && inherits(&d.name) && parent_style.vars.get(&d.name) != Some(&d.value));
     let mut vars: HashMap<String, String> = if vars_changed { (*parent_style.vars).clone() } else { HashMap::new() };
     let mut own_vars: HashMap<String, String> = HashMap::new();
+    // Logical properties need the flow of the element first.
+    let flow = {
+        let last = |name: &str| {
+            let v = decls.iter().rev().find(|(_, d)| d.name == name).map(|(_, d)| d.value.trim());
+            match v {
+                Some("initial") => base.get(name).to_owned(),
+                None | Some("inherit" | "unset" | "revert" | "revert-layer") => parent_style.get(name).to_owned(),
+                Some(v) if v.contains("var(") => parent_style.get(name).to_owned(),
+                Some(v) => v.to_ascii_lowercase(),
+            }
+        };
+        (last("direction") == "rtl", last("writing-mode"))
+    };
     for (_, d) in &decls {
         if d.name.starts_with("--") {
             let inherited = inherits(&d.name);
@@ -1085,7 +1198,7 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
                 }
                 _ => drop(map.insert(d.name.clone(), d.value.clone())),
             }
-        } else if let Some(i) = prop_index(&d.name) {
+        } else if let Some(i) = prop_index(&d.name).or_else(|| prop_index(&super::shorthand::physical(&d.name, flow.0, &flow.1)?)) {
             specified[i] = Some(std::borrow::Cow::Borrowed(d.value.as_str()));
         }
     }
@@ -1115,7 +1228,11 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         vars: if vars_changed { std::sync::Arc::new(vars) } else { std::sync::Arc::clone(&parent_style.vars) },
         own_vars,
         font_size: parent_style.font_size,
+        absolute_size: parent_style.absolute_size,
+        unsupported: false,
     };
+    style.unsupported = decls.iter().any(|(_, d)| UNSUPPORTED.iter().any(|(name, fine)| *name == d.name && !fine.contains(&d.value.trim()) && !matches!(d.value.trim(), "initial" | "unset" | "inherit" | "revert")))
+        || input.cascade.container_hit.replace(false);
     let seen = Vars { inherited: &style.vars, own: &style.own_vars, registered };
     // Re-expand shorthands pending var() substitution.
     let mut pending: HashMap<String, Vec<Decl>> = HashMap::new();
@@ -1127,6 +1244,11 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
                 let val = substitute(val, &seen, 0).unwrap_or_default();
                 let mut out = Vec::new();
                 super::shorthand::expand_value(short, &val, false, &mut out);
+                for d in &mut out {
+                    if let Some(p) = super::shorthand::physical(&d.name, flow.0, &flow.1) {
+                        d.name = p;
+                    }
+                }
                 out
             });
             *slot = expanded.iter().find(|d| d.name == PROPS[i].0).map(|d| std::borrow::Cow::Owned(d.value.clone()));
@@ -1142,8 +1264,21 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     let parent_fs = parent_style.font_size;
     let root_fs = 16.0;
     let mut font_size = parent_fs;
+    let family_i = prop_index("font-family").expect("font-family");
+    let families = match specified[family_i].as_deref().map(str::trim) {
+        None | Some("inherit" | "unset" | "revert" | "revert-layer") => parent_style.get("font-family").to_owned(),
+        Some("initial") => base.get("font-family").to_owned(),
+        Some(v) => fmt_families(v),
+    };
     if let Some(v) = &specified[fs_i] {
         let v = v.trim();
+        let relative = split_unit(v).is_some_and(|(_, unit)| matches!(unit, "em" | "rem" | "%" | "ex" | "ch"));
+        style.absolute_size = match v {
+            "inherit" | "unset" | "smaller" | "larger" | "revert" | "revert-layer" => style.absolute_size,
+            _ if relative => style.absolute_size,
+            "initial" | "medium" | "xx-small" | "x-small" | "small" | "large" | "x-large" | "xx-large" | "xxx-large" => false,
+            _ => true,
+        };
         font_size = match v {
             "inherit" | "unset" => parent_fs,
             "initial" | "medium" => 16.0,
@@ -1157,13 +1292,36 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
             "smaller" => parent_fs / 1.2,
             "larger" => parent_fs * 1.2,
             _ => {
-                let cx = LenCtx { font_size: parent_fs, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1 };
+                let cx = LenCtx { font_size: parent_fs, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1, ch: 0.5, ex: 0.5 };
                 compute_length(v, cx).and_then(|c| len_pct(&c)).map_or(parent_fs, |(px, pct)| px + pct * parent_fs / 100.0)
             }
         };
     }
+    // Sizes that come from a keyword are smaller where `monospace` is the only family.
+    let (mono, parent_mono) = (families == "monospace", parent_style.get("font-family") == "monospace");
+    if !style.absolute_size {
+        let keyword = specified[fs_i].as_deref().is_some_and(|v| matches!(v.trim(), "initial" | "medium" | "xx-small" | "x-small" | "small" | "large" | "x-large" | "xx-large" | "xxx-large"));
+        if mono && (keyword || !parent_mono) {
+            font_size *= 13.0 / 16.0;
+        } else if parent_mono && !mono && !keyword {
+            font_size *= 16.0 / 13.0;
+        }
+    }
     style.font_size = font_size;
-    let cx = LenCtx { font_size, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1 };
+    let mut cx = LenCtx { font_size, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1, ch: 0.5, ex: 0.5 };
+    let asks = |units: &[&str]| specified.iter().flatten().any(|v| v.bytes().any(|b| b.is_ascii_digit()) && units.iter().any(|u| has_unit(v, u)));
+    if asks(&["ch", "ex"]) {
+        let weight = specified[prop_index("font-weight").expect("font-weight")].as_deref().and_then(|v| compute_value("font-weight", v.trim(), cx, parent_style));
+        let slant = specified[prop_index("font-style").expect("font-style")].as_deref().map_or(parent_style.italic(), |v| !matches!(v.trim(), "normal" | "initial"));
+        let weight = weight.as_deref().unwrap_or(parent_style.get("font-weight")).parse::<f32>().unwrap_or(400.0);
+        let key = (families, weight as u32, slant);
+        let mut units = input.units.borrow_mut();
+        match units.known.get(&key) {
+            Some(&(ch, ex)) => (cx.ch, cx.ex) = (ch, ex),
+            None => units.missing = Some(key),
+        }
+    }
+    style.unsupported |= asks(&["cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax", "lh", "rlh", "ic", "cap"]);
     // `currentcolor` inside `color-mix()`: the element's own colour (the parent's in `color`).
     let color_i = prop_index("color").expect("color");
     let mixed = |v: &str, color: &str| v.to_ascii_lowercase().replace("currentcolor", &color.replace(", ", ","));
@@ -1197,6 +1355,7 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     }
     let fs = fmt_px_f32(font_size);
     style.values[fs_i] = fs.into();
+    style.unsupported |= matches!(style.display(), "ruby" | "ruby-text" | "math" | "block math" | "inline math" | "run-in");
     fixup(&mut style, element.tag.as_str());
     Some(style)
 }
@@ -1212,6 +1371,17 @@ fn fixup(style: &mut Style, _tag: &str) {
     if matches!(style.get("outline-style"), "none") {
         // getComputedStyle still reports the specified width; keep as is.
     }
+    // `white-space` as the legacy keyword for its two parts.
+    let white_space = match (style.get("white-space"), style.get("text-wrap-mode")) {
+        ("normal", "nowrap") => Some("nowrap"),
+        ("nowrap", "wrap") => Some("normal"),
+        ("pre", "wrap") => Some("pre-wrap"),
+        ("pre-wrap", "nowrap") => Some("pre"),
+        _ => None,
+    };
+    if let Some(v) = white_space {
+        style.set("white-space", v.into());
+    }
     // overflow: visible pairs with a non-visible value become auto.
     let (x, y) = (style.get("overflow-x").to_owned(), style.get("overflow-y").to_owned());
     if x == "visible" && !matches!(y.as_str(), "visible" | "clip") {
@@ -1226,8 +1396,38 @@ const LENGTH_PROPS: &[&str] = &[
     "margin-top", "margin-right", "margin-bottom", "margin-left", "padding-top", "padding-right", "padding-bottom",
     "padding-left", "width", "height", "min-width", "min-height", "max-width", "max-height", "top", "right", "bottom",
     "left", "flex-basis", "text-indent", "word-spacing", "border-top-left-radius", "border-top-right-radius",
-    "border-bottom-right-radius", "border-bottom-left-radius", "row-gap", "column-gap",
+    "border-bottom-right-radius", "border-bottom-left-radius", "row-gap", "column-gap", "column-width",
 ];
+
+/// Whether some number in `v` has this unit.
+fn has_unit(v: &str, unit: &str) -> bool {
+    v.match_indices(unit).any(|(at, _)| {
+        let before = v[..at].bytes().next_back();
+        let after = v[at + unit.len()..].bytes().next();
+        before.is_some_and(|b| b.is_ascii_digit() || b == b'.') && !after.is_some_and(|b| b.is_ascii_alphanumeric())
+            // `#1ch` and the like are not lengths, nor are names such as `x1ch`.
+            && !v[..at].rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '#')).next().is_some_and(|w| w.contains(|c: char| c.is_ascii_alphabetic() || c == '#'))
+    })
+}
+
+/// `min()`, `max()` and `clamp()` of lengths and percentages, which only layout can compare:
+/// `clamp(low, value, high)` with computed arguments.
+fn limits(v: &str, cx: LenCtx) -> Option<String> {
+    let open = v.find('(')?;
+    let args: Vec<String> = split_top(v[open + 1..].strip_suffix(')')?, b',')
+        .iter()
+        .map(|a| {
+            let a = a.trim();
+            compute_length(a, cx).or_else(|| compute_length(&format!("calc({a})"), cx))
+        })
+        .collect::<Option<_>>()?;
+    Some(match (v[..open].trim(), args.as_slice()) {
+        ("min", [a, b]) => format!("clamp(-33554432px, {a}, {b})"),
+        ("max", [a, b]) => format!("clamp({b}, {a}, 33554432px)"),
+        ("clamp", [low, value, high]) => format!("clamp({low}, {value}, {high})"),
+        _ => return None,
+    })
+}
 
 /// What makes a value kept as text need [`lower_values`].
 const LOWERED: &[&str] = &["calc(", "min(", "max(", "clamp(", "oklch(", "oklab(", "color-mix(", "rem", "em", "vw", "vh"];
@@ -1241,14 +1441,19 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         return color_value(v);
     }
     if LENGTH_PROPS.contains(&name) {
-        if matches!(lower.as_str(), "auto" | "none" | "normal" | "fit-content" | "max-content" | "min-content" | "content") {
+        if matches!(lower.as_str(), "auto" | "none" | "normal" | "fit-content" | "max-content" | "min-content" | "content" | "stretch" | "-webkit-fill-available") {
             return Some(lower);
         }
         if name.ends_with("radius") {
-            let first = split_ws(v).first().copied().unwrap_or(v);
-            return compute_length(first, cx);
+            let radii: Vec<String> = split_ws(v).iter().take(2).filter_map(|r| compute_length(r, cx)).collect();
+            return match radii.as_slice() {
+                [h, v] if h != v => Some(format!("{h} {v}")),
+                [h, ..] => Some(h.clone()),
+                [] => None,
+            };
         }
-        return compute_length(v, cx);
+        let sized = matches!(name, "width" | "height" | "min-width" | "min-height" | "max-width" | "max-height" | "flex-basis");
+        return compute_length(v, cx).or_else(|| if sized { limits(&lower, cx) } else { None });
     }
     match name {
         "border-top-width" | "border-right-width" | "border-bottom-width" | "border-left-width" | "outline-width"
@@ -1309,6 +1514,22 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         "flex-grow" | "flex-shrink" => Some(fmt_num(v.parse::<f64>().ok().or_else(|| number(v, cx).map(f64::from))?)),
         "display" | "white-space" => Some(lower),
         "font-size" => None,
+        // Sizes inside `minmax()` and friends too.
+        "grid-template-columns" | "grid-template-rows" | "grid-auto-columns" | "grid-auto-rows"
+            if LOWERED.iter().any(|f| lower.contains(f)) =>
+        {
+            Some(lower_values(v, cx, 0))
+        }
+        "border-spacing" => Some(split_ws(v).iter().filter_map(|t| compute_length(t, cx)).collect::<Vec<_>>().join(" ")),
+        "backdrop-filter" if lower != "none" => Some(split_ws(v).iter().map(|f| lower_values(f, cx, 0)).collect::<Vec<_>>().join(" ")),
+        "grid-template-areas" | "grid-column-start" | "grid-column-end" | "grid-row-start" | "grid-row-end" | "list-style-type"
+        | "list-style-image" | "font-feature-settings" => Some(v.to_owned()),
+        "vertical-align" => Some(compute_length(v, cx).unwrap_or(lower)),
+        // Centred unless the table says otherwise.
+        "text-align" if lower == "-internal-center" => Some(match parent.get("text-align") {
+            "start" => "center".to_owned(),
+            other => other.to_owned(),
+        }),
         "text-align" if lower == "match-parent" => Some(parent.get("text-align").to_owned()),
         "box-shadow" | "text-shadow" if lower != "none" => Some(shadow(v, cx, parent, name == "box-shadow")),
         "clip-path" if lower.starts_with("path(") => Some(requote_path(v)),
@@ -1329,7 +1550,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
             Some(lower_values(v, cx, 0))
         }
         "transform" | "clip-path" | "mask-image" | "background-image" | "filter" | "box-shadow" | "text-shadow"
-        | "grid-template-columns" | "grid-template-rows" | "content" | "transform-origin" | "background-position"
+        | "grid-template-columns" | "grid-template-rows" | "grid-auto-columns" | "grid-auto-rows" | "content" | "transform-origin" | "background-position"
         | "background-size" | "object-position" | "rotate" | "scale" | "translate" | "font-variation-settings"
         | "aspect-ratio" => Some(v.to_owned()),
         "justify-content" | "align-items" | "justify-items" | "align-self" | "justify-self" | "align-content" => {
@@ -1400,7 +1621,7 @@ mod tests {
 
     #[test]
     fn math_functions() {
-        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0 };
+        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0, ch: 0.5, ex: 0.5 };
         let l = |v: &str| compute_length(v, cx);
         assert_eq!(l("calc(0.25rem * 4)").as_deref(), Some("16px"));
         assert_eq!(l("calc(calc(0.25rem * 3) * calc(1 - 0))").as_deref(), Some("12px"));
@@ -1419,7 +1640,7 @@ mod tests {
 
     #[test]
     fn values_kept_as_text() {
-        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0 };
+        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0, ch: 0.5, ex: 0.5 };
         let l = |v: &str| lower_values(v, cx, 0);
         assert_eq!(l("calc(calc(1 / 2 * 100%) * -1) calc(0.25rem*4)"), "-50% 16px");
         assert_eq!(l("rotate(calc(45deg)) translate(1em,2px)"), "rotate(calc(45deg)) translate(20px, 2px)");

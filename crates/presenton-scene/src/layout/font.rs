@@ -16,9 +16,10 @@
 //! | `Calibri` / `Cambria` | Carlito / Caladea |
 //! | anything else not supplied by `@font-face` (`Albert Sans`, `Tahoma`, `Noto Sans Arabic`, `Roboto`, ...) | unavailable |
 //!
-//! Characters no family of the list covers fall back, in order, to Liberation Serif (the
-//! standard font: Hebrew, Greek, Cyrillic), DejaVu Sans (Arabic), Liberation Sans, WenQuanYi
-//! Zen Hei (CJK), Inter, DejaVu Sans Mono, Unifont.
+//! Characters no family of the list covers fall back to Liberation Serif (the standard font:
+//! Hebrew, Greek, Cyrillic) in the weight asked for, then, in this order and always regular, to
+//! Inter, DejaVu Sans (Arabic), WenQuanYi Zen Hei (CJK), FreeSans (Devanagari), Loma (Thai),
+//! FreeSerif, DejaVu Sans Mono and Unifont. Emoji come from Noto Color Emoji before any other.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -78,8 +79,15 @@ const INTER: SysFaces = &[
     (700, false, "Inter-Bold.otf"),
     (800, false, "Inter-ExtraBold.otf"),
     (900, false, "Inter-Black.otf"),
+    (100, true, "Inter-ThinItalic.otf"),
+    (200, true, "Inter-ExtraLightItalic.otf"),
+    (300, true, "Inter-LightItalic.otf"),
     (400, true, "Inter-Italic.otf"),
+    (500, true, "Inter-MediumItalic.otf"),
+    (600, true, "Inter-SemiBoldItalic.otf"),
     (700, true, "Inter-BoldItalic.otf"),
+    (800, true, "Inter-ExtraBoldItalic.otf"),
+    (900, true, "Inter-BlackItalic.otf"),
 ];
 const CARLITO: SysFaces = &[
     (400, false, "Carlito-Regular.ttf"),
@@ -93,8 +101,6 @@ const CALADEA: SysFaces = &[
     (400, true, "Caladea-Italic.ttf"),
     (700, true, "Caladea-BoldItalic.ttf"),
 ];
-const WQY: SysFaces = &[(400, false, "wqy-zenhei.ttc")];
-const UNIFONT: SysFaces = &[(400, false, "unifont.otf")];
 
 /// The documented system table (see the module docs).
 #[must_use]
@@ -124,8 +130,25 @@ pub fn is_generic(name: &str) -> bool {
     )
 }
 
-/// Per-character system fallback order.
-const CHAR_FALLBACK: &[SysFaces] = &[LIB_SERIF, DEJAVU, LIB_SANS, WQY, INTER, DEJAVU_MONO, UNIFONT];
+/// Per-character system fallback after the standard font, always in the regular weight. The
+/// FreeFont and Thai files are not in every installation.
+const CHAR_FALLBACK: &[&str] = &[
+    "Inter-Regular.otf",
+    "DejaVuSans.ttf",
+    "wqy-zenhei.ttc",
+    "FreeSans.ttf",
+    "Loma.otf",
+    "FreeSerif.ttf",
+    "DejaVuSansMono.ttf",
+    "unifont.otf",
+];
+
+/// Characters shown as emoji.
+const EMOJI: &str = "NotoColorEmoji.ttf";
+
+/// The bitmap strike of the emoji font scales by its nominal size: 136 px wide at 109 px per
+/// em, where the font's metrics say 2550/2048 em.
+pub const EMOJI_EXTRA_ADVANCE: f32 = 136.0 / 109.0 - 2550.0 / 2048.0;
 
 /// Chromium's rounded metrics for one face at one size.
 #[derive(Debug, Clone, Copy, Default)]
@@ -133,6 +156,7 @@ pub struct Metrics {
     pub ascent: f32,
     pub descent: f32,
     pub line_gap: f32,
+    pub x_height: f32,
 }
 
 impl Metrics {
@@ -155,6 +179,7 @@ pub struct Face {
     asc: f32,
     desc: f32,
     gap: f32,
+    x_height: f32,
     pub has_opsz: bool,
     coverage: Option<HashMap<u32, bool>>,
     data: Arc<Vec<u8>>,
@@ -174,7 +199,7 @@ impl Face {
         }
         let line_gap = (self.gap * s).round();
         let _ = &mut descent;
-        Metrics { ascent, descent, line_gap }
+        Metrics { ascent, descent, line_gap, x_height: self.x_height * s }
     }
 
     /// Whether the face has a glyph for `c`.
@@ -194,7 +219,7 @@ impl Face {
     }
 }
 
-fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, bool, bool)> {
+fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, f32, bool)> {
     let font = read_fonts::FontRef::from_index(data, index).ok()?;
     let upem = f32::from(font.head().ok()?.units_per_em());
     let hhea = font.hhea().ok();
@@ -222,7 +247,9 @@ fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, bool, bo
         .ok()
         .and_then(|f| f.axes().ok().map(|a| a.iter().map(|x| x.axis_tag().to_string()).collect()))
         .unwrap_or_default();
-    Some((upem, asc, -desc, gap, axes.iter().any(|a| a == "opsz"), axes.iter().any(|a| a == "wght")))
+    let x_height = os2.and_then(|t| t.sx_height()).map_or(0.0, f32::from);
+    let x_height = if x_height > 0.0 { x_height } else { asc * 0.56 };
+    Some((upem, asc, -desc, gap, x_height, axes.iter().any(|a| a == "opsz")))
 }
 
 /// The font database of one layout run.
@@ -260,7 +287,7 @@ impl<'r> FontDb<'r> {
     }
 
     fn register(&mut self, data: Arc<Vec<u8>>, weight: (f32, f32), italic: bool, web: bool) -> Option<usize> {
-        let (upem, asc, desc, gap, has_opsz, _) = read_metrics(&data, 0)?;
+        let (upem, asc, desc, gap, x_height, has_opsz) = read_metrics(&data, 0)?;
         self.counter += 1;
         let alias = format!("presenton-face-{}", self.counter);
         let ov = FontInfoOverride {
@@ -277,6 +304,7 @@ impl<'r> FontDb<'r> {
             asc,
             desc,
             gap,
+            x_height,
             has_opsz,
             coverage: None,
             data,
@@ -369,45 +397,55 @@ impl<'r> FontDb<'r> {
         self.match_family("Times New Roman", weight, italic)
     }
 
-    /// Faces of the per-character system fallback chain.
-    pub fn char_fallback(&mut self, weight: f32, italic: bool) -> Vec<usize> {
+    /// Faces the characters of `text` need beyond `stack`, in the order of the system's
+    /// fallback chain. Files are only read when a character asks for them.
+    pub fn fallback(&mut self, stack: &[usize], text: &str, weight: f32, italic: bool) -> Vec<usize> {
+        let mut missing: Vec<char> = text.chars().filter(|c| !c.is_whitespace() && !c.is_control()).collect();
+        missing.sort_unstable();
+        missing.dedup();
+        for &f in stack {
+            missing.retain(|&c| !self.faces[f].covers(c));
+        }
         let mut out = Vec::new();
-        for sys in CHAR_FALLBACK {
-            let cands: Vec<(f32, f32, bool)> = sys.iter().map(|(w, it, _)| (f32::from(*w), f32::from(*w), *it)).collect();
-            if let Some(i) = Self::pick(&cands, weight, italic) {
-                let (w, it, file) = sys[i];
-                if let Some(f) = self.sys_face(file, w, it) {
+        let mut chain = CHAR_FALLBACK.iter();
+        let mut next = if missing.is_empty() { None } else { self.default_face(weight, italic) };
+        while !missing.is_empty() {
+            if let Some(f) = next
+                && !stack.contains(&f)
+            {
+                let before = missing.len();
+                missing.retain(|&c| !self.faces[f].covers(c));
+                if missing.len() < before {
                     out.push(f);
                 }
             }
+            let Some(file) = chain.next() else { break };
+            next = self.sys_face(file, 400, false);
         }
         out
     }
 
+    /// The emoji font, if installed.
+    pub fn emoji_face(&mut self) -> Option<usize> {
+        self.sys_face(EMOJI, 400, false)
+    }
+
     /// The faces text in `families` renders with: every available family's matched face in
-    /// list order, then the standard font when no family was available or no generic ended
-    /// the list, then the per-character fallback chain. Also returns the primary face (whose
-    /// metrics define the inline box).
-    pub fn stack(&mut self, families: &[String], weight: f32, italic: bool) -> (Vec<usize>, Option<usize>) {
+    /// list order, or the standard font when there is none. The first one's metrics define the
+    /// inline box.
+    pub fn stack(&mut self, families: &[String], weight: f32, italic: bool) -> Vec<usize> {
         let mut out = Vec::new();
         for f in families {
             if let Some(face) = self.match_family(f, weight, italic)
-                && !out.contains(&face) {
-                    out.push(face);
-                }
-        }
-        if out.is_empty()
-            && let Some(d) = self.default_face(weight, italic)
-        {
-            out.push(d);
-        }
-        let primary = out.first().copied();
-        for f in self.char_fallback(weight, italic) {
-            if !out.contains(&f) {
-                out.push(f);
+                && !out.contains(&face)
+            {
+                out.push(face);
             }
         }
-        (out, primary)
+        if out.is_empty() {
+            out.extend(self.default_face(weight, italic));
+        }
+        out
     }
 
     /// Whether a web family's face for (weight, italic) is loaded; system families are

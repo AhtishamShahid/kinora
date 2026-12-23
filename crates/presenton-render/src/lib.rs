@@ -37,7 +37,9 @@ use presenton_export::mapper::{RasterMode, RasterRequest};
 use presenton_export::snapshot::SlideSnapshot;
 
 pub mod chart;
+pub mod effects;
 pub mod fonts;
+pub mod gradient;
 pub mod image;
 pub mod paint;
 pub mod pdf;

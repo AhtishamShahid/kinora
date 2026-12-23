@@ -8,6 +8,7 @@
 // Geometry code reads best with x/y/w/h-style names.
 #![allow(clippy::many_single_char_names)]
 
+pub mod emoji;
 pub mod mapper;
 pub mod snapshot;
 

@@ -32,18 +32,31 @@ fn longhands(name: &str) -> Vec<String> {
     match name {
         "margin" | "padding" => SIDES.iter().map(|x| format!("{name}-{x}")).collect(),
         "inset" => s(&["top", "right", "bottom", "left"]),
-        // Logical shorthands, for the horizontal left-to-right mode slides use.
+        // Logical longhands become physical once `direction` and `writing-mode` are known.
         "margin-inline" | "padding-inline" | "margin-block" | "padding-block" => {
             let (prop, axis) = name.split_once('-').unwrap_or((name, ""));
-            axis_sides(axis).iter().map(|x| format!("{prop}-{x}")).collect()
+            vec![format!("{prop}-{axis}-start"), format!("{prop}-{axis}-end")]
         }
-        "inset-inline" | "inset-block" => s(axis_sides(&name["inset-".len()..])),
+        "inset-inline" | "inset-block" => vec![format!("{name}-start"), format!("{name}-end")],
         "border-inline-width" | "border-inline-style" | "border-inline-color" | "border-block-width"
         | "border-block-style" | "border-block-color" => {
             let mut parts = name.splitn(3, '-').skip(1);
             let (axis, prop) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
-            axis_sides(axis).iter().map(|x| format!("border-{x}-{prop}")).collect()
+            vec![format!("border-{axis}-start-{prop}"), format!("border-{axis}-end-{prop}")]
         }
+        "border-inline" | "border-block" => {
+            ["start", "end"].iter().flat_map(|e| ["width", "style", "color"].map(|p| format!("{name}-{e}-{p}"))).collect()
+        }
+        "border-inline-start" | "border-inline-end" | "border-block-start" | "border-block-end" => {
+            ["width", "style", "color"].iter().map(|p| format!("{name}-{p}")).collect()
+        }
+        "columns" => s(&["column-width", "column-count"]),
+        "column-rule" => s(&["column-rule-width", "column-rule-style", "column-rule-color"]),
+        "grid-area" => s(&["grid-row-start", "grid-column-start", "grid-row-end", "grid-column-end"]),
+        "grid-template" => s(&["grid-template-rows", "grid-template-columns", "grid-template-areas"]),
+        "grid" => s(&["grid-template-rows", "grid-template-columns", "grid-template-areas", "grid-auto-flow", "grid-auto-rows", "grid-auto-columns"]),
+        "text-wrap" => s(&["text-wrap-mode", "text-wrap-style"]),
+        "font-variant" => s(&["font-variant-numeric", "font-variant-caps"]),
         "border-width" | "border-style" | "border-color" => {
             let prop = &name["border-".len()..];
             SIDES.iter().map(|x| format!("border-{x}-{prop}")).collect()
@@ -78,7 +91,7 @@ fn longhands(name: &str) -> Vec<String> {
         "outline" => s(&["outline-color", "outline-style", "outline-width"]),
         "list-style" => s(&["list-style-type", "list-style-position", "list-style-image"]),
         "mask" | "-webkit-mask" => s(&["mask-image"]),
-        "white-space" => s(&["white-space"]),
+        "white-space" => s(&["white-space", "text-wrap-mode"]),
         "background-clip" | "-webkit-background-clip" => s(&["background-clip", "-webkit-background-clip"]),
         "font" => s(&["font-style", "font-weight", "font-size", "line-height", "font-family"]),
         "grid-column" => s(&["grid-column-start", "grid-column-end"]),
@@ -88,37 +101,8 @@ fn longhands(name: &str) -> Vec<String> {
     }
 }
 
-/// Physical sides of a logical axis.
-fn axis_sides(axis: &str) -> &'static [&'static str] {
-    if axis == "block" { &["top", "bottom"] } else { &["left", "right"] }
-}
-
 fn alias(name: &str) -> &str {
     match name {
-        "margin-inline-start" => "margin-left",
-        "margin-inline-end" => "margin-right",
-        "margin-block-start" => "margin-top",
-        "margin-block-end" => "margin-bottom",
-        "padding-inline-start" => "padding-left",
-        "padding-inline-end" => "padding-right",
-        "padding-block-start" => "padding-top",
-        "padding-block-end" => "padding-bottom",
-        "inset-inline-start" => "left",
-        "inset-inline-end" => "right",
-        "inset-block-start" => "top",
-        "inset-block-end" => "bottom",
-        "border-inline-start-width" => "border-left-width",
-        "border-inline-start-style" => "border-left-style",
-        "border-inline-start-color" => "border-left-color",
-        "border-inline-end-width" => "border-right-width",
-        "border-inline-end-style" => "border-right-style",
-        "border-inline-end-color" => "border-right-color",
-        "border-start-start-radius" => "border-top-left-radius",
-        "border-start-end-radius" => "border-top-right-radius",
-        "border-end-start-radius" => "border-bottom-left-radius",
-        "border-end-end-radius" => "border-bottom-right-radius",
-        "inline-size" => "width",
-        "block-size" => "height",
         "-webkit-mask-composite" => "mask-composite",
         "-webkit-clip-path" => "clip-path",
         "-webkit-mask-image" => "mask-image",
@@ -127,12 +111,69 @@ fn alias(name: &str) -> &str {
         "-webkit-transform" => "transform",
         "-webkit-transform-origin" => "transform-origin",
         "word-wrap" => "overflow-wrap",
+        "-webkit-backdrop-filter" => "backdrop-filter",
+        "-webkit-filter" => "filter",
+        "-webkit-column-count" => "column-count",
+        "-webkit-column-width" => "column-width",
+        "-webkit-column-gap" => "column-gap",
+        "-webkit-columns" => "columns",
+        "-webkit-column-break-inside" | "page-break-inside" => "break-inside",
+        "-webkit-column-rule" => "column-rule",
+        "-webkit-hyphens" => "hyphens",
+        "-webkit-writing-mode" => "writing-mode",
+        "-webkit-box-sizing" => "box-sizing",
+        "-webkit-background-size" => "background-size",
+        "-webkit-border-radius" => "border-radius",
+        "-webkit-background-origin" => "background-origin",
         "-webkit-user-select" => "user-select",
         "grid-row-gap" => "row-gap",
         "grid-column-gap" => "column-gap",
         "-webkit-font-smoothing" => "-webkit-font-smoothing",
         n => n,
     }
+}
+
+/// The physical longhand of a logical one, in a box of this `direction` and `writing-mode`;
+/// `None` when `name` is not logical.
+pub fn physical(name: &str, rtl: bool, writing_mode: &str) -> Option<String> {
+    let right_to_left = matches!(writing_mode, "vertical-rl" | "tb-rl" | "tb" | "sideways-rl");
+    let vertical = right_to_left || matches!(writing_mode, "vertical-lr" | "sideways-lr");
+    let side = |axis: &str, end: bool| match (axis, vertical) {
+        ("inline", false) => if end == rtl { "left" } else { "right" },
+        ("inline", true) => if end == rtl { "top" } else { "bottom" },
+        (_, false) => if end { "bottom" } else { "top" },
+        (_, true) => if end == right_to_left { "left" } else { "right" },
+    };
+    match name {
+        "inline-size" => return Some(if vertical { "height" } else { "width" }.into()),
+        "block-size" => return Some(if vertical { "width" } else { "height" }.into()),
+        "min-inline-size" => return Some(if vertical { "min-height" } else { "min-width" }.into()),
+        "min-block-size" => return Some(if vertical { "min-width" } else { "min-height" }.into()),
+        "max-inline-size" => return Some(if vertical { "max-height" } else { "max-width" }.into()),
+        "max-block-size" => return Some(if vertical { "max-width" } else { "max-height" }.into()),
+        _ => {}
+    }
+    if let Some(corner) = name.strip_prefix("border-").and_then(|n| n.strip_suffix("-radius")) {
+        let (block, inline) = corner.split_once('-')?;
+        let end = |v: &str| match v {
+            "start" => Some(false),
+            "end" => Some(true),
+            _ => None,
+        };
+        let (a, b) = (side("block", end(block)?), side("inline", end(inline)?));
+        let (v, h) = if vertical { (b, a) } else { (a, b) };
+        return Some(format!("border-{v}-{h}-radius"));
+    }
+    let (head, axis, rest) = [("-inline-", "inline"), ("-block-", "block")].iter().find_map(|(sep, axis)| {
+        let (head, rest) = name.split_once(sep)?;
+        Some((head, *axis, rest))
+    })?;
+    let (end, tail) = match rest.strip_prefix("start") {
+        Some(t) => (false, t),
+        None => (true, rest.strip_prefix("end")?),
+    };
+    let side = side(axis, end);
+    Some(if head == "inset" { side.to_owned() } else { format!("{head}-{side}{tail}") })
 }
 
 fn is_color_token(t: &str) -> bool {
@@ -216,14 +257,68 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                 border_side(&format!("border-{side}"), v, imp, out);
             }
         }
-        "border-top" | "border-right" | "border-bottom" | "border-left" => border_side(name, v, imp, out),
+        "border-top" | "border-right" | "border-bottom" | "border-left" | "border-inline-start" | "border-inline-end"
+        | "border-block-start" | "border-block-end" => border_side(name, v, imp, out),
+        "border-inline" | "border-block" => {
+            for end in ["start", "end"] {
+                border_side(&format!("{name}-{end}"), v, imp, out);
+            }
+        }
         "border-radius" => {
-            let first = v.split('/').next().unwrap_or(v);
-            if let Some(vals) = four(&split_ws(first)) {
-                for (c, val) in CORNERS.iter().zip(vals) {
-                    push(out, &format!("border-{c}-radius"), val, imp);
+            // Horizontal radii, then vertical ones after a slash.
+            let mut parts = v.split('/');
+            let first = four(&split_ws(parts.next().unwrap_or("")));
+            let second = parts.next().and_then(|p| four(&split_ws(p)));
+            if let Some(vals) = first {
+                for (k, (c, val)) in CORNERS.iter().zip(vals).enumerate() {
+                    let value = second.map_or_else(|| val.to_owned(), |s| format!("{val} {}", s[k]));
+                    push(out, &format!("border-{c}-radius"), &value, imp);
                 }
             }
+        }
+        "columns" => {
+            let (mut width, mut count) = ("auto", "auto");
+            for t in toks {
+                if t.parse::<u32>().is_ok() {
+                    count = t;
+                } else if t != "auto" {
+                    width = t;
+                }
+            }
+            push(out, "column-width", width, imp);
+            push(out, "column-count", count, imp);
+        }
+        "column-rule" => border_side(name, v, imp, out),
+        "grid-area" => {
+            let parts: Vec<&str> = v.split('/').map(str::trim).collect();
+            // A lone name stands for all four edges of that area.
+            let named = |s: &str| !s.is_empty() && !s.contains(' ') && s != "auto" && s.parse::<i32>().is_err();
+            let get = |k: usize| -> &str {
+                let from = |k: usize| parts.get(k).copied().map_or("auto", |p| if named(p) { p } else { "auto" });
+                parts.get(k).copied().unwrap_or_else(|| match k {
+                    1 => from(0),
+                    2 => from(0),
+                    _ => if parts.len() > 1 { from(1) } else { from(0) },
+                })
+            };
+            for (k, l) in longhands(name).iter().enumerate() {
+                push(out, l, get(k), imp);
+            }
+        }
+        "grid-template" | "grid" => grid_template(name, v, imp, out),
+        "text-wrap" => {
+            let (mut mode, mut style) = ("wrap", "auto");
+            for t in toks {
+                if matches!(t, "wrap" | "nowrap") { mode = t } else { style = t }
+            }
+            push(out, "text-wrap-mode", mode, imp);
+            push(out, "text-wrap-style", style, imp);
+        }
+        "font-variant" => {
+            let caps = |t: &&&str| t.ends_with("-caps") || **t == "unicase";
+            let numeric: Vec<&str> = toks.iter().filter(|t| !caps(t) && **t != "none" && !t.contains("ligatures")).copied().collect();
+            push(out, "font-variant-numeric", &if numeric.is_empty() { "normal".to_owned() } else { numeric.join(" ") }, imp);
+            push(out, "font-variant-caps", toks.iter().find(caps).copied().unwrap_or("normal"), imp);
         }
         "background" => {
             // Single layer (the last layer carries the colour).
@@ -424,8 +519,50 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             }
             push(out, "-webkit-text-stroke-width", w, imp);
         }
-        "white-space" => push(out, "white-space", v, imp),
+        "white-space" => {
+            push(out, "white-space", v, imp);
+            push(out, "text-wrap-mode", if matches!(v, "nowrap" | "pre") { "nowrap" } else { "wrap" }, imp);
+        }
         _ => push(out, name, v, imp),
+    }
+}
+
+/// `grid-template` and `grid`: `rows / columns`, optionally with area strings.
+fn grid_template(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
+    let mut parts = v.splitn(2, '/').map(str::trim);
+    let (first, second) = (parts.next().unwrap_or("none"), parts.next().unwrap_or("none"));
+    let mut rows = Vec::new();
+    let mut areas = Vec::new();
+    let mut flow = None;
+    let mut columns = second.to_owned();
+    for t in split_ws(first) {
+        if t.starts_with(['"', '\'']) {
+            if areas.len() > rows.len() {
+                rows.push("auto");
+            }
+            areas.push(t);
+        } else if t == "auto-flow" {
+            flow = Some("row");
+        } else {
+            rows.push(t);
+        }
+    }
+    if !areas.is_empty() && rows.len() < areas.len() {
+        rows.push("auto");
+    }
+    let rows = if rows.is_empty() { "none".to_owned() } else { rows.join(" ") };
+    if second.contains("auto-flow") {
+        flow = Some("column");
+        second.replace("auto-flow", "").trim().clone_into(&mut columns);
+    }
+    let row_flow = flow == Some("row");
+    push(out, "grid-template-rows", if row_flow { "none" } else { &rows }, imp);
+    push(out, "grid-template-columns", if flow == Some("column") { "none" } else { &columns }, imp);
+    push(out, "grid-template-areas", &if areas.is_empty() { "none".to_owned() } else { areas.join(" ") }, imp);
+    if name == "grid" {
+        push(out, "grid-auto-flow", flow.unwrap_or("row"), imp);
+        push(out, "grid-auto-rows", if row_flow && rows != "none" { &rows } else { "auto" }, imp);
+        push(out, "grid-auto-columns", if flow == Some("column") && !columns.is_empty() { &columns } else { "auto" }, imp);
     }
 }
 
@@ -462,9 +599,16 @@ mod tests {
         let bg = exp("background", "#FFFFFF");
         assert_eq!(bg[0].1, "#FFFFFF");
         assert_eq!(bg[1].1, "none");
-        assert_eq!(exp("padding-inline", "12px")[1], ("padding-right".into(), "12px".into()));
-        assert_eq!(exp("margin-block-start", "4px")[0].0, "margin-top");
-        assert_eq!(exp("border-block-width", "1px 2px")[1], ("border-bottom-width".into(), "2px".into()));
+        assert_eq!(exp("padding-inline", "12px")[1], ("padding-inline-end".into(), "12px".into()));
+        assert_eq!(exp("margin-block-start", "4px")[0].0, "margin-block-start");
+        assert_eq!(exp("border-block-width", "1px 2px")[1], ("border-block-end-width".into(), "2px".into()));
+        assert_eq!(physical("padding-inline-end", false, "horizontal-tb").as_deref(), Some("padding-right"));
+        assert_eq!(physical("inset-inline-start", true, "horizontal-tb").as_deref(), Some("right"));
+        assert_eq!(physical("border-block-start-width", false, "vertical-rl").as_deref(), Some("border-right-width"));
+        assert_eq!(physical("border-start-end-radius", true, "horizontal-tb").as_deref(), Some("border-top-left-radius"));
+        assert_eq!(physical("margin-top", true, "horizontal-tb"), None);
+        assert!(exp("grid-area", "main").iter().all(|d| d.1 == "main"));
+        assert_eq!(exp("grid-template", "'a b' 40px 'c c' / 1fr 2fr")[0].1, "40px auto");
         let v = exp("margin", "var(--x)");
         assert!(v[0].1.starts_with('\u{1}'));
     }

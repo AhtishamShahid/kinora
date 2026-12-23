@@ -9,7 +9,7 @@
 //! as Tailwind CSS 4 output needs them. `@container`, `@keyframes` and other at-rules are
 //! dropped.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use super::dom::{Dom, NodeData};
@@ -57,6 +57,8 @@ pub struct Rule {
     pub scope: Option<Arc<Vec<Selector>>>,
     /// Position of the rule's layer in the sheet; [`UNLAYERED`] outside layers.
     pub layer: u16,
+    /// Inside `@container`, whose conditions are not evaluated.
+    pub container: bool,
 }
 
 /// Unlayered declarations win over every layer.
@@ -66,6 +68,10 @@ const UNLAYERED: u16 = u16::MAX;
 pub enum PseudoElement {
     Before,
     After,
+    FirstLetter,
+    /// Not laid out.
+    FirstLine,
+    Marker,
     Other,
 }
 
@@ -110,8 +116,15 @@ pub enum PseudoClass {
     LastChild,
     OnlyChild,
     Empty,
+    Link,
     NthChild(i32, i32),
     NthLastChild(i32, i32),
+    /// `an+b` among siblings of the same tag, from the start or the end.
+    NthOfType(i32, i32),
+    NthLastOfType(i32, i32),
+    OnlyOfType,
+    /// `:has()`: relative selectors with their leading combinator.
+    Has(Arc<Vec<(Combinator, Selector)>>),
     Not(Arc<Vec<Selector>>),
     Is(Arc<Vec<Selector>>),
     /// `:where()`: `:is()` without specificity.
@@ -206,6 +219,8 @@ struct Place {
     parents: Option<Arc<Vec<Selector>>>,
     scope: Option<Arc<Vec<Selector>>>,
     layer: Option<String>,
+    /// Inside `@container`.
+    container: bool,
     depth: u8,
 }
 
@@ -218,7 +233,7 @@ impl Stylesheet {
     pub fn parse(css: &str, vp: Viewport) -> Self {
         let mut sheet = Stylesheet::default();
         let css = strip_comments(css);
-        sheet.parse_block(&css, &Place { vp, parents: None, scope: None, layer: None, depth: 0 });
+        sheet.parse_block(&css, &Place { vp, parents: None, scope: None, layer: None, container: false, depth: 0 });
         sheet
     }
 
@@ -238,7 +253,7 @@ impl Stylesheet {
             return;
         }
         let layer = place.layer.clone().map_or(UNLAYERED, |l| self.layer(&l));
-        self.rules.push(Rule { selectors: selectors.to_vec(), decls, scope: place.scope.clone(), layer });
+        self.rules.push(Rule { selectors: selectors.to_vec(), decls, scope: place.scope.clone(), layer, container: place.container });
     }
 
     /// The contents of a style sheet, an at-rule or a style rule (then `place.parents` is set
@@ -325,6 +340,7 @@ impl Stylesheet {
                     self.parse_block(body, &Place { scope: Some(Arc::new(roots)), parents: None, ..place });
                 }
             }
+            "container" => self.parse_block(body, &Place { container: true, parents: place.parents.clone(), scope: place.scope.clone(), layer: place.layer.clone(), vp: place.vp, depth: place.depth }),
             "property" => {
                 let mut registered = Registered { inherits: true, initial: None, typed: false };
                 for d in parse_raw_declarations(body) {
@@ -757,6 +773,7 @@ fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
                     ("first-child", None) => cur.pseudos.push(PseudoClass::FirstChild),
                     ("last-child", None) => cur.pseudos.push(PseudoClass::LastChild),
                     ("only-child", None) => cur.pseudos.push(PseudoClass::OnlyChild),
+                    ("link" | "any-link", None) => cur.pseudos.push(PseudoClass::Link),
                     ("empty", None) => cur.pseudos.push(PseudoClass::Empty),
                     ("nth-child", Some(a)) => {
                         if let Some((x, y)) = parse_nth(a) {
@@ -772,6 +789,18 @@ fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
                             cur.never = true;
                         }
                     }
+                    ("first-of-type", None) => cur.pseudos.push(PseudoClass::NthOfType(0, 1)),
+                    ("last-of-type", None) => cur.pseudos.push(PseudoClass::NthLastOfType(0, 1)),
+                    ("only-of-type", None) => cur.pseudos.push(PseudoClass::OnlyOfType),
+                    ("nth-of-type" | "nth-last-of-type", Some(a)) => match parse_nth(a) {
+                        Some((x, y)) if name == "nth-of-type" => cur.pseudos.push(PseudoClass::NthOfType(x, y)),
+                        Some((x, y)) => cur.pseudos.push(PseudoClass::NthLastOfType(x, y)),
+                        None => cur.never = true,
+                    },
+                    ("has", Some(a)) => {
+                        let list = split_top(a, b',').iter().filter_map(|x| relative_selector(x.trim(), nesting)).collect();
+                        cur.pseudos.push(PseudoClass::Has(Arc::new(list)));
+                    }
                     ("not", Some(a)) => {
                         let list: Vec<Selector> = split_top(a, b',').iter().filter_map(|x| parse_selector(x.trim(), nesting)).collect();
                         cur.pseudos.push(PseudoClass::Not(Arc::new(list)));
@@ -782,7 +811,13 @@ fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
                         cur.pseudos.push(if name == "where" { PseudoClass::Where(list) } else { PseudoClass::Is(list) });
                     }
                     _ => {
-                        if double || matches!(name.as_str(), "first-line" | "first-letter") {
+                        if name == "first-letter" {
+                            pseudo = Some(PseudoElement::FirstLetter);
+                        } else if name == "first-line" {
+                            pseudo = Some(PseudoElement::FirstLine);
+                        } else if name == "marker" && double {
+                            pseudo = Some(PseudoElement::Marker);
+                        } else if double {
                             pseudo = Some(PseudoElement::Other);
                         } else {
                             cur.never = true;
@@ -817,6 +852,20 @@ fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
     };
     sel.specificity = specificity(&sel);
     Some(sel)
+}
+
+/// An argument of `:has()`.
+fn relative_selector(s: &str, nesting: &PseudoClass) -> Option<(Combinator, Selector)> {
+    if s.contains(":has(") {
+        return None;
+    }
+    let (combinator, rest) = match s.as_bytes().first()? {
+        b'>' => (Combinator::Child, &s[1..]),
+        b'+' => (Combinator::Adjacent, &s[1..]),
+        b'~' => (Combinator::Sibling, &s[1..]),
+        _ => (Combinator::Descendant, s),
+    };
+    Some((combinator, parse_selector(rest.trim(), nesting)?))
 }
 
 fn parse_attr_sel(inner: &str) -> AttrSel {
@@ -880,6 +929,12 @@ fn specificity(sel: &Selector) -> (u32, u32, u32) {
                 PseudoClass::Where(_) => {}
                 PseudoClass::Not(list) | PseudoClass::Is(list) => {
                     let m = list.iter().map(|x| x.specificity).max().unwrap_or((0, 0, 0));
+                    s.0 += m.0;
+                    s.1 += m.1;
+                    s.2 += m.2;
+                }
+                PseudoClass::Has(list) => {
+                    let m = list.iter().map(|x| x.1.specificity).max().unwrap_or((0, 0, 0));
                     s.0 += m.0;
                     s.1 += m.1;
                     s.2 += m.2;
@@ -952,6 +1007,7 @@ fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound, scope: Option<usize>
                 i == n
             }
             PseudoClass::OnlyChild => sibling_index(dom, el_idx).1 == 1,
+            PseudoClass::Link => dom.element(el_idx).is_some_and(|el| matches!(el.tag.as_str(), "a" | "area") && el.attr("href").is_some()),
             PseudoClass::Empty => dom.nodes[el_idx].children.iter().all(|&ch| match &dom.nodes[ch].data {
                 NodeData::Text(t) => t.is_empty(),
                 _ => false,
@@ -961,6 +1017,13 @@ fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound, scope: Option<usize>
                 let (i, n) = sibling_index(dom, el_idx);
                 nth(*a, *b, n - i + 1)
             }
+            PseudoClass::NthOfType(a, b) => nth(*a, *b, type_index(dom, el_idx).0),
+            PseudoClass::NthLastOfType(a, b) => {
+                let (i, n) = type_index(dom, el_idx);
+                nth(*a, *b, n - i + 1)
+            }
+            PseudoClass::OnlyOfType => type_index(dom, el_idx).1 == 1,
+            PseudoClass::Has(list) => list.iter().any(|(c, s)| has_match(dom, el_idx, *c, s)),
             PseudoClass::Not(list) => !list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s, scope)),
             PseudoClass::Is(list) | PseudoClass::Where(list) => list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s, scope)),
             // Outside `@scope`, `:scope` is the document element.
@@ -996,27 +1059,53 @@ fn sibling_index(dom: &Dom, el: usize) -> (i32, i32) {
     (idx, n)
 }
 
+/// Position among the siblings with the same tag, and their number.
+fn type_index(dom: &Dom, el: usize) -> (i32, i32) {
+    let (Some(p), Some(tag)) = (dom.nodes[el].parent, dom.element(el).map(|e| &e.tag)) else { return (1, 1) };
+    let (mut idx, mut n) = (0, 0);
+    for c in dom.element_children(p) {
+        if dom.element(c).is_some_and(|e| e.tag == *tag) {
+            n += 1;
+            if c == el {
+                idx = n;
+            }
+        }
+    }
+    (idx, n)
+}
+
+/// Whether `el` has a relative matching `sel`. As everywhere in a selector, compounds left of
+/// the subject may match outside `el` here; slides do not depend on the difference.
+fn has_match(dom: &Dom, el: usize, combinator: Combinator, sel: &Selector) -> bool {
+    let hit = |c: usize| selector_matches(dom, c, sel, None);
+    match combinator {
+        Combinator::Child => dom.element_children(el).any(hit),
+        Combinator::Descendant => dom.descendants(el).into_iter().any(hit),
+        Combinator::Adjacent | Combinator::Sibling => {
+            let Some(p) = dom.nodes[el].parent else { return false };
+            let mut after = dom.element_children(p).skip_while(|&c| c != el).skip(1);
+            if matches!(combinator, Combinator::Adjacent) { after.next().is_some_and(hit) } else { after.any(hit) }
+        }
+    }
+}
+
 fn parent_element(dom: &Dom, el: usize) -> Option<usize> {
     dom.nodes[el].parent.filter(|&p| dom.element(p).is_some())
 }
 
-fn prev_element(dom: &Dom, el: usize) -> Option<usize> {
-    let p = dom.nodes[el].parent?;
-    let mut prev = None;
-    for c in dom.element_children(p) {
-        if c == el {
-            return prev;
-        }
-        prev = Some(c);
-    }
-    None
+/// The element siblings before `el`, nearest first.
+fn elements_before(dom: &Dom, el: usize) -> impl Iterator<Item = usize> + '_ {
+    let siblings = dom.nodes[el].parent.map_or(&[][..], |p| &dom.nodes[p].children);
+    // Children are in the order they were parsed in, but for ones moved since.
+    let at = siblings.binary_search(&el).ok().or_else(|| siblings.iter().position(|&c| c == el)).unwrap_or(0);
+    siblings[..at].iter().rev().copied().filter(|&c| dom.element(c).is_some())
 }
 
 /// Whether `sel` (ignoring its pseudo-element) matches element `el`; `scope` is the root of
 /// the `@scope` the rule is in.
 #[must_use]
 pub fn selector_matches(dom: &Dom, el: usize, sel: &Selector, scope: Option<usize>) -> bool {
-    match_from(dom, el, sel, 0, scope)
+    match_from(dom, el, sel, 0, scope) == Outcome::Match
 }
 
 /// The nearest scope root at or above `el`, and how many generations up it is.
@@ -1088,37 +1177,40 @@ fn ancestors_may_match(sel: &Selector, bloom: u64) -> bool {
     true
 }
 
-fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize, scope: Option<usize>) -> bool {
+/// How matching a selector went. The kinds of failure say which other elements are not worth
+/// trying, which keeps long chains of combinators from multiplying the work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    Match,
+    /// Not with this element.
+    Here,
+    /// Nor with any sibling before it.
+    Siblings,
+    /// Nor with any ancestor.
+    Everywhere,
+}
+
+fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize, scope: Option<usize>) -> Outcome {
     // compounds are stored right to left: `k` = 0 is the subject.
     if !compound_matches(dom, el, &sel.compounds[k], scope) {
-        return false;
+        return Outcome::Here;
     }
     if k + 1 == sel.compounds.len() {
-        return true;
+        return Outcome::Match;
     }
+    let next = |p: usize| match_from(dom, p, sel, k + 1, scope);
     match sel.combinators[k] {
-        Combinator::Child => parent_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1, scope)),
-        Combinator::Descendant => {
-            let mut cur = parent_element(dom, el);
-            while let Some(p) = cur {
-                if match_from(dom, p, sel, k + 1, scope) {
-                    return true;
-                }
-                cur = parent_element(dom, p);
-            }
-            false
-        }
-        Combinator::Adjacent => prev_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1, scope)),
-        Combinator::Sibling => {
-            let mut cur = prev_element(dom, el);
-            while let Some(p) = cur {
-                if match_from(dom, p, sel, k + 1, scope) {
-                    return true;
-                }
-                cur = prev_element(dom, p);
-            }
-            false
-        }
+        // Siblings have the same parent: what fails there fails for all of them.
+        Combinator::Child => match parent_element(dom, el).map_or(Outcome::Everywhere, next) {
+            Outcome::Here => Outcome::Siblings,
+            r => r,
+        },
+        Combinator::Descendant => std::iter::successors(parent_element(dom, el), |&p| parent_element(dom, p))
+            .map(next)
+            .find(|r| matches!(r, Outcome::Match | Outcome::Everywhere))
+            .unwrap_or(Outcome::Everywhere),
+        Combinator::Adjacent => elements_before(dom, el).next().map_or(Outcome::Siblings, next),
+        Combinator::Sibling => elements_before(dom, el).map(next).find(|r| *r != Outcome::Here).unwrap_or(Outcome::Siblings),
     }
 }
 
@@ -1135,6 +1227,8 @@ pub struct RuleIndex {
     universal: Vec<(usize, usize)>,
     /// Universal selectors of pseudo-elements (`::before`, ...).
     universal_pseudo: Vec<(usize, usize)>,
+    /// Pseudo-elements some selector names.
+    pseudos: HashSet<PseudoElement>,
 }
 
 /// An origin-ordered list of stylesheets.
@@ -1142,6 +1236,8 @@ pub struct RuleIndex {
 pub struct Cascade<'a> {
     /// (sheet, is user-agent origin)
     pub sheets: Vec<(&'a Stylesheet, bool, Arc<RuleIndex>)>,
+    /// A rule in `@container` was for an element looked at since this was last reset.
+    pub container_hit: std::cell::Cell<bool>,
     /// `@property` registrations of all sheets (later sheets win).
     pub registered: HashMap<&'a str, &'a Registered>,
     /// Optional memo of match results, by element and pseudo-element: (key, sheet, rule,
@@ -1198,6 +1294,7 @@ pub fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
                 continue;
             }
             let entry = (ri, si);
+            idx.pseudos.extend(sel.pseudo);
             if let Some(id) = &last.id {
                 idx.by_id.entry(id.clone()).or_default().push(entry);
             } else if let Some(c) = last.classes.first() {
@@ -1240,6 +1337,12 @@ impl<'a> Cascade<'a> {
     #[cfg(test)]
     pub fn push(&mut self, sheet: &'a Stylesheet, user_agent: bool) {
         self.push_indexed(sheet, user_agent, Arc::new(index_sheet(sheet)));
+    }
+
+    /// Whether any rule is for this pseudo-element.
+    #[must_use]
+    pub fn names_pseudo(&self, pseudo: PseudoElement) -> bool {
+        self.sheets.iter().any(|s| s.2.pseudos.contains(&pseudo))
     }
 
     /// Append a sheet with a prebuilt index (see [`index_sheet`]).
@@ -1348,6 +1451,10 @@ impl<'a> Cascade<'a> {
                     continue;
                 }
                 last_rule = ri;
+                if rule.container {
+                    self.container_hit.set(true);
+                    continue;
+                }
                 let base = order + ri * 1000 + sheet_no * 100_000_000;
                 for (di, d) in rule.decls.iter().enumerate() {
                     let rank = match (d.important, *ua) {

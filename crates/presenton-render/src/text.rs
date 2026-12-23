@@ -21,6 +21,8 @@ pub struct TextStyle<'a> {
     pub letter_spacing: f32,
     pub word_spacing: f32,
     pub rtl: bool,
+    /// `font-variant-numeric: tabular-nums`.
+    pub tabular: bool,
 }
 
 /// A shaped single line. Glyph positions are relative to the line's left edge and
@@ -46,6 +48,12 @@ pub fn shape_line(
     style: &TextStyle<'_>,
 ) -> ShapedLine {
     let stack = lib.stack(style.family, text, style.weight, style.italic, res);
+    let emoji_runs = presenton_export::emoji::emoji_runs(text);
+    let emoji = if emoji_runs.is_empty() {
+        None
+    } else {
+        lib.emoji_face(res)
+    };
     let names: Vec<FontFamilyName<'_>> = stack
         .iter()
         .map(|s| FontFamilyName::named(s.as_str()))
@@ -70,11 +78,31 @@ pub fn shape_line(
     if style.italic {
         b.push_default(StyleProperty::FontStyle(FontStyle::Italic));
     }
+    if style.tabular {
+        b.push_default(StyleProperty::FontFeatures(parley::FontFeatures::Source(
+            "\"tnum\"".into(),
+        )));
+    }
     if style.letter_spacing != 0.0 {
         b.push_default(StyleProperty::LetterSpacing(style.letter_spacing));
     }
     if style.word_spacing != 0.0 {
         b.push_default(StyleProperty::WordSpacing(style.word_spacing));
+    }
+    if let Some(name) = &emoji {
+        for run in emoji_runs {
+            let list = vec![FontFamilyName::named(name.as_str())];
+            b.push(
+                StyleProperty::FontFamily(FontFamily::List(list.into())),
+                run.clone(),
+            );
+            b.push(
+                StyleProperty::LetterSpacing(
+                    style.letter_spacing + crate::fonts::EMOJI_EXTRA_ADVANCE * style.size,
+                ),
+                run,
+            );
+        }
     }
     let mut layout = b.build(text);
     layout.break_all_lines(None);
@@ -185,7 +213,9 @@ pub fn shape_line(
         }
         let embolden = match meta {
             Some(m) if !has_wght && !face_has_wght(&face) => {
-                if m.web {
+                if m.fallback {
+                    style.weight >= 600.0
+                } else if m.web {
                     style.weight >= 600.0 && m.hi < 600.0
                 } else {
                     style.weight > m.hi + 200.0

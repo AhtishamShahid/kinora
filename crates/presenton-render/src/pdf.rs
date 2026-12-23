@@ -254,6 +254,30 @@ impl Canvas for PdfCanvas<'_, '_> {
         self.ts.push(cur);
     }
 
+    fn push_blend(&mut self, mode: &str) {
+        use krilla::blend::BlendMode as B;
+        self.surface.push_blend_mode(match mode {
+            "multiply" => B::Multiply,
+            "screen" => B::Screen,
+            "overlay" => B::Overlay,
+            "darken" => B::Darken,
+            "lighten" => B::Lighten,
+            "color-dodge" => B::ColorDodge,
+            "color-burn" => B::ColorBurn,
+            "hard-light" => B::HardLight,
+            "soft-light" => B::SoftLight,
+            "difference" => B::Difference,
+            "exclusion" => B::Exclusion,
+            "hue" => B::Hue,
+            "saturation" => B::Saturation,
+            "color" => B::Color,
+            "luminosity" => B::Luminosity,
+            _ => B::Normal,
+        });
+        let cur = self.ts.last().copied().unwrap_or_default();
+        self.ts.push(cur);
+    }
+
     fn pop(&mut self) {
         if self.ts.len() > 1 {
             self.ts.pop();

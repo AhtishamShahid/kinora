@@ -1,0 +1,17 @@
+[
+{"html":"<fieldset><legend>Leg</legend>content</fieldset>","gap":"FormControl"},
+{"html":"<progress value=.5></progress><meter value=.5></meter>","gap":"FormControl"},
+{"html":"<ruby>漢<rt>kan</rt></ruby>","gap":"Display"},
+{"html":"<textarea>abc</textarea>","gap":"FormControl"},
+{"html":"<video width=200 height=100></video><iframe width=100 height=50></iframe><canvas width=60 height=40></canvas>","boxes":[["video",0,0,200,100],["iframe",200,46,104,54],["canvas",304,60,60,40]],"text":[],"height":106},
+{"html":"<canvas></canvas><canvas style=\"width:100%;height:50px\"></canvas>","boxes":[["canvas",0,0,300,150],["canvas",0,156,600,50]],"text":[],"height":212},
+{"html":"<div style=\"zoom:1.5\">zoom</div>","gap":"Display"},
+{"html":"<div style=\"display:table-row\">orphan row</div>","boxes":[["div",0,0,86.219,24]],"text":[["orphan row",0,2,86.219,20]],"height":24},
+{"html":"<nobr>no br</nobr><font size=5 color=red face=Arial>font</font><tt>tt</tt>","boxes":[["nobr",0,10,39.375,20],["font",39.375,4,40.031,27],["tt",79.406,11,19.266,19]],"text":[["no br",0,10,39.375,20],["font",39.375,4,40.031,27],["tt",79.406,11,19.266,19]],"height":36},
+{"html":"<style>.b::before{content:\"→ \";color:red}.b::after{content:\"\";display:block;width:20px;height:4px;background:red}.q::before{content:counter(c);counter-increment:c}</style><div class=b>before after</div><div class=q>counter</div>","gap":"GeneratedContent"},
+{"html":"<div style=\"container-type:inline-size;width:300px\"><div style=\"width:50cqw\">cq</div></div>","gap":"Display"},
+{"html":"<div style=\"contain:size;height:20px\">contain</div>","boxes":[["div",0,0,600,20]],"text":[["contain",0,2,55.812,20]],"height":20},
+{"html":"<div style=\"width:10ch;height:2lh;margin:1ex\">units</div>","gap":"Display"},
+{"html":"<div style=\"scale:.5;rotate:10deg;translate:10px 5px;width:100px\">t</div><div style=\"transform:skewX(10deg) scale(2);transform-origin:0 0;width:50px\">t2</div>","boxes":[["div",34.338,6.75,51.324,20.5],["div",0,24,108.464,48]],"text":[["t",34.512,7.735,4.314,10.303],["t2",0.705,28,37.053,40]],"height":48},
+{"html":"<div style=\"visibility:hidden\">hid</div><div hidden>h</div><div style=\"opacity:.5\">o</div>","boxes":[["div",0,0,600,24],["div",0,24,600,24]],"text":[["hid",0,2,23.141,20],["o",0,26,9.594,20]],"height":48}
+]

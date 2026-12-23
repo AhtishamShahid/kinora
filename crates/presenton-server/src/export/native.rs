@@ -22,6 +22,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use presenton_browser::Intercept;
 use presenton_export::snapshot::DeckSnapshot;
+use presenton_render::fonts::{CHAR_FALLBACK, EMOJI};
 use presenton_render::{FontLibrary, Renderer};
 use presenton_scene::html::DeckSlideKind;
 use presenton_scene::layout::{Gap, LayoutOptions, SlideCoverage, layout_deck_document, layout_smart_deck_document};
@@ -104,8 +105,9 @@ static SYSTEM_FONTS: LazyLock<HashMap<String, PathBuf>> = LazyLock::new(|| {
 /// The directories holding the default fallback chain's files.
 fn chain_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
-    for file in ["LiberationSerif-Regular.ttf", "LiberationSans-Regular.ttf", "LiberationMono-Regular.ttf", "DejaVuSans.ttf", "wqy-zenhei.ttc"] {
-        if let Some(dir) = SYSTEM_FONTS.get(file).and_then(|p| p.parent())
+    let families = ["LiberationSerif-Regular.ttf", "LiberationSans-Regular.ttf", "LiberationMono-Regular.ttf", "Carlito-Regular.ttf", "Caladea-Regular.ttf", EMOJI];
+    for file in families.iter().chain(CHAR_FALLBACK) {
+        if let Some(dir) = SYSTEM_FONTS.get(*file).and_then(|p| p.parent())
             && !dirs.iter().any(|d| d == dir)
         {
             dirs.push(dir.to_owned());

@@ -33,20 +33,31 @@
     clippy::struct_excessive_bools
 )]
 
+mod abs;
 mod autofit;
+mod block;
+mod boxes;
+mod boxstyle;
 mod chart;
+mod columns;
 mod css;
 mod dom;
 mod engine;
+mod flex;
 mod font;
 mod grid;
+mod hints;
 mod image;
+mod para;
 mod shorthand;
+mod sizing;
 mod smart;
 mod snapshot;
 mod style;
 mod svg;
+mod table;
 mod text;
+mod vertical;
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
@@ -58,7 +69,8 @@ pub use engine::Gap;
 pub use font::{Resources, system_family};
 
 use css::{Stylesheet, Viewport};
-use engine::{Avail, Engine};
+use engine::Engine;
+use sizing::Avail;
 
 /// Layout options.
 #[derive(Debug, Clone)]
@@ -91,7 +103,7 @@ impl SlideCoverage {
     /// layout (the canvas box); their Chart.js-resolved details are approximated.
     #[must_use]
     pub fn native(&self) -> bool {
-        !self.gaps.iter().any(|g| matches!(g, Gap::Math | Gap::Smart | Gap::SmartScript | Gap::WritingMode | Gap::Float | Gap::AtomicInline | Gap::Table))
+        self.gaps.iter().all(|g| matches!(g, Gap::Chart | Gap::ImageSize))
     }
 }
 
@@ -157,8 +169,9 @@ pub fn layout_smart_deck_document(
 }
 
 /// Box layouts for a deck with Smart slides, whose markup is not under our control. The decks
-/// of `parity/smart-corpus` need at most 10,322.
-const SMART_BUDGET: u32 = 200_000;
+/// of `parity/smart-corpus` need at most 846
+/// (development set).
+const SMART_BUDGET: u32 = 100_000;
 
 /// Lay out a deck document (the `/pdf-maker`-equivalent page) and snapshot its slides.
 #[must_use]
@@ -190,7 +203,8 @@ fn layout_dom(
     }
     let root = e.dom.find(|el| el.tag == "html").unwrap_or(0);
     let lay = |e: &mut Engine<'_>| {
-        e.layout(root, Avail { cb_w: engine::lu(vp.width), cb_h: Some(engine::lu(vp.height)), w: Some(engine::lu(vp.width)), h: None, shrink: false });
+        let (w, h) = (engine::lu(vp.width), engine::lu(vp.height));
+        e.layout_tree(root, Avail { cb_w: w, cb_h: Some(h), w: Some(w), ..Avail::default() });
     };
     lay(&mut e);
     // Runtime effects of the deck page: chart state attributes, then text autofit.
@@ -220,7 +234,7 @@ fn layout_dom(
         }
     }
     mark_used_fonts(&mut e);
-    e.clear_text_cache();
+    e.clear_caches();
     e.memoize_matching(true);
     for &p in &previews {
         autofit::fit(&mut e, p);
@@ -230,6 +244,7 @@ fn layout_dom(
     if e.budget == 0 {
         return None;
     }
+    vertical::turn(&mut e, root);
     let mut em = snapshot::Emitter::new(&mut e);
     let slides = em.slides();
     drop(em);
@@ -384,14 +399,26 @@ mod tests {
 
     #[test]
     fn coverage_gaps_route_slides_to_the_browser() {
-        let r = run("<div style=\"float:left;width:10px;height:10px\"></div>");
-        assert!(r.coverage[0].gaps.contains(&Gap::Float));
-        assert!(!r.coverage[0].native());
-        let r = run("<div style=\"display:table\"><div style=\"display:table-cell\">a</div></div>");
-        assert_eq!(r.coverage[0].gaps, vec![Gap::Table]);
-        assert!(!r.coverage[0].native());
-        let r = run("<div style=\"writing-mode:vertical-rl\">a</div>");
-        assert!(r.coverage[0].gaps.contains(&Gap::WritingMode));
+        for covered in [
+            "<div style=\"float:left;width:10px;height:10px\"></div>",
+            "<div style=\"display:table\"><div style=\"display:table-cell\">a</div></div>",
+            "<div style=\"writing-mode:vertical-rl\">a</div>",
+            "<ul><li>a</li></ul>",
+        ] {
+            assert!(run(covered).coverage[0].native(), "{covered}");
+        }
+        for (html, gap) in [
+            ("<div style=\"writing-mode:vertical-rl\">\u{65e5}\u{672c}</div>", Gap::WritingMode),
+            ("<input value=\"a\">", Gap::FormControl),
+            ("<ruby>a<rt>b</rt></ruby>", Gap::Display),
+            ("<div style=\"zoom:2\">a</div>", Gap::Display),
+            ("<div style=\"text-wrap:pretty\">a</div>", Gap::TextFeature),
+            ("<div style=\"backdrop-filter:blur(4px)\">a</div>", Gap::Backdrop),
+        ] {
+            let c = &run(html).coverage[0];
+            assert_eq!(c.gaps, vec![gap], "{html}");
+            assert!(!c.native());
+        }
         let r = run("<div data-smart-slide-instance=\"1\"></div>");
         assert_eq!(r.coverage[0].gaps, vec![Gap::Smart]);
         assert!(!r.coverage[0].native());

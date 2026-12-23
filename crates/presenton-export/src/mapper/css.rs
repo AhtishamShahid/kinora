@@ -326,7 +326,9 @@ fn from_linear(r: f64, g: f64, b: f64, a: f64) -> Rgba {
     Rgba { r: linear_to_srgb(r) * 255.0, g: linear_to_srgb(g) * 255.0, b: linear_to_srgb(b) * 255.0, a }
 }
 
-fn oklab_to_rgba(l: f64, a: f64, b: f64, alpha: f64) -> Rgba {
+/// sRGB of an Oklab colour.
+#[must_use]
+pub fn oklab_to_rgba(l: f64, a: f64, b: f64, alpha: f64) -> Rgba {
     let l_ = l + 0.396_337_777_4 * a + 0.215_803_757_3 * b;
     let m_ = l - 0.105_561_345_8 * a - 0.063_854_172_8 * b;
     let s_ = l - 0.089_484_177_5 * a - 1.291_485_548 * b;
@@ -613,51 +615,9 @@ pub fn gradient(v: &str) -> Option<Gradient> {
     Some(Gradient::Radial { prelude, stops: parse_stops(rest)? })
 }
 
-/// [`gradient`] for a painter: also accepts an interpolation space (`in oklab`, as Tailwind CSS
-/// 4 writes) and adds stops where a gradient in Oklab differs from the sRGB one between them.
-#[must_use]
-pub fn painted_gradient(v: &str) -> Option<Gradient> {
-    const STEPS: u32 = 16;
-    let v = v.trim();
-    let open = v.find('(')?;
-    let first = split_top(v[open + 1..].strip_suffix(')')?, ',').first().copied()?;
-    let line = format!(" {}", first.trim());
-    let space = line.split_once(" in ").map(|(line, space)| (line.trim(), space.trim()));
-    let mut g = match space {
-        Some((line, _)) => {
-            let rest = &v[open + 1 + v[open + 1..].find(first)? + first.len()..];
-            let rest = if line.is_empty() { rest.trim_start_matches([',', ' ']) } else { rest };
-            gradient(&format!("{}{line}{rest}", &v[..=open]))?
-        }
-        None => gradient(v)?,
-    };
-    // Without a space it is Oklab as soon as one colour is in a newer syntax.
-    let modern = ["oklch(", "oklab(", "color(", " lab(", " lch("].iter().any(|f| v.contains(f));
-    if space.map_or(!modern, |(_, s)| s != "oklab") {
-        return Some(g);
-    }
-    let (Gradient::Linear { stops, .. } | Gradient::Radial { stops, .. }) = &mut g;
-    let positions = resolved_positions(stops);
-    let mut out: Vec<Stop> = Vec::new();
-    for (i, (stop, at)) in stops.iter().zip(&positions).enumerate() {
-        if i > 0 && *at > positions[i - 1] {
-            let (a, b, from) = (oklab(stops[i - 1].color), oklab(stop.color), positions[i - 1]);
-            for k in 1..STEPS {
-                let t = f64::from(k) / f64::from(STEPS);
-                // Premultiplied, so a transparent end does not darken the middle.
-                let alpha = a[3] * (1.0 - t) + b[3] * t;
-                let mixed = |n: usize| if alpha > 0.0 { (a[n] * a[3] * (1.0 - t) + b[n] * b[3] * t) / alpha } else { 0.0 };
-                out.push(Stop { color: oklab_to_rgba(mixed(0), mixed(1), mixed(2), alpha), pos: Some(from + (at - from) * t) });
-            }
-        }
-        out.push(Stop { pos: Some(*at), ..stop.clone() });
-    }
-    *stops = out;
-    Some(g)
-}
-
 /// Oklab components and alpha.
-fn oklab(c: Rgba) -> [f64; 4] {
+#[must_use]
+pub fn oklab(c: Rgba) -> [f64; 4] {
     let (r, g, b) = (srgb_to_linear(c.r / 255.0), srgb_to_linear(c.g / 255.0), srgb_to_linear(c.b / 255.0));
     let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
     let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
@@ -711,21 +671,6 @@ mod tests {
         assert_eq!(color("oklab(0.627955 0.224863 0.125846)").map(|c| c.hex()), Some("#FF0000".into()));
         assert_eq!(color("color(srgb 1 0 0 / 0.5)").map(|c| (c.hex(), c.a)), Some(("#FF0000".into(), 0.5)));
         assert_eq!(color("lab(54.2905 80.8049 69.891)").map(|c| c.hex()), Some("#FF0000".into()));
-    }
-
-    #[test]
-    fn gradients_in_oklab() {
-        // Middle of red and blue: Chromium paints rgb(140, 83, 162).
-        for v in ["linear-gradient(to right in oklab, rgb(255, 0, 0), rgb(0, 0, 255))", "linear-gradient(to right, oklch(0.627955 0.257683 29.2339) 0%, rgb(0, 0, 255) 100%)"] {
-            let g = painted_gradient(v).expect("gradient");
-            assert!(matches!(g, Gradient::Linear { angle: 90.0, .. }));
-            let mid = g.stops().iter().find(|s| s.pos == Some(50.0)).expect("middle").color;
-            assert_eq!((mid.r.round(), mid.g.round(), mid.b.round()), (140.0, 83.0, 162.0), "{v}");
-        }
-        assert_eq!(painted_gradient("linear-gradient(in oklab, #fff 0%, #000 100%)").map(|g| g.stops().len()), Some(17));
-        assert_eq!(painted_gradient("radial-gradient(circle at 20% 30% in oklab, #fff, #000)").map(|g| matches!(g, Gradient::Radial { prelude, .. } if prelude == "circle at 20% 30%")), Some(true));
-        let plain = "linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255))";
-        assert_eq!(painted_gradient(plain), gradient(plain));
     }
 
     #[test]

@@ -63,9 +63,9 @@ fn styles_and_scripts() {
 #[test]
 fn hostile_markup() {
     let doubling: Vec<String> = (0..60).map(|i| format!("--a{i}:var(--a{0}) var(--a{0})", i + 1)).collect();
-    let cases = [
+    let nested = |style: &str| format!("<div style=\"{style}\"><i>a</i>").repeat(58) + "x";
+    let mut cases = vec![
         ("deep", "<div>".repeat(20_000), true),
-        ("nested flex", "<div style=\"display:flex\">".repeat(40) + "x", true),
         ("nested blocks", "<div>".repeat(55) + "x", false),
         ("tracks", "<div style=\"display:grid;grid-template-columns:repeat(1000000000,1fr)\"><p>a</p></div>".into(), false),
         ("lines", "<div style=\"display:grid\"><p style=\"grid-row:2000000000 / span 2000000000\">a</p></div>".into(), false),
@@ -74,7 +74,28 @@ fn hostile_markup() {
         ("bytes", "<p style=\"color:#\u{e9}\u{e9}\u{e9};width:\u{e9}px;transform:rotate(\u{e9})\" class=\"\u{e9}\">x</p>".into(), false),
         ("numbers", "<p style=\"width:calc(1px / 0);height:1e38px;font-size:1e30px;border:1e30px solid\">x</p>".into(), false),
         ("variables", format!("<p style=\"{};color:var(--a0)\">x</p>", doubling.join(";")), false),
+        ("spans", format!("<table>{}</table>", "<tr>".to_owned() + &"<td colspan=1000 rowspan=65534>x".repeat(50)), false),
+        ("columns", format!("<div style=\"column-count:1000000;column-width:0;height:1px\">{}</div>", "word ".repeat(2000)), false),
+        ("floats", "<i style=\"float:left;width:7px;height:9px\">a</i> w ".repeat(3000), false),
+        ("selectors", format!("<style>{0}b,{1}b{{color:red}}</style>{2}", "i~".repeat(12), "div ".repeat(12), "<i></i>".repeat(1500) + &"<div>".repeat(50) + "<b>x"), false),
+        ("lengths", "<table style=\"width:1e30px;border-spacing:1e30px\"><tr><td style=\"padding:1e30px;writing-mode:vertical-rl\">a</table>".into(), false),
+        ("list", "<ol start=\"-99999999999\" reversed>".to_owned() + &"<li value=\"2147483647\">x".repeat(500), false),
     ];
+    for style in [
+        "display:flex",
+        "display:flex;flex-direction:column;flex:1",
+        "display:grid;grid-template-columns:auto 1fr",
+        "display:table",
+        "display:inline-block",
+        "display:inline",
+        "float:left",
+        "columns:2",
+        "position:absolute;inset:0",
+        "writing-mode:vertical-rl",
+        "transform:rotate(1deg)",
+    ] {
+        cases.push((style, nested(style), false));
+    }
     let run = move || {
         for (name, markup, browser) in cases {
             let started = Instant::now();

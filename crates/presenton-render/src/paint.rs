@@ -311,6 +311,8 @@ pub trait Canvas {
     /// Draw everything until the matching [`Canvas::pop`] into a group composited with
     /// opacity `alpha`.
     fn push_opacity(&mut self, alpha: f32);
+    /// Like [`Canvas::push_opacity`] for a CSS `mix-blend-mode`.
+    fn push_blend(&mut self, mode: &str);
     /// Undo the last `push_*`.
     fn pop(&mut self);
     fn fill_path(&mut self, path: &Path, paint: &Paint, rule: FillRule);

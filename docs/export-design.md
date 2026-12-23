@@ -588,9 +588,8 @@ back one by one.
   (`Array.prototype.sort` on `{length: 2**32 - 1}`) never check the deadline, and the release
   profile aborts on panic.
 - **Markup is untrusted too.** Layout runs in the server process, so slides nested deeper than 64
-  elements or with more than 20,000 nodes or 200 KB of text, and decks needing over 200,000 box
-  layouts (the corpus needs at most 10,322), are left to the browser. Nested flex and grid
-  containers still cost twice as much per level; measuring them once is work for the layout step.
+  elements or with more than 20,000 nodes or 200 KB of text, and decks needing over 100,000 box
+  layouts (the development set needs at most 846), are left to the browser.
 
 Per deck of `parity/smart-corpus` (17 decks, 96 slides): 65-284 ms, median 128 ms, 15-19 MB peak
 in the child. CSS is identical for 17 of 17 decks, chart settings for 26 of 26 charts, and no
@@ -606,3 +605,43 @@ measured with Liberation Sans, so charts using another font can be laid out a fe
 Regenerating fixtures: `presenton-scene`'s `smart-request` example writes the request of a deck
 document, `presenton-smart`'s `resolve` runs it, and `layout-snapshot` accepts documents with
 Smart slides as they are.
+
+## 12. Smart slides without a browser: layout and painting (2026-12)
+
+Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md`.
+
+- **Structure.** `layout/boxes.rs` builds a box tree from the document (anonymous boxes, markers,
+  pseudo-elements, table fix-up), `sizing.rs` sizes boxes and keeps what it has measured, and there
+  is a module per formatting context: `block.rs` (with floats), `flex.rs`, `grid.rs`, `table.rs`,
+  `columns.rs`, `abs.rs`, `text.rs` with `para.rs`. `vertical.rs` turns horizontal results for
+  vertical and sideways writing modes. `ua.css` and `hints.rs` hold the browser's default styles and
+  the presentational attributes.
+- **Speed.** Intrinsic sizes and layouts are cached per box, so nested flex and grid containers take
+  linear time: 14 levels 2-4 ms, 120 levels under 30 ms (before: 2.9 s for 14).
+- **Lengths** are 1/64 px in 64-bit integers: Chromium saturates at 32 bits, here inputs are cut to
+  size and sums cannot overflow. Selector matching prunes failures as Blink does, so chains of
+  combinators cannot multiply the work.
+- **Gaps.** `SlideCoverage::native` accepts only `Chart` and `ImageSize`; all others send a template
+  slide to the browser: `Math`, `GridPlacement` (`subgrid`, `masonry`), `AtomicInline` (blocks in
+  inline boxes that have edges or text beside them), `WritingMode` (upright characters or horizontal boxes in vertical
+  text), `GeneratedContent` (counters, pictures), `Columns`, `FormControl`, `Display` (ruby, MathML,
+  `zoom`, `shape-outside`, container queries, `lh` units, ...), `TextFeature` (`text-wrap: pretty`,
+  soft hyphens, tabs, `::first-line`, Thai, Lao, Khmer and Burmese, whose line breaks need a
+  dictionary) and `Backdrop`. Floats and tables are no longer gaps.
+- **Snapshot.** The native producer adds what the painter needs and `snapshot.js` does not record:
+  geometry and text of `::before`, `::after` and list markers, and the pieces of wrapped inline
+  boxes. All optional, so recorded snapshots stay valid.
+- **Painter.** `gradient.rs`: linear, radial, conic and repeating gradients, premultiplied and in
+  Oklab, tiled. `effects.rs`: `filter` functions and colour emoji. Also gradient `mask-image`,
+  `background-clip: text`, `mix-blend-mode`, dashed, dotted and double borders, vertical text,
+  ellipses, inherited text decorations. Filters, conic gradients and dense patterns are pictures in
+  PDF. Not painted, for want of a record: `backdrop-filter`, `text-decoration-thickness` and
+  `text-underline-offset`.
+- **Fonts.** Characters missing from a family list go to the files `fc-match` gives Chromium on the
+  reference machine, in its order (`CHAR_FALLBACK`). `fonts-freefont` and `fonts-tlwg`, which it has for
+  Devanagari and Thai, are not in the Docker image; there the next font with the character is used.
+- **Tests.** `crates/presenton-scene/tests/css_layout.rs` compares 392 small pages with Chromium's
+  geometry (`tools/scene-layout/css-layout.py` records them) and has 23 that must raise a gap, `tests/smart.rs` has the hostile
+  markup, `presenton-render/tests/effects.rs` the painting.
+
+Not started: LaTeX (KaTeX output) layout.

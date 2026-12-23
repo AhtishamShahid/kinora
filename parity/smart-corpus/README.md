@@ -108,3 +108,14 @@ Chromium's snapshots for the ceiling.
 |---|---|---|---|---|---|---|---|---|
 | CSS as generated, development | 64 | 80.8 | 71.9 | 98.2 | 71.4 | 81.5 | 30 | 0.946 |
 | CSS as generated, held out | 32 | 82.3 | 72.2 | 98.6 | 76.5 | 87.0 | 14 | 0.956 |
+
+## Own layout and painter extended (after 62f326a)
+
+|  | slides | boxes <=0.5px | exact | same wraps | text lines | styles | perfect | SSIM |
+|---|---|---|---|---|---|---|---|---|
+| CSS as generated, development | 64 | 100.0 | 88.4 | 100.0 | 100.0 | 91.2 | 64 | 0.993 |
+| CSS as generated, held out | 32 | 88.9 | 83.4 | 98.4 | 85.3 | 90.0 | 27 | 0.982 |
+
+Lowest SSIM 0.963 and 0.854. The painter changed too, so the ceilings above no longer hold.
+Slides with a coverage gap besides `Smart`: development 2 (`text-wrap: pretty`,
+`backdrop-filter`), held out 1.

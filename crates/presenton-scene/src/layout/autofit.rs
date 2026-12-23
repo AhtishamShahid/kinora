@@ -2,7 +2,8 @@
 //! `text-autofit.ts`), run against the native layout. DOM side effects (the `data-presenton-*`
 //! attributes and the inline style writes) are reproduced because the snapshot records them.
 
-use super::engine::{Avail, Engine, Lu, to_px};
+use super::engine::{Engine, Lu};
+use super::sizing::Avail;
 use super::snapshot::js_num;
 
 /// `readPx`: a `px` inline value as a number.
@@ -38,7 +39,7 @@ fn normalize_px(v: &str) -> String {
 
 /// Pixel-snapped size (`offsetHeight`, `clientWidth`, ...).
 fn snap(size: Lu, pos: Lu) -> i64 {
-    let r = |v: Lu| (f64::from(v) / 64.0).round() as i64;
+    let r = |v: Lu| ((v as f64) / 64.0).round() as i64;
     r(pos + size) - r(pos)
 }
 
@@ -48,33 +49,13 @@ fn scroll_extent(e: &Engine<'_>, content: usize, left: Lu) -> i64 {
     let (mut lo, mut hi) = (left, left);
     for d in std::iter::once(content).chain(e.dom.descendants(content)) {
         if let Some(&(l, r)) = e.scroll_w.get(&d) {
-            let x = abs_pos(e, d).0;
+            let x = e.page_pos(d).0;
             lo = lo.min(x + l);
             hi = hi.max(x + r);
         }
     }
     // The scrollable overflow rect spans both sides when lines overflow to the left.
     snap(hi - lo, left)
-}
-
-fn abs_pos(e: &Engine<'_>, i: usize) -> (Lu, Lu) {
-    let mut x = 0;
-    let mut y = 0;
-    let mut cur = Some(i);
-    while let Some(c) = cur {
-        let g = e.geo[c];
-        x += g.x;
-        y += g.y;
-        cur = if let Some(cb) = g.abs_cb {
-            let b = e.border(cb);
-            x += b.left;
-            y += b.top;
-            Some(cb)
-        } else {
-            e.dom.nodes[c].parent.filter(|&p| e.dom.element(p).is_some())
-        };
-    }
-    (x, y)
 }
 
 struct Entry {
@@ -90,7 +71,7 @@ pub fn fit(e: &mut Engine<'_>, slide_root: usize) -> usize {
         .dom
         .descendants(slide_root)
         .into_iter()
-        .filter(|&i| e.dom.element(i).is_some_and(|el| el.attr("data-presenton-text-autofit").is_some()) && e.style(i).is_some())
+        .filter(|&i| e.dom.element(i).is_some_and(|el| el.attr("data-presenton-text-autofit").is_some()) && e.styles[i].is_some())
         .collect();
     let mut shrunk = 0;
     for b in boxes {
@@ -149,18 +130,14 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
         let g = e.geo[bx];
         let parent = e.dom.nodes[bx].parent.unwrap_or(0);
         let cb_w = e.geo[parent].w;
-        let (x, y, abs_cb) = (g.x, g.y, g.abs_cb);
-        e.layout(bx, Avail { cb_w, cb_h: None, w: Some(g.w), h: Some(g.h), shrink: false });
-        let g2 = &mut e.geo[bx];
-        g2.x = x;
-        g2.y = y;
-        g2.abs_cb = abs_cb;
+        e.layout_tree(bx, Avail { cb_w, w: Some(g.w), h: Some(g.h), ..Avail::default() });
+        (e.geo[bx].x, e.geo[bx].y, e.geo[bx].origin) = (g.x, g.y, g.origin);
     };
     relayout(e);
-    let bpos = abs_pos(e, bx);
+    let bpos = e.page_pos(bx);
     let bb = e.border(bx);
     let box_h = snap(e.geo[bx].h - bb.top - bb.bottom, bpos.1 + bb.top);
-    let cpos = abs_pos(e, content);
+    let cpos = e.page_pos(content);
     let cb = e.border(content);
     let content_client_w = |e: &Engine<'_>| snap(e.geo[content].w - cb.left - cb.right, cpos.0 + cb.left);
     let box_w = content_client_w(e);
@@ -178,7 +155,7 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
             e.set_override(content, "width", content_width.clone());
         }
         relayout(e);
-        let cpos = abs_pos(e, content);
+        let cpos = e.page_pos(content);
         let content_h = snap(e.geo[content].h, cpos.1);
         let client_w = snap(e.geo[content].w - cb.left - cb.right, cpos.0 + cb.left);
         let scroll_w = client_w.max(scroll_extent(e, content, cpos.0 + cb.left));
@@ -188,7 +165,7 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
         }
         e.set_override(content, "white-space", Some("nowrap".into()));
         relayout(e);
-        let single = snap(e.geo[content].h, abs_pos(e, content).1);
+        let single = snap(e.geo[content].h, e.page_pos(content).1);
         e.set_override(content, "white-space", None);
         relayout(e);
         (words_fit, height_fits(content_h as f64, box_h as f64, single as f64))
@@ -204,7 +181,6 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
         if let Some(el) = e.dom.element_mut(bx) {
             el.set_attr("data-presenton-text-fit-scale", js_num(scale));
         }
-        let _ = to_px(0);
         return true;
     }
     false

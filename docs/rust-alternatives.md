@@ -15,7 +15,7 @@ Discovery only. "Measured" = run here. "Docs" = the repo's docs/resources.md.
 
 ## 1. Chromium
 Present cost (docs): 104.8 MB compressed / 232.8 MB, about 14 MB of shared libraries, Smart export peak 650 MB RSS / 406 PSS.
-It is needed for Smart slides, and for template slides with maths, vertical writing, floats or atomic inlines.
+It is needed for Smart slides, and for template slides with maths or the other gaps of docs/export-design.md §12.
 
 ### 1a. Tailwind and scripts without a browser (measured)
 | Candidate | Raw / gz | 14 decks | Peak RSS | Result |
@@ -57,11 +57,15 @@ On the larger `parity/smart-corpus` (96 slides, boxes within 0.5 px), `@scope` u
 | Blitz 0.3.0-beta.8 | 89.2% | 82.2% |
 | Own engine, 50709a8, CSS flattened | 72.9% | 76.3% |
 | Own engine, 0c14f47, CSS as generated | 80.8% | 82.3% |
+| Own engine, layout extended | 100.0% | 88.9% |
 
 **Decision: extend the own engine for Smart slides.** It draws level on held-out slides before any
 layout feature was added, and text geometry, painting, PDF and PPTX already work on its output;
 for Blitz they would have to be built. If layout work does not take it clearly past 82.2% on
 held-out slides, this is to be reconsidered.
+
+It did: 88.9% on held-out slides (docs/export-design.md §12). The gap to development shows how much
+of that set's result comes from having seen it.
 
 ### 1c. Others
 - Servo 0.9.0 (MPL-2.0): untested. Too large for the 8 GB free-disk limit; GitHub releases were blocked. No published
