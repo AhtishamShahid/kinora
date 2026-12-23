@@ -147,9 +147,12 @@ impl FontLibrary {
             ("Liberation Sans", "LiberationSans"),
             ("Liberation Mono", "LiberationMono"),
         ] {
-            for (suffix, weight, italic) in
-                [("Regular", 400.0, false), ("Bold", 700.0, false), ("Italic", 400.0, true), ("BoldItalic", 700.0, true)]
-            {
+            for (suffix, weight, italic) in [
+                ("Regular", 400.0, false),
+                ("Bold", 700.0, false),
+                ("Italic", 400.0, true),
+                ("BoldItalic", 700.0, true),
+            ] {
                 if let Some(p) = find(&format!("{stem}-{suffix}.ttf")) {
                     lib.add_file(family, &p, Some(weight), Some(italic));
                 }
@@ -180,11 +183,18 @@ impl FontLibrary {
         ] {
             lib.set_alias(css, family);
         }
-        lib.default_family = "Liberation Serif".to_owned();
+        "Liberation Serif".clone_into(&mut lib.default_family);
         lib.add_fallback("DejaVu Sans", &[(0x80, 0x2FFF), (0xFB00, 0xFFFF)]);
         lib.add_fallback(
             "WenQuanYi Zen Hei",
-            &[(0x2E80, 0x9FFF), (0xAC00, 0xD7AF), (0xF900, 0xFAFF), (0xFE30, 0xFE4F), (0xFF00, 0xFFEF), (0x20000, 0x2FFFF)],
+            &[
+                (0x2E80, 0x9FFF),
+                (0xAC00, 0xD7AF),
+                (0xF900, 0xFAFF),
+                (0xFE30, 0xFE4F),
+                (0xFF00, 0xFFEF),
+                (0x20000, 0x2FFFF),
+            ],
         );
         lib
     }
@@ -192,26 +202,39 @@ impl FontLibrary {
     /// Map a CSS family name (case-insensitive) or generic keyword to a registered family,
     /// used when the name itself has no faces.
     pub fn set_alias(&mut self, css_name: &str, family: &str) {
-        self.generic.insert(css_name.to_lowercase(), family.to_owned());
+        self.generic
+            .insert(css_name.to_lowercase(), family.to_owned());
     }
 
     /// The family used when no family in a list is available.
     pub fn set_default_family(&mut self, family: &str) {
-        self.default_family = family.to_owned();
+        family.clone_into(&mut self.default_family);
     }
 
     /// A fallback family for characters in `ranges` that the requested families lack.
     pub fn add_fallback(&mut self, family: &str, ranges: &[(u32, u32)]) {
-        self.fallbacks.push(Fallback { family: family.to_owned(), ranges: ranges.to_vec() });
+        self.fallbacks.push(Fallback {
+            family: family.to_owned(),
+            ranges: ranges.to_vec(),
+        });
     }
 
     fn add_decl(&mut self, decl: FaceDecl) {
         self.registered.remove(&decl.family.to_lowercase());
-        self.decls.entry(decl.family.to_lowercase()).or_default().push(decl);
+        self.decls
+            .entry(decl.family.to_lowercase())
+            .or_default()
+            .push(decl);
     }
 
     /// Register font bytes under `family`.
-    pub fn add_bytes(&mut self, family: &str, data: Arc<Vec<u8>>, weight: Option<f32>, italic: Option<bool>) {
+    pub fn add_bytes(
+        &mut self,
+        family: &str,
+        data: Arc<Vec<u8>>,
+        weight: Option<f32>,
+        italic: Option<bool>,
+    ) {
         self.add_decl(FaceDecl {
             family: family.to_owned(),
             weight: weight.map(|w| (w, w)),
@@ -222,7 +245,13 @@ impl FontLibrary {
     }
 
     /// Register a font file under `family` (read on first use).
-    pub fn add_file(&mut self, family: &str, path: &Path, weight: Option<f32>, italic: Option<bool>) {
+    pub fn add_file(
+        &mut self,
+        family: &str,
+        path: &Path,
+        weight: Option<f32>,
+        italic: Option<bool>,
+    ) {
         self.add_decl(FaceDecl {
             family: family.to_owned(),
             weight: weight.map(|w| (w, w)),
@@ -241,7 +270,9 @@ impl FontLibrary {
         while let Some(at) = rest.find("@font-face") {
             rest = &rest[at + "@font-face".len()..];
             let Some(open) = rest.find('{') else { break };
-            let Some(close) = rest[open..].find('}') else { break };
+            let Some(close) = rest[open..].find('}') else {
+                break;
+            };
             let body = &rest[open + 1..open + close];
             rest = &rest[open + close + 1..];
             if let Some(decl) = parse_font_face(body) {
@@ -256,7 +287,11 @@ impl FontLibrary {
     #[must_use]
     pub fn has_family(&self, family: &str) -> bool {
         let lc = family.to_lowercase();
-        self.decls.contains_key(&lc) || self.generic.get(&lc).is_some_and(|f| self.decls.contains_key(&f.to_lowercase()))
+        self.decls.contains_key(&lc)
+            || self
+                .generic
+                .get(&lc)
+                .is_some_and(|f| self.decls.contains_key(&f.to_lowercase()))
     }
 
     /// Register the faces of `family` (or of the family a generic name maps to) on first
@@ -266,7 +301,10 @@ impl FontLibrary {
         let lc = if self.decls.contains_key(&lc) {
             lc
         } else {
-            self.generic.get(&lc).map(|f| f.to_lowercase()).filter(|f| self.decls.contains_key(f))?
+            self.generic
+                .get(&lc)
+                .map(|f| f.to_lowercase())
+                .filter(|f| self.decls.contains_key(f))?
         };
         if let Some(r) = self.registered.get(&lc) {
             return (!r.is_empty()).then(|| r.clone());
@@ -274,31 +312,61 @@ impl FontLibrary {
         let decls = self.decls[&lc].clone();
         let mut out = Vec::new();
         for (i, d) in decls.iter().enumerate() {
-            let Some((data, blob)) = d.sources.iter().find_map(|s| self.load_cached(s, res)) else { continue };
+            let Some((data, blob)) = d.sources.iter().find_map(|s| self.load_cached(s, res)) else {
+                continue;
+            };
             let name = format!("{}\u{1}{i}", d.family);
             let ov = FontInfoOverride {
                 family_name: Some(&name),
-                weight: d.weight.filter(|(a, b)| a == b).map(|(a, _)| FontWeight::new(a)),
-                style: d.italic.map(|i| if i { FontStyle::Italic } else { FontStyle::Normal }),
+                weight: d
+                    .weight
+                    .filter(|(a, b)| (a - b).abs() < f32::EPSILON)
+                    .map(|(a, _)| FontWeight::new(a)),
+                style: d.italic.map(|i| {
+                    if i {
+                        FontStyle::Italic
+                    } else {
+                        FontStyle::Normal
+                    }
+                }),
                 ..Default::default()
             };
             let id = blob.id();
             let faces = self.fcx.collection.register_fonts(blob, Some(ov));
-            let Some(info) = faces.iter().flat_map(|(_, infos)| infos.iter()).next() else { continue };
+            let Some(info) = faces.iter().flat_map(|(_, infos)| infos.iter()).next() else {
+                continue;
+            };
             let own = info.weight().value();
             let (lo, hi) = d.weight.unwrap_or((own, own));
-            let italic = d.italic.unwrap_or(!matches!(info.style(), FontStyle::Normal));
+            let italic = d
+                .italic
+                .unwrap_or(!matches!(info.style(), FontStyle::Normal));
             for (_, infos) in &faces {
                 for info in infos {
                     let index = info.index();
                     let key = face_key(id, index);
-                    self.blobs.insert(key, FontFace { data: data.clone(), index, id: key });
-                    let m = self.meta.entry(key).or_insert(FaceMeta { lo, hi, web: d.web });
+                    self.blobs.insert(
+                        key,
+                        FontFace {
+                            data: data.clone(),
+                            index,
+                            id: key,
+                        },
+                    );
+                    let m = self
+                        .meta
+                        .entry(key)
+                        .or_insert(FaceMeta { lo, hi, web: d.web });
                     m.lo = m.lo.min(lo);
                     m.hi = m.hi.max(hi);
                 }
             }
-            out.push(Registered { name, lo, hi, italic });
+            out.push(Registered {
+                name,
+                lo,
+                hi,
+                italic,
+            });
         }
         self.registered.insert(lc, out.clone());
         (!out.is_empty()).then_some(out)
@@ -319,6 +387,14 @@ impl FontLibrary {
         Some((data, blob))
     }
 
+    /// Whether every face declared for `family` comes from `@font-face`.
+    #[must_use]
+    pub fn is_web_family(&self, family: &str) -> bool {
+        self.decls
+            .get(&family.to_lowercase())
+            .is_some_and(|d| d.iter().all(|f| f.web))
+    }
+
     /// Weight range, origin of a registered face (by [`FontFace::id`]).
     pub(crate) fn meta(&self, id: u64) -> Option<FaceMeta> {
         self.meta.get(&id).copied()
@@ -327,10 +403,19 @@ impl FontLibrary {
     /// The font stack for a computed `font-family` value and the text to draw: the
     /// available listed families, then the default family when none is, then the fallbacks
     /// covering characters of `text`.
-    pub(crate) fn stack(&mut self, font_family: &str, text: &str, weight: f32, italic: bool, res: &dyn Resources) -> Vec<String> {
+    pub(crate) fn stack(
+        &mut self,
+        font_family: &str,
+        text: &str,
+        weight: f32,
+        italic: bool,
+        res: &dyn Resources,
+    ) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for name in parse_family_list(font_family) {
-            if let Some(f) = self.ensure(&name, res).and_then(|faces| select_face(&faces, weight, italic))
+            if let Some(f) = self
+                .ensure(&name, res)
+                .and_then(|faces| select_face(&faces, weight, italic))
                 && !out.contains(&f)
             {
                 out.push(f);
@@ -338,7 +423,10 @@ impl FontLibrary {
         }
         if out.is_empty() {
             let d = self.default_family.clone();
-            if let Some(f) = self.ensure(&d, res).and_then(|faces| select_face(&faces, weight, italic)) {
+            if let Some(f) = self
+                .ensure(&d, res)
+                .and_then(|faces| select_face(&faces, weight, italic))
+            {
                 out.push(f);
             }
         }
@@ -349,7 +437,9 @@ impl FontLibrary {
                 fb.ranges.iter().any(|&(a, b)| (a..=b).contains(&c))
             });
             if needed
-                && let Some(f) = self.ensure(&fb.family, res).and_then(|faces| select_face(&faces, weight, italic))
+                && let Some(f) = self
+                    .ensure(&fb.family, res)
+                    .and_then(|faces| select_face(&faces, weight, italic))
                 && !out.contains(&f)
             {
                 out.push(f);
@@ -364,7 +454,11 @@ impl FontLibrary {
         if let Some(f) = self.blobs.get(&key) {
             return f.clone();
         }
-        let face = FontFace { data: Arc::new(data.data.data().to_vec()), index: data.index, id: key };
+        let face = FontFace {
+            data: Arc::new(data.data.data().to_vec()),
+            index: data.index,
+            id: key,
+        };
         self.blobs.insert(key, face.clone());
         face
     }
@@ -375,7 +469,11 @@ impl FontLibrary {
 fn select_face(faces: &[Registered], weight: f32, italic: bool) -> Option<String> {
     let styled: Vec<&Registered> = {
         let want: Vec<&Registered> = faces.iter().filter(|f| f.italic == italic).collect();
-        if want.is_empty() { faces.iter().collect() } else { want }
+        if want.is_empty() {
+            faces.iter().collect()
+        } else {
+            want
+        }
     };
     // Lower score is better.
     let score = |f: &Registered| -> (u8, f32) {
@@ -392,7 +490,11 @@ fn select_face(faces: &[Registered], weight: f32, italic: bool) -> Option<String
                 (3, f.lo - weight)
             }
         } else if weight < 400.0 {
-            if above { (2, f.lo - weight) } else { (1, weight - f.hi) }
+            if above {
+                (2, f.lo - weight)
+            } else {
+                (1, weight - f.hi)
+            }
         } else if above {
             (1, f.lo - weight)
         } else {
@@ -460,7 +562,9 @@ fn parse_font_face(body: &str) -> Option<FaceDecl> {
     let mut italic = None;
     let mut sources = Vec::new();
     for decl in split_decls(body) {
-        let Some((k, v)) = decl.split_once(':') else { continue };
+        let Some((k, v)) = decl.split_once(':') else {
+            continue;
+        };
         let v = v.trim();
         match k.trim().to_lowercase().as_str() {
             "font-family" => family = parse_family_list(v).into_iter().next(),
@@ -483,7 +587,11 @@ fn parse_font_face(body: &str) -> Option<FaceDecl> {
                     let Some(end) = part.find(')') else { continue };
                     let url = part[..end].trim().trim_matches(|c| c == '"' || c == '\'');
                     let lower = url.to_lowercase();
-                    if lower.ends_with(".woff2") || lower.contains("format(\"woff2\")") {
+                    if std::path::Path::new(url)
+                        .extension()
+                        .is_some_and(|e| e.eq_ignore_ascii_case("woff2"))
+                        || lower.contains("format(\"woff2\")")
+                    {
                         continue;
                     }
                     sources.push(Source::Url(url.to_owned()));
@@ -496,7 +604,13 @@ fn parse_font_face(body: &str) -> Option<FaceDecl> {
     if sources.is_empty() {
         return None;
     }
-    Some(FaceDecl { family, weight, italic, web: true, sources })
+    Some(FaceDecl {
+        family,
+        weight,
+        italic,
+        web: true,
+        sources,
+    })
 }
 
 fn split_decls(body: &str) -> Vec<&str> {
@@ -528,7 +642,10 @@ mod tests {
 
     #[test]
     fn family_list() {
-        assert_eq!(parse_family_list("\"Albert Sans\", Arial, sans-serif"), ["Albert Sans", "Arial", "sans-serif"]);
+        assert_eq!(
+            parse_family_list("\"Albert Sans\", Arial, sans-serif"),
+            ["Albert Sans", "Arial", "sans-serif"]
+        );
     }
 
     #[test]

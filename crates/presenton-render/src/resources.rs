@@ -81,7 +81,9 @@ impl Resources for DirResources {
             return Some(b.clone());
         }
         for (prefix, dir) in &self.roots {
-            let Some(rel) = p.strip_prefix(prefix.as_str()) else { continue };
+            let Some(rel) = p.strip_prefix(prefix.as_str()) else {
+                continue;
+            };
             if rel.split('/').any(|seg| seg == "..") {
                 return None;
             }
@@ -135,9 +137,18 @@ mod tests {
 
     #[test]
     fn paths_and_data() {
-        assert_eq!(url_path("http://presenton.export/static/a%20b.svg?x=1"), "/static/a b.svg");
+        assert_eq!(
+            url_path("http://presenton.export/static/a%20b.svg?x=1"),
+            "/static/a b.svg"
+        );
         assert_eq!(url_path("/vendor/x.ttf"), "/vendor/x.ttf");
-        assert_eq!(decode_data_url("data:text/plain;base64,aGk=").as_deref(), Some(&b"hi"[..]));
-        assert_eq!(decode_data_url("data:image/svg+xml,%3Csvg%3E").as_deref(), Some(&b"<svg>"[..]));
+        assert_eq!(
+            decode_data_url("data:text/plain;base64,aGk=").as_deref(),
+            Some(&b"hi"[..])
+        );
+        assert_eq!(
+            decode_data_url("data:image/svg+xml,%3Csvg%3E").as_deref(),
+            Some(&b"<svg>"[..])
+        );
     }
 }

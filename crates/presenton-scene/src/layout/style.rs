@@ -5,7 +5,6 @@
 //! ones layout needs) are tracked; everything else is ignored.
 
 use std::collections::HashMap;
-use std::fmt::Write as _;
 
 use super::css::{Cascade, Decl, PseudoElement, parse_declarations, split_top, split_ws, unquote};
 use super::dom::Dom;
@@ -133,16 +132,40 @@ pub const PROPS: &[(&str, bool, &str)] = &[
 ];
 
 fn prop_index(name: &str) -> Option<usize> {
-    static INDEX: std::sync::LazyLock<HashMap<&'static str, usize>> =
+    static INDEX: std::sync::LazyLock<HashMap<&'static str, usize, Fnv>> =
         std::sync::LazyLock::new(|| PROPS.iter().enumerate().map(|(i, p)| (p.0, i)).collect());
     INDEX.get(name).copied()
+}
+
+/// FNV-1a: property names are short and trusted, so `SipHash`'s cost buys nothing here.
+#[derive(Default, Clone, Copy)]
+struct Fnv;
+
+impl std::hash::BuildHasher for Fnv {
+    type Hasher = FnvHasher;
+    fn build_hasher(&self) -> FnvHasher {
+        FnvHasher(0xcbf2_9ce4_8422_2325)
+    }
+}
+
+struct FnvHasher(u64);
+
+impl std::hash::Hasher for FnvHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0 ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
 }
 
 /// The computed style of one element (or pseudo-element).
 #[derive(Debug, Clone)]
 pub struct Style {
     /// Computed values (canonical strings), indexed like [`PROPS`].
-    values: Vec<String>,
+    values: Vec<std::sync::Arc<str>>,
     /// Custom properties (inherited).
     pub vars: std::sync::Arc<HashMap<String, String>>,
     /// Computed font size in px.
@@ -153,7 +176,7 @@ impl Style {
     #[must_use]
     pub fn initial() -> Self {
         let mut s = Style {
-            values: PROPS.iter().map(|p| p.2.to_owned()).collect(),
+            values: PROPS.iter().map(|p| std::sync::Arc::from(p.2)).collect(),
             vars: std::sync::Arc::default(),
             font_size: 16.0,
         };
@@ -175,12 +198,12 @@ impl Style {
 
     #[must_use]
     pub fn get(&self, name: &str) -> &str {
-        prop_index(name).map_or("", |i| self.values[i].as_str())
+        prop_index(name).map_or("", |i| &*self.values[i])
     }
 
     pub fn set(&mut self, name: &str, v: String) {
         if let Some(i) = prop_index(name) {
-            self.values[i] = v;
+            self.values[i] = v.into();
         }
     }
 
@@ -199,11 +222,6 @@ impl Style {
     #[must_use]
     pub fn display(&self) -> &str {
         self.get("display")
-    }
-
-    #[must_use]
-    pub fn color_rgba(&self) -> [f32; 4] {
-        parse_color(self.get("color")).unwrap_or([0.0, 0.0, 0.0, 1.0])
     }
 
     /// Serialisation as `getComputedStyle` reports it (`resolved value`), for the snapshot.
@@ -295,7 +313,7 @@ pub fn fmt_num(v: f64) -> String {
         }
     }
     if s == "-0" {
-        s = "0".to_owned();
+        "0".clone_into(&mut s);
     }
     s
 }
@@ -485,6 +503,7 @@ pub fn parse_color(v: &str) -> Option<[f32; 4]> {
     named_color(&lower)
 }
 
+#[allow(clippy::unreadable_literal, clippy::match_same_arms)] // CSS named-colour table, as written in the spec
 fn named_color(n: &str) -> Option<[f32; 4]> {
     let rgb = match n {
         "transparent" => return Some([0.0, 0.0, 0.0, 0.0]),
@@ -625,6 +644,26 @@ pub struct StyleInput<'a> {
     pub vp: (f32, f32),
 }
 
+/// Parsed declarations of a `style` attribute, memoised per thread (style attributes repeat
+/// across the slides of a deck and across autofit restyles).
+fn parsed_style_attr(text: &str) -> std::rc::Rc<Vec<Decl>> {
+    thread_local! {
+        static CACHE: std::cell::RefCell<HashMap<String, std::rc::Rc<Vec<Decl>>>> = std::cell::RefCell::new(HashMap::new());
+    }
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        if let Some(v) = c.get(text) {
+            return std::rc::Rc::clone(v);
+        }
+        if c.len() > 50_000 {
+            c.clear();
+        }
+        let v = std::rc::Rc::new(parse_declarations(text));
+        c.insert(text.to_owned(), std::rc::Rc::clone(&v));
+        v
+    })
+}
+
 /// Compute the style of `el` (or its pseudo-element) given its parent's style.
 #[must_use]
 pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo: Option<PseudoElement>, extra_inline: Option<&str>) -> Option<Style> {
@@ -632,14 +671,11 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     let element = input.dom.element(el)?;
     let mut decls: Vec<(u8, (u32, u32, u32), usize, &Decl)> = matched.iter().map(|m| (m.key.0, m.key.1, m.key.2, m.decl)).collect();
     let inline_owned: Vec<Decl>;
+    let inline_base: std::rc::Rc<Vec<Decl>>;
     if pseudo.is_none() {
-        let mut inline = element.attr("style").unwrap_or("").to_owned();
-        if let Some(extra) = extra_inline {
-            inline.push(';');
-            inline.push_str(extra);
-        }
-        inline_owned = parse_declarations(&inline);
-        for (i, d) in inline_owned.iter().enumerate() {
+        inline_base = parsed_style_attr(element.attr("style").unwrap_or(""));
+        inline_owned = extra_inline.map(parse_declarations).unwrap_or_default();
+        for (i, d) in inline_base.iter().chain(inline_owned.iter()).enumerate() {
             let rank = if d.important { 3 } else { 1 };
             decls.push((rank, (1, 0, 0), usize::MAX / 2 + i, d));
         }
@@ -652,18 +688,22 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     // equivalent for non-important; for important, author inline beats author rules.
     decls.sort_by(|a, b| (a.0, if a.2 >= usize::MAX / 2 { (u32::MAX, 0, 0) } else { a.1 }, a.2).cmp(&(b.0, if b.2 >= usize::MAX / 2 { (u32::MAX, 0, 0) } else { b.1 }, b.2)));
 
-    let base = Style::initial();
-    let parent_style = parent.unwrap_or(&base);
+    static INITIAL: std::sync::LazyLock<Style> = std::sync::LazyLock::new(Style::initial);
+    let base: &Style = &INITIAL;
+    let parent_style = parent.unwrap_or(base);
     // Start from inherited / initial values.
-    let mut specified: Vec<Option<String>> = vec![None; PROPS.len()];
-    let mut vars: HashMap<String, String> = (*parent_style.vars).clone();
-    let mut vars_changed = false;
+    let mut specified: Vec<Option<std::borrow::Cow<'_, str>>> = vec![None; PROPS.len()];
+    // Custom properties: copy the inherited map only when a declaration changes it
+    // (Tailwind re-declares its `--tw-*` defaults on every element).
+    let vars_changed = decls.iter().any(|d| d.3.name.starts_with("--") && parent_style.vars.get(&d.3.name) != Some(&d.3.value));
+    let mut vars: HashMap<String, String> = if vars_changed { (*parent_style.vars).clone() } else { HashMap::new() };
     for (_, _, _, d) in &decls {
         if d.name.starts_with("--") {
-            vars.insert(d.name.clone(), d.value.clone());
-            vars_changed = true;
+            if vars_changed {
+                vars.insert(d.name.clone(), d.value.clone());
+            }
         } else if let Some(i) = prop_index(&d.name) {
-            specified[i] = Some(d.value.clone());
+            specified[i] = Some(std::borrow::Cow::Borrowed(d.value.as_str()));
         }
     }
     // Resolve var() inside custom properties.
@@ -692,9 +732,9 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
                 super::shorthand::expand_value(short, &val, false, &mut out);
                 out
             });
-            *slot = expanded.iter().find(|d| d.name == PROPS[i].0).map(|d| d.value.clone());
+            *slot = expanded.iter().find(|d| d.name == PROPS[i].0).map(|d| std::borrow::Cow::Owned(d.value.clone()));
         } else if v.contains("var(") {
-            *slot = substitute(v, &style.vars, 0);
+            *slot = substitute(v, &style.vars, 0).map(std::borrow::Cow::Owned);
             if slot.as_deref() == Some("") {
                 *slot = None;
             }
@@ -728,31 +768,24 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     style.font_size = font_size;
     let cx = LenCtx { font_size, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1 };
     for (i, (name, inherited, _)) in PROPS.iter().enumerate() {
-        let inherited_value = || parent_style.values[i].clone();
-        let initial_value = || base.values[i].clone();
+        let inherited_value = || std::sync::Arc::clone(&parent_style.values[i]);
+        let initial_value = || std::sync::Arc::clone(&base.values[i]);
         let v = match specified[i].as_deref().map(str::trim) {
-            None => {
-                if *inherited {
-                    inherited_value()
-                } else {
-                    initial_value()
-                }
-            }
             Some("inherit") => inherited_value(),
             Some("initial") => initial_value(),
-            Some("unset" | "revert" | "revert-layer") => {
+            None | Some("unset" | "revert" | "revert-layer") => {
                 if *inherited {
                     inherited_value()
                 } else {
                     initial_value()
                 }
             }
-            Some(v) => compute_value(name, v, cx, parent_style).unwrap_or_else(|| if *inherited { inherited_value() } else { initial_value() }),
+            Some(v) => compute_value(name, v, cx, parent_style).map_or_else(|| if *inherited { inherited_value() } else { initial_value() }, std::sync::Arc::from),
         };
         style.values.push(v);
     }
     let fs = fmt_px_f32(font_size);
-    style.values[fs_i] = fs;
+    style.values[fs_i] = fs.into();
     fixup(&mut style, element.tag.as_str());
     Some(style)
 }
@@ -826,7 +859,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
                 "normal" => "400".into(),
                 "bold" => "700".into(),
                 "bolder" => fmt_num(f64::from(if pw < 350.0 { 400.0 } else if pw < 550.0 { 700.0 } else { 900.0f32.max(pw) })),
-                "lighter" => fmt_num(f64::from(if pw < 550.0 { 100.0 } else if pw < 750.0 { 400.0 } else { 700.0 })),
+                "lighter" => fmt_num(if pw < 550.0 { 100.0 } else if pw < 750.0 { 400.0 } else { 700.0 }),
                 n => fmt_num(f64::from(n.parse::<f32>().ok()?.clamp(1.0, 1000.0))),
             })
         }
@@ -857,8 +890,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         }
         "z-index" | "order" => Some(lower),
         "flex-grow" | "flex-shrink" => Some(fmt_num(v.parse::<f64>().ok()?)),
-        "display" => Some(lower),
-        "white-space" => Some(lower),
+        "display" | "white-space" => Some(lower),
         "font-size" => None,
         "text-align" if lower == "match-parent" => Some(parent.get("text-align").to_owned()),
         "box-shadow" | "text-shadow" if lower != "none" => Some(shadow(v, cx, parent, name == "box-shadow")),
@@ -880,7 +912,7 @@ fn requote_path(v: &str) -> String {
     let body = unquote(inner);
     let toks: Vec<String> = body
         .split_whitespace()
-        .map(|t| t.parse::<f64>().map_or_else(|_| t.to_owned(), fmt_num))
+        .map(|t| t.parse::<f32>().map_or_else(|_| t.to_owned(), |n| fmt_num(f64::from(n))))
         .collect();
     format!("path(\"{}\")", toks.join(" "))
 }
@@ -916,18 +948,7 @@ fn shadow(v: &str, cx: LenCtx, parent: &Style, box_shadow: bool) -> String {
         .join(", ")
 }
 
-/// Serialise a CSS number list like Chromium (helper for the snapshot writer).
-#[must_use]
-pub fn join_nums(v: &[f64]) -> String {
-    let mut s = String::new();
-    for (i, x) in v.iter().enumerate() {
-        if i > 0 {
-            s.push_str(", ");
-        }
-        let _ = write!(s, "{}", fmt_num(*x));
-    }
-    s
-}
+
 
 #[cfg(test)]
 mod tests {
@@ -936,7 +957,7 @@ mod tests {
     #[test]
     fn numbers_and_colors() {
         assert_eq!(fmt_num(70.270_8), "70.2708");
-        assert_eq!(fmt_num(1100.030_000_000_000_2), "1100.03");
+        assert_eq!(fmt_num(1_100.030_000_000_000_2), "1100.03");
         assert_eq!(fmt_num(0.5), "0.5");
         assert_eq!(fmt_color(parse_color("#E5E7EB").expect("c")), "rgb(229, 231, 235)");
         assert_eq!(fmt_color(parse_color("#3b82f680").expect("c")), "rgba(59, 130, 246, 0.5)");

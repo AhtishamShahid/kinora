@@ -1,7 +1,10 @@
 //! Shaping of one line of text (a snapshot line fragment) into glyph runs, with parley
 //! (harfrust shaping, ICU4X segmentation, bidi) and per-cluster font fallback.
 
-use parley::{BaseDirection, FontFamily, FontFamilyName, FontStyle, FontWeight, PositionedLayoutItem, StyleProperty};
+use parley::{
+    BaseDirection, FontFamily, FontFamilyName, FontStyle, FontWeight, PositionedLayoutItem,
+    StyleProperty,
+};
 
 use crate::fonts::FontLibrary;
 use crate::paint::{GlyphRun, PositionedGlyph};
@@ -36,14 +39,33 @@ pub struct ShapedLine {
 }
 
 /// Shape `text` as one line (no wrapping).
-pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style: &TextStyle<'_>) -> ShapedLine {
+pub fn shape_line(
+    lib: &mut FontLibrary,
+    res: &dyn Resources,
+    text: &str,
+    style: &TextStyle<'_>,
+) -> ShapedLine {
     let stack = lib.stack(style.family, text, style.weight, style.italic, res);
-    let names: Vec<FontFamilyName<'_>> = stack.iter().map(|s| FontFamilyName::named(s.as_str())).collect();
+    let names: Vec<FontFamilyName<'_>> = stack
+        .iter()
+        .map(|s| FontFamilyName::named(s.as_str()))
+        .collect();
     let FontLibrary { fcx, lcx, .. } = lib;
     let mut b = lcx.ranged_builder(fcx, text, 1.0, false);
-    b.set_base_direction(if style.rtl { BaseDirection::Rtl } else { BaseDirection::Ltr });
-    b.push_default(StyleProperty::FontFamily(FontFamily::List(names.as_slice().into())));
+    b.set_base_direction(if style.rtl {
+        BaseDirection::Rtl
+    } else {
+        BaseDirection::Ltr
+    });
+    b.push_default(StyleProperty::FontFamily(FontFamily::List(
+        names.as_slice().into(),
+    )));
     b.push_default(StyleProperty::FontSize(style.size));
+    // `font-optical-sizing: auto`: optical size follows the font size.
+    let opsz = format!("\"opsz\" {}", style.size);
+    b.push_default(StyleProperty::FontVariations(
+        parley::FontVariations::Source(opsz.as_str().into()),
+    ));
     b.push_default(StyleProperty::FontWeight(FontWeight::new(style.weight)));
     if style.italic {
         b.push_default(StyleProperty::FontStyle(FontStyle::Italic));
@@ -58,14 +80,23 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
     layout.break_all_lines(None);
 
     let mut out = ShapedLine::default();
-    let mut raw: Vec<(parley::FontData, Vec<([u8; 4], f32)>, f32, Vec<PositionedGlyph>, f32, Option<f32>)> = Vec::new();
+    let mut raw: Vec<(
+        parley::FontData,
+        Vec<([u8; 4], f32)>,
+        f32,
+        Vec<PositionedGlyph>,
+        f32,
+        Option<f32>,
+    )> = Vec::new();
     let mut first = true;
     let mut min_x = f32::MAX;
     let mut max_x = f32::MIN;
-    for line in layout.lines() {
+    if let Some(line) = layout.lines().next() {
         let baseline = line.metrics().baseline;
         for item in line.items() {
-            let PositionedLayoutItem::GlyphRun(gr) = item else { continue };
+            let PositionedLayoutItem::GlyphRun(gr) = item else {
+                continue;
+            };
             let run = gr.run();
             if first {
                 let m = gr.span_metrics();
@@ -103,17 +134,34 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
             min_x = min_x.min(gr.offset());
             max_x = max_x.max(gr.offset() + gr.advance());
             let synth = run.synthesis();
-            let vars: Vec<([u8; 4], f32)> = synth.variation_settings().map(|(t, v)| (t.to_bytes(), v)).collect();
-            raw.push((run.font().clone(), vars, run.font_size(), glyphs, if synth.embolden() { 1.0 } else { 0.0 }, synth.skew()));
+            let vars: Vec<([u8; 4], f32)> = synth
+                .variation_settings()
+                .map(|(t, v)| (t.to_bytes(), v))
+                .collect();
+            raw.push((
+                run.font().clone(),
+                vars,
+                run.font_size(),
+                glyphs,
+                if synth.embolden() { 1.0 } else { 0.0 },
+                synth.skew(),
+            ));
         }
-        break;
     }
     if raw.is_empty() {
         out.advance = layout.width();
         return out;
     }
-    out.advance = if max_x > min_x { max_x - min_x } else { layout.width() };
-    let origin = if min_x.is_finite() && min_x != f32::MAX { min_x } else { 0.0 };
+    out.advance = if max_x > min_x {
+        max_x - min_x
+    } else {
+        layout.width()
+    };
+    let origin = if min_x.is_finite() && min_x < f32::MAX {
+        min_x
+    } else {
+        0.0
+    };
     for (font, vars, size, mut glyphs, embolden, skew) in raw {
         for g in &mut glyphs {
             g.x -= origin;
@@ -121,6 +169,11 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
         let face = lib.face(&font);
         let meta = lib.meta(face.id);
         let mut vars = vars;
+        if let Some((lo, hi)) = axis_range(&face, *b"opsz")
+            && !vars.iter().any(|(t, _)| t == b"opsz")
+        {
+            vars.push((*b"opsz", size.clamp(lo, hi)));
+        }
         let has_wght = vars.iter().any(|(t, _)| t == b"wght");
         if let Some(m) = meta {
             // Blink clamps the requested weight to the face's declared range.
@@ -132,7 +185,11 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
         }
         let embolden = match meta {
             Some(m) if !has_wght && !face_has_wght(&face) => {
-                if m.web { style.weight >= 600.0 && m.hi < 600.0 } else { style.weight > m.hi + 200.0 }
+                if m.web {
+                    style.weight >= 600.0 && m.hi < 600.0
+                } else {
+                    style.weight > m.hi + 200.0
+                }
             }
             Some(_) => false,
             None => embolden > 0.0,
@@ -144,7 +201,11 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
             glyphs,
             text: text.to_owned(),
             // Skia's fake bold: outline grows by size/24 at 9 px to size/32 at 36 px.
-            embolden: if embolden { size * fake_bold_ratio(size) } else { 0.0 },
+            embolden: if embolden {
+                size * fake_bold_ratio(size)
+            } else {
+                0.0
+            },
             // Skia's fake italic skew (Chromium: SkFont::setSkewX(-1/4)).
             skew: if skew.is_some() { 0.25 } else { 0.0 },
         });
@@ -153,8 +214,16 @@ pub fn shape_line(lib: &mut FontLibrary, res: &dyn Resources, text: &str, style:
 }
 
 fn face_has_wght(face: &crate::paint::FontFace) -> bool {
+    axis_range(face, *b"wght").is_some()
+}
+
+fn axis_range(face: &crate::paint::FontFace, tag: [u8; 4]) -> Option<(f32, f32)> {
     use skrifa::MetadataProvider;
-    skrifa::FontRef::from_index(&face.data, face.index).is_ok_and(|f| f.axes().iter().any(|a| a.tag() == skrifa::Tag::new(b"wght")))
+    let f = skrifa::FontRef::from_index(&face.data, face.index).ok()?;
+    f.axes()
+        .iter()
+        .find(|a| a.tag() == skrifa::Tag::new(&tag))
+        .map(|a| (a.min_value(), a.max_value()))
 }
 
 fn fake_bold_ratio(size: f32) -> f32 {

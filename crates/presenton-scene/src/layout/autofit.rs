@@ -42,6 +42,21 @@ fn snap(size: Lu, pos: Lu) -> i64 {
     r(pos + size) - r(pos)
 }
 
+/// `scrollWidth` of `content`: the snapped extent of its subtree's line content and
+/// line boxes, measured from its padding-box left edge at absolute x `left`.
+fn scroll_extent(e: &Engine<'_>, content: usize, left: Lu) -> i64 {
+    let (mut lo, mut hi) = (left, left);
+    for d in std::iter::once(content).chain(e.dom.descendants(content)) {
+        if let Some(&(l, r)) = e.scroll_w.get(&d) {
+            let x = abs_pos(e, d).0;
+            lo = lo.min(x + l);
+            hi = hi.max(x + r);
+        }
+    }
+    // The scrollable overflow rect spans both sides when lines overflow to the left.
+    snap(hi - lo, left)
+}
+
 fn abs_pos(e: &Engine<'_>, i: usize) -> (Lu, Lu) {
     let mut x = 0;
     let mut y = 0;
@@ -166,9 +181,7 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
         let cpos = abs_pos(e, content);
         let content_h = snap(e.geo[content].h, cpos.1);
         let client_w = snap(e.geo[content].w - cb.left - cb.right, cpos.0 + cb.left);
-        let overflow = e.scroll_w.get(&content).copied().unwrap_or(0);
-        let pad = e.padding(content, e.geo[bx].w);
-        let scroll_w = client_w.max(snap(overflow + pad.left + pad.right, cpos.0 + cb.left));
+        let scroll_w = client_w.max(scroll_extent(e, content, cpos.0 + cb.left));
         let words_fit = scroll_w as f64 <= client_w as f64 + 0.5;
         if content_h as f64 <= box_h as f64 + 0.5 {
             return (words_fit, true);
@@ -198,7 +211,8 @@ fn fit_box(e: &mut Engine<'_>, bx: usize) -> bool {
 }
 
 fn height_fits(content: f64, bx: f64, single: f64) -> bool {
-    if !(bx > 0.0) || !(content > 0.0) {
+    // NaN counts as "no size" too.
+    if bx.is_nan() || content.is_nan() || bx <= 0.0 || content <= 0.0 {
         return true;
     }
     if content <= bx + 0.5 {

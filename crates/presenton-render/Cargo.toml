@@ -19,7 +19,7 @@ krilla = { version = "0.8", default-features = false, features = ["raster-images
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
 usvg = { version = "0.51", default-features = false }
 parley = { version = "0.14", default-features = false, features = ["std"] }
-skrifa = "0.50"
+skrifa = "0.42"
 png = "0.18"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 imagesize = "0.14"

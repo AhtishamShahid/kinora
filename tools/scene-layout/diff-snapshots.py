@@ -23,6 +23,7 @@ ap.add_argument("--tol", type=float, default=0.5)
 ap.add_argument("--show", type=int, default=15)
 ap.add_argument("--prop", help="list mismatches of this style property")
 ap.add_argument("--json", help="write the summary as JSON here")
+ap.add_argument("--full-charts", action="store_true", help="compare Chart.js-computed chart fields too")
 a = ap.parse_args()
 
 EXACT = 0.001
@@ -41,6 +42,32 @@ def norm(v):
     if isinstance(v, list):
         return [norm(x) for x in v]
     return v
+
+
+# options.scales keys the PPTX chart mapper reads (presenton-export mapper/chart.rs); the
+# rest of Chart.js's merged scale defaults and the computed `scales` are not reproduced.
+SCALE_KEYS = {"display", "grid", "ticks", "title", "min", "max", "stacked"}
+
+
+def chart_view(c):
+    if not (isinstance(c, dict) and isinstance(c.get("chart"), dict)) or a.full_charts:
+        return c
+    ch = dict(c["chart"])
+    ch.pop("scales", None)
+    opts = dict(ch.get("options") or {})
+    sc = opts.get("scales")
+    if isinstance(sc, dict):
+        out = {}
+        for k, v in sc.items():
+            v = {kk: vv for kk, vv in v.items() if kk in SCALE_KEYS} if isinstance(v, dict) else v
+            if isinstance(v, dict):
+                for sub, keep in (("grid", {"display"}), ("ticks", {"display", "color", "stepSize"}), ("title", {"display", "text", "color"})):
+                    if isinstance(v.get(sub), dict):
+                        v[sub] = {kk: vv for kk, vv in v[sub].items() if kk in keep}
+            out[k] = v
+        opts["scales"] = out
+    ch["options"] = opts
+    return {**c, "chart": ch}
 
 
 def rect_d(r1, r2):
@@ -138,7 +165,7 @@ for name in names:
                     if k1.get(k) != k2.get(k):
                         style_bad["@" + k] += 1
                         style_examples.setdefault("@" + k, []).append((name, si, path_of(bn, bi), k1.get(k), k2.get(k)))
-            if json.dumps(norm(x.get("content")), sort_keys=True) != json.dumps(norm(y.get("content")), sort_keys=True):
+            if json.dumps(chart_view(norm(x.get("content"))), sort_keys=True) != json.dumps(chart_view(norm(y.get("content"))), sort_keys=True):
                 fs["content_bad"] += 1
                 style_bad["<content>"] += 1
                 style_examples.setdefault("<content>", []).append((name, si, path_of(bn, bi), str(x.get("content"))[:200], str(y.get("content"))[:200]))

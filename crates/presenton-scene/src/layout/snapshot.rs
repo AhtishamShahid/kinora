@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use presenton_export::snapshot::{
-    ChartSnapshot, Child, Content, Node, Pseudo, Rect, STYLE_PROPERTIES, Size, SlideSnapshot, TextLine, TextNode,
+    Child, Content, Node, Pseudo, Rect, STYLE_PROPERTIES, Size, SlideSnapshot, TextLine, TextNode,
 };
 use serde_json::{Map, Value};
 
@@ -266,8 +266,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
             && !self.e.dom.element(i).is_some_and(|el| super::engine::is_replaced(&el.tag))
     }
 
-    fn aabb(&self, i: usize, x: f64, y: f64, w: f64, h: f64, m: &Affine) -> (f64, f64, f64, f64) {
-        let _ = i;
+    fn aabb(x: f64, y: f64, w: f64, h: f64, m: &Affine) -> (f64, f64, f64, f64) {
         let pts = [apply(m, x, y), apply(m, x + w, y), apply(m, x, y + h), apply(m, x + w, y + h)];
         let x0 = pts.iter().map(|p| p.0).fold(f64::MAX, f64::min);
         let x1 = pts.iter().map(|p| p.0).fold(f64::MIN, f64::max);
@@ -306,7 +305,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
                 let m = self.acc[root];
                 let mut out: Option<(f64, f64, f64, f64)> = None;
                 for f in &r.rects {
-                    let b = self.aabb(i, self.abs[root].0 + f.0, self.abs[root].1 + f.1, f.2, f.3, &m);
+                    let b = Self::aabb(self.abs[root].0 + f.0, self.abs[root].1 + f.1, f.2, f.3, &m);
                     out = Some(match out {
                         None => b,
                         Some(a) => {
@@ -323,7 +322,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
             return (self.abs[i].0, self.abs[i].1, 0.0, 0.0);
         }
         let g = self.e.geo[i];
-        self.aabb(i, self.abs[i].0, self.abs[i].1, to_px(g.w), to_px(g.h), &self.acc[i])
+        Self::aabb(self.abs[i].0, self.abs[i].1, to_px(g.w), to_px(g.h), &self.acc[i])
     }
 
     /// Snapshot every slide (children of `#presentation-slides-wrapper`, else of `body`).
@@ -374,10 +373,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
         }
         match name {
             "transform" => transform_string(s, w, h),
-            "font-family" => {
-                let v = s.resolved(name);
-                if v == "\"Times New Roman\"" && s.get("font-family") == "initial-family" { v } else { v }
-            }
+            "font-family" => s.resolved(name),
             "font-size" | "word-spacing" | "text-indent" | "-webkit-text-stroke-width"
             | "outline-width" | "border-top-width" | "border-right-width" | "border-bottom-width" | "border-left-width"
             | "border-top-left-radius" | "border-top-right-radius" | "border-bottom-right-radius" | "border-bottom-left-radius"
@@ -393,7 +389,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
             "letter-spacing" => {
                 let v = s.get(name);
                 match parse_px(v) {
-                    Some(px) if px == 0.0 => "normal".to_owned(),
+                    Some(0.0) => "normal".to_owned(),
                     Some(px) => fmt_px(px),
                     None => v.to_owned(),
                 }
@@ -485,7 +481,15 @@ impl<'a, 'r> Emitter<'a, 'r> {
         }
         let mut children = Vec::new();
         let mut has_text = false;
+        let mut kids: Vec<usize> = Vec::new();
         for c in self.e.dom.nodes[i].children.clone() {
+            if self.e.dom.element(c).is_some_and(|el| el.tag == super::engine::ANON_TAG) {
+                kids.extend(self.e.dom.nodes[c].children.iter().copied());
+            } else {
+                kids.push(c);
+            }
+        }
+        for c in kids {
             match &self.e.dom.nodes[c].data {
                 NodeData::Text(t) => {
                     if t.is_empty() {
@@ -520,7 +524,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
         let m = self.acc[parent];
         let origin = self.slide_origin_of(parent);
         let (rx, ry) = self.abs[root];
-        let boxed = |x: f64, y: f64, w: f64, h: f64| self.aabb(parent, rx + x, ry + y, w, h, &m);
+        let boxed = |x: f64, y: f64, w: f64, h: f64| Self::aabb(rx + x, ry + y, w, h, &m);
         let all: Vec<(f64, f64, f64, f64)> = frags.iter().map(|f| boxed(f.x, f.y, f.w, f.h)).collect();
         if !all.iter().any(|r| r.2 > 0.0 || r.3 > 0.0) {
             return Vec::new();
@@ -557,8 +561,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
     fn slide_origin_of(&self, i: usize) -> (f64, f64) {
         // Walk to the slide root (child of the wrapper / body).
         let mut cur = i;
-        loop {
-            let Some(p) = self.e.dom.nodes[cur].parent else { break };
+        while let Some(p) = self.e.dom.nodes[cur].parent {
             let pe = self.e.dom.element(p);
             if pe.is_none_or(|el| el.attr("id") == Some("presentation-slides-wrapper") || el.tag == "body") {
                 break;
@@ -638,8 +641,4 @@ pub(crate) fn plain(v: &Value) -> Value {
         Value::Array(a) => Value::Array(a.iter().map(plain).collect()),
         other => other.clone(),
     }
-}
-
-pub(crate) fn empty_chart() -> ChartSnapshot {
-    ChartSnapshot::default()
 }

@@ -17,7 +17,10 @@ use krilla::paint::{Fill, LinearGradient, RadialGradient, SpreadMethod, Stroke};
 use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, KrillaGlyph};
 
-use crate::paint::{Canvas, Color, FillRule, GlyphRun, Image, ImageFormat, LineCap, LineJoin, Paint, Path, Spread, StrokeStyle, Transform};
+use crate::paint::{
+    Canvas, Color, FillRule, GlyphRun, Image, ImageFormat, LineCap, LineJoin, Paint, Path, Spread,
+    StrokeStyle, Transform,
+};
 
 /// Fonts and images already converted for krilla (one per document).
 #[derive(Default)]
@@ -39,7 +42,12 @@ pub struct PdfCanvas<'a, 'b> {
 impl<'a, 'b> PdfCanvas<'a, 'b> {
     pub fn new(surface: &'a mut Surface<'b>, res: &'a mut PdfResources, base: Transform) -> Self {
         surface.push_transform(&kt(base));
-        Self { surface, res, ts: vec![base], raster_scale: 2.0 }
+        Self {
+            surface,
+            res,
+            ts: vec![base],
+            raster_scale: 2.0,
+        }
     }
 
     /// Pop the base transform.
@@ -86,12 +94,24 @@ fn kspread(s: Spread) -> SpreadMethod {
 fn kpaint(p: &Paint) -> (krilla::paint::Paint, f32) {
     let stops = |s: &[crate::paint::Stop]| -> Vec<krilla::paint::Stop> {
         s.iter()
-            .map(|s| krilla::paint::Stop { offset: norm(s.offset), color: kcolor(s.color).into(), opacity: norm(s.color.a) })
+            .map(|s| krilla::paint::Stop {
+                offset: norm(s.offset),
+                color: kcolor(s.color).into(),
+                opacity: norm(s.color.a),
+            })
             .collect()
     };
     match p {
         Paint::Solid(c) => (kcolor(*c).into(), c.a),
-        Paint::Linear { x1, y1, x2, y2, stops: s, spread, transform } => (
+        Paint::Linear {
+            x1,
+            y1,
+            x2,
+            y2,
+            stops: s,
+            spread,
+            transform,
+        } => (
             LinearGradient {
                 x1: *x1,
                 y1: *y1,
@@ -105,7 +125,16 @@ fn kpaint(p: &Paint) -> (krilla::paint::Paint, f32) {
             .into(),
             1.0,
         ),
-        Paint::Radial { fx, fy, cx, cy, r, stops: s, spread, transform } => (
+        Paint::Radial {
+            fx,
+            fy,
+            cx,
+            cy,
+            r,
+            stops: s,
+            spread,
+            transform,
+        } => (
             RadialGradient {
                 fx: *fx,
                 fy: *fy,
@@ -153,7 +182,10 @@ fn kstroke(p: &Paint, s: &StrokeStyle) -> Stroke {
             LineJoin::Bevel => krilla::paint::LineJoin::Bevel,
         },
         opacity: norm(opacity),
-        dash: s.dash.as_ref().map(|(a, o)| krilla::paint::StrokeDash { array: a.clone(), offset: *o }),
+        dash: s.dash.as_ref().map(|(a, o)| krilla::paint::StrokeDash {
+            array: a.clone(),
+            offset: *o,
+        }),
     }
 }
 
@@ -161,14 +193,15 @@ fn kimage(image: &Image) -> Option<krilla::image::Image> {
     if let Some((bytes, format)) = image.encoded() {
         let data: krilla::Data = bytes.to_vec().into();
         let img = match format {
-            ImageFormat::Png => krilla::image::Image::from_png(data, true),
-            ImageFormat::Jpeg => krilla::image::Image::from_jpeg(data, true),
-            ImageFormat::Gif => krilla::image::Image::from_gif(data, true),
-            ImageFormat::Webp => krilla::image::Image::from_webp(data, true),
+            ImageFormat::Png => krilla::image::Image::from_png(data, false),
+            ImageFormat::Jpeg => krilla::image::Image::from_jpeg(data, false),
+            ImageFormat::Gif => krilla::image::Image::from_gif(data, false),
+            ImageFormat::Webp => krilla::image::Image::from_webp(data, false),
         };
         // EXIF-rotated JPEGs are embedded from their decoded pixels so the PDF shows them
         // upright, as Chromium does.
-        let rotated = format == ImageFormat::Jpeg && crate::image::jpeg_orientation(bytes).is_some_and(|o| o > 1);
+        let rotated = format == ImageFormat::Jpeg
+            && crate::image::jpeg_orientation(bytes).is_some_and(|o| o > 1);
         if let Ok(img) = img
             && !rotated
         {
@@ -177,7 +210,11 @@ fn kimage(image: &Image) -> Option<krilla::image::Image> {
     }
     let mut px = image.pixels()?.into_owned();
     crate::image::unpremultiply(&mut px);
-    Some(krilla::image::Image::from_rgba8(px, image.width, image.height))
+    Some(krilla::image::Image::from_rgba8(
+        px,
+        image.width,
+        image.height,
+    ))
 }
 
 impl Canvas for PdfCanvas<'_, '_> {
@@ -246,8 +283,15 @@ impl Canvas for PdfCanvas<'_, '_> {
     }
 
     fn draw_image(&mut self, image: &Image, w: f32, h: f32) {
-        let Some(size) = Size::from_wh(w, h) else { return };
-        let img = self.res.images.entry(image.id).or_insert_with(|| kimage(image)).clone();
+        let Some(size) = Size::from_wh(w, h) else {
+            return;
+        };
+        let img = self
+            .res
+            .images
+            .entry(image.id)
+            .or_insert_with(|| kimage(image))
+            .clone();
         if let Some(img) = img {
             self.surface.draw_image(img, size);
         }
@@ -257,7 +301,13 @@ impl Canvas for PdfCanvas<'_, '_> {
         if paint.is_invisible() || run.glyphs.is_empty() || run.size <= 0.0 {
             return;
         }
-        let key = (run.font.id, run.variations.iter().map(|(t, v)| (*t, v.to_bits())).collect::<Vec<_>>());
+        let key = (
+            run.font.id,
+            run.variations
+                .iter()
+                .map(|(t, v)| (*t, v.to_bits()))
+                .collect::<Vec<_>>(),
+        );
         let font = self
             .res
             .fonts
@@ -267,8 +317,11 @@ impl Canvas for PdfCanvas<'_, '_> {
                 if run.variations.is_empty() {
                     Font::new(data, run.font.index)
                 } else {
-                    let vars: Vec<(krilla::text::Tag, f32)> =
-                        run.variations.iter().map(|(t, v)| (krilla::text::Tag::new(t), *v)).collect();
+                    let vars: Vec<(krilla::text::Tag, f32)> = run
+                        .variations
+                        .iter()
+                        .map(|(t, v)| (krilla::text::Tag::new(t), *v))
+                        .collect();
                     Font::new_variable(data, run.font.index, &vars)
                 }
             })
@@ -297,10 +350,15 @@ impl Canvas for PdfCanvas<'_, '_> {
             .collect();
         let pushed = run.skew != 0.0;
         if pushed {
-            self.surface.push_transform(&KTransform::from_row(1.0, 0.0, -run.skew, 1.0, 0.0, 0.0));
+            self.surface
+                .push_transform(&KTransform::from_row(1.0, 0.0, -run.skew, 1.0, 0.0, 0.0));
         }
         let (kp, opacity) = kpaint(paint);
-        self.surface.set_fill(Some(Fill { paint: kp, opacity: norm(opacity), rule: krilla::paint::FillRule::NonZero }));
+        self.surface.set_fill(Some(Fill {
+            paint: kp,
+            opacity: norm(opacity),
+            rule: krilla::paint::FillRule::NonZero,
+        }));
         if run.embolden > 0.0 {
             self.surface.set_stroke(Some(Stroke {
                 line_join: krilla::paint::LineJoin::Round,
@@ -309,7 +367,14 @@ impl Canvas for PdfCanvas<'_, '_> {
         } else {
             self.surface.set_stroke(None);
         }
-        self.surface.draw_glyphs(krilla::geom::Point::from_xy(0.0, 0.0), &glyphs, font, &run.text, size, false);
+        self.surface.draw_glyphs(
+            krilla::geom::Point::from_xy(0.0, 0.0),
+            &glyphs,
+            font,
+            &run.text,
+            size,
+            false,
+        );
         self.surface.set_stroke(None);
         if pushed {
             self.surface.pop();

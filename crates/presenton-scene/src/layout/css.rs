@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use super::dom::{Dom, Element, NodeData};
+use super::dom::{Dom, NodeData};
 
 /// A declaration (longhand, custom property, or shorthand pending `var()` substitution).
 #[derive(Debug, Clone)]
@@ -39,7 +39,7 @@ pub struct Rule {
     pub decls: Vec<Decl>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PseudoElement {
     Before,
     After,
@@ -263,7 +263,7 @@ fn media_matches(cond: &str, vp: Viewport) -> bool {
                     ("width" | "height", _) => false,
                     ("hover", _) => v == "none",
                     ("pointer", _) => v == "none",
-                    ("any-hover", _) | ("any-pointer", _) => v == "none",
+                    ("any-hover" | "any-pointer", _) => v == "none",
                     ("prefers-color-scheme", _) => v == "light",
                     ("prefers-reduced-motion", _) => v == "no-preference",
                     ("prefers-contrast", _) => v == "no-preference",
@@ -467,12 +467,11 @@ fn parse_raw_declarations(body: &str) -> Vec<Decl> {
         };
         let mut value = value.trim();
         let mut important = false;
-        if let Some(p) = value.to_ascii_lowercase().rfind("!important") {
-            if value[p + 10..].trim().is_empty() {
+        if let Some(p) = value.to_ascii_lowercase().rfind("!important")
+            && value[p + 10..].trim().is_empty() {
                 important = true;
                 value = value[..p].trim_end();
             }
-        }
         out.push(Decl {
             name,
             value: value.to_owned(),
@@ -867,6 +866,61 @@ pub fn selector_matches(dom: &Dom, el: usize, sel: &Selector) -> bool {
     match_from(dom, el, sel, 0)
 }
 
+fn bloom_bit(kind: u8, key: &str) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ u64::from(kind);
+    for &b in key.as_bytes() {
+        // Tags compare ASCII case-insensitively (SVG tags exactly, which this still admits).
+        let b = if kind == 2 { b.to_ascii_lowercase() } else { b };
+        h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    (1u64 << (h & 63)) | (1u64 << ((h >> 6) & 63))
+}
+
+/// Bloom filter of the ids, classes and tags of `el`'s ancestor elements.
+fn ancestor_bloom(dom: &Dom, el: usize) -> u64 {
+    let mut bits = 0;
+    let mut cur = parent_element(dom, el);
+    while let Some(p) = cur {
+        let e = dom.element(p).expect("element");
+        bits |= bloom_bit(2, &e.tag);
+        if let Some(id) = e.attr("id") {
+            bits |= bloom_bit(0, id);
+        }
+        if let Some(c) = e.attr("class") {
+            for c in c.split_ascii_whitespace() {
+                bits |= bloom_bit(1, c);
+            }
+        }
+        cur = parent_element(dom, p);
+    }
+    bits
+}
+
+/// Fast reject: compounds joined to the subject by child/descendant combinators only must
+/// match ancestors, so their id, classes and tag must all be in the ancestor bloom filter.
+fn ancestors_may_match(sel: &Selector, bloom: u64) -> bool {
+    for (k, comb) in sel.combinators.iter().enumerate() {
+        if !matches!(comb, Combinator::Child | Combinator::Descendant) {
+            break;
+        }
+        let c = &sel.compounds[k + 1];
+        let mut need = 0;
+        if let Some(t) = &c.tag {
+            need |= bloom_bit(2, t);
+        }
+        if let Some(id) = &c.id {
+            need |= bloom_bit(0, id);
+        }
+        for cl in &c.classes {
+            need |= bloom_bit(1, cl);
+        }
+        if bloom & need != need {
+            return false;
+        }
+    }
+    true
+}
+
 fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize) -> bool {
     // compounds are stored right to left: `k` = 0 is the subject.
     if !compound_matches(dom, el, &sel.compounds[k]) {
@@ -910,17 +964,53 @@ pub struct RuleIndex {
     by_id: HashMap<String, Vec<(usize, usize)>>,
     by_class: HashMap<String, Vec<(usize, usize)>>,
     by_tag: HashMap<String, Vec<(usize, usize)>>,
+    by_attr: HashMap<String, Vec<(usize, usize)>>,
     universal: Vec<(usize, usize)>,
+    /// Universal selectors of pseudo-elements (`::before`, ...).
+    universal_pseudo: Vec<(usize, usize)>,
 }
 
 /// An origin-ordered list of stylesheets.
 #[derive(Debug, Default)]
 pub struct Cascade<'a> {
     /// (sheet, is user-agent origin)
-    pub sheets: Vec<(&'a Stylesheet, bool, RuleIndex)>,
+    pub sheets: Vec<(&'a Stylesheet, bool, std::sync::Arc<RuleIndex>)>,
+    /// Optional memo of match results, by element and pseudo-element: (key, sheet, rule,
+    /// declaration). Valid while the DOM's structure and matched attributes are unchanged.
+    pub memo: Option<std::cell::RefCell<MatchMemo>>,
 }
 
-fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
+/// Memoised selector matching results (see [`Cascade::memo`]).
+pub type MatchMemo = HashMap<(usize, Option<PseudoElement>), Vec<((u8, (u32, u32, u32), usize), usize, usize, usize)>>;
+
+/// Index keys (0 id, 1 class, 2 tag) of a compound's first `:is()`/`:where()` list when
+/// every alternative is a single compound with such a key.
+fn is_keys(c: &Compound) -> Option<Vec<(u8, String)>> {
+    let list = c.pseudos.iter().find_map(|p| match p {
+        PseudoClass::Is(l) => Some(l),
+        _ => None,
+    })?;
+    let mut keys = Vec::new();
+    for sel in list {
+        if sel.compounds.len() != 1 || sel.pseudo.is_some() {
+            return None;
+        }
+        let k = &sel.compounds[0];
+        if let Some(id) = &k.id {
+            keys.push((0, id.clone()));
+        } else if let Some(cl) = k.classes.first() {
+            keys.push((1, cl.clone()));
+        } else if let Some(t) = &k.tag {
+            keys.push((2, t.to_ascii_lowercase()));
+        } else {
+            return None;
+        }
+    }
+    (!keys.is_empty()).then_some(keys)
+}
+
+#[must_use]
+pub fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
     let mut idx = RuleIndex::default();
     for (ri, rule) in sheet.rules.iter().enumerate() {
         for (si, sel) in rule.selectors.iter().enumerate() {
@@ -935,6 +1025,23 @@ fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
                 idx.by_class.entry(c.clone()).or_default().push(entry);
             } else if let Some(t) = &last.tag {
                 idx.by_tag.entry(t.to_ascii_lowercase()).or_default().push(entry);
+            } else if let Some(keys) = is_keys(last) {
+                // `:is(p, li)` / `:where(...)` lists of simple selectors: index under each.
+                for (kind, k) in keys {
+                    let map = match kind {
+                        0 => &mut idx.by_id,
+                        1 => &mut idx.by_class,
+                        _ => &mut idx.by_tag,
+                    };
+                    let v = map.entry(k).or_default();
+                    if v.last() != Some(&entry) {
+                        v.push(entry);
+                    }
+                }
+            } else if let Some(a) = last.attrs.iter().find(|a| a.name != "\u{0}where") {
+                idx.by_attr.entry(a.name.to_ascii_lowercase()).or_default().push(entry);
+            } else if sel.pseudo.is_some() {
+                idx.universal_pseudo.push(entry);
             } else {
                 idx.universal.push(entry);
             }
@@ -952,8 +1059,14 @@ pub struct Matched<'a> {
 }
 
 impl<'a> Cascade<'a> {
+    #[cfg(test)]
     pub fn push(&mut self, sheet: &'a Stylesheet, user_agent: bool) {
         let idx = index_sheet(sheet);
+        self.sheets.push((sheet, user_agent, std::sync::Arc::new(idx)));
+    }
+
+    /// Append a sheet with a prebuilt index (see [`index_sheet`]).
+    pub fn push_indexed(&mut self, sheet: &'a Stylesheet, user_agent: bool, idx: std::sync::Arc<RuleIndex>) {
         self.sheets.push((sheet, user_agent, idx));
     }
 
@@ -961,11 +1074,24 @@ impl<'a> Cascade<'a> {
     /// cascade precedence (later wins). Inline style declarations are appended by the caller.
     #[must_use]
     pub fn matched(&self, dom: &Dom, el: usize, pseudo: Option<PseudoElement>) -> Vec<Matched<'a>> {
-        let mut out = Vec::new();
+        let Some(memo) = &self.memo else {
+            return self.match_uncached(dom, el, pseudo).into_iter().map(|(m, ..)| m).collect();
+        };
+        if let Some(v) = memo.borrow().get(&(el, pseudo)) {
+            return v.iter().map(|&(key, sn, ri, di)| Matched { decl: &self.sheets[sn].0.rules[ri].decls[di], key }).collect();
+        }
+        let full = self.match_uncached(dom, el, pseudo);
+        memo.borrow_mut().insert((el, pseudo), full.iter().map(|(m, sn, ri, di)| (m.key, *sn, *ri, *di)).collect());
+        full.into_iter().map(|(m, ..)| m).collect()
+    }
+
+    fn match_uncached(&self, dom: &Dom, el: usize, pseudo: Option<PseudoElement>) -> Vec<(Matched<'a>, usize, usize, usize)> {
+        let mut out: Vec<(Matched<'a>, usize, usize, usize)> = Vec::new();
         let Some(e) = dom.element(el) else {
             return out;
         };
         let mut order = 0usize;
+        let bloom = ancestor_bloom(dom, el);
         for (sheet_no, (sheet, ua, idx)) in self.sheets.iter().enumerate() {
             let mut cands: Vec<(usize, usize)> = Vec::new();
             if let Some(id) = e.attr("id")
@@ -983,9 +1109,23 @@ impl<'a> Cascade<'a> {
             if let Some(v) = idx.by_tag.get(&e.tag.to_ascii_lowercase()) {
                 cands.extend(v);
             }
+            for (name, _) in &e.attrs {
+                if let Some(v) = idx.by_attr.get(name.as_str()) {
+                    cands.extend(v);
+                }
+            }
             cands.extend(&idx.universal);
-            cands.sort_unstable();
-            cands.dedup();
+            if pseudo.is_some() {
+                cands.extend(&idx.universal_pseudo);
+            }
+            // Each selector sits in one bucket, so candidates are unique except for repeated
+            // class or attribute names; a duplicate only repeats declarations (harmless for
+            // the cascade). Selectors of one rule matched out of order are pushed twice, and
+            // the copy with the higher specificity sorts later, as max specificity would.
+            if cands.len() < 64 {
+                cands.sort_unstable();
+                cands.dedup();
+            }
             let mut last_rule = usize::MAX;
             for (ri, si) in cands {
                 let rule = &sheet.rules[ri];
@@ -997,14 +1137,14 @@ impl<'a> Cascade<'a> {
                     // Another selector of the same rule already matched with higher or equal
                     // specificity handled below; keep the max specificity.
                 }
-                if !selector_matches(dom, el, sel) {
+                if !ancestors_may_match(sel, bloom) || !selector_matches(dom, el, sel) {
                     continue;
                 }
                 // Highest specificity among the rule's matching selectors.
                 let spec = sel.specificity;
                 if ri == last_rule {
                     // Update the specificity of already pushed decls of this rule.
-                    for m in out.iter_mut().rev().take(rule.decls.len()) {
+                    for (m, ..) in out.iter_mut().rev().take(rule.decls.len()) {
                         if m.key.1 < spec {
                             m.key.1 = spec;
                         }
@@ -1020,22 +1160,13 @@ impl<'a> Cascade<'a> {
                         (true, false) => 3,
                         (true, true) => 4,
                     };
-                    out.push(Matched {
-                        decl: d,
-                        key: (rank, spec, base + di),
-                    });
+                    out.push((Matched { decl: d, key: (rank, spec, base + di) }, sheet_no, ri, di));
                 }
             }
             order += 1;
         }
         out
     }
-}
-
-/// Whether `e` is the given element (helper for callers holding an index).
-#[must_use]
-pub fn is_tag(e: &Element, tag: &str) -> bool {
-    e.tag == tag
 }
 
 #[cfg(test)]

@@ -190,14 +190,14 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                     }
                     let (t, slash_next) = t.split_once('/').map_or((t, None), |(a, b)| (a, Some(b)));
                     if t.starts_with("url(") || t.contains("gradient(") || t == "none" {
-                        img = t.to_owned();
+                        t.clone_into(&mut img);
                     } else if matches!(t, "repeat" | "no-repeat" | "repeat-x" | "repeat-y" | "space" | "round") {
                         rep.push(t);
                     } else if matches!(t, "border-box" | "padding-box" | "content-box" | "text") {
                         clip = t;
                     } else if matches!(t, "fixed" | "scroll" | "local") {
                     } else if is_color_token(t) && !t.is_empty() {
-                        color = t.to_owned();
+                        t.clone_into(&mut color);
                     } else if !t.is_empty() {
                         if after_slash {
                             size.push(t);

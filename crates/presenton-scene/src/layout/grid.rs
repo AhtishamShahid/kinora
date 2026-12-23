@@ -168,10 +168,10 @@ fn size_tracks(e: &mut Engine<'_>, tracks: &[Track], avail: Option<Lu>, gap: Lu,
     let res = |s: Size| -> Option<Lu> {
         match s {
             Size::Fixed(px, pct) => {
-                if pct != 0.0 {
-                    avail.map(|a| lu(px) + lu(pct / 100.0 * to_px(a) as f32))
-                } else {
+                if pct == 0.0 {
                     Some(lu(px))
+                } else {
+                    avail.map(|a| lu(px) + lu(pct / 100.0 * to_px(a) as f32))
                 }
             }
             _ => None,
@@ -179,7 +179,7 @@ fn size_tracks(e: &mut Engine<'_>, tracks: &[Track], avail: Option<Lu>, gap: Lu,
     };
     for (k, t) in tracks.iter().enumerate() {
         base[k] = res(t.min).unwrap_or(0);
-        growth[k] = res(t.max).or(if matches!(t.max, Size::Fr(_)) { None } else { None });
+        growth[k] = res(t.max);
     }
     // Content contributions of single-span items in intrinsic tracks.
     for &(start, span, mn, mx) in contrib {
@@ -284,6 +284,24 @@ fn size_tracks(e: &mut Engine<'_>, tracks: &[Track], avail: Option<Lu>, gap: Lu,
     base
 }
 
+/// "Stretch auto tracks": free space is shared equally by tracks with an `auto` max sizing
+/// function.
+fn stretch_auto(tracks: &[Track], sizes: &mut [Lu], avail: Lu, gap: Lu) {
+    let autos: Vec<usize> = (0..tracks.len().min(sizes.len())).filter(|&k| matches!(tracks[k].max, Size::Auto)).collect();
+    if autos.is_empty() {
+        return;
+    }
+    let used: Lu = sizes.iter().sum::<Lu>() + gap * (sizes.len() as Lu - 1).max(0);
+    let free = avail - used;
+    if free <= 0 {
+        return;
+    }
+    let share = free / autos.len() as Lu;
+    for &k in &autos {
+        sizes[k] += share;
+    }
+}
+
 fn tracks_of(e: &Engine<'_>, i: usize, prop: &str) -> Vec<Track> {
     let mut t = Vec::new();
     let v = e.style(i).map_or("none", |s| s.get(prop)).to_owned();
@@ -318,7 +336,10 @@ pub fn layout(e: &mut Engine<'_>, i: usize, cw: Lu, ch: Option<Lu>, origin: (Lu,
             (p.col, p.cspan, mn + m.left + m.right, mx + m.left + m.right)
         })
         .collect();
-    let col_sizes = size_tracks(e, &cols, Some(cw), col_gap, &contrib);
+    let mut col_sizes = size_tracks(e, &cols, Some(cw), col_gap, &contrib);
+    if matches!(s.get("justify-content"), "normal" | "stretch") {
+        stretch_auto(&cols, &mut col_sizes, cw, col_gap);
+    }
     let nrows = placed.iter().map(|p| p.row + p.rspan).max().unwrap_or(0);
     let mut rows = tracks_of(e, i, "grid-template-rows");
     while rows.len() < nrows {
@@ -354,7 +375,12 @@ pub fn layout(e: &mut Engine<'_>, i: usize, cw: Lu, ch: Option<Lu>, origin: (Lu,
         row_contrib.push((p.row, p.rspan, h + m.top + m.bottom, h + m.top + m.bottom));
     }
     let row_avail = ch;
-    let row_sizes = size_tracks(e, &rows, row_avail.filter(|_| rows.iter().any(|t| matches!(t.max, Size::Fr(_)))), row_gap, &row_contrib);
+    let mut row_sizes = size_tracks(e, &rows, row_avail.filter(|_| rows.iter().any(|t| matches!(t.max, Size::Fr(_)))), row_gap, &row_contrib);
+    if let Some(h) = ch
+        && matches!(s.get("align-content"), "normal" | "stretch")
+    {
+        stretch_auto(&rows, &mut row_sizes, h, row_gap);
+    }
     for (k, p) in placed.iter().enumerate() {
         let area_x = col_start(p.col, &col_sizes, col_gap);
         let area_y = col_start(p.row, &row_sizes, row_gap);

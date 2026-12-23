@@ -95,7 +95,7 @@ fn write_el(e: &Engine<'_>, i: usize, parent: &[String], color: &str, root_displ
         vals.push(v);
     }
     if let Some(d) = root_display {
-        vals[11] = d.to_owned();
+        d.clone_into(&mut vals[11]);
     }
     // Attributes: originals (paint ones replaced in place), then new paint attributes.
     let mut attrs: Vec<(String, String)> = el.attrs.clone();

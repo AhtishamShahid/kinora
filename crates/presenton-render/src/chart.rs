@@ -11,7 +11,10 @@ use presenton_export::mapper::css;
 use presenton_export::snapshot::ChartSnapshot;
 use serde_json::Value;
 
-use crate::paint::{Canvas, Color, FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, StrokeStyle, Transform, rect_path};
+use crate::paint::{
+    Canvas, Color, FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, StrokeStyle, Transform,
+    rect_path,
+};
 use crate::scene::Ctx;
 use crate::text::TextStyle;
 
@@ -28,7 +31,12 @@ impl ChartConfig {
     /// From a live-chart snapshot (functions appear as the string `"function"`).
     #[must_use]
     pub fn from_snapshot(c: &ChartSnapshot) -> Self {
-        Self { kind: c.kind.clone(), labels: c.labels.clone(), datasets: c.datasets.clone(), options: c.options.clone() }
+        Self {
+            kind: c.kind.clone(),
+            labels: c.labels.clone(),
+            datasets: c.datasets.clone(),
+            options: c.options.clone(),
+        }
     }
 
     /// From a Chart.js config object (`{type, data: {labels, datasets}, options}`), e.g.
@@ -37,9 +45,21 @@ impl ChartConfig {
     pub fn from_config(v: &Value) -> Self {
         let data = v.get("data").cloned().unwrap_or(Value::Null);
         Self {
-            kind: v.get("type").and_then(Value::as_str).unwrap_or("bar").to_owned(),
-            labels: data.get("labels").and_then(Value::as_array).cloned().unwrap_or_default(),
-            datasets: data.get("datasets").and_then(Value::as_array).cloned().unwrap_or_default(),
+            kind: v
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("bar")
+                .to_owned(),
+            labels: data
+                .get("labels")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default(),
+            datasets: data
+                .get("datasets")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default(),
             options: v.get("options").cloned().unwrap_or(Value::Null),
         }
     }
@@ -83,14 +103,22 @@ fn parse_color(s: &str) -> Option<Color> {
     };
     let c = css::color(named.unwrap_or(s))?;
     let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
-    Some(Color { r: b(c.r), g: b(c.g), b: b(c.b), a: c.a.clamp(0.0, 1.0) as f32 })
+    Some(Color {
+        r: b(c.r),
+        g: b(c.g),
+        b: b(c.b),
+        a: c.a.clamp(0.0, 1.0) as f32,
+    })
 }
 
 /// A colour option that may be an array indexed by data index.
 fn color_at(v: Option<&Value>, i: usize) -> Option<Color> {
     match v? {
         Value::String(s) => parse_color(s),
-        Value::Array(a) => a.get(i % a.len().max(1)).and_then(Value::as_str).and_then(parse_color),
+        Value::Array(a) => a
+            .get(i % a.len().max(1))
+            .and_then(Value::as_str)
+            .and_then(parse_color),
         _ => None,
     }
 }
@@ -107,7 +135,9 @@ fn y_value(raw: &Value, horizontal: bool) -> Option<f64> {
     match raw {
         Value::Number(n) => n.as_f64(),
         Value::String(s) => s.trim().parse().ok(),
-        Value::Object(o) => num(o.get(if horizontal { "x" } else { "y" })).or_else(|| num(o.get("value"))),
+        Value::Object(o) => {
+            num(o.get(if horizontal { "x" } else { "y" })).or_else(|| num(o.get("value")))
+        }
         _ => None,
     }
 }
@@ -116,7 +146,10 @@ fn y_value(raw: &Value, horizontal: bool) -> Option<f64> {
 fn chart_value(raw: &Value) -> f64 {
     match raw {
         Value::Number(n) => n.as_f64().unwrap_or(0.0),
-        Value::Object(o) => num(o.get("y")).or_else(|| num(o.get("value"))).or_else(|| num(o.get("data"))).unwrap_or(0.0),
+        Value::Object(o) => num(o.get("y"))
+            .or_else(|| num(o.get("value")))
+            .or_else(|| num(o.get("data")))
+            .unwrap_or(0.0),
         other => num(Some(other)).unwrap_or(0.0),
     }
 }
@@ -124,6 +157,9 @@ fn chart_value(raw: &Value) -> f64 {
 /// Presenton's `formatValue` (compact numbers).
 #[must_use]
 pub fn format_value(value: f64) -> String {
+    const SUF: [&str; 12] = [
+        "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc",
+    ];
     if !value.is_finite() {
         return String::new();
     }
@@ -135,14 +171,19 @@ pub fn format_value(value: f64) -> String {
         let s = js_num((value * 10.0).round() / 10.0);
         return s.strip_suffix(".0").map(str::to_owned).unwrap_or(s);
     }
-    const SUF: [&str; 12] = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
     let mut idx = (abs.log10() / 3.0).floor() as usize;
     if idx >= SUF.len() {
         return format!("{value:.2e}");
     }
     let scaled_fmt = |v: f64| {
         let a = v.abs();
-        let d = if a >= 100.0 { 0 } else if a >= 10.0 { 1 } else { 2 };
+        let d = if a >= 100.0 {
+            0
+        } else if a >= 10.0 {
+            1
+        } else {
+            2
+        };
         let p = 10f64.powi(d);
         js_num((v * p).round() / p)
     };
@@ -156,7 +197,7 @@ pub fn format_value(value: f64) -> String {
 
 /// JavaScript `String(number)` for ordinary magnitudes.
 fn js_num(v: f64) -> String {
-    if v == v.trunc() && v.abs() < 1e21 {
+    if v.fract() == 0.0 && v.abs() < 1e21 {
         return format!("{}", v as i64);
     }
     let s = format!("{v}");
@@ -174,8 +215,10 @@ fn default_tick_format(v: f64, spacing: f64) -> String {
             decimals += 1;
         }
     }
-    let s = format!("{:.*}", decimals, v);
-    let (int, frac) = s.split_once('.').map_or((s.as_str(), None), |(a, b)| (a, Some(b)));
+    let s = format!("{v:.decimals$}");
+    let (int, frac) = s
+        .split_once('.')
+        .map_or((s.as_str(), None), |(a, b)| (a, Some(b)));
     let neg = int.starts_with('-');
     let digits = int.trim_start_matches('-');
     let mut grouped = String::new();
@@ -185,7 +228,11 @@ fn default_tick_format(v: f64, spacing: f64) -> String {
         }
         grouped.push(c);
     }
-    let mut out = if neg && grouped != "0" { format!("-{grouped}") } else { grouped };
+    let mut out = if neg && grouped != "0" {
+        format!("-{grouped}")
+    } else {
+        grouped
+    };
     if let Some(fr) = frac {
         let fr = fr.trim_end_matches('0');
         if !fr.is_empty() {
@@ -210,7 +257,12 @@ struct Font {
 impl Font {
     fn resolve(opts: &Value, local: Option<&Value>, default_size: f32) -> Font {
         let global = get(opts, &["font"]);
-        let pick = |k: &str| local.and_then(|l| l.get(k)).filter(|v| !v.is_null()).or_else(|| global.and_then(|g| g.get(k)));
+        let pick = |k: &str| {
+            local
+                .and_then(|l| l.get(k))
+                .filter(|v| !v.is_null())
+                .or_else(|| global.and_then(|g| g.get(k)))
+        };
         let family = string(pick("family"))
             .unwrap_or("'Helvetica Neue', 'Helvetica', 'Arial', sans-serif")
             .to_owned();
@@ -222,7 +274,13 @@ impl Font {
         };
         let italic = string(pick("style")).is_some_and(|s| s == "italic");
         let lh = num(pick("lineHeight")).unwrap_or(1.2) as f32;
-        Font { family, size, weight, italic, line_height: size * lh }
+        Font {
+            family,
+            size,
+            weight,
+            italic,
+            line_height: size * lh,
+        }
     }
 }
 
@@ -245,9 +303,22 @@ struct Painter<'a, 'r> {
 }
 
 impl Painter<'_, '_> {
-    fn style<'f>(font: &'f Font) -> TextStyle<'f> {
+    /// The family list Chromium's canvas uses: without web fonts unless allowed.
+    fn family(&self, font: &Font) -> String {
+        if self.ctx.chart_web_fonts {
+            return font.family.clone();
+        }
+        let kept: Vec<String> = crate::fonts::parse_family_list(&font.family)
+            .into_iter()
+            .filter(|f| !self.ctx.fonts.is_web_family(f))
+            .map(|f| format!("\"{f}\""))
+            .collect();
+        kept.join(", ")
+    }
+
+    fn style<'f>(family: &'f str, font: &Font) -> TextStyle<'f> {
         TextStyle {
-            family: &font.family,
+            family,
             size: font.size,
             weight: font.weight,
             italic: font.italic,
@@ -261,7 +332,8 @@ impl Painter<'_, '_> {
         if text.is_empty() {
             return 0.0;
         }
-        self.ctx.shape(text, &Self::style(font)).advance
+        let family = self.family(font);
+        self.ctx.shape(text, &Self::style(&family, font)).advance
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -280,7 +352,8 @@ impl Painter<'_, '_> {
         if text.is_empty() || color.is_transparent() {
             return;
         }
-        let shaped = self.ctx.shape(text, &Self::style(font));
+        let family = self.family(font);
+        let shaped = self.ctx.shape(text, &Self::style(&family, font));
         let dx = match align {
             Align::Left => 0.0,
             Align::Center => -shaped.advance / 2.0,
@@ -292,7 +365,9 @@ impl Painter<'_, '_> {
             Baseline::Middle => (shaped.ascent - shaped.descent) / 2.0,
             Baseline::Bottom => -shaped.descent,
         };
-        canvas.push_transform(Transform::from_translate(x, y).pre_concat(Transform::from_rotate(rotate)));
+        canvas.push_transform(
+            Transform::from_translate(x, y).pre_concat(Transform::from_rotate(rotate)),
+        );
         canvas.push_transform(Transform::from_translate(dx, dy));
         for r in &shaped.runs {
             canvas.draw_glyphs(r, &Paint::Solid(color));
@@ -315,7 +390,11 @@ struct LinearScale {
 
 fn nice_num(range: f64) -> f64 {
     let rounded = range.round();
-    let range = if (range - rounded).abs() <= range / 1000.0 { rounded } else { range };
+    let range = if (range - rounded).abs() <= range / 1000.0 {
+        rounded
+    } else {
+        range
+    };
     let nice = 10f64.powf(range.log10().floor());
     let fraction = range / nice;
     let f = if fraction <= 1.0 {
@@ -344,10 +423,16 @@ fn decimal_places(x: f64) -> i32 {
 }
 
 /// Chart.js `generateTicks` (bounds `ticks`, no explicit min/max/step).
-fn generate_ticks(rmin: f64, rmax: f64, max_ticks: usize, max_digits: f64, opt_min: Option<f64>, opt_max: Option<f64>, step: Option<f64>) -> (Vec<f64>, f64) {
+fn generate_ticks(
+    rmin: f64,
+    rmax: f64,
+    max_ticks: usize,
+    opt_min: Option<f64>,
+    opt_max: Option<f64>,
+    step: Option<f64>,
+) -> (Vec<f64>, f64) {
     let unit = step.unwrap_or(1.0);
     let max_spaces = (max_ticks.max(2) - 1) as f64;
-    let _min_spacing = (rmax - rmin) / (max_digits + 1.0);
     let mut spacing = step.unwrap_or_else(|| nice_num((rmax - rmin) / max_spaces / unit) * unit);
     if spacing < 1e-14 && opt_min.is_none() && opt_max.is_none() {
         return (vec![rmin, rmax], rmax - rmin);
@@ -359,7 +444,11 @@ fn generate_ticks(rmin: f64, rmax: f64, max_ticks: usize, max_digits: f64, opt_m
     let mut nice_min = (rmin / spacing).floor() * spacing;
     let mut nice_max = (rmax / spacing).ceil() * spacing;
     let mut ns = (nice_max - nice_min) / spacing;
-    ns = if (ns - ns.round()).abs() <= spacing / 1000.0 { ns.round() } else { ns.ceil() };
+    ns = if (ns - ns.round()).abs() <= spacing / 1000.0 {
+        ns.round()
+    } else {
+        ns.ceil()
+    };
     let dp = decimal_places(spacing).max(decimal_places(nice_min));
     let factor = 10f64.powi(dp);
     nice_min = (nice_min * factor).round() / factor;
@@ -372,8 +461,8 @@ fn generate_ticks(rmin: f64, rmax: f64, max_ticks: usize, max_digits: f64, opt_m
             j = 1;
         }
     }
-    while (j as f64) < ns {
-        let v = ((nice_min + j as f64 * spacing) * factor).round() / factor;
+    while f64::from(j) < ns {
+        let v = ((nice_min + f64::from(j) * spacing) * factor).round() / factor;
         if opt_max.is_some_and(|m| v > m) {
             break;
         }
@@ -394,18 +483,35 @@ fn generate_ticks(rmin: f64, rmax: f64, max_ticks: usize, max_digits: f64, opt_m
 fn grace(min: f64, max: f64, grace: Option<&Value>, begin_at_zero: bool) -> (f64, f64) {
     let range = (max - min) / 2.0;
     let change = match grace {
-        Some(Value::String(s)) if s.ends_with('%') => s.trim_end_matches('%').parse::<f64>().unwrap_or(0.0) / 100.0 * range,
+        Some(Value::String(s)) if s.ends_with('%') => {
+            s.trim_end_matches('%').parse::<f64>().unwrap_or(0.0) / 100.0 * range
+        }
         Some(v) => num(Some(v)).unwrap_or(0.0),
         None => 0.0,
     };
-    let keep = |v: f64, add: f64| if begin_at_zero && v == 0.0 { 0.0 } else { v + add };
+    let keep = |v: f64, add: f64| {
+        if begin_at_zero && v == 0.0 {
+            0.0
+        } else {
+            v + add
+        }
+    };
     (keep(min, -change.abs()), keep(max, change))
 }
 
-fn linear_scale(opts: &Value, dmin: f64, dmax: f64, length: f32, font_lh: f32, horizontal: bool) -> LinearScale {
+fn linear_scale(
+    opts: &Value,
+    dmin: f64,
+    dmax: f64,
+    length: f32,
+    font_lh: f32,
+    horizontal: bool,
+) -> LinearScale {
     let begin_at_zero = boolean(get(opts, &["beginAtZero"]), false);
-    let opt_min = num(get(opts, &["min"])).or_else(|| num(get(opts, &["suggestedMin"])).map(|s| s.min(dmin)));
-    let opt_max = num(get(opts, &["max"])).or_else(|| num(get(opts, &["suggestedMax"])).map(|s| s.max(dmax)));
+    let opt_min =
+        num(get(opts, &["min"])).or_else(|| num(get(opts, &["suggestedMin"])).map(|s| s.min(dmin)));
+    let opt_max =
+        num(get(opts, &["max"])).or_else(|| num(get(opts, &["suggestedMax"])).map(|s| s.max(dmax)));
     let (mut min, mut max) = (dmin, dmax);
     if !min.is_finite() || !max.is_finite() {
         min = 0.0;
@@ -432,22 +538,38 @@ fn linear_scale(opts: &Value, dmin: f64, dmax: f64, length: f32, font_lh: f32, h
     let explicit_min = num(get(opts, &["min"]));
     let explicit_max = num(get(opts, &["max"]));
     let lh = f64::from(font_lh.max(1.0));
-    let limit = if horizontal { (f64::from(length) / lh.min(40.0).max(1.0)).ceil() } else { (f64::from(length) / lh.min(40.0)).ceil() };
-    let max_ticks = num(get(opts, &["ticks", "maxTicksLimit"])).unwrap_or(11.0).min(limit).max(2.0) as usize;
-    let max_digits = f64::from(length) / lh;
+    let limit = if horizontal {
+        (f64::from(length) / lh.clamp(1.0, 40.0)).ceil()
+    } else {
+        (f64::from(length) / lh.min(40.0)).ceil()
+    };
+    let max_ticks = num(get(opts, &["ticks", "maxTicksLimit"]))
+        .unwrap_or(11.0)
+        .min(limit)
+        .max(2.0) as usize;
     let step = num(get(opts, &["ticks", "stepSize"]));
-    let (ticks, spacing) = generate_ticks(gmin, gmax, max_ticks, max_digits, explicit_min, explicit_max, step);
+    let (ticks, spacing) = generate_ticks(gmin, gmax, max_ticks, explicit_min, explicit_max, step);
     let (mut smin, mut smax) = (gmin, gmax);
     if string(get(opts, &["bounds"])).unwrap_or("ticks") == "ticks" && !ticks.is_empty() {
         smin = ticks.iter().copied().fold(f64::MAX, f64::min);
         smax = ticks.iter().copied().fold(f64::MIN, f64::max);
     }
-    LinearScale { min: smin, max: smax, ticks, spacing, reverse: boolean(get(opts, &["reverse"]), false) }
+    LinearScale {
+        min: smin,
+        max: smax,
+        ticks,
+        spacing,
+        reverse: boolean(get(opts, &["reverse"]), false),
+    }
 }
 
 impl LinearScale {
     fn pixel(&self, v: f64, start: f32, end: f32) -> f32 {
-        let t = if self.max > self.min { (v - self.min) / (self.max - self.min) } else { 0.0 };
+        let t = if self.max > self.min {
+            (v - self.min) / (self.max - self.min)
+        } else {
+            0.0
+        };
         let t = if self.reverse { 1.0 - t } else { t };
         start + (end - start) * t as f32
     }
@@ -455,8 +577,15 @@ impl LinearScale {
 
 fn tick_label(opts: &Value, v: f64, spacing: f64) -> String {
     let ticks = get(opts, &["ticks"]);
-    let custom = ticks.is_some_and(|t| t.get("presentonFormat").is_some() || t.get("callback").and_then(Value::as_str) == Some("function"));
-    if custom { format_value(v) } else { default_tick_format(v, spacing) }
+    let custom = ticks.is_some_and(|t| {
+        t.get("presentonFormat").is_some()
+            || t.get("callback").and_then(Value::as_str) == Some("function")
+    });
+    if custom {
+        format_value(v)
+    } else {
+        default_tick_format(v, spacing)
+    }
 }
 
 // ------------------------------------------------------------------ painter
@@ -509,24 +638,49 @@ pub fn paint(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, w: f
     let opts = &cfg.options;
     let kind = cfg.kind.as_str();
     let pad = padding(get(opts, &["layout", "padding"]));
-    let mut area = Area { left: pad[3], top: pad[0], right: w - pad[1], bottom: h - pad[2] };
+    let mut area = Area {
+        left: pad[3],
+        top: pad[0],
+        right: w - pad[1],
+        bottom: h - pad[2],
+    };
 
     // Title and legend boxes.
     if boolean(get(opts, &["plugins", "title", "display"]), false) {
         let font = Font::resolve(opts, get(opts, &["plugins", "title", "font"]), 12.0);
         let lines: Vec<String> = match get(opts, &["plugins", "title", "text"]) {
             Some(Value::String(s)) => vec![s.clone()],
-            Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).map(str::to_owned).collect(),
+            Some(Value::Array(a)) => a
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect(),
             _ => Vec::new(),
         };
         if !lines.is_empty() {
             let tp = padding(get(opts, &["plugins", "title", "padding"]));
-            let tpad = if get(opts, &["plugins", "title", "padding"]).is_some_and(Value::is_number) { [tp[0], 0.0, tp[0], 0.0] } else { tp };
+            let tpad = if get(opts, &["plugins", "title", "padding"]).is_some_and(Value::is_number)
+            {
+                [tp[0], 0.0, tp[0], 0.0]
+            } else {
+                tp
+            };
             let height = font.line_height * lines.len() as f32 + tpad[0] + tpad[2];
-            let color = color_at(get(opts, &["plugins", "title", "color"]), 0).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
+            let color = color_at(get(opts, &["plugins", "title", "color"]), 0)
+                .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
             for (i, l) in lines.iter().enumerate() {
                 let y = area.top + tpad[0] + font.line_height * (i as f32 + 0.5);
-                p.text(canvas, l, &font, color, (area.left + area.right) / 2.0, y, Align::Center, Baseline::Middle, 0.0);
+                p.text(
+                    canvas,
+                    l,
+                    &font,
+                    color,
+                    (area.left + area.right) / 2.0,
+                    y,
+                    Align::Center,
+                    Baseline::Middle,
+                    0.0,
+                );
             }
             area.top += height;
         }
@@ -540,7 +694,7 @@ pub fn paint(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, w: f
         "pie" | "doughnut" => arc_chart(&mut p, canvas, cfg, area, kind == "doughnut"),
         "polarArea" => polar_chart(&mut p, canvas, cfg, area),
         "radar" => radar_chart(&mut p, canvas, cfg, area),
-        _ => cartesian(&mut p, canvas, cfg, area),
+        _ => cartesian(&mut p, canvas, cfg, area, w, h),
     }
 }
 
@@ -562,20 +716,48 @@ fn legend_items(cfg: &ChartConfig) -> Vec<LegendItem> {
                     text: label_text(l),
                     fill: ds.and_then(|d| color_at(d.get("backgroundColor"), i)),
                     stroke: ds.and_then(|d| color_at(d.get("borderColor"), i)),
-                    stroke_width: ds.and_then(|d| num_at(d.get("borderWidth"), i)).unwrap_or(0.0) as f32,
+                    stroke_width: ds
+                        .and_then(|d| num_at(d.get("borderWidth"), i))
+                        .unwrap_or(0.0) as f32,
                 })
                 .collect()
         }
-        _ => cfg
-            .datasets
-            .iter()
-            .map(|d| LegendItem {
-                text: d.get("label").and_then(Value::as_str).unwrap_or("").to_owned(),
-                fill: color_at(d.get("backgroundColor"), 0),
-                stroke: color_at(d.get("borderColor"), 0),
-                stroke_width: num_at(d.get("borderWidth"), 0).unwrap_or(0.0) as f32,
-            })
-            .collect(),
+        _ => {
+            // With `usePointStyle` the legend shows the dataset's first point.
+            let point = boolean(
+                get(
+                    &cfg.options,
+                    &["plugins", "legend", "labels", "usePointStyle"],
+                ),
+                false,
+            );
+            cfg.datasets
+                .iter()
+                .map(|d| {
+                    let kind = string(d.get("type")).unwrap_or(cfg.kind.as_str());
+                    let pt = point && kind != "bar";
+                    let pick = |pk: &str, k: &str| {
+                        if pt {
+                            d.get(pk).filter(|v| !v.is_null()).or_else(|| d.get(k))
+                        } else {
+                            d.get(k)
+                        }
+                    };
+                    LegendItem {
+                        text: d
+                            .get("label")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        fill: color_at(pick("pointBackgroundColor", "backgroundColor"), 0),
+                        stroke: color_at(pick("pointBorderColor", "borderColor"), 0),
+                        stroke_width: num_at(pick("pointBorderWidth", "borderWidth"), 0)
+                            .unwrap_or(if pt { 1.0 } else { 0.0 })
+                            as f32,
+                    }
+                })
+                .collect()
+        }
     }
 }
 
@@ -588,8 +770,16 @@ fn label_text(v: &Value) -> String {
     }
 }
 
-fn legend(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, opts: &Value, items: &[LegendItem], area: &mut Area) {
-    let lo = get(opts, &["plugins", "legend", "labels"]).cloned().unwrap_or(Value::Null);
+fn legend(
+    p: &mut Painter<'_, '_>,
+    canvas: &mut dyn Canvas,
+    opts: &Value,
+    items: &[LegendItem],
+    area: &mut Area,
+) {
+    let lo = get(opts, &["plugins", "legend", "labels"])
+        .cloned()
+        .unwrap_or(Value::Null);
     let font = Font::resolve(opts, lo.get("font"), 12.0);
     let fs = font.size;
     let pad = num(lo.get("padding")).unwrap_or(10.0) as f32;
@@ -598,12 +788,19 @@ fn legend(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, opts: &Value, items:
     let mut box_w = num(lo.get("boxWidth")).map_or(fs, |v| v as f32);
     if point {
         box_h = box_h.min(fs);
-        box_w = num(lo.get("pointStyleWidth")).map_or(box_w.min(fs), |v| v as f32);
+        box_w = num(lo.get("pointStyleWidth")).map_or(box_h, |v| v as f32);
     }
     let item_h = fs.max(box_h);
-    let position = string(get(opts, &["plugins", "legend", "position"])).unwrap_or("top").to_owned();
-    let color = color_at(lo.get("color"), 0).or_else(|| color_at(get(opts, &["color"]), 0)).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
-    let widths: Vec<f32> = items.iter().map(|it| box_w + fs / 2.0 + p.measure(&it.text, &font)).collect();
+    let position = string(get(opts, &["plugins", "legend", "position"]))
+        .unwrap_or("top")
+        .to_owned();
+    let color = color_at(lo.get("color"), 0)
+        .or_else(|| color_at(get(opts, &["color"]), 0))
+        .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
+    let widths: Vec<f32> = items
+        .iter()
+        .map(|it| box_w + fs / 2.0 + p.measure(&it.text, &font))
+        .collect();
     let horizontal = position == "top" || position == "bottom";
     if horizontal {
         let max_w = area.w();
@@ -615,18 +812,26 @@ fn legend(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, opts: &Value, items:
                 rows.push(Vec::new());
                 row_w.push(0.0);
             }
-            rows.last_mut().map(|r| r.push(i));
+            if let Some(r) = rows.last_mut() {
+                r.push(i);
+            }
             if let Some(l) = row_w.last_mut() {
                 *l += iw + pad;
             }
         }
         let height = rows.len() as f32 * line_h + 10.0;
-        let top = if position == "top" { area.top } else { area.bottom - height };
+        let top = if position == "top" {
+            area.top
+        } else {
+            area.bottom - height
+        };
         for (r, row) in rows.iter().enumerate() {
             let mut x = area.left + (max_w - row_w[r]) / 2.0 + pad / 2.0;
             let y = top + 10.0 / 2.0 + pad / 2.0 + r as f32 * line_h;
             for &i in row {
-                legend_item(p, canvas, &items[i], &font, color, x, y, box_w, box_h, point);
+                legend_item(
+                    p, canvas, &items[i], &font, color, x, y, box_w, box_h, point,
+                );
                 x += widths[i] + pad;
             }
         }
@@ -638,7 +843,11 @@ fn legend(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, opts: &Value, items:
     } else {
         let col_w = widths.iter().copied().fold(0.0, f32::max) + pad * 2.0;
         let total_h = items.len() as f32 * (item_h + pad);
-        let x0 = if position == "left" { area.left + pad } else { area.right - col_w + pad };
+        let x0 = if position == "left" {
+            area.left + pad
+        } else {
+            area.right - col_w + pad
+        };
         let mut y = (area.top + area.bottom) / 2.0 - total_h / 2.0;
         for it in items {
             legend_item(p, canvas, it, &font, color, x0, y, box_w, box_h, point);
@@ -686,10 +895,24 @@ fn legend_item(
         if let Some(s) = it.stroke
             && it.stroke_width > 0.0
         {
-            canvas.stroke_path(&path, &Paint::Solid(s), &stroke(it.stroke_width.min(box_w / 2.0)));
+            canvas.stroke_path(
+                &path,
+                &Paint::Solid(s),
+                &stroke(it.stroke_width.min(box_w / 2.0)),
+            );
         }
     }
-    p.text(canvas, &it.text, font, color, x + box_w + fs / 2.0, cy, Align::Left, Baseline::Middle, 0.0);
+    p.text(
+        canvas,
+        &it.text,
+        font,
+        color,
+        x + box_w + fs / 2.0,
+        cy,
+        Align::Left,
+        Baseline::Middle,
+        0.0,
+    );
 }
 
 // ------------------------------------------------------------------ cartesian charts
@@ -715,24 +938,46 @@ fn axis<'v>(opts: &'v Value, chart: &'v Value) -> Axis<'v> {
     };
     let tick_pad = num(get(opts, &["ticks", "padding"])).unwrap_or(3.0) as f32;
     let title = if boolean(get(opts, &["title", "display"]), false) {
-        let text = string(get(opts, &["title", "text"])).unwrap_or("").to_owned();
+        let text = string(get(opts, &["title", "text"]))
+            .unwrap_or("")
+            .to_owned();
         let f = Font::resolve(chart, get(opts, &["title", "font"]), 12.0);
-        let c = color_at(get(opts, &["title", "color"]), 0).or_else(|| color_at(get(chart, &["color"]), 0)).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
+        let c = color_at(get(opts, &["title", "color"]), 0)
+            .or_else(|| color_at(get(chart, &["color"]), 0))
+            .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
         let tp = padding(get(opts, &["title", "padding"]));
-        let tp = if get(opts, &["title", "padding"]).is_some_and(Value::is_object) { [tp[0], tp[2]] } else if get(opts, &["title", "padding"]).is_some() { [tp[0], tp[0]] } else { [4.0, 4.0] };
+        let tp = if get(opts, &["title", "padding"]).is_some_and(Value::is_object) {
+            [tp[0], tp[2]]
+        } else if get(opts, &["title", "padding"]).is_some() {
+            [tp[0], tp[0]]
+        } else {
+            [4.0, 4.0]
+        };
         (!text.is_empty()).then_some((text, f, c, tp))
     } else {
         None
     };
-    Axis { opts, display, font, ticks_display, tick_len, tick_pad, title }
+    Axis {
+        opts,
+        display,
+        font,
+        ticks_display,
+        tick_len,
+        tick_pad,
+        title,
+    }
 }
 
 impl Axis<'_> {
     fn title_size(&self) -> f32 {
-        self.title.as_ref().map_or(0.0, |(_, f, _, p)| f.line_height + p[0] + p[1])
+        self.title
+            .as_ref()
+            .map_or(0.0, |(_, f, _, p)| f.line_height + p[0] + p[1])
     }
     fn tick_color(&self, chart: &Value) -> Color {
-        color_at(get(self.opts, &["ticks", "color"]), 0).or_else(|| color_at(get(chart, &["color"]), 0)).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0))
+        color_at(get(self.opts, &["ticks", "color"]), 0)
+            .or_else(|| color_at(get(chart, &["color"]), 0))
+            .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0))
     }
 }
 
@@ -744,7 +989,14 @@ struct Ds<'v> {
     xs: Vec<Option<f64>>,
 }
 
-fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, mut area: Area) {
+fn cartesian(
+    p: &mut Painter<'_, '_>,
+    canvas: &mut dyn Canvas,
+    cfg: &ChartConfig,
+    mut area: Area,
+    cw: f32,
+    ch: f32,
+) {
     let opts = &cfg.options;
     let base_kind = cfg.kind.as_str();
     let horizontal = base_kind == "bar" && string(get(opts, &["indexAxis"])) == Some("y");
@@ -761,16 +1013,29 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
         .iter()
         .filter(|d| !boolean(d.get("hidden"), false))
         .map(|d| {
-            let data = d.get("data").and_then(Value::as_array).cloned().unwrap_or_default();
+            let data = d
+                .get("data")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             Ds {
                 v: d,
                 kind: string(d.get("type")).unwrap_or(base_kind).to_owned(),
                 values: data.iter().map(|r| y_value(r, horizontal)).collect(),
-                xs: data.iter().map(|r| r.get("x").and_then(|x| num(Some(x)))).collect(),
+                xs: data
+                    .iter()
+                    .map(|r| r.get("x").and_then(|x| num(Some(x))))
+                    .collect(),
             }
         })
         .collect();
-    let n_cat = if numeric_x { 0 } else { cfg.labels.len().max(ds.iter().map(|d| d.values.len()).max().unwrap_or(0)) };
+    let n_cat = if numeric_x {
+        0
+    } else {
+        cfg.labels
+            .len()
+            .max(ds.iter().map(|d| d.values.len()).max().unwrap_or(0))
+    };
 
     // Value range.
     let (mut vmin, mut vmax) = (f64::MAX, f64::MIN);
@@ -808,72 +1073,146 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
     }
     let cat_axis = axis(cat_o, opts);
     let val_axis = axis(val_o, opts);
-    let cat_labels: Vec<String> = (0..n_cat).map(|i| cfg.labels.get(i).map(label_text).unwrap_or_default()).collect();
+    let cat_labels: Vec<String> = (0..n_cat)
+        .map(|i| cfg.labels.get(i).map(label_text).unwrap_or_default())
+        .collect();
 
     // Pass 1: scale sizes. The vertical axis width depends on its tick labels, which depend
     // on the area height; Chart.js iterates, one refinement is enough here.
-    let (x_axis, y_axis) = if horizontal { (&val_axis, &cat_axis) } else { (&cat_axis, &val_axis) };
+    let (x_axis, y_axis) = if horizontal {
+        (&val_axis, &cat_axis)
+    } else {
+        (&cat_axis, &val_axis)
+    };
     let x_h = if x_axis.display {
-        (if x_axis.ticks_display { x_axis.font.line_height + x_axis.tick_pad } else { 0.0 }) + x_axis.tick_len + x_axis.title_size()
+        (if x_axis.ticks_display {
+            x_axis.font.line_height + 2.0 * x_axis.tick_pad
+        } else {
+            0.0
+        }) + x_axis.tick_len
+            + x_axis.title_size()
     } else {
         0.0
     };
     let y_area_h = area.h() - x_h;
     let build_val = |len: f32, horiz: bool| {
-        linear_scale(val_o, if vmin == f64::MAX { 0.0 } else { vmin }, if vmax == f64::MIN { 1.0 } else { vmax }, len, val_axis.font.line_height, horiz)
+        linear_scale(
+            val_o,
+            if vmin >= f64::MAX { 0.0 } else { vmin },
+            if vmax <= f64::MIN { 1.0 } else { vmax },
+            len,
+            val_axis.font.line_height,
+            horiz,
+        )
     };
     let y_labels: Vec<String> = if horizontal {
         cat_labels.clone()
     } else {
         let s = build_val(y_area_h, false);
-        s.ticks.iter().map(|t| tick_label(val_o, *t, s.spacing)).collect()
+        s.ticks
+            .iter()
+            .map(|t| tick_label(val_o, *t, s.spacing))
+            .collect()
     };
-    let y_label_w = y_labels.iter().map(|l| p.measure(l, &y_axis.font)).fold(0.0, f32::max);
+    let y_label_w = y_labels
+        .iter()
+        .map(|l| p.measure(l, &y_axis.font))
+        .fold(0.0, f32::max);
     let y_w = if y_axis.display {
-        (if y_axis.ticks_display { y_label_w + y_axis.tick_pad } else { 0.0 }) + y_axis.tick_len + y_axis.title_size()
+        (if y_axis.ticks_display {
+            y_label_w + 2.0 * y_axis.tick_pad
+        } else {
+            0.0
+        }) + y_axis.tick_len
+            + y_axis.title_size()
     } else {
         0.0
     };
     // Tick label overhang paddings.
-    let half_lh = if y_axis.display && y_axis.ticks_display && !horizontal { y_axis.font.line_height / 2.0 } else { 0.0 };
-    let mut chart = Area { left: area.left + y_w, top: area.top, right: area.right, bottom: area.bottom - x_h };
-    if chart.top - area.top < half_lh {
-        chart.top = area.top + half_lh;
+    // Scale paddings (Chart.js `_calculatePadding` / `handleMaxPadding`): the chart area
+    // keeps half a tick label plus the tick padding from the canvas edges.
+    let mut chart = Area {
+        left: area.left + y_w,
+        top: area.top,
+        right: area.right,
+        bottom: area.bottom - x_h,
+    };
+    if y_axis.display && y_axis.ticks_display {
+        let half = y_axis.font.line_height / 2.0 + y_axis.tick_pad;
+        chart.top = chart.top.max(half);
+        chart.bottom = chart.bottom.min(ch - half);
     }
+    let cat_offset = cat_o
+        .get("offset")
+        .and_then(Value::as_bool)
+        .unwrap_or(ds.iter().any(|d| d.kind == "bar"));
     let x_scale_lin = |len: f32| {
         if horizontal {
             Some(build_val(len, true))
         } else if numeric_x {
-            Some(linear_scale(xo, if xmin == f64::MAX { 0.0 } else { xmin }, if xmax == f64::MIN { 1.0 } else { xmax }, len, cat_axis.font.line_height, true))
+            Some(linear_scale(
+                xo,
+                if xmin >= f64::MAX { 0.0 } else { xmin },
+                if xmax <= f64::MIN { 1.0 } else { xmax },
+                len,
+                cat_axis.font.line_height,
+                true,
+            ))
         } else {
             None
         }
     };
-    // Horizontal linear axes: last/first tick labels overhang half their width.
-    if let Some(s) = x_scale_lin(chart.w()) {
-        let first = s.ticks.first().map(|t| tick_label(x_axis.opts, *t, s.spacing)).unwrap_or_default();
-        let last = s.ticks.last().map(|t| tick_label(x_axis.opts, *t, s.spacing)).unwrap_or_default();
-        if x_axis.display && x_axis.ticks_display {
-            let lw = p.measure(&first, &x_axis.font) / 2.0;
-            let rw = p.measure(&last, &x_axis.font) / 2.0;
-            if chart.left - area.left < lw {
-                chart.left = area.left + lw;
-            }
-            if area.right - chart.right < rw {
-                chart.right = area.right - rw;
-            }
-        }
+    if x_axis.display && x_axis.ticks_display {
+        let (first, last, offset) = if let Some(s) = x_scale_lin(chart.w()) {
+            (
+                s.ticks
+                    .first()
+                    .map(|t| tick_label(x_axis.opts, *t, s.spacing))
+                    .unwrap_or_default(),
+                s.ticks
+                    .last()
+                    .map(|t| tick_label(x_axis.opts, *t, s.spacing))
+                    .unwrap_or_default(),
+                0.0,
+            )
+        } else {
+            let slot = if cat_offset {
+                chart.w() / n_cat.max(1) as f32 / 2.0
+            } else {
+                0.0
+            };
+            (
+                cat_labels.first().cloned().unwrap_or_default(),
+                cat_labels.last().cloned().unwrap_or_default(),
+                slot,
+            )
+        };
+        let width = chart.w().max(1.0);
+        let pad = |label: &str, p: &mut Painter<'_, '_>| {
+            let half = p.measure(label, &x_axis.font) / 2.0;
+            ((half - offset + x_axis.tick_pad) * width / (width - offset).max(1.0)).max(0.0)
+        };
+        let (pl, pr) = (pad(&first, p), pad(&last, p));
+        chart.left = chart.left.max(pl);
+        chart.right = chart.right.min(cw - pr);
     }
     if chart.w() <= 1.0 || chart.h() <= 1.0 {
         return;
     }
     area = chart;
     let val_scale = build_val(if horizontal { area.w() } else { area.h() }, horizontal);
-    let x_num = if numeric_x { x_scale_lin(area.w()) } else { None };
+    let x_num = if numeric_x {
+        x_scale_lin(area.w())
+    } else {
+        None
+    };
 
     // Category geometry.
-    let cat_offset = cat_o.get("offset").and_then(Value::as_bool).unwrap_or(ds.iter().any(|d| d.kind == "bar"));
-    let (cat_start, cat_end) = if horizontal { (area.top, area.bottom) } else { (area.left, area.right) };
+    let (cat_start, cat_end) = if horizontal {
+        (area.top, area.bottom)
+    } else {
+        (area.left, area.right)
+    };
     let cat_px = |i: f64| -> f32 {
         let n = n_cat as f64;
         if cat_offset {
@@ -884,32 +1223,56 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
             cat_start + (i / (n - 1.0)) as f32 * (cat_end - cat_start)
         }
     };
-    let (vstart, vend) = if horizontal { (area.left, area.right) } else { (area.bottom, area.top) };
+    let (vstart, vend) = if horizontal {
+        (area.left, area.right)
+    } else {
+        (area.bottom, area.top)
+    };
     let vpx = |v: f64| val_scale.pixel(v, vstart, vend);
-    let xpx = |v: f64| x_num.as_ref().map_or(area.left, |s| s.pixel(v, area.left, area.right));
+    let xpx = |v: f64| {
+        x_num
+            .as_ref()
+            .map_or(area.left, |s| s.pixel(v, area.left, area.right))
+    };
 
     // Grid lines.
-    let grid_line = |canvas: &mut dyn Canvas, o: &Value, x1: f32, y1: f32, x2: f32, y2: f32, i: usize| {
-        if !boolean(get(o, &["grid", "display"]), true) || !boolean(get(o, &["grid", "drawOnChartArea"]), true) {
-            return;
-        }
-        let c = color_at(get(o, &["grid", "color"]), i).unwrap_or(Color::rgba(0, 0, 0, 0.1));
-        let lw = num_at(get(o, &["grid", "lineWidth"]), i).unwrap_or(1.0) as f32;
-        if let Some(path) = line_path(x1, y1, x2, y2) {
-            canvas.stroke_path(&path, &Paint::Solid(c), &stroke(lw));
+    let grid_line =
+        |canvas: &mut dyn Canvas, o: &Value, x1: f32, y1: f32, x2: f32, y2: f32, i: usize| {
+            if !boolean(get(o, &["grid", "display"]), true)
+                || !boolean(get(o, &["grid", "drawOnChartArea"]), true)
+            {
+                return;
+            }
+            let c = color_at(get(o, &["grid", "color"]), i).unwrap_or(Color::rgba(0, 0, 0, 0.1));
+            let lw = num_at(get(o, &["grid", "lineWidth"]), i).unwrap_or(1.0) as f32;
+            if let Some(path) = line_path(x1, y1, x2, y2) {
+                canvas.stroke_path(&path, &Paint::Solid(c), &stroke(lw));
+            }
+        };
+    let tick_mark =
+        |canvas: &mut dyn Canvas, o: &Value, x1: f32, y1: f32, x2: f32, y2: f32, i: usize| {
+            if !boolean(get(o, &["grid", "display"]), true)
+                || !boolean(get(o, &["grid", "drawTicks"]), true)
+            {
+                return;
+            }
+            let c = color_at(get(o, &["grid", "tickColor"]), i)
+                .or_else(|| color_at(get(o, &["grid", "color"]), i))
+                .unwrap_or(Color::rgba(0, 0, 0, 0.1));
+            let lw = num_at(get(o, &["grid", "tickWidth"]), i)
+                .or_else(|| num_at(get(o, &["grid", "lineWidth"]), i))
+                .unwrap_or(1.0) as f32;
+            if let Some(path) = line_path(x1, y1, x2, y2) {
+                canvas.stroke_path(&path, &Paint::Solid(c), &stroke(lw));
+            }
+        };
+    let align_px = |v: f32, w: f32| {
+        if (w as i32) % 2 == 1 {
+            v.floor() + 0.5
+        } else {
+            v.round()
         }
     };
-    let tick_mark = |canvas: &mut dyn Canvas, o: &Value, x1: f32, y1: f32, x2: f32, y2: f32, i: usize| {
-        if !boolean(get(o, &["grid", "display"]), true) || !boolean(get(o, &["grid", "drawTicks"]), true) {
-            return;
-        }
-        let c = color_at(get(o, &["grid", "tickColor"]), i).or_else(|| color_at(get(o, &["grid", "color"]), i)).unwrap_or(Color::rgba(0, 0, 0, 0.1));
-        let lw = num_at(get(o, &["grid", "tickWidth"]), i).or_else(|| num_at(get(o, &["grid", "lineWidth"]), i)).unwrap_or(1.0) as f32;
-        if let Some(path) = line_path(x1, y1, x2, y2) {
-            canvas.stroke_path(&path, &Paint::Solid(c), &stroke(lw));
-        }
-    };
-    let align_px = |v: f32, w: f32| if (w as i32) % 2 == 1 { v.floor() + 0.5 } else { v.round() };
 
     // Value axis grid + labels.
     let vcolor = val_axis.tick_color(opts);
@@ -919,16 +1282,52 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
         if horizontal {
             if val_axis.display {
                 grid_line(canvas, val_o, pxv, area.top, pxv, area.bottom, i);
-                tick_mark(canvas, val_o, pxv, area.bottom, pxv, area.bottom + val_axis.tick_len, i);
+                tick_mark(
+                    canvas,
+                    val_o,
+                    pxv,
+                    area.bottom,
+                    pxv,
+                    area.bottom + val_axis.tick_len,
+                    i,
+                );
                 if val_axis.ticks_display {
-                    p.text(canvas, &label, &val_axis.font, vcolor, vpx(*t), area.bottom + val_axis.tick_len + val_axis.tick_pad, Align::Center, Baseline::Top, 0.0);
+                    p.text(
+                        canvas,
+                        &label,
+                        &val_axis.font,
+                        vcolor,
+                        vpx(*t),
+                        area.bottom + val_axis.tick_len + val_axis.tick_pad,
+                        Align::Center,
+                        Baseline::Top,
+                        0.0,
+                    );
                 }
             }
         } else if val_axis.display {
             grid_line(canvas, val_o, area.left, pxv, area.right, pxv, i);
-            tick_mark(canvas, val_o, area.left - val_axis.tick_len, pxv, area.left, pxv, i);
+            tick_mark(
+                canvas,
+                val_o,
+                area.left - val_axis.tick_len,
+                pxv,
+                area.left,
+                pxv,
+                i,
+            );
             if val_axis.ticks_display {
-                p.text(canvas, &label, &val_axis.font, vcolor, area.left - val_axis.tick_len - val_axis.tick_pad, vpx(*t), Align::Right, Baseline::Middle, 0.0);
+                p.text(
+                    canvas,
+                    &label,
+                    &val_axis.font,
+                    vcolor,
+                    area.left - val_axis.tick_len - val_axis.tick_pad,
+                    vpx(*t),
+                    Align::Right,
+                    Baseline::Middle,
+                    0.0,
+                );
             }
         }
     }
@@ -939,10 +1338,28 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
             let pxv = align_px(xs.pixel(*t, area.left, area.right), 1.0);
             if cat_axis.display {
                 grid_line(canvas, xo, pxv, area.top, pxv, area.bottom, i);
-                tick_mark(canvas, xo, pxv, area.bottom, pxv, area.bottom + cat_axis.tick_len, i);
+                tick_mark(
+                    canvas,
+                    xo,
+                    pxv,
+                    area.bottom,
+                    pxv,
+                    area.bottom + cat_axis.tick_len,
+                    i,
+                );
                 if cat_axis.ticks_display {
                     let label = tick_label(xo, *t, xs.spacing);
-                    p.text(canvas, &label, &cat_axis.font, ccolor, xs.pixel(*t, area.left, area.right), area.bottom + cat_axis.tick_len + cat_axis.tick_pad, Align::Center, Baseline::Top, 0.0);
+                    p.text(
+                        canvas,
+                        &label,
+                        &cat_axis.font,
+                        ccolor,
+                        xs.pixel(*t, area.left, area.right),
+                        area.bottom + cat_axis.tick_len + cat_axis.tick_pad,
+                        Align::Center,
+                        Baseline::Top,
+                        0.0,
+                    );
                 }
             }
         }
@@ -959,10 +1376,26 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
             let pv = align_px(pos, 1.0);
             if horizontal {
                 grid_line(canvas, cat_o, area.left, pv, area.right, pv, i);
-                tick_mark(canvas, cat_o, area.left - cat_axis.tick_len, pv, area.left, pv, i);
+                tick_mark(
+                    canvas,
+                    cat_o,
+                    area.left - cat_axis.tick_len,
+                    pv,
+                    area.left,
+                    pv,
+                    i,
+                );
             } else {
                 grid_line(canvas, cat_o, pv, area.top, pv, area.bottom, i);
-                tick_mark(canvas, cat_o, pv, area.bottom, pv, area.bottom + cat_axis.tick_len, i);
+                tick_mark(
+                    canvas,
+                    cat_o,
+                    pv,
+                    area.bottom,
+                    pv,
+                    area.bottom + cat_axis.tick_len,
+                    i,
+                );
             }
         }
         if cat_axis.ticks_display {
@@ -972,13 +1405,23 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
             let tick_size = if horizontal {
                 cat_axis.font.line_height + pad_skip
             } else {
-                cat_labels.iter().map(|l| p.measure(l, &cat_axis.font)).fold(0.0, f32::max) + pad_skip
+                cat_labels
+                    .iter()
+                    .map(|l| p.measure(l, &cat_axis.font))
+                    .fold(0.0, f32::max)
+                    + pad_skip
             };
             let length = (cat_end - cat_start).abs();
             let mut skip = 1usize;
             if boolean(get(cat_o, &["ticks", "autoSkip"]), true) && tick_size > 0.0 {
                 let limit = num(get(cat_o, &["ticks", "maxTicksLimit"]))
-                    .map_or_else(|| (length / tick_size + if cat_offset { 0.0 } else { 1.0 }).floor() as usize, |m| m as usize)
+                    .map_or_else(
+                        || {
+                            (length / tick_size + if cat_offset { 0.0 } else { 1.0 }).floor()
+                                as usize
+                        },
+                        |m| m as usize,
+                    )
                     .max(1);
                 if n_cat > limit {
                     skip = n_cat.div_ceil(limit);
@@ -989,9 +1432,29 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                     continue;
                 }
                 if horizontal {
-                    p.text(canvas, l, &cat_axis.font, ccolor, area.left - cat_axis.tick_len - cat_axis.tick_pad, cat_px(i as f64), Align::Right, Baseline::Middle, 0.0);
+                    p.text(
+                        canvas,
+                        l,
+                        &cat_axis.font,
+                        ccolor,
+                        area.left - cat_axis.tick_len - cat_axis.tick_pad,
+                        cat_px(i as f64),
+                        Align::Right,
+                        Baseline::Middle,
+                        0.0,
+                    );
                 } else {
-                    p.text(canvas, l, &cat_axis.font, ccolor, cat_px(i as f64), area.bottom + cat_axis.tick_len + cat_axis.tick_pad, Align::Center, Baseline::Top, 0.0);
+                    p.text(
+                        canvas,
+                        l,
+                        &cat_axis.font,
+                        ccolor,
+                        cat_px(i as f64),
+                        area.bottom + cat_axis.tick_len + cat_axis.tick_pad,
+                        Align::Center,
+                        Baseline::Top,
+                        0.0,
+                    );
                 }
             }
         }
@@ -1001,13 +1464,33 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
         && x_axis.display
     {
         let y = area.bottom + x_h - tp[1] - f.line_height / 2.0;
-        p.text(canvas, t, f, *c, (area.left + area.right) / 2.0, y, Align::Center, Baseline::Middle, 0.0);
+        p.text(
+            canvas,
+            t,
+            f,
+            *c,
+            (area.left + area.right) / 2.0,
+            y,
+            Align::Center,
+            Baseline::Middle,
+            0.0,
+        );
     }
     if let Some((t, f, c, tp)) = &y_axis.title
         && y_axis.display
     {
         let x = area.left - y_w + tp[0] + f.line_height / 2.0;
-        p.text(canvas, t, f, *c, x, (area.top + area.bottom) / 2.0, Align::Center, Baseline::Middle, -90.0);
+        p.text(
+            canvas,
+            t,
+            f,
+            *c,
+            x,
+            (area.top + area.bottom) / 2.0,
+            Align::Center,
+            Baseline::Middle,
+            -90.0,
+        );
     }
 
     // Datasets.
@@ -1019,8 +1502,8 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
     let mut bar_index = 0usize;
     let zero = vpx(0.0f64.clamp(val_scale.min, val_scale.max));
     for (di, d) in ds.iter().enumerate() {
-        match d.kind.as_str() {
-            "bar" => {
+        if d.kind == "bar" {
+            {
                 let cat_pct = num(d.v.get("categoryPercentage")).unwrap_or(0.8) as f32;
                 let bar_pct = num(d.v.get("barPercentage")).unwrap_or(0.9) as f32;
                 let slot = (cat_end - cat_start).abs() / n_cat.max(1) as f32;
@@ -1042,22 +1525,30 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                         other => num(other).unwrap_or(0.0) as f32,
                     },
                 };
-                let value_end_only = radius_cfg.is_some() || d.v.get("borderRadius").and_then(Value::as_str) == Some("function");
+                let value_end_only = radius_cfg.is_some()
+                    || d.v.get("borderRadius").and_then(Value::as_str) == Some("function");
                 for (i, v) in d.values.iter().enumerate() {
                     let Some(v) = *v else { continue };
                     if i >= n_cat {
                         break;
                     }
-                    let center = cat_px(i as f64) - slot * cat_pct / 2.0 + chunk * group as f32 + chunk / 2.0;
+                    let center = cat_px(i as f64) - slot * cat_pct / 2.0
+                        + chunk * group as f32
+                        + chunk / 2.0;
                     let (b, e) = if stacked {
-                        let acc = if v >= 0.0 { &mut pos_acc[i] } else { &mut neg_acc[i] };
+                        let acc = if v >= 0.0 {
+                            &mut pos_acc[i]
+                        } else {
+                            &mut neg_acc[i]
+                        };
                         let base = *acc;
                         *acc += v;
                         (vpx(base), vpx(base + v))
                     } else {
                         (zero, vpx(v))
                     };
-                    let fill = color_at(d.v.get("backgroundColor"), i).unwrap_or(Color::rgba(0, 0, 0, 0.1));
+                    let fill = color_at(d.v.get("backgroundColor"), i)
+                        .unwrap_or(Color::rgba(0, 0, 0, 0.1));
                     let bw = num_at(d.v.get("borderWidth"), i).unwrap_or(0.0) as f32;
                     let bc = color_at(d.v.get("borderColor"), i);
                     let len = (e - b).abs();
@@ -1067,7 +1558,11 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                     let radii = if !value_end_only {
                         [[r, r]; 4]
                     } else if horizontal {
-                        if positive { [[0.0; 2], [r, r], [r, r], [0.0; 2]] } else { [[r, r], [0.0; 2], [0.0; 2], [r, r]] }
+                        if positive {
+                            [[0.0; 2], [r, r], [r, r], [0.0; 2]]
+                        } else {
+                            [[r, r], [0.0; 2], [0.0; 2], [r, r]]
+                        }
                     } else if positive {
                         [[r, r], [r, r], [0.0; 2], [0.0; 2]]
                     } else {
@@ -1086,11 +1581,31 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                             canvas.stroke_path(&path, &Paint::Solid(c), &stroke(bw));
                         }
                     }
-                    let (bx, by, ex, ey) = if horizontal { (b, center, e, center) } else { (center, b, center, e) };
-                    labels.push(Label { ds: di, index: i, raw: d.v.get("data").and_then(|a| a.get(i)).cloned().unwrap_or(Value::Null), start: (bx, by), end: (ex, ey), dir: None, el: ElKind::Bar, fill: Some(fill), radius: 0.0 });
+                    let (bx, by, ex, ey) = if horizontal {
+                        (b, center, e, center)
+                    } else {
+                        (center, b, center, e)
+                    };
+                    labels.push(Label {
+                        ds: di,
+                        index: i,
+                        raw: d
+                            .v
+                            .get("data")
+                            .and_then(|a| a.get(i))
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                        start: (bx, by),
+                        end: (ex, ey),
+                        dir: None,
+                        el: ElKind::Bar,
+                        fill: Some(fill),
+                        radius: 0.0,
+                    });
                 }
             }
-            _ => {
+        } else {
+            {
                 // Line / scatter / bubble points.
                 let mut pts: Vec<Option<(f32, f32)>> = Vec::new();
                 for (i, v) in d.values.iter().enumerate() {
@@ -1098,7 +1613,11 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                         pts.push(None);
                         continue;
                     };
-                    let x = if numeric_x { d.xs.get(i).copied().flatten().map_or(area.left, xpx) } else { cat_px(i as f64) };
+                    let x = if numeric_x {
+                        d.xs.get(i).copied().flatten().map_or(area.left, xpx)
+                    } else {
+                        cat_px(i as f64)
+                    };
                     let y = if stacked && d.kind == "line" {
                         pos_acc[i.min(n_cat.saturating_sub(1))] += v;
                         vpx(pos_acc[i.min(n_cat.saturating_sub(1))])
@@ -1120,24 +1639,25 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                     Some(Value::Number(_)) => true,
                     _ => false,
                 };
-                if fill_on
-                    && let Some(fc) = color_at(d.v.get("backgroundColor"), 0)
-                {
+                if fill_on && let Some(fc) = color_at(d.v.get("backgroundColor"), 0) {
                     let target = match fill_mode.and_then(Value::as_str) {
                         Some("start") => vstart,
                         Some("end") => vend,
                         _ => zero,
                     };
                     if let Some(area_path) = area_path(&pts, tension, area, target, horizontal) {
-                        canvas.push_clip(&crate::paint::rect_path(area.left, area.top, area.w(), area.h()).unwrap_or_else(|| area_path.clone()), FillRule::Winding);
+                        canvas.push_clip(
+                            &crate::paint::rect_path(area.left, area.top, area.w(), area.h())
+                                .unwrap_or_else(|| area_path.clone()),
+                            FillRule::Winding,
+                        );
                         canvas.fill_path(&area_path, &Paint::Solid(fc), FillRule::Winding);
                         canvas.pop();
                     }
                 }
-                if show_line
-                    && let Some(path) = &path
-                {
-                    let c = color_at(d.v.get("borderColor"), 0).unwrap_or(Color::rgba(0, 0, 0, 0.1));
+                if show_line && let Some(path) = &path {
+                    let c =
+                        color_at(d.v.get("borderColor"), 0).unwrap_or(Color::rgba(0, 0, 0, 0.1));
                     let w = num_at(d.v.get("borderWidth"), 0).unwrap_or(3.0) as f32;
                     let mut s = stroke(w);
                     s.join = match string(d.v.get("borderJoinStyle")) {
@@ -1153,21 +1673,34 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                     if let Some(Value::Array(dash)) = d.v.get("borderDash")
                         && !dash.is_empty()
                     {
-                        s.dash = Some((dash.iter().filter_map(|x| num(Some(x))).map(|x| x as f32).collect(), 0.0));
+                        s.dash = Some((
+                            dash.iter()
+                                .filter_map(|x| num(Some(x)))
+                                .map(|x| x as f32)
+                                .collect(),
+                            0.0,
+                        ));
                     }
                     canvas.stroke_path(path, &Paint::Solid(c), &s);
                 }
                 // Points.
-                let default_r = if d.kind == "line" { 3.0 } else { 3.0 };
+                let default_r = 3.0;
                 for (i, pt) in pts.iter().enumerate() {
                     let Some((x, y)) = *pt else { continue };
                     let r = if d.kind == "bubble" {
-                        d.v.get("data").and_then(|a| a.get(i)).and_then(|o| num(o.get("r"))).unwrap_or(3.0) as f32
+                        d.v.get("data")
+                            .and_then(|a| a.get(i))
+                            .and_then(|o| num(o.get("r")))
+                            .unwrap_or(3.0) as f32
                     } else {
-                        num_at(d.v.get("pointRadius"), i).or_else(|| num_at(d.v.get("radius"), i)).unwrap_or(default_r) as f32
+                        num_at(d.v.get("pointRadius"), i)
+                            .or_else(|| num_at(d.v.get("radius"), i))
+                            .unwrap_or(default_r) as f32
                     };
-                    let fill = color_at(d.v.get("pointBackgroundColor"), i).or_else(|| color_at(d.v.get("backgroundColor"), i));
-                    let sc = color_at(d.v.get("pointBorderColor"), i).or_else(|| color_at(d.v.get("borderColor"), i));
+                    let fill = color_at(d.v.get("pointBackgroundColor"), i)
+                        .or_else(|| color_at(d.v.get("backgroundColor"), i));
+                    let sc = color_at(d.v.get("pointBorderColor"), i)
+                        .or_else(|| color_at(d.v.get("borderColor"), i));
                     let sw = num_at(d.v.get("pointBorderWidth"), i).unwrap_or(1.0) as f32;
                     if r > 0.0
                         && let Some(path) = crate::paint::ellipse_path(x, y, r, r)
@@ -1184,7 +1717,12 @@ fn cartesian(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                     labels.push(Label {
                         ds: di,
                         index: i,
-                        raw: d.v.get("data").and_then(|a| a.get(i)).cloned().unwrap_or(Value::Null),
+                        raw: d
+                            .v
+                            .get("data")
+                            .and_then(|a| a.get(i))
+                            .cloned()
+                            .unwrap_or(Value::Null),
                         start: (x, y),
                         end: (x, y),
                         dir: Some((0.0, -1.0)),
@@ -1230,7 +1768,11 @@ fn segments(pts: &[Option<(f32, f32)>]) -> Vec<Vec<(f32, f32)>> {
     let mut out: Vec<Vec<(f32, f32)>> = vec![Vec::new()];
     for p in pts {
         match p {
-            Some(p) => out.last_mut().map(|s| s.push(*p)).unwrap_or(()),
+            Some(p) => {
+                if let Some(s) = out.last_mut() {
+                    s.push(*p);
+                }
+            }
             None => out.push(Vec::new()),
         }
     }
@@ -1269,9 +1811,20 @@ fn add_curve(pb: &mut PathBuilder, pts: &[(f32, f32)], tension: f32, area: Area,
         }
         let fa = tension * s01;
         let fb = tension * s12;
-        let cap = |p: (f32, f32)| (p.0.clamp(area.left, area.right), p.1.clamp(area.top, area.bottom));
-        let prev_c = cap((cur.0 - fa * (next.0 - prev.0), cur.1 - fa * (next.1 - prev.1)));
-        let next_c = cap((cur.0 + fb * (next.0 - prev.0), cur.1 + fb * (next.1 - prev.1)));
+        let cap = |p: (f32, f32)| {
+            (
+                p.0.clamp(area.left, area.right),
+                p.1.clamp(area.top, area.bottom),
+            )
+        };
+        let prev_c = cap((
+            cur.0 - fa * (next.0 - prev.0),
+            cur.1 - fa * (next.1 - prev.1),
+        ));
+        let next_c = cap((
+            cur.0 + fb * (next.0 - prev.0),
+            cur.1 + fb * (next.1 - prev.1),
+        ));
         ctrl.push((prev_c, next_c));
     }
     for i in 1..n {
@@ -1281,7 +1834,13 @@ fn add_curve(pb: &mut PathBuilder, pts: &[(f32, f32)], tension: f32, area: Area,
     }
 }
 
-fn area_path(pts: &[Option<(f32, f32)>], tension: f32, area: Area, target: f32, horizontal: bool) -> Option<Path> {
+fn area_path(
+    pts: &[Option<(f32, f32)>],
+    tension: f32,
+    area: Area,
+    target: f32,
+    horizontal: bool,
+) -> Option<Path> {
     let mut pb = PathBuilder::new();
     for seg in segments(pts) {
         let (first, last) = (seg[0], seg[seg.len() - 1]);
@@ -1334,9 +1893,13 @@ fn arc_path(cx: f32, cy: f32, inner: f32, outer: f32, a0: f32, a1: f32) -> Optio
 }
 
 fn cutout(opts: &Value, ds: Option<&Value>, doughnut: bool, outer: f32) -> f32 {
-    let v = ds.and_then(|d| d.get("cutout")).or_else(|| get(opts, &["cutout"]));
+    let v = ds
+        .and_then(|d| d.get("cutout"))
+        .or_else(|| get(opts, &["cutout"]));
     match v {
-        Some(Value::String(s)) if s.ends_with('%') => s.trim_end_matches('%').parse::<f32>().unwrap_or(0.0) / 100.0 * outer,
+        Some(Value::String(s)) if s.ends_with('%') => {
+            s.trim_end_matches('%').parse::<f32>().unwrap_or(0.0) / 100.0 * outer
+        }
         Some(v) => num(Some(v)).map_or(if doughnut { outer * 0.5 } else { 0.0 }, |x| x as f32),
         None => {
             if doughnut {
@@ -1348,20 +1911,37 @@ fn cutout(opts: &Value, ds: Option<&Value>, doughnut: bool, outer: f32) -> f32 {
     }
 }
 
-fn arc_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, area: Area, doughnut: bool) {
+fn arc_chart(
+    p: &mut Painter<'_, '_>,
+    canvas: &mut dyn Canvas,
+    cfg: &ChartConfig,
+    area: Area,
+    doughnut: bool,
+) {
     let opts = &cfg.options;
     let rotation = num(get(opts, &["rotation"])).unwrap_or(0.0) as f32;
     let circumference = num(get(opts, &["circumference"])).unwrap_or(360.0) as f32;
     let n_ds = cfg.datasets.len().max(1);
-    let max_bw = cfg.datasets.iter().map(|d| num_at(d.get("borderWidth"), 0).unwrap_or(2.0) as f32).fold(0.0, f32::max);
+    let max_bw = cfg
+        .datasets
+        .iter()
+        .map(|d| num_at(d.get("borderWidth"), 0).unwrap_or(2.0) as f32)
+        .fold(0.0, f32::max);
     let max_size = ((area.w().min(area.h()) - 0.0) / 2.0).max(0.0);
     let outer_total = (max_size - max_bw / 2.0).max(0.0);
     let inner_total = cutout(opts, None, doughnut, outer_total).max(0.0);
     let ring = (outer_total - inner_total) / n_ds as f32;
-    let (cx, cy) = ((area.left + area.right) / 2.0, (area.top + area.bottom) / 2.0);
+    let (cx, cy) = (
+        (area.left + area.right) / 2.0,
+        (area.top + area.bottom) / 2.0,
+    );
     let mut labels = Vec::new();
     for (di, d) in cfg.datasets.iter().enumerate() {
-        let vals: Vec<f64> = d.get("data").and_then(Value::as_array).map(|a| a.iter().map(|v| chart_value(v).abs()).collect()).unwrap_or_default();
+        let vals: Vec<f64> = d
+            .get("data")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(|v| chart_value(v).abs()).collect())
+            .unwrap_or_default();
         let total: f64 = vals.iter().sum();
         if total <= 0.0 {
             continue;
@@ -1391,7 +1971,11 @@ fn arc_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
                 }
             }
             let mid = a + sweep / 2.0;
-            let raw = d.get("data").and_then(|x| x.get(i)).cloned().unwrap_or(Value::Null);
+            let raw = d
+                .get("data")
+                .and_then(|x| x.get(i))
+                .cloned()
+                .unwrap_or(Value::Null);
             let rmid = (inner.max(0.0) + outer) / 2.0;
             labels.push(Label {
                 ds: di,
@@ -1411,21 +1995,44 @@ fn arc_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig
 }
 
 /// The radial scale geometry: centre and drawing radius.
-fn radial_geom(p: &mut Painter<'_, '_>, cfg: &ChartConfig, area: Area, with_labels: bool) -> (f32, f32, f32, Font) {
+fn radial_geom(
+    p: &mut Painter<'_, '_>,
+    cfg: &ChartConfig,
+    area: Area,
+    with_labels: bool,
+) -> (f32, f32, f32, Font) {
     let opts = &cfg.options;
     let ro = get(opts, &["scales", "r"]).cloned().unwrap_or(Value::Null);
     let font = Font::resolve(opts, get(&ro, &["pointLabels", "font"]), 12.0);
-    let (cx, cy) = ((area.left + area.right) / 2.0, (area.top + area.bottom) / 2.0);
+    let (cx, cy) = (
+        (area.left + area.right) / 2.0,
+        (area.top + area.bottom) / 2.0,
+    );
     let mut r = area.w().min(area.h()) / 2.0;
     if with_labels && boolean(get(&ro, &["pointLabels", "display"]), true) {
-        let maxw = cfg.labels.iter().map(|l| p.measure(&label_text(l), &font)).fold(0.0, f32::max);
+        let maxw = cfg
+            .labels
+            .iter()
+            .map(|l| p.measure(&label_text(l), &font))
+            .fold(0.0, f32::max);
         let pad = num(get(&ro, &["pointLabels", "padding"])).unwrap_or(5.0) as f32;
         r = (r - (maxw.min(area.w() / 4.0)).max(font.line_height) - pad).max(r * 0.3);
     }
     (cx, cy, r.max(0.0), font)
 }
 
-fn radial_grid(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, cx: f32, cy: f32, r: f32, scale: &LinearScale, spokes: usize, polygon: bool) {
+#[allow(clippy::too_many_arguments)]
+fn radial_grid(
+    p: &mut Painter<'_, '_>,
+    canvas: &mut dyn Canvas,
+    cfg: &ChartConfig,
+    cx: f32,
+    cy: f32,
+    r: f32,
+    scale: &LinearScale,
+    spokes: usize,
+    polygon: bool,
+) {
     let opts = &cfg.options;
     let ro = get(opts, &["scales", "r"]).cloned().unwrap_or(Value::Null);
     let grid_c = color_at(get(&ro, &["grid", "color"]), 0).unwrap_or(Color::rgba(0, 0, 0, 0.1));
@@ -1438,9 +2045,14 @@ fn radial_grid(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
         let path = if polygon && spokes >= 3 {
             let mut pb = PathBuilder::new();
             for k in 0..spokes {
-                let a = -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / spokes as f32;
+                let a =
+                    -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / spokes as f32;
                 let (x, y) = (cx + rr * a.cos(), cy + rr * a.sin());
-                if k == 0 { pb.move_to(x, y) } else { pb.line_to(x, y) }
+                if k == 0 {
+                    pb.move_to(x, y);
+                } else {
+                    pb.line_to(x, y);
+                }
             }
             pb.close();
             pb.finish()
@@ -1452,7 +2064,8 @@ fn radial_grid(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
         }
     }
     if polygon && boolean(get(&ro, &["angleLines", "display"]), true) {
-        let c = color_at(get(&ro, &["angleLines", "color"]), 0).unwrap_or(Color::rgba(0, 0, 0, 0.1));
+        let c =
+            color_at(get(&ro, &["angleLines", "color"]), 0).unwrap_or(Color::rgba(0, 0, 0, 0.1));
         for k in 0..spokes {
             let a = -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / spokes as f32;
             if let Some(path) = line_path(cx, cy, cx + r * a.cos(), cy + r * a.sin()) {
@@ -1463,26 +2076,47 @@ fn radial_grid(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
     // Tick labels with backdrops.
     if boolean(get(&ro, &["ticks", "display"]), true) && boolean(ro.get("display"), true) {
         let font = Font::resolve(opts, get(&ro, &["ticks", "font"]), 12.0);
-        let color = color_at(get(&ro, &["ticks", "color"]), 0).or_else(|| color_at(get(opts, &["color"]), 0)).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
+        let color = color_at(get(&ro, &["ticks", "color"]), 0)
+            .or_else(|| color_at(get(opts, &["color"]), 0))
+            .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
         let backdrop = if boolean(get(&ro, &["ticks", "showLabelBackdrop"]), true) {
-            color_at(get(&ro, &["ticks", "backdropColor"]), 0).or(Some(Color::rgba(255, 255, 255, 0.75)))
+            color_at(get(&ro, &["ticks", "backdropColor"]), 0)
+                .or(Some(Color::rgba(255, 255, 255, 0.75)))
         } else {
             None
         };
         for t in &scale.ticks {
             let rr = scale.pixel(*t, 0.0, r);
-            if rr <= 0.0 && *t == scale.min && !boolean(get(&ro, &["beginAtZero"]), false) {
+            if rr <= 0.0
+                && (*t - scale.min).abs() < f64::EPSILON
+                && !boolean(get(&ro, &["beginAtZero"]), false)
+            {
                 continue;
             }
             let label = tick_label(&ro, *t, scale.spacing);
             let y = cy - rr;
             if let Some(b) = backdrop {
                 let w = p.measure(&label, &font);
-                if let Some(path) = rect_path(cx - w / 2.0 - 2.0, y - font.size / 2.0 - 2.0, w + 4.0, font.size + 4.0) {
+                if let Some(path) = rect_path(
+                    cx - w / 2.0 - 2.0,
+                    y - font.size / 2.0 - 2.0,
+                    w + 4.0,
+                    font.size + 4.0,
+                ) {
                     canvas.fill_path(&path, &Paint::Solid(b), FillRule::Winding);
                 }
             }
-            p.text(canvas, &label, &font, color, cx, y, Align::Center, Baseline::Middle, 0.0);
+            p.text(
+                canvas,
+                &label,
+                &font,
+                color,
+                cx,
+                y,
+                Align::Center,
+                Baseline::Middle,
+                0.0,
+            );
         }
     }
 }
@@ -1490,18 +2124,25 @@ fn radial_grid(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
 fn data_range(cfg: &ChartConfig) -> (f64, f64) {
     let (mut lo, mut hi) = (f64::MAX, f64::MIN);
     for d in &cfg.datasets {
-        for v in d.get("data").and_then(Value::as_array).into_iter().flatten() {
+        for v in d
+            .get("data")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
             if let Some(x) = y_value(v, false) {
                 lo = lo.min(x);
                 hi = hi.max(x);
             }
         }
     }
-    if lo == f64::MAX { (0.0, 1.0) } else { (lo, hi) }
+    if lo >= f64::MAX { (0.0, 1.0) } else { (lo, hi) }
 }
 
 fn radial_scale(cfg: &ChartConfig, r: f32, begin_default: bool) -> LinearScale {
-    let ro = get(&cfg.options, &["scales", "r"]).cloned().unwrap_or(Value::Null);
+    let ro = get(&cfg.options, &["scales", "r"])
+        .cloned()
+        .unwrap_or(Value::Null);
     let mut o = ro.clone();
     if o.get("beginAtZero").is_none()
         && begin_default
@@ -1518,8 +2159,14 @@ fn radial_scale(cfg: &ChartConfig, r: f32, begin_default: bool) -> LinearScale {
 fn polar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, area: Area) {
     let (cx, cy, r, _) = radial_geom(p, cfg, area, false);
     let scale = radial_scale(cfg, r, true);
-    let Some(d) = cfg.datasets.first() else { return };
-    let vals: Vec<f64> = d.get("data").and_then(Value::as_array).map(|a| a.iter().map(chart_value).collect()).unwrap_or_default();
+    let Some(d) = cfg.datasets.first() else {
+        return;
+    };
+    let vals: Vec<f64> = d
+        .get("data")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().map(chart_value).collect())
+        .unwrap_or_default();
     let n = vals.len().max(1);
     let step = std::f32::consts::TAU / n as f32;
     let mut labels = Vec::new();
@@ -1539,7 +2186,11 @@ fn polar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
         labels.push(Label {
             ds: 0,
             index: i,
-            raw: d.get("data").and_then(|x| x.get(i)).cloned().unwrap_or(Value::Null),
+            raw: d
+                .get("data")
+                .and_then(|x| x.get(i))
+                .cloned()
+                .unwrap_or(Value::Null),
             start: (cx + rr / 2.0 * mid.cos(), cy + rr / 2.0 * mid.sin()),
             end: (cx + rr * mid.cos(), cy + rr * mid.sin()),
             dir: Some((mid.cos(), mid.sin())),
@@ -1555,32 +2206,69 @@ fn polar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
 fn radar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, area: Area) {
     let (cx, cy, r, plabel_font) = radial_geom(p, cfg, area, true);
     let scale = radial_scale(cfg, r, false);
-    let n = cfg.labels.len().max(cfg.datasets.iter().filter_map(|d| d.get("data").and_then(Value::as_array).map(Vec::len)).max().unwrap_or(0));
+    let n = cfg.labels.len().max(
+        cfg.datasets
+            .iter()
+            .filter_map(|d| d.get("data").and_then(Value::as_array).map(Vec::len))
+            .max()
+            .unwrap_or(0),
+    );
     if n == 0 {
         return;
     }
     radial_grid(p, canvas, cfg, cx, cy, r, &scale, n, true);
-    let ro = get(&cfg.options, &["scales", "r"]).cloned().unwrap_or(Value::Null);
+    let ro = get(&cfg.options, &["scales", "r"])
+        .cloned()
+        .unwrap_or(Value::Null);
     if boolean(get(&ro, &["pointLabels", "display"]), true) {
-        let c = color_at(get(&ro, &["pointLabels", "color"]), 0).or_else(|| color_at(get(&cfg.options, &["color"]), 0)).unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
+        let c = color_at(get(&ro, &["pointLabels", "color"]), 0)
+            .or_else(|| color_at(get(&cfg.options, &["color"]), 0))
+            .unwrap_or(Color::rgba(0x66, 0x66, 0x66, 1.0));
         let pad = num(get(&ro, &["pointLabels", "padding"])).unwrap_or(5.0) as f32;
         for (k, l) in cfg.labels.iter().enumerate() {
             let a = -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / n as f32;
             let (x, y) = (cx + (r + pad) * a.cos(), cy + (r + pad) * a.sin());
-            let align = if a.cos().abs() < 0.05 { Align::Center } else if a.cos() > 0.0 { Align::Left } else { Align::Right };
-            let base = if a.sin().abs() < 0.05 { Baseline::Middle } else if a.sin() > 0.0 { Baseline::Top } else { Baseline::Bottom };
-            p.text(canvas, &label_text(l), &plabel_font, c, x, y, align, base, 0.0);
+            let align = if a.cos().abs() < 0.05 {
+                Align::Center
+            } else if a.cos() > 0.0 {
+                Align::Left
+            } else {
+                Align::Right
+            };
+            let base = if a.sin().abs() < 0.05 {
+                Baseline::Middle
+            } else if a.sin() > 0.0 {
+                Baseline::Top
+            } else {
+                Baseline::Bottom
+            };
+            p.text(
+                canvas,
+                &label_text(l),
+                &plabel_font,
+                c,
+                x,
+                y,
+                align,
+                base,
+                0.0,
+            );
         }
     }
     let mut labels = Vec::new();
     for (di, d) in cfg.datasets.iter().enumerate() {
-        let vals: Vec<Option<f64>> = d.get("data").and_then(Value::as_array).map(|a| a.iter().map(|v| y_value(v, false)).collect()).unwrap_or_default();
+        let vals: Vec<Option<f64>> = d
+            .get("data")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(|v| y_value(v, false)).collect())
+            .unwrap_or_default();
         let pts: Vec<Option<(f32, f32)>> = vals
             .iter()
             .enumerate()
             .map(|(k, v)| {
                 v.map(|v| {
-                    let a = -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / n as f32;
+                    let a =
+                        -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::TAU / n as f32;
                     let rr = scale.pixel(v, 0.0, r).max(0.0);
                     (cx + rr * a.cos(), cy + rr * a.sin())
                 })
@@ -1588,7 +2276,11 @@ fn radar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
             .collect();
         let mut pb = PathBuilder::new();
         for (k, pt) in pts.iter().flatten().enumerate() {
-            if k == 0 { pb.move_to(pt.0, pt.1) } else { pb.line_to(pt.0, pt.1) }
+            if k == 0 {
+                pb.move_to(pt.0, pt.1);
+            } else {
+                pb.line_to(pt.0, pt.1);
+            }
         }
         pb.close();
         if let Some(path) = pb.finish() {
@@ -1604,14 +2296,17 @@ fn radar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
         for (i, pt) in pts.iter().enumerate() {
             let Some((x, y)) = *pt else { continue };
             let rad = num_at(d.get("pointRadius"), i).unwrap_or(3.0) as f32;
-            let fill = color_at(d.get("pointBackgroundColor"), i).or_else(|| color_at(d.get("backgroundColor"), i));
+            let fill = color_at(d.get("pointBackgroundColor"), i)
+                .or_else(|| color_at(d.get("backgroundColor"), i));
             if rad > 0.0
                 && let Some(path) = crate::paint::ellipse_path(x, y, rad, rad)
             {
                 if let Some(f) = fill {
                     canvas.fill_path(&path, &Paint::Solid(f), FillRule::Winding);
                 }
-                if let Some(c) = color_at(d.get("pointBorderColor"), i).or_else(|| color_at(d.get("borderColor"), i)) {
+                if let Some(c) = color_at(d.get("pointBorderColor"), i)
+                    .or_else(|| color_at(d.get("borderColor"), i))
+                {
                     let w = num_at(d.get("pointBorderWidth"), i).unwrap_or(1.0) as f32;
                     if w > 0.0 {
                         canvas.stroke_path(&path, &Paint::Solid(c), &stroke(w));
@@ -1623,7 +2318,11 @@ fn radar_chart(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConf
             labels.push(Label {
                 ds: di,
                 index: i,
-                raw: d.get("data").and_then(|a| a.get(i)).cloned().unwrap_or(Value::Null),
+                raw: d
+                    .get("data")
+                    .and_then(|a| a.get(i))
+                    .cloned()
+                    .unwrap_or(Value::Null),
                 start: (x, y),
                 end: (x, y),
                 dir: Some((dx / len, dy / len)),
@@ -1662,7 +2361,11 @@ struct Label {
 fn relative_luminance(c: Color) -> f64 {
     let ch = |v: f64| {
         let n = v / 255.0;
-        if n <= 0.04045 { n / 12.92 } else { ((n + 0.055) / 1.055).powf(2.4) }
+        if n <= 0.04045 {
+            n / 12.92
+        } else {
+            ((n + 0.055) / 1.055).powf(2.4)
+        }
     };
     let a = f64::from(c.a);
     let comp = |v: u8| f64::from(v) * a + 255.0 * (1.0 - a);
@@ -1675,12 +2378,24 @@ fn contrast_text(bg: Color) -> Color {
     let ratio = |a: f64, b: f64| (a.max(b) + 0.05) / (a.min(b) + 0.05);
     let light = 1.0;
     let dark = relative_luminance(Color::rgba(16, 24, 40, 1.0));
-    if ratio(l, light) >= ratio(l, dark) { Color::WHITE } else { Color::rgba(0x10, 0x18, 0x28, 1.0) }
+    if ratio(l, light) >= ratio(l, dark) {
+        Color::WHITE
+    } else {
+        Color::rgba(0x10, 0x18, 0x28, 1.0)
+    }
 }
 
-fn datalabels(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, labels: &[Label], area: Area) {
+fn datalabels(
+    p: &mut Painter<'_, '_>,
+    canvas: &mut dyn Canvas,
+    cfg: &ChartConfig,
+    labels: &[Label],
+    area: Area,
+) {
     let opts = &cfg.options;
-    let Some(dl) = get(opts, &["plugins", "datalabels"]) else { return };
+    let Some(dl) = get(opts, &["plugins", "datalabels"]) else {
+        return;
+    };
     let display = match dl.get("display") {
         Some(Value::Bool(b)) => *b,
         Some(Value::String(s)) => s != "false",
@@ -1701,10 +2416,15 @@ fn datalabels(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfi
         .or_else(|| color_at(get(opts, &["color"]), 0))
         .unwrap_or(Color::rgba(0x47, 0x54, 0x67, 1.0));
     let fixed_color = string(dl.get("color")).and_then(parse_color);
-    let hydrated = dl.get("presentonPosition").is_some() || dl.get("formatter").and_then(Value::as_str) == Some("function");
+    let hydrated = dl.get("presentonPosition").is_some()
+        || dl.get("formatter").and_then(Value::as_str) == Some("function");
     for l in labels {
         let text = if hydrated || dl.get("formatter").is_none() {
-            if hydrated { format_value(chart_value(&l.raw)) } else { default_label(&l.raw) }
+            if hydrated {
+                format_value(chart_value(&l.raw))
+            } else {
+                default_label(&l.raw)
+            }
         } else {
             default_label(&l.raw)
         };
@@ -1730,14 +2450,22 @@ fn datalabels(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfi
                 _ => l.start,
             },
         };
-        let anchor_pt = if l.el == ElKind::Arc && anchor == "center" { l.start } else { (ax, ay) };
+        let anchor_pt = if l.el == ElKind::Arc && anchor == "center" {
+            l.start
+        } else {
+            (ax, ay)
+        };
         // Orientation vector.
         let (vx, vy) = match l.dir {
             Some(d) => d,
             None => {
                 let (dx, dy) = (l.end.0 - l.start.0, l.end.1 - l.start.1);
                 let len = (dx * dx + dy * dy).sqrt();
-                if len < 1e-3 { (0.0, -1.0) } else { (dx / len, dy / len) }
+                if len < 1e-3 {
+                    (0.0, -1.0)
+                } else {
+                    (dx / len, dy / len)
+                }
             }
         };
         let w = p.measure(&text, &font);
@@ -1756,8 +2484,16 @@ fn datalabels(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfi
         let (mut x, mut y) = (anchor_pt.0, anchor_pt.1);
         if dx != 0.0 || dy != 0.0 {
             // Distance from the label centre to its edge along (dx, dy).
-            let sx = if dx.abs() > 1e-6 { (w / 2.0) / dx.abs() } else { f32::MAX };
-            let sy = if dy.abs() > 1e-6 { (h / 2.0) / dy.abs() } else { f32::MAX };
+            let sx = if dx.abs() > 1e-6 {
+                (w / 2.0) / dx.abs()
+            } else {
+                f32::MAX
+            };
+            let sy = if dy.abs() > 1e-6 {
+                (h / 2.0) / dy.abs()
+            } else {
+                f32::MAX
+            };
             let edge = sx.min(sy);
             x += dx * (edge + offset + r);
             y += dy * (edge + offset + r);
@@ -1774,7 +2510,17 @@ fn datalabels(p: &mut Painter<'_, '_>, canvas: &mut dyn Canvas, cfg: &ChartConfi
             }
         }
         let _ = area;
-        p.text(canvas, &text, &font, color, x, y, Align::Center, Baseline::Middle, 0.0);
+        p.text(
+            canvas,
+            &text,
+            &font,
+            color,
+            x,
+            y,
+            Align::Center,
+            Baseline::Middle,
+            0.0,
+        );
     }
 }
 
@@ -1805,8 +2551,8 @@ mod tests {
     fn ticks_like_chartjs() {
         // Data 8..20, beginAtZero, grace 8% → 0..21.6 → ticks 0, 2.5? Chart.js picks a nice
         // spacing for the tick limit.
-        let (t, s) = generate_ticks(0.0, 21.6, 11, 20.0, None, None, None);
-        assert_eq!(s, 5.0);
+        let (t, s) = generate_ticks(0.0, 21.6, 11, None, None, None);
+        assert!((s - 5.0).abs() < 1e-9);
         assert_eq!(t, vec![0.0, 5.0, 10.0, 15.0, 20.0, 25.0]);
         assert_eq!(default_tick_format(1500.0, 500.0), "1,500");
         assert_eq!(default_tick_format(0.5, 0.1), "0.5");

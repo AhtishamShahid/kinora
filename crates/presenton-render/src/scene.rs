@@ -12,8 +12,8 @@ use presenton_export::snapshot::{Child, Content, Node, SlideSnapshot, TextNode};
 use crate::fonts::FontLibrary;
 use crate::image::{Decoded, decode};
 use crate::paint::{
-    Canvas, Color, FillRule, Image, LineCap, Paint, Path, PathBuilder, Radii, Rect, Spread, Stop, StrokeStyle,
-    Transform, concat_paths, ellipse_path, rect_path, rrect_path,
+    Canvas, Color, FillRule, Image, LineCap, Paint, Path, PathBuilder, Radii, Rect, Spread, Stop,
+    StrokeStyle, Transform, concat_paths, ellipse_path, rect_path, rrect_path,
 };
 use crate::raster::{GlyphCache, RasterCanvas, blur};
 use crate::resources::{Resources, decode_data_url};
@@ -30,20 +30,34 @@ pub(crate) enum Asset {
 pub struct Ctx<'r> {
     pub fonts: FontLibrary,
     pub res: &'r dyn Resources,
+    /// Whether chart text may use `@font-face` fonts. Chart.js draws during hydration,
+    /// before web fonts have loaded, so Chromium paints chart text in the installed
+    /// fallback fonts; `false` (the default) reproduces that.
+    pub chart_web_fonts: bool,
     assets: HashMap<String, Option<Asset>>,
     svgs: HashMap<(u64, u32, u32), Option<Arc<usvg::Tree>>>,
 }
 
 impl<'r> Ctx<'r> {
     pub fn new(fonts: FontLibrary, res: &'r dyn Resources) -> Self {
-        Self { fonts, res, assets: HashMap::new(), svgs: HashMap::new() }
+        Self {
+            fonts,
+            res,
+            chart_web_fonts: false,
+            assets: HashMap::new(),
+            svgs: HashMap::new(),
+        }
     }
 
     pub(crate) fn asset(&mut self, url: &str) -> Option<Asset> {
         if let Some(a) = self.assets.get(url) {
             return a.clone();
         }
-        let bytes = if url.starts_with("data:") { decode_data_url(url) } else { self.res.fetch(url) };
+        let bytes = if url.starts_with("data:") {
+            decode_data_url(url)
+        } else {
+            self.res.fetch(url)
+        };
         let a = bytes.and_then(decode).map(|d| match d {
             Decoded::Raster(i) => Asset::Raster(i),
             Decoded::Svg(s) => Asset::Svg(Arc::new(s)),
@@ -60,7 +74,10 @@ impl<'r> Ctx<'r> {
             size.map_or(0, |s| s.0.to_bits()),
             size.map_or(0, |s| s.1.to_bits()),
         );
-        self.svgs.entry(key).or_insert_with(|| crate::svg::parse(markup, size).map(Arc::new)).clone()
+        self.svgs
+            .entry(key)
+            .or_insert_with(|| crate::svg::parse(markup, size).map(Arc::new))
+            .clone()
     }
 
     /// Shape one line of text.
@@ -70,26 +87,48 @@ impl<'r> Ctx<'r> {
 }
 
 /// What to paint.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PaintMode {
     /// The whole slide.
     Slide,
     /// One element and its descendants (ancestor clips and opacity are not applied).
     Subtree(usize),
+    /// Like [`PaintMode::Subtree`] with the element's own opacity reset to 1 and its
+    /// transform removed: the element's box is painted untransformed with its top-left at
+    /// `origin` (slide px). Descendants keep their positions relative to it.
+    Unfaded { node: usize, origin: (f32, f32) },
     /// One element's own box: shadow, background, border and replaced content; no text, no
     /// descendants.
     Background(usize),
 }
 
 /// Paint a slide (or part of it, see [`PaintMode`]) in slide px.
-pub fn paint_slide(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, slide: &SlideSnapshot, mode: PaintMode) {
+pub fn paint_slide(
+    ctx: &mut Ctx<'_>,
+    canvas: &mut dyn Canvas,
+    slide: &SlideSnapshot,
+    mode: PaintMode,
+) {
     if slide.nodes.is_empty() {
         return;
     }
-    let mut p = Painter { ctx, slide };
+    let mut p = Painter {
+        ctx,
+        slide,
+        unfaded: None,
+    };
     match mode {
         PaintMode::Slide => p.paint_context(canvas, 0),
         PaintMode::Subtree(i) if i < slide.nodes.len() => p.paint_context(canvas, i),
+        PaintMode::Unfaded { node, origin } if node < slide.nodes.len() => {
+            let undo = node_transform(&slide.nodes[node])
+                .invert()
+                .unwrap_or_default();
+            canvas.push_transform(Transform::from_translate(origin.0, origin.1).pre_concat(undo));
+            p.unfaded = Some(node);
+            p.paint_context(canvas, node);
+            canvas.pop();
+        }
         PaintMode::Background(i) if i < slide.nodes.len() => p.paint_box(canvas, i, false),
         _ => {}
     }
@@ -98,6 +137,8 @@ pub fn paint_slide(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, slide: &SlideSnap
 struct Painter<'a, 'r> {
     ctx: &'a mut Ctx<'r>,
     slide: &'a SlideSnapshot,
+    /// The element painted with its own opacity reset ([`PaintMode::Unfaded`]).
+    unfaded: Option<usize>,
 }
 
 fn f(v: f64) -> f32 {
@@ -111,7 +152,12 @@ fn px(v: &str) -> f32 {
 fn color(v: &str) -> Option<Color> {
     let c = css::color(v)?;
     let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
-    Some(Color { r: b(c.r), g: b(c.g), b: b(c.b), a: f(c.a.clamp(0.0, 1.0)) })
+    Some(Color {
+        r: b(c.r),
+        g: b(c.g),
+        b: b(c.b),
+        a: f(c.a.clamp(0.0, 1.0)),
+    })
 }
 
 /// Border-box geometry of a node in its local coordinates.
@@ -136,13 +182,20 @@ impl Geom {
             }
         };
         let border = [side("top"), side("right"), side("bottom"), side("left")];
-        let padding = ["top", "right", "bottom", "left"].map(|s| px(n.style(&format!("padding-{s}"))));
+        let padding =
+            ["top", "right", "bottom", "left"].map(|s| px(n.style(&format!("padding-{s}"))));
         let radius = |name: &str| -> [f32; 2] {
             let v = n.style(name);
             let parts: Vec<&str> = v.split_whitespace().collect();
             let x = parts.first().map_or(0.0, |p| f(css::length(p, n.size.w)));
             let y = parts.get(1).map_or_else(
-                || if parts.first().is_some_and(|p| p.ends_with('%')) { parts.first().map_or(0.0, |p| f(css::length(p, n.size.h))) } else { x },
+                || {
+                    if parts.first().is_some_and(|p| p.ends_with('%')) {
+                        parts.first().map_or(0.0, |p| f(css::length(p, n.size.h)))
+                    } else {
+                        x
+                    }
+                },
                 |p| f(css::length(p, n.size.h)),
             );
             [x, y]
@@ -153,7 +206,13 @@ impl Geom {
             radius("border-bottom-right-radius"),
             radius("border-bottom-left-radius"),
         ];
-        Self { w, h, border, padding, radii }
+        Self {
+            w,
+            h,
+            border,
+            padding,
+            radii,
+        }
     }
 
     fn border_path(&self) -> Option<Path> {
@@ -187,13 +246,35 @@ impl Geom {
     }
 }
 
+/// Blink's pixel snapping of an untransformed border box: the offset to the snapped
+/// origin and the geometry at the snapped size.
+fn snapped(n: &Node, g: &Geom) -> (Transform, Geom) {
+    if n.matrix.is_some() {
+        return (Transform::identity(), *g);
+    }
+    let snap = |v: f32| (v + 0.5).floor();
+    let (x, y) = (f(n.rect.x), f(n.rect.y));
+    let (sx, sy) = (snap(x), snap(y));
+    let mut gs = *g;
+    gs.w = snap(x + g.w) - sx;
+    gs.h = snap(y + g.h) - sy;
+    (Transform::from_translate(sx - x, sy - y), gs)
+}
+
 /// The node's local transform: border box `(0, 0, w, h)` → slide px.
 fn node_transform(n: &Node) -> Transform {
     match n.matrix {
         Some([a, b, c, d]) => {
             let (cx, cy) = n.rect.center();
             let (w, h) = (n.size.w / 2.0, n.size.h / 2.0);
-            Transform::from_row(f(a), f(b), f(c), f(d), f(cx - (a * w + c * h)), f(cy - (b * w + d * h)))
+            Transform::from_row(
+                f(a),
+                f(b),
+                f(c),
+                f(d),
+                f(cx - (a * w + c * h)),
+                f(cy - (b * w + d * h)),
+            )
         }
         None => Transform::from_translate(f(n.rect.x), f(n.rect.y)),
     }
@@ -284,7 +365,10 @@ impl<'a> Painter<'a, '_> {
     fn push_overflow_clip(&self, canvas: &mut dyn Canvas, i: usize) -> bool {
         let n = self.node(i);
         let g = Geom::of(n);
-        let path = g.padding_path().and_then(|p| p.transform(node_transform(n)));
+        let (snap_ts, gs) = snapped(n, &g);
+        let path = gs
+            .padding_path()
+            .and_then(|p| p.transform(node_transform(n).pre_concat(snap_ts)));
         match path {
             Some(p) => canvas.push_clip(&p, FillRule::Winding),
             None => canvas.push_opacity(0.0),
@@ -298,7 +382,11 @@ impl<'a> Painter<'a, '_> {
             return;
         }
         let mut pushes = 0;
-        let opacity = n.style("opacity").parse::<f32>().unwrap_or(1.0);
+        let opacity = if self.unfaded == Some(i) {
+            1.0
+        } else {
+            n.style("opacity").parse::<f32>().unwrap_or(1.0)
+        };
         if opacity <= 0.0 {
             return;
         }
@@ -341,21 +429,30 @@ impl<'a> Painter<'a, '_> {
         }
         let g = Geom::of(n);
         canvas.push_transform(node_transform(n));
-        let clip_text = matches!(n.style("-webkit-background-clip"), "text") || n.style("background-clip") == "text";
-        self.box_shadows(canvas, n, &g, false);
+        // Blink paints box decorations into the pixel-snapped border box.
+        let (snap_ts, gs) = snapped(n, &g);
+        canvas.push_transform(snap_ts);
+        let clip_text = matches!(n.style("-webkit-background-clip"), "text")
+            || n.style("background-clip") == "text";
+        self.box_shadows(canvas, n, &gs, false);
         if n.style("mask-image") == "none" {
             if !clip_text {
-                self.backgrounds(canvas, n, &g);
+                self.backgrounds(canvas, n, &gs);
             }
         } else {
-            self.masked_background(canvas, n, &g);
+            self.masked_background(canvas, n, &gs);
         }
-        self.box_shadows(canvas, n, &g, true);
-        borders(canvas, n, &g);
-        outline(canvas, n, &g);
+        self.box_shadows(canvas, n, &gs, true);
+        borders(canvas, n, &gs);
+        outline(canvas, n, &gs);
+        canvas.pop();
         self.content(canvas, n, &g);
         if text {
-            let fill = if clip_text { self.background_paint(n, &g) } else { None };
+            let fill = if clip_text {
+                self.background_paint(n, &g)
+            } else {
+                None
+            };
             for c in &n.children {
                 if let Child::Text(t) = c {
                     self.text(canvas, n, t, fill.as_ref());
@@ -367,6 +464,7 @@ impl<'a> Painter<'a, '_> {
 
     // ---------------------------------------------------------------- box decorations
 
+    #[allow(clippy::unused_self)]
     fn box_shadows(&self, canvas: &mut dyn Canvas, n: &Node, g: &Geom, inset: bool) {
         let v = n.style("box-shadow");
         if v == "none" {
@@ -374,14 +472,16 @@ impl<'a> Painter<'a, '_> {
         }
         let layers = css::shadows(v);
         for s in layers.iter().rev().filter(|s| s.inset == inset) {
-            let Some(c) = color_of(s.color) else { continue };
+            let c = color_of(s.color);
             if c.is_transparent() {
                 continue;
             }
             let (x, y, spread, sigma) = (f(s.x), f(s.y), f(s.spread), f(s.blur) / 2.0);
             if inset {
                 let (px0, py0, pw, ph) = g.inset_rect(g.border);
-                let Some(clip) = g.padding_path() else { continue };
+                let Some(clip) = g.padding_path() else {
+                    continue;
+                };
                 let hole = rrect_path(
                     px0 + x + spread,
                     py0 + y + spread,
@@ -390,7 +490,9 @@ impl<'a> Painter<'a, '_> {
                     &grow_radii(&g.inner_radii(g.border), -spread),
                 );
                 let m = sigma * 3.0 + x.abs() + y.abs() + spread.abs() + 2.0;
-                let Some(outer) = rect_path(px0 - m, py0 - m, pw + 2.0 * m, ph + 2.0 * m) else { continue };
+                let Some(outer) = rect_path(px0 - m, py0 - m, pw + 2.0 * m, ph + 2.0 * m) else {
+                    continue;
+                };
                 let shape = match hole {
                     Some(h) => concat_paths(&outer, &h),
                     None => Some(outer),
@@ -400,7 +502,9 @@ impl<'a> Painter<'a, '_> {
                 if sigma > 0.0 {
                     let bounds = Rect::from_xywh(px0, py0, pw, ph);
                     if let Some(b) = bounds {
-                        draw_blurred(canvas, b, sigma, None, &mut |cv| cv.fill_path(&shape, &Paint::Solid(c), FillRule::EvenOdd));
+                        draw_blurred(canvas, b, sigma, None, &mut |cv| {
+                            cv.fill_path(&shape, &Paint::Solid(c), FillRule::EvenOdd);
+                        });
                     }
                 } else {
                     canvas.fill_path(&shape, &Paint::Solid(c), FillRule::EvenOdd);
@@ -418,7 +522,9 @@ impl<'a> Painter<'a, '_> {
                 };
                 let knock = g.border_path();
                 let b = shape.bounds();
-                let Some(bounds) = Rect::from_xywh(b.x(), b.y(), b.width(), b.height()) else { continue };
+                let Some(bounds) = Rect::from_xywh(b.x(), b.y(), b.width(), b.height()) else {
+                    continue;
+                };
                 draw_blurred(canvas, bounds, sigma, knock.as_ref(), &mut |cv| {
                     cv.fill_path(&shape, &Paint::Solid(c), FillRule::Winding);
                 });
@@ -453,7 +559,9 @@ impl<'a> Painter<'a, '_> {
         let area = g.inset_rect(g.border);
         canvas.push_clip(&clip, FillRule::Winding);
         for (k, layer) in layers.iter().enumerate().rev() {
-            let pick = |v: &[&str]| -> String { v.get(k % v.len().max(1)).copied().unwrap_or("").to_owned() };
+            let pick = |v: &[&str]| -> String {
+                v.get(k % v.len().max(1)).copied().unwrap_or("").to_owned()
+            };
             let (size, pos, rep) = (pick(&sizes), pick(&positions), pick(&repeats));
             self.background_layer(canvas, layer, area, &size, &pos, &rep, &clip);
         }
@@ -481,10 +589,15 @@ impl<'a> Painter<'a, '_> {
             return;
         }
         let Some(url) = css::url(layer) else { return };
-        let Some(asset) = self.ctx.asset(&url) else { return };
+        let Some(asset) = self.ctx.asset(&url) else {
+            return;
+        };
         let natural = match &asset {
             Asset::Raster(i) => Some((i.width as f32, i.height as f32)),
-            Asset::Svg(s) => self.ctx.svg_tree(s, None).map(|t| (t.size().width(), t.size().height())),
+            Asset::Svg(s) => self
+                .ctx
+                .svg_tree(s, None)
+                .map(|t| (t.size().width(), t.size().height())),
         };
         let (tw, th) = bg_size(size, aw, ah, natural);
         if tw <= 0.0 || th <= 0.0 {
@@ -522,7 +635,14 @@ impl<'a> Painter<'a, '_> {
         }
     }
 
-    fn draw_asset(&mut self, canvas: &mut dyn Canvas, asset: &Asset, w: f32, h: f32, recolor: Option<Color>) {
+    fn draw_asset(
+        &mut self,
+        canvas: &mut dyn Canvas,
+        asset: &Asset,
+        w: f32,
+        h: f32,
+        recolor: Option<Color>,
+    ) {
         match asset {
             Asset::Raster(img) => canvas.draw_image(img, w, h),
             Asset::Svg(s) => {
@@ -534,6 +654,7 @@ impl<'a> Painter<'a, '_> {
     }
 
     /// The paint of the first background layer (for `background-clip: text`).
+    #[allow(clippy::unused_self)]
     fn background_paint(&self, n: &Node, g: &Geom) -> Option<Paint> {
         let images = n.style("background-image");
         for layer in css::split_top(images, ',') {
@@ -548,7 +669,9 @@ impl<'a> Painter<'a, '_> {
     /// the box (`center / 100% 100% no-repeat`, as the renderer emits), filled with the
     /// background colour.
     fn masked_background(&mut self, canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
-        let Some(c) = color(n.style("background-color")) else { return };
+        let Some(c) = color(n.style("background-color")) else {
+            return;
+        };
         if c.is_transparent() {
             return;
         }
@@ -556,7 +679,9 @@ impl<'a> Painter<'a, '_> {
             self.backgrounds(canvas, n, g);
             return;
         };
-        let Some(asset) = self.ctx.asset(&url) else { return };
+        let Some(asset) = self.ctx.asset(&url) else {
+            return;
+        };
         match asset {
             Asset::Svg(_) => self.draw_asset(canvas, &asset, g.w, g.h, Some(c)),
             Asset::Raster(img) => {
@@ -570,7 +695,11 @@ impl<'a> Painter<'a, '_> {
                         p[2] = (f32::from(c.b) * a).round() as u8;
                         p[3] = (a * 255.0).round() as u8;
                     }
-                    canvas.draw_image(&Image::from_premultiplied(img.width, img.height, out), g.w, g.h);
+                    canvas.draw_image(
+                        &Image::from_premultiplied(img.width, img.height, out),
+                        g.w,
+                        g.h,
+                    );
                 }
             }
         }
@@ -587,15 +716,41 @@ impl<'a> Painter<'a, '_> {
         }
         let clip = rrect_path(x, y, w, h, &g.inner_radii(inset));
         let Some(clip) = clip else { return };
-        canvas.push_clip(&clip, FillRule::Winding);
+        if matches!(content, Content::Svg { .. }) && !clips_overflow(n) {
+            // Inline SVG with `overflow: visible` paints outside its box.
+            canvas.push_transform(Transform::identity());
+        } else {
+            canvas.push_clip(&clip, FillRule::Winding);
+        }
         match content {
-            Content::Image { src, natural_width, natural_height } => {
+            Content::Image {
+                src,
+                natural_width,
+                natural_height,
+            } => {
                 if let Some(asset) = self.ctx.asset(src) {
                     let (nw, nh) = match &asset {
                         Asset::Raster(i) => (i.width as f32, i.height as f32),
                         Asset::Svg(_) => (f(*natural_width).max(1.0), f(*natural_height).max(1.0)),
                     };
-                    let (dx, dy, dw, dh) = object_fit(n.style("object-fit"), n.style("object-position"), w, h, nw, nh);
+                    let (mut dx, mut dy, mut dw, mut dh) = object_fit(
+                        n.style("object-fit"),
+                        n.style("object-position"),
+                        w,
+                        h,
+                        nw,
+                        nh,
+                    );
+                    if n.matrix.is_none() {
+                        // Blink paints images into the pixel-snapped destination rect.
+                        let (ax, ay) = (f(n.rect.x) + x + dx, f(n.rect.y) + y + dy);
+                        let snap = |v: f32| (v + 0.5).floor();
+                        let (sx, sy) = (snap(ax), snap(ay));
+                        dw = snap(ax + dw) - sx;
+                        dh = snap(ay + dh) - sy;
+                        dx += sx - ax;
+                        dy += sy - ay;
+                    }
                     canvas.push_transform(Transform::from_translate(x + dx, y + dy));
                     self.draw_asset(canvas, &asset, dw, dh, None);
                     canvas.pop();
@@ -657,7 +812,9 @@ impl<'a> Painter<'a, '_> {
         let paint = match fill {
             Some(p) => p.clone(),
             None => {
-                let c = color(n.style("-webkit-text-fill-color")).or_else(|| color(n.style("color"))).unwrap_or(Color::BLACK);
+                let c = color(n.style("-webkit-text-fill-color"))
+                    .or_else(|| color(n.style("color")))
+                    .unwrap_or(Color::BLACK);
                 Paint::Solid(c)
             }
         };
@@ -676,14 +833,27 @@ impl<'a> Painter<'a, '_> {
             let (core, lead, trail) = if preserve {
                 (text.clone(), false, false)
             } else {
-                (text.trim_matches(' ').to_owned(), text.starts_with(' '), text.ends_with(' ') && text.trim() != "")
+                (
+                    text.trim_matches(' ').to_owned(),
+                    text.starts_with(' '),
+                    text.ends_with(' ') && text.trim() != "",
+                )
             };
             if core.trim().is_empty() {
                 continue;
             }
             let mut shaped = self.ctx.shape(&core, &style);
             let rect = &line.rect;
-            let sp = if lead || trail { self.ctx.shape(" ", &style).advance + ls } else { 0.0 };
+            // The fragment's untransformed size: line rects are slide-space bounding boxes.
+            let (rect_w, rect_h) = match n.matrix {
+                Some(m) => local_size(m, f(rect.w), f(rect.h)),
+                None => (f(rect.w), f(rect.h)),
+            };
+            let sp = if lead || trail {
+                self.ctx.shape(" ", &style).advance + ls
+            } else {
+                0.0
+            };
             // Which collapsible spaces Chromium counted in the fragment's width.
             let mut best = (f32::MAX, 0.0f32, 0.0f32);
             for l in [false, true] {
@@ -692,33 +862,46 @@ impl<'a> Painter<'a, '_> {
                         continue;
                     }
                     let wdt = shaped.advance + if l { sp } else { 0.0 } + if tr { sp } else { 0.0 };
-                    let err = (wdt - f(rect.w)).abs();
+                    let err = (wdt - rect_w).abs();
                     if err < best.0 {
                         best = (err, if l { sp } else { 0.0 }, wdt);
                     }
                 }
             }
             let (_, lead_off, width) = best;
-            if justify && !style.rtl && f(rect.w) - width > 0.5 {
-                justify_line(&mut shaped, &core, f(rect.w) - width);
+            if justify && !style.rtl && rect_w - width > 0.5 {
+                justify_line(&mut shaped, &core, rect_w - width);
             }
             let (asc, desc) = (shaped.ascent, shaped.descent);
-            let h = f(rect.h);
+            let h = rect_h;
             let (ar, dr) = (asc.round(), desc.round());
-            let top_to_baseline = if (h - (ar + dr)).abs() < 1.0 { ar } else { (h - (asc + desc)) / 2.0 + asc };
+            let top_to_baseline = if (h - (ar + dr)).abs() < 1.0 {
+                ar
+            } else {
+                (h - (asc + desc)) / 2.0 + asc
+            };
             let (ox, oy) = if has_matrix {
                 let (cx, cy) = rect.center();
                 let mut p = tiny_skia::Point::from_xy(f(cx), f(cy));
                 inv.map_point(&mut p);
-                let wv = shaped.advance + lead_off;
-                (p.x - wv / 2.0 + lead_off, p.y - (asc + desc) / 2.0 + asc)
+                let x0 = p.x - rect_w / 2.0;
+                let x = if style.rtl {
+                    x0 + rect_w - shaped.advance - (width - shaped.advance - lead_off)
+                } else {
+                    x0 + lead_off
+                };
+                (x, p.y - h / 2.0 + top_to_baseline)
             } else {
                 let x0 = f(rect.x - n.rect.x);
-                let x = if style.rtl { x0 + f(rect.w) - shaped.advance - (width - shaped.advance - lead_off) } else { x0 + lead_off };
+                let x = if style.rtl {
+                    x0 + f(rect.w) - shaped.advance - (width - shaped.advance - lead_off)
+                } else {
+                    x0 + lead_off
+                };
                 (x, f(rect.y - n.rect.y) + top_to_baseline)
             };
             for s in shadows.iter().rev() {
-                let Some(c) = color_of(s.color) else { continue };
+                let c = color_of(s.color);
                 let sigma = f(s.blur) / 2.0;
                 let (sx, sy) = (ox + f(s.x), oy + f(s.y));
                 if sigma <= 0.0 {
@@ -768,7 +951,11 @@ impl<'a> Painter<'a, '_> {
 }
 
 fn justify_line(shaped: &mut ShapedLine, text: &str, extra: f32) {
-    let spaces: Vec<usize> = text.char_indices().filter(|(_, c)| *c == ' ').map(|(i, _)| i).collect();
+    let spaces: Vec<usize> = text
+        .char_indices()
+        .filter(|(_, c)| *c == ' ')
+        .map(|(i, _)| i)
+        .collect();
     if spaces.is_empty() {
         return;
     }
@@ -782,20 +969,39 @@ fn justify_line(shaped: &mut ShapedLine, text: &str, extra: f32) {
     shaped.advance += extra;
 }
 
-fn color_of(c: css::Rgba) -> Option<Color> {
+fn color_of(c: css::Rgba) -> Color {
     let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
-    Some(Color { r: b(c.r), g: b(c.g), b: b(c.b), a: f(c.a.clamp(0.0, 1.0)) })
+    Color {
+        r: b(c.r),
+        g: b(c.g),
+        b: b(c.b),
+        a: f(c.a.clamp(0.0, 1.0)),
+    }
 }
 
 fn grow_radii(r: &Radii, by: f32) -> Radii {
-    r.map(|c| if c[0] > 0.0 || c[1] > 0.0 { [(c[0] + by).max(0.0), (c[1] + by).max(0.0)] } else { c })
+    r.map(|c| {
+        if c[0] > 0.0 || c[1] > 0.0 {
+            [(c[0] + by).max(0.0), (c[1] + by).max(0.0)]
+        } else {
+            c
+        }
+    })
 }
 
 fn shift_paint(p: &Paint, dx: f32, dy: f32) -> Paint {
     let shift = |t: &Transform| Transform::from_translate(dx, dy).pre_concat(*t);
     match p {
         Paint::Solid(_) => p.clone(),
-        Paint::Linear { x1, y1, x2, y2, stops, spread, transform } => Paint::Linear {
+        Paint::Linear {
+            x1,
+            y1,
+            x2,
+            y2,
+            stops,
+            spread,
+            transform,
+        } => Paint::Linear {
             x1: *x1,
             y1: *y1,
             x2: *x2,
@@ -804,7 +1010,16 @@ fn shift_paint(p: &Paint, dx: f32, dy: f32) -> Paint {
             spread: *spread,
             transform: shift(transform),
         },
-        Paint::Radial { fx, fy, cx, cy, r, stops, spread, transform } => Paint::Radial {
+        Paint::Radial {
+            fx,
+            fy,
+            cx,
+            cy,
+            r,
+            stops,
+            spread,
+            transform,
+        } => Paint::Radial {
             fx: *fx,
             fy: *fy,
             cx: *cx,
@@ -828,7 +1043,12 @@ pub(crate) fn draw_blurred(
     draw: &mut dyn FnMut(&mut dyn Canvas),
 ) {
     let pad = (sigma * 3.0).ceil() + 1.0;
-    let (bx, by, bw, bh) = (bounds.x() - pad, bounds.y() - pad, bounds.width() + 2.0 * pad, bounds.height() + 2.0 * pad);
+    let (bx, by, bw, bh) = (
+        bounds.x() - pad,
+        bounds.y() - pad,
+        bounds.width() + 2.0 * pad,
+        bounds.height() + 2.0 * pad,
+    );
     let mut res = canvas.resolution().clamp(0.25, 4.0);
     let max_px = 4_000_000.0;
     if bw * bh * res * res > max_px {
@@ -840,7 +1060,9 @@ pub(crate) fn draw_blurred(
     }
     let base = Transform::from_scale(res, res).pre_translate(-bx, -by);
     let mut gc = GlyphCache::default();
-    let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut gc) else { return };
+    let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut gc) else {
+        return;
+    };
     draw(&mut rc);
     let mut pm = rc.finish();
     blur(&mut pm, sigma * res);
@@ -865,8 +1087,14 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         return;
     }
     let sides = ["top", "right", "bottom", "left"];
-    let colors: Vec<Option<Color>> = sides.iter().map(|s| color(n.style(&format!("border-{s}-color")))).collect();
-    let styles: Vec<&str> = sides.iter().map(|s| n.style(&format!("border-{s}-style"))).collect();
+    let colors: Vec<Option<Color>> = sides
+        .iter()
+        .map(|s| color(n.style(&format!("border-{s}-color"))))
+        .collect();
+    let styles: Vec<&str> = sides
+        .iter()
+        .map(|s| n.style(&format!("border-{s}-style")))
+        .collect();
     let Some(outer) = g.border_path() else { return };
     let (ix, iy, iw, ih) = g.inset_rect(g.border);
     let inner = rrect_path(ix, iy, iw, ih, &g.inner_radii(g.border));
@@ -875,18 +1103,28 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         None => Some(outer.clone()),
     };
     let Some(ring) = ring else { return };
-    let visible: Vec<usize> = (0..4).filter(|&k| g.border[k] > 0.0 && colors[k].is_some_and(|c| !c.is_transparent())).collect();
+    let visible: Vec<usize> = (0..4)
+        .filter(|&k| g.border[k] > 0.0 && colors[k].is_some_and(|c| !c.is_transparent()))
+        .collect();
     if visible.is_empty() {
         return;
     }
     let same_color = visible.iter().all(|&k| colors[k] == colors[visible[0]]);
     let all_sides = visible.len() == 4;
     let dash_style = styles[visible[0]];
-    let uniform_width = visible.iter().all(|&k| (g.border[k] - g.border[visible[0]]).abs() < 0.01);
+    let uniform_width = visible
+        .iter()
+        .all(|&k| (g.border[k] - g.border[visible[0]]).abs() < 0.01);
     if same_color && all_sides && uniform_width && matches!(dash_style, "dashed" | "dotted") {
         let wdt = g.border[0];
         let c = colors[visible[0]].unwrap_or(Color::BLACK);
-        if let Some(p) = rrect_path(wdt / 2.0, wdt / 2.0, g.w - wdt, g.h - wdt, &grow_radii(&g.radii, -wdt / 2.0)) {
+        if let Some(p) = rrect_path(
+            wdt / 2.0,
+            wdt / 2.0,
+            g.w - wdt,
+            g.h - wdt,
+            &grow_radii(&g.radii, -wdt / 2.0),
+        ) {
             let mut s = StrokeStyle::new(wdt);
             if dash_style == "dotted" {
                 s.cap = LineCap::Round;
@@ -899,7 +1137,11 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         return;
     }
     if same_color {
-        canvas.fill_path(&ring, &Paint::Solid(colors[visible[0]].unwrap_or(Color::BLACK)), FillRule::EvenOdd);
+        canvas.fill_path(
+            &ring,
+            &Paint::Solid(colors[visible[0]].unwrap_or(Color::BLACK)),
+            FillRule::EvenOdd,
+        );
         return;
     }
     // Per-side colours: clip the ring to each side's trapezoid.
@@ -928,7 +1170,11 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         pb.close();
         let Some(clip) = pb.finish() else { continue };
         canvas.push_clip(&clip, FillRule::Winding);
-        canvas.fill_path(&ring, &Paint::Solid(colors[k].unwrap_or(Color::BLACK)), FillRule::EvenOdd);
+        canvas.fill_path(
+            &ring,
+            &Paint::Solid(colors[k].unwrap_or(Color::BLACK)),
+            FillRule::EvenOdd,
+        );
         canvas.pop();
     }
 }
@@ -938,11 +1184,19 @@ fn outline(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         return;
     }
     let w = px(n.style("outline-width"));
-    let Some(c) = color(n.style("outline-color")) else { return };
+    let Some(c) = color(n.style("outline-color")) else {
+        return;
+    };
     if w <= 0.0 || c.is_transparent() {
         return;
     }
-    let outer = rrect_path(-w, -w, g.w + 2.0 * w, g.h + 2.0 * w, &grow_radii(&g.radii, w));
+    let outer = rrect_path(
+        -w,
+        -w,
+        g.w + 2.0 * w,
+        g.h + 2.0 * w,
+        &grow_radii(&g.radii, w),
+    );
     if let (Some(o), Some(i)) = (outer, g.border_path())
         && let Some(ring) = concat_paths(&o, &i)
     {
@@ -954,7 +1208,11 @@ fn outline(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
 fn object_fit(fit: &str, pos: &str, w: f32, h: f32, nw: f32, nh: f32) -> (f32, f32, f32, f32) {
     let (dw, dh) = match fit {
         "contain" | "cover" | "scale-down" => {
-            let s = if fit == "cover" { (w / nw).max(h / nh) } else { (w / nw).min(h / nh) };
+            let s = if fit == "cover" {
+                (w / nw).max(h / nh)
+            } else {
+                (w / nw).min(h / nh)
+            };
             let s = if fit == "scale-down" { s.min(1.0) } else { s };
             (nw * s, nh * s)
         }
@@ -974,13 +1232,19 @@ fn bg_size(v: &str, aw: f32, ah: f32, natural: Option<(f32, f32)>) -> (f32, f32)
             if natural.is_none() {
                 return (aw, ah);
             }
-            let s = if v.trim() == "cover" { (aw / nw).max(ah / nh) } else { (aw / nw).min(ah / nh) };
+            let s = if v.trim() == "cover" {
+                (aw / nw).max(ah / nh)
+            } else {
+                (aw / nw).min(ah / nh)
+            };
             (nw * s, nh * s)
         }
         "" | "auto" | "auto auto" => (nw, nh),
         other => {
             let parts: Vec<&str> = other.split_whitespace().collect();
-            let len = |p: &str, basis: f32| -> Option<f32> { (p != "auto").then(|| f(css::length(p, f64::from(basis)))) };
+            let len = |p: &str, basis: f32| -> Option<f32> {
+                (p != "auto").then(|| f(css::length(p, f64::from(basis))))
+            };
             let w = parts.first().and_then(|p| len(p, aw));
             let h = parts.get(1).and_then(|p| len(p, ah));
             match (w, h) {
@@ -1001,12 +1265,23 @@ fn bg_position(v: &str, aw: f32, ah: f32, tw: f32, th: f32) -> (f32, f32) {
             None | Some("center") => free / 2.0,
             Some("left" | "top") => 0.0,
             Some("right" | "bottom") => free,
-            Some(p) if p.ends_with('%') => p.trim_end_matches('%').parse::<f32>().map_or(free / 2.0, |pc| free * pc / 100.0),
+            Some(p) if p.ends_with('%') => p
+                .trim_end_matches('%')
+                .parse::<f32>()
+                .map_or(free / 2.0, |pc| free * pc / 100.0),
             Some(p) if p.starts_with("calc(") => free / 2.0,
             Some(p) => px(p),
         }
     };
-    (comp(parts.first(), aw - tw), comp(parts.get(1).or(parts.first().filter(|_| parts.len() == 1).and(None)), ah - th))
+    (
+        comp(parts.first(), aw - tw),
+        comp(
+            parts
+                .get(1)
+                .or(parts.first().filter(|_| parts.len() == 1).and(None)),
+            ah - th,
+        ),
+    )
 }
 
 /// A CSS gradient as a paint over the box `(x, y, w, h)`.
@@ -1019,7 +1294,10 @@ fn gradient_paint(g: &css::Gradient, x: f32, y: f32, w: f32, h: f32) -> Option<P
     let stops: Vec<Stop> = raw
         .iter()
         .zip(pos)
-        .filter_map(|(s, p)| Some(Stop { offset: f(p / 100.0), color: color_of(s.color)? }))
+        .map(|(s, p)| Stop {
+            offset: f(p / 100.0),
+            color: color_of(s.color),
+        })
         .collect();
     match g {
         css::Gradient::Linear { angle, .. } => {
@@ -1045,7 +1323,8 @@ fn gradient_paint(g: &css::Gradient, x: f32, y: f32, w: f32, h: f32) -> Option<P
                 None => (&toks[..], &[][..]),
             };
             let circle = shape_toks.contains(&"circle")
-                || (shape_toks.iter().filter(|t| t.ends_with("px")).count() == 1 && !shape_toks.contains(&"ellipse"));
+                || (shape_toks.iter().filter(|t| t.ends_with("px")).count() == 1
+                    && !shape_toks.contains(&"ellipse"));
             let comp = |p: Option<&&str>, len: f32| -> f32 {
                 match p.copied() {
                     None | Some("center") => len / 2.0,
@@ -1057,8 +1336,16 @@ fn gradient_paint(g: &css::Gradient, x: f32, y: f32, w: f32, h: f32) -> Option<P
             let (pcx, pcy) = (comp(pos_toks.first(), w), comp(pos_toks.get(1), h));
             let (dxn, dxf) = (pcx.min(w - pcx).abs(), pcx.max(w - pcx).abs());
             let (dyn_, dyf) = (pcy.min(h - pcy).abs(), pcy.max(h - pcy).abs());
-            let lens: Vec<f32> = shape_toks.iter().filter(|t| t.ends_with("px") || t.ends_with('%')).map(|t| f(css::length(t, f64::from(w)))).collect();
-            let kw = shape_toks.iter().find(|t| t.contains("side") || t.contains("corner")).copied().unwrap_or("farthest-corner");
+            let lens: Vec<f32> = shape_toks
+                .iter()
+                .filter(|t| t.ends_with("px") || t.ends_with('%'))
+                .map(|t| f(css::length(t, f64::from(w))))
+                .collect();
+            let kw = shape_toks
+                .iter()
+                .find(|t| t.contains("side") || t.contains("corner"))
+                .copied()
+                .unwrap_or("farthest-corner");
             let (rx, ry) = if let [r] = lens.as_slice() {
                 (*r, *r)
             } else if let [rx, ry] = lens.as_slice() {
@@ -1075,8 +1362,14 @@ fn gradient_paint(g: &css::Gradient, x: f32, y: f32, w: f32, h: f32) -> Option<P
                 match kw {
                     "closest-side" => (dxn, dyn_),
                     "farthest-side" => (dxf, dyf),
-                    "closest-corner" => (dxn * std::f32::consts::SQRT_2, dyn_ * std::f32::consts::SQRT_2),
-                    _ => (dxf * std::f32::consts::SQRT_2, dyf * std::f32::consts::SQRT_2),
+                    "closest-corner" => (
+                        dxn * std::f32::consts::SQRT_2,
+                        dyn_ * std::f32::consts::SQRT_2,
+                    ),
+                    _ => (
+                        dxf * std::f32::consts::SQRT_2,
+                        dyf * std::f32::consts::SQRT_2,
+                    ),
                 }
             };
             if rx <= 0.0 || ry <= 0.0 {
@@ -1104,15 +1397,28 @@ fn clip_path(n: &Node) -> Option<Path> {
         return None;
     }
     let (w, h) = (f(n.size.w), f(n.size.h));
-    let inner = |name: &str| v.strip_prefix(name).and_then(|r| r.strip_prefix('(')).and_then(|r| r.rsplit_once(')')).map(|(a, _)| a.trim());
+    let inner = |name: &str| {
+        v.strip_prefix(name)
+            .and_then(|r| r.strip_prefix('('))
+            .and_then(|r| r.rsplit_once(')'))
+            .map(|(a, _)| a.trim())
+    };
     if let Some(d) = inner("path") {
-        let d = d.trim_start_matches("nonzero,").trim_start_matches("evenodd,").trim();
+        let d = d
+            .trim_start_matches("nonzero,")
+            .trim_start_matches("evenodd,")
+            .trim();
         let d = d.trim_matches(|c| c == '"' || c == '\'');
         return svg_path(d);
     }
     if let Some(args) = inner("inset") {
-        let (box_part, round) = args.split_once("round").map_or((args, None), |(a, b)| (a, Some(b)));
-        let vals: Vec<f32> = box_part.split_whitespace().map(|p| f(css::length(p, f64::from(w)))).collect();
+        let (box_part, round) = args
+            .split_once("round")
+            .map_or((args, None), |(a, b)| (a, Some(b)));
+        let vals: Vec<f32> = box_part
+            .split_whitespace()
+            .map(|p| f(css::length(p, f64::from(w))))
+            .collect();
         let [t, r, b, l] = match vals.as_slice() {
             [a] => [*a; 4],
             [a, b] => [*a, *b, *a, *b],
@@ -1120,22 +1426,35 @@ fn clip_path(n: &Node) -> Option<Path> {
             [a, b, c, d, ..] => [*a, *b, *c, *d],
             [] => [0.0; 4],
         };
-        let rad = round.and_then(|r| r.split_whitespace().next()).map_or(0.0, |r| f(css::length(r, f64::from(w))));
+        let rad = round
+            .and_then(|r| r.split_whitespace().next())
+            .map_or(0.0, |r| f(css::length(r, f64::from(w))));
         return rrect_path(l, t, w - l - r, h - t - b, &[[rad, rad]; 4]);
     }
     if let Some(args) = inner("circle") {
-        let (r, at) = args.split_once("at").map_or((args, None), |(a, b)| (a, Some(b)));
+        let (r, at) = args
+            .split_once("at")
+            .map_or((args, None), |(a, b)| (a, Some(b)));
         let rad = match r.trim() {
             "" | "closest-side" => w.min(h) / 2.0,
             "farthest-side" => w.max(h) / 2.0,
-            rv => f(css::length(rv, f64::from((w * w + h * h).sqrt() / std::f32::consts::SQRT_2))),
+            rv => f(css::length(
+                rv,
+                f64::from((w * w + h * h).sqrt() / std::f32::consts::SQRT_2),
+            )),
         };
         let (cx, cy) = center_at(at, w, h);
         return ellipse_path(cx, cy, rad, rad);
     }
     if let Some(args) = inner("ellipse") {
-        let (r, at) = args.split_once("at").map_or((args, None), |(a, b)| (a, Some(b)));
-        let rs: Vec<f32> = r.split_whitespace().enumerate().map(|(i, p)| f(css::length(p, f64::from(if i == 0 { w } else { h })))).collect();
+        let (r, at) = args
+            .split_once("at")
+            .map_or((args, None), |(a, b)| (a, Some(b)));
+        let rs: Vec<f32> = r
+            .split_whitespace()
+            .enumerate()
+            .map(|(i, p)| f(css::length(p, f64::from(if i == 0 { w } else { h }))))
+            .collect();
         let (rx, ry) = match rs.as_slice() {
             [a, b] => (*a, *b),
             _ => (w / 2.0, h / 2.0),
@@ -1150,7 +1469,10 @@ fn clip_path(n: &Node) -> Option<Path> {
             if c.len() < 2 {
                 continue;
             }
-            let (x, y) = (f(css::length(c[0], f64::from(w))), f(css::length(c[1], f64::from(h))));
+            let (x, y) = (
+                f(css::length(c[0], f64::from(w))),
+                f(css::length(c[1], f64::from(h))),
+            );
             if i == 0 {
                 pb.move_to(x, y);
             } else {
@@ -1164,7 +1486,9 @@ fn clip_path(n: &Node) -> Option<Path> {
 }
 
 fn center_at(at: Option<&str>, w: f32, h: f32) -> (f32, f32) {
-    let Some(at) = at else { return (w / 2.0, h / 2.0) };
+    let Some(at) = at else {
+        return (w / 2.0, h / 2.0);
+    };
     let p: Vec<&str> = at.split_whitespace().collect();
     let comp = |v: Option<&&str>, len: f32| match v.copied() {
         None | Some("center") => len / 2.0,
@@ -1195,8 +1519,17 @@ fn svg_path(d: &str) -> Option<Path> {
                 pb.quad_to(x1 as f32, y1 as f32, x as f32, y as f32);
                 (cx, cy) = (x as f32, y as f32);
             }
-            svgtypes::SimplePathSegment::CurveTo { x1, y1, x2, y2, x, y } => {
-                pb.cubic_to(x1 as f32, y1 as f32, x2 as f32, y2 as f32, x as f32, y as f32);
+            svgtypes::SimplePathSegment::CurveTo {
+                x1,
+                y1,
+                x2,
+                y2,
+                x,
+                y,
+            } => {
+                pb.cubic_to(
+                    x1 as f32, y1 as f32, x2 as f32, y2 as f32, x as f32, y as f32,
+                );
                 last_ctrl = Some((x2 as f32, y2 as f32));
                 (cx, cy) = (x as f32, y as f32);
             }
@@ -1210,22 +1543,50 @@ fn svg_path(d: &str) -> Option<Path> {
     pb.finish()
 }
 
+/// The untransformed size of a box whose transformed bounding box is `w`×`h` under the
+/// linear map `m` = [a, b, c, d]: solves `w = |a|·x + |c|·y`, `h = |b|·x + |d|·y`.
+fn local_size(m: [f64; 4], w: f32, h: f32) -> (f32, f32) {
+    let [a, b, c, d] = m.map(|v| v.abs() as f32);
+    let det = a * d - c * b;
+    if det.abs() < 1e-4 {
+        let s = (a * a + b * b).sqrt().max(1e-4);
+        return (w / s, h / s);
+    }
+    (
+        ((d * w - c * h) / det).max(0.0),
+        ((a * h - b * w) / det).max(0.0),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn fit_cover_and_contain() {
-        assert_eq!(object_fit("cover", "50% 50%", 100.0, 50.0, 200.0, 200.0), (0.0, -25.0, 100.0, 100.0));
-        assert_eq!(object_fit("contain", "50% 50%", 100.0, 50.0, 200.0, 200.0), (25.0, 0.0, 50.0, 50.0));
-        assert_eq!(object_fit("fill", "50% 50%", 100.0, 50.0, 200.0, 200.0), (0.0, 0.0, 100.0, 50.0));
+        assert_eq!(
+            object_fit("cover", "50% 50%", 100.0, 50.0, 200.0, 200.0),
+            (0.0, -25.0, 100.0, 100.0)
+        );
+        assert_eq!(
+            object_fit("contain", "50% 50%", 100.0, 50.0, 200.0, 200.0),
+            (25.0, 0.0, 50.0, 50.0)
+        );
+        assert_eq!(
+            object_fit("fill", "50% 50%", 100.0, 50.0, 200.0, 200.0),
+            (0.0, 0.0, 100.0, 50.0)
+        );
     }
 
     #[test]
     fn clip_path_svg() {
         let n = Node {
             size: presenton_export::snapshot::Size { w: 100.0, h: 100.0 },
-            style: [("clip-path".to_owned(), "path(\"M 0 0 L 10 0 C 10 5 5 10 0 10 Z\")".to_owned())].into(),
+            style: [(
+                "clip-path".to_owned(),
+                "path(\"M 0 0 L 10 0 C 10 5 5 10 0 10 Z\")".to_owned(),
+            )]
+            .into(),
             ..Node::default()
         };
         let p = clip_path(&n).expect("path");

@@ -13,6 +13,24 @@
 //! Text is shaped with parley (harfrust + ICU4X, bidi, per-cluster fallback), so CJK and
 //! RTL scripts render with the fallback chain of [`fonts`].
 
+// Graphics code converts constantly between the snapshot's f64 CSS px, f32 geometry and
+// integer device pixels; every such value is bounded by slide/canvas sizes, so the
+// numeric-cast lints are noise here. Painting code is also naturally written with short
+// coordinate names (x, y, w, h, ...).
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_wrap,
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_lines,
+    clippy::manual_midpoint,
+    clippy::match_same_arms,
+    clippy::single_match_else,
+    clippy::type_complexity
+)]
+
 use std::sync::Arc;
 
 use presenton_export::mapper::{RasterMode, RasterRequest};
@@ -75,7 +93,11 @@ pub struct Renderer<'r> {
 impl<'r> Renderer<'r> {
     #[must_use]
     pub fn new(fonts: FontLibrary, res: &'r dyn Resources) -> Self {
-        Self { ctx: Ctx::new(fonts, res), glyphs: GlyphCache::default(), background: Some(Color::WHITE) }
+        Self {
+            ctx: Ctx::new(fonts, res),
+            glyphs: GlyphCache::default(),
+            background: Some(Color::WHITE),
+        }
     }
 
     /// The font library (e.g. to register more `@font-face` rules).
@@ -84,9 +106,19 @@ impl<'r> Renderer<'r> {
     }
 
     /// Render a slide to a premultiplied RGBA pixmap at `scale` device px per CSS px.
-    pub fn render_pixmap(&mut self, slide: &SlideSnapshot, scale: f32) -> Result<tiny_skia::Pixmap, Error> {
+    pub fn render_pixmap(
+        &mut self,
+        slide: &SlideSnapshot,
+        scale: f32,
+    ) -> Result<tiny_skia::Pixmap, Error> {
         let (w, h) = slide_size(slide);
-        self.render_area(slide, PaintMode::Slide, (0.0, 0.0, w, h), scale, self.background)
+        self.render_area(
+            slide,
+            PaintMode::Slide,
+            (0.0, 0.0, w, h),
+            scale,
+            self.background,
+        )
     }
 
     /// Render a slide to PNG bytes.
@@ -97,13 +129,28 @@ impl<'r> Renderer<'r> {
 
     /// Render a mapper [`RasterRequest`] (one node, clipped to `clip`) to PNG with a
     /// transparent background.
-    pub fn render_request(&mut self, slide: &SlideSnapshot, req: &RasterRequest, scale: f32) -> Result<Vec<u8>, Error> {
+    pub fn render_request(
+        &mut self,
+        slide: &SlideSnapshot,
+        req: &RasterRequest,
+        scale: f32,
+    ) -> Result<Vec<u8>, Error> {
+        let c = req.clip;
         let mode = match req.mode {
+            RasterMode::Element if req.unfaded => PaintMode::Unfaded {
+                node: req.node,
+                origin: (c.x as f32, c.y as f32),
+            },
             RasterMode::Element => PaintMode::Subtree(req.node),
             RasterMode::Background => PaintMode::Background(req.node),
         };
-        let c = req.clip;
-        let pm = self.render_area(slide, mode, (c.x as f32, c.y as f32, c.w as f32, c.h as f32), scale, None)?;
+        let pm = self.render_area(
+            slide,
+            mode,
+            (c.x as f32, c.y as f32, c.w as f32, c.h as f32),
+            scale,
+            None,
+        )?;
         raster::encode_png(&pm).ok_or(Error::Png)
     }
 
@@ -115,9 +162,13 @@ impl<'r> Renderer<'r> {
         scale: f32,
         background: Option<Color>,
     ) -> Result<tiny_skia::Pixmap, Error> {
-        let (pw, ph) = ((w * scale).round().max(1.0) as u32, (h * scale).round().max(1.0) as u32);
+        let (pw, ph) = (
+            (w * scale).round().max(1.0) as u32,
+            (h * scale).round().max(1.0) as u32,
+        );
         let base = Transform::from_scale(scale, scale).pre_translate(-x, -y);
-        let mut canvas = RasterCanvas::new(pw, ph, base, &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
+        let mut canvas =
+            RasterCanvas::new(pw, ph, base, &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
         if let Some(bg) = background {
             canvas.clear(bg);
         }
@@ -126,18 +177,41 @@ impl<'r> Renderer<'r> {
     }
 
     /// Render a chart configuration (Chart.js `{type, data, options}`) to PNG.
-    pub fn chart_png(&mut self, config: &serde_json::Value, w: f32, h: f32, scale: f32) -> Result<Vec<u8>, Error> {
-        let (pw, ph) = ((w * scale).round().max(1.0) as u32, (h * scale).round().max(1.0) as u32);
-        let mut canvas =
-            RasterCanvas::new(pw, ph, Transform::from_scale(scale, scale), &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
-        chart::paint(&mut self.ctx, &mut canvas, &chart::ChartConfig::from_config(config), w, h);
+    pub fn chart_png(
+        &mut self,
+        config: &serde_json::Value,
+        w: f32,
+        h: f32,
+        scale: f32,
+    ) -> Result<Vec<u8>, Error> {
+        let (pw, ph) = (
+            (w * scale).round().max(1.0) as u32,
+            (h * scale).round().max(1.0) as u32,
+        );
+        let mut canvas = RasterCanvas::new(
+            pw,
+            ph,
+            Transform::from_scale(scale, scale),
+            &mut self.glyphs,
+        )
+        .ok_or(Error::Size(pw, ph))?;
+        chart::paint(
+            &mut self.ctx,
+            &mut canvas,
+            &chart::ChartConfig::from_config(config),
+            w,
+            h,
+        );
         raster::encode_png(&canvas.finish()).ok_or(Error::Png)
     }
 
     /// Build a PDF from native slides and/or browser-printed pages, in order. Every page is
     /// 960×540 pt.
     pub fn render_pdf(&mut self, pages: &[PdfPage<'_>]) -> Result<Vec<u8>, Error> {
-        let settings = krilla::SerializeSettings { compress_content_streams: true, ..krilla::SerializeSettings::default() };
+        let settings = krilla::SerializeSettings {
+            compress_content_streams: true,
+            ..krilla::SerializeSettings::default()
+        };
         let mut doc = krilla::Document::new_with(settings);
         let mut res = pdf::PdfResources::default();
         let mut loaded: Vec<(Arc<Vec<u8>>, krilla::pdf::PdfDocument, usize)> = Vec::new();
@@ -145,8 +219,9 @@ impl<'r> Renderer<'r> {
             match page {
                 PdfPage::Slide(slide) => {
                     let (w, h) = slide_size(slide);
-                    let settings = krilla::page::PageSettings::from_wh(PAGE_WIDTH_PT, PAGE_HEIGHT_PT)
-                        .ok_or(Error::Size(PAGE_WIDTH_PT as u32, PAGE_HEIGHT_PT as u32))?;
+                    let settings =
+                        krilla::page::PageSettings::from_wh(PAGE_WIDTH_PT, PAGE_HEIGHT_PT)
+                            .ok_or(Error::Size(PAGE_WIDTH_PT as u32, PAGE_HEIGHT_PT as u32))?;
                     let mut p = doc.start_page_with(settings);
                     let mut surface = p.surface();
                     let base = Transform::from_scale(PAGE_WIDTH_PT / w, PAGE_HEIGHT_PT / h);
@@ -178,12 +253,21 @@ impl<'r> Renderer<'r> {
                 }
             }
         }
-        doc.finish().map_err(|e| pdf::PdfError::Serialize(format!("{e:?}")).into())
+        doc.finish()
+            .map_err(|e| pdf::PdfError::Serialize(format!("{e:?}")).into())
     }
 }
 
 fn slide_size(slide: &SlideSnapshot) -> (f32, f32) {
-    let w = if slide.width > 0.0 { slide.width as f32 } else { SLIDE_WIDTH };
-    let h = if slide.height > 0.0 { slide.height as f32 } else { SLIDE_HEIGHT };
+    let w = if slide.width > 0.0 {
+        slide.width as f32
+    } else {
+        SLIDE_WIDTH
+    };
+    let h = if slide.height > 0.0 {
+        slide.height as f32
+    } else {
+        SLIDE_HEIGHT
+    };
     (w, h)
 }

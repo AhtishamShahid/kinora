@@ -2,11 +2,13 @@
 //! user space); this module walks the tree onto a [`Canvas`]. Filters and masks are not
 //! drawn (the content is drawn unmasked); `<text>` is dropped (usvg is built without fonts).
 
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use crate::image::{Decoded, decode};
 use crate::paint::{
-    Canvas, Color, FillRule, Image, LineCap, LineJoin, Paint, Path, PathBuilder, Spread, Stop, StrokeStyle, Transform,
+    Canvas, Color, FillRule, Image, LineCap, LineJoin, Paint, Path, PathBuilder, Spread, Stop,
+    StrokeStyle, Transform,
 };
 
 /// Parse SVG markup. When `size` is given, the root's `width`/`height` are replaced by it
@@ -22,8 +24,12 @@ pub fn parse(markup: &str, size: Option<(f32, f32)>) -> Option<usvg::Tree> {
 }
 
 fn set_root_size(markup: &str, w: f32, h: f32) -> String {
-    let Some(start) = markup.find("<svg") else { return markup.to_owned() };
-    let Some(end_rel) = markup[start..].find('>') else { return markup.to_owned() };
+    let Some(start) = markup.find("<svg") else {
+        return markup.to_owned();
+    };
+    let Some(end_rel) = markup[start..].find('>') else {
+        return markup.to_owned();
+    };
     let end = start + end_rel;
     let tag = &markup[start..end];
     let mut out_tag = String::with_capacity(tag.len() + 40);
@@ -49,7 +55,9 @@ fn set_root_size(markup: &str, w: f32, h: f32) -> String {
                     continue;
                 }
             } else {
-                let len = after.find(|c: char| c.is_whitespace() || c == '/').unwrap_or(after.len());
+                let len = after
+                    .find(|c: char| c.is_whitespace() || c == '/')
+                    .unwrap_or(after.len());
                 i += eq + 1 + skip_ws + len;
                 continue;
             }
@@ -65,7 +73,7 @@ fn set_root_size(markup: &str, w: f32, h: f32) -> String {
     let mut out = String::with_capacity(markup.len() + 40);
     out.push_str(&markup[..start]);
     out.push_str(&out_tag);
-    out.push_str(&format!(" width=\"{w}\" height=\"{h}\""));
+    let _ = write!(out, " width=\"{w}\" height=\"{h}\"");
     if self_closing {
         out.push('/');
     }
@@ -141,7 +149,12 @@ fn collect_paths(g: &usvg::Group, t: Transform, pb: &mut PathBuilder) {
 }
 
 fn color(c: usvg::Color, opacity: f32) -> Color {
-    Color { r: c.red, g: c.green, b: c.blue, a: opacity }
+    Color {
+        r: c.red,
+        g: c.green,
+        b: c.blue,
+        a: opacity,
+    }
 }
 
 fn spread(s: usvg::SpreadMethod) -> Spread {
@@ -154,15 +167,18 @@ fn spread(s: usvg::SpreadMethod) -> Spread {
 
 fn stops(s: &[usvg::Stop], opacity: f32) -> Vec<Stop> {
     s.iter()
-        .map(|s| Stop { offset: s.offset().get(), color: color(s.color(), s.opacity().get() * opacity) })
+        .map(|s| Stop {
+            offset: s.offset().get(),
+            color: color(s.color(), s.opacity().get() * opacity),
+        })
         .collect()
 }
 
-fn paint(p: &usvg::Paint, opacity: f32, recolor: Option<Color>) -> Option<Paint> {
+fn paint(p: &usvg::Paint, opacity: f32, recolor: Option<Color>) -> Paint {
     if let Some(c) = recolor {
-        return Some(Paint::Solid(c.with_alpha(opacity)));
+        return Paint::Solid(c.with_alpha(opacity));
     }
-    Some(match p {
+    match p {
         usvg::Paint::Color(c) => Paint::Solid(color(*c, opacity)),
         usvg::Paint::LinearGradient(lg) => Paint::Linear {
             x1: lg.x1(),
@@ -184,8 +200,12 @@ fn paint(p: &usvg::Paint, opacity: f32, recolor: Option<Color>) -> Option<Paint>
             transform: rg.transform(),
         },
         // Patterns: approximate with the first solid colour found in the tile.
-        usvg::Paint::Pattern(pat) => Paint::Solid(first_color(pat.root()).unwrap_or(Color::BLACK).with_alpha(opacity)),
-    })
+        usvg::Paint::Pattern(pat) => Paint::Solid(
+            first_color(pat.root())
+                .unwrap_or(Color::BLACK)
+                .with_alpha(opacity),
+        ),
+    }
 }
 
 fn first_color(g: &usvg::Group) -> Option<Color> {
@@ -214,7 +234,7 @@ fn draw_path(canvas: &mut dyn Canvas, p: &usvg::Path, recolor: Option<Color>) {
     let data = p.data();
     let fill = |canvas: &mut dyn Canvas| {
         if let Some(f) = p.fill()
-            && let Some(paint) = paint(f.paint(), f.opacity().get(), recolor)
+            && let paint = paint(f.paint(), f.opacity().get(), recolor)
         {
             let rule = match f.rule() {
                 usvg::FillRule::NonZero => FillRule::Winding,
@@ -225,7 +245,7 @@ fn draw_path(canvas: &mut dyn Canvas, p: &usvg::Path, recolor: Option<Color>) {
     };
     let stroke = |canvas: &mut dyn Canvas| {
         if let Some(s) = p.stroke()
-            && let Some(paint) = paint(s.paint(), s.opacity().get(), recolor)
+            && let paint = paint(s.paint(), s.opacity().get(), recolor)
         {
             let style = StrokeStyle {
                 width: s.width().get(),
@@ -264,7 +284,10 @@ fn draw_image(canvas: &mut dyn Canvas, img: &usvg::Image, recolor: Option<Color>
     let size = img.size();
     match img.kind() {
         usvg::ImageKind::SVG(tree) => draw(canvas, tree, size.width(), size.height(), recolor),
-        usvg::ImageKind::PNG(b) | usvg::ImageKind::JPEG(b) | usvg::ImageKind::GIF(b) | usvg::ImageKind::WEBP(b) => {
+        usvg::ImageKind::PNG(b)
+        | usvg::ImageKind::JPEG(b)
+        | usvg::ImageKind::GIF(b)
+        | usvg::ImageKind::WEBP(b) => {
             if let Some(Decoded::Raster(image)) = decode(Arc::unwrap_or_clone(b.clone())) {
                 draw_raster(canvas, &image, size.width(), size.height());
             }
@@ -282,8 +305,15 @@ mod tests {
 
     #[test]
     fn root_size_replaced() {
-        let s = set_root_size(r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height='24' viewBox="0 0 24 24"><path/></svg>"#, 48.0, 30.0);
-        assert_eq!(s, r#"<svg xmlns="http://www.w3.org/2000/svg"   viewBox="0 0 24 24" width="48" height="30"><path/></svg>"#);
+        let s = set_root_size(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height='24' viewBox="0 0 24 24"><path/></svg>"#,
+            48.0,
+            30.0,
+        );
+        assert_eq!(
+            s,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"   viewBox="0 0 24 24" width="48" height="30"><path/></svg>"#
+        );
         let t = parse(&s, None).expect("tree");
         assert!((t.size().width() - 48.0).abs() < 1e-3);
     }

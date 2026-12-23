@@ -30,7 +30,9 @@ pub fn decode_woff1(woff: &[u8]) -> Option<Vec<u8>> {
         let raw = woff.get(offset..offset + comp)?;
         let data = if comp < orig {
             let mut out = Vec::with_capacity(orig);
-            flate2::read::ZlibDecoder::new(raw).read_to_end(&mut out).ok()?;
+            flate2::read::ZlibDecoder::new(raw)
+                .read_to_end(&mut out)
+                .ok()?;
             if out.len() != orig {
                 return None;
             }

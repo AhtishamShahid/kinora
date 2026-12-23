@@ -8,12 +8,15 @@
 use std::collections::HashMap;
 
 use skrifa::MetadataProvider;
-use skrifa::raw::TableProvider;
 use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
+use skrifa::raw::TableProvider;
 use tiny_skia::{FilterQuality, Mask, Pixmap, PixmapPaint, Shader, SpreadMode};
 
-use crate::paint::{Canvas, Color, FillRule, GlyphRun, Image, LineCap, LineJoin, Paint, Path, PathBuilder, Spread, StrokeStyle, Transform};
+use crate::paint::{
+    Canvas, Color, FillRule, GlyphRun, Image, LineCap, LineJoin, Paint, Path, PathBuilder, Spread,
+    StrokeStyle, Transform,
+};
 
 enum Push {
     Transform(Transform),
@@ -30,8 +33,18 @@ pub struct GlyphCache {
 impl GlyphCache {
     /// The outline of `glyph` in font units (y up), and the font's units per em.
     pub fn outline(&mut self, run: &GlyphRun, glyph: u16) -> Option<(Path, f32)> {
-        let key = (run.font.id, run.variations.iter().map(|(t, v)| (*t, v.to_bits())).collect(), glyph);
-        self.paths.entry(key).or_insert_with(|| glyph_outline(run, glyph)).clone()
+        let key = (
+            run.font.id,
+            run.variations
+                .iter()
+                .map(|(t, v)| (*t, v.to_bits()))
+                .collect(),
+            glyph,
+        );
+        self.paths
+            .entry(key)
+            .or_insert_with(|| glyph_outline(run, glyph))
+            .clone()
     }
 }
 
@@ -44,9 +57,16 @@ fn glyph_outline(run: &GlyphRun, glyph: u16) -> Option<(Path, f32)> {
         .map(|(t, v)| skrifa::setting::VariationSetting::new(skrifa::Tag::new(t), *v))
         .collect();
     let location = font.axes().location(vars.iter().copied());
-    let outline = font.outline_glyphs().get(skrifa::GlyphId::new(u32::from(glyph)))?;
+    let outline = font
+        .outline_glyphs()
+        .get(skrifa::GlyphId::new(u32::from(glyph)))?;
     let mut pen = PathPen(PathBuilder::new());
-    outline.draw(DrawSettings::unhinted(Size::unscaled(), LocationRef::from(&location)), &mut pen).ok()?;
+    outline
+        .draw(
+            DrawSettings::unhinted(Size::unscaled(), LocationRef::from(&location)),
+            &mut pen,
+        )
+        .ok()?;
     Some((pen.0.finish()?, upem))
 }
 
@@ -74,7 +94,9 @@ impl OutlinePen for PathPen {
 pub fn run_path(cache: &mut GlyphCache, run: &GlyphRun) -> Option<Path> {
     let mut pb = PathBuilder::new();
     for g in &run.glyphs {
-        let Some((p, upem)) = cache.outline(run, g.id) else { continue };
+        let Some((p, upem)) = cache.outline(run, g.id) else {
+            continue;
+        };
         let s = run.size / upem;
         let t = Transform::from_row(s, 0.0, run.skew * s, -s, g.x, g.y);
         if let Some(p) = p.transform(t) {
@@ -98,7 +120,12 @@ impl<'g> RasterCanvas<'g> {
     /// A transparent canvas of `width`×`height` device pixels; `base` maps CSS px to device
     /// pixels (e.g. a scale).
     #[must_use]
-    pub fn new(width: u32, height: u32, base: Transform, glyphs: &'g mut GlyphCache) -> Option<Self> {
+    pub fn new(
+        width: u32,
+        height: u32,
+        base: Transform,
+        glyphs: &'g mut GlyphCache,
+    ) -> Option<Self> {
         Some(Self {
             layers: vec![Pixmap::new(width.max(1), height.max(1))?],
             ts: base,
@@ -134,7 +161,10 @@ impl<'g> RasterCanvas<'g> {
     /// while the remaining downscale exceeds 2× (mipmapping), then sampled bicubically.
     fn image_pixmap(&mut self, image: &Image, tw: u32, th: u32) -> Option<Pixmap> {
         let mut level = 0u32;
-        while level < 12 && (image.width >> (level + 1)) >= tw.max(1) && (image.height >> (level + 1)) >= th.max(1) {
+        while level < 12
+            && (image.width >> (level + 1)) >= tw.max(1)
+            && (image.height >> (level + 1)) >= th.max(1)
+        {
             level += 1;
         }
         let key = (image.id, level);
@@ -143,7 +173,10 @@ impl<'g> RasterCanvas<'g> {
         }
         let pm = (|| {
             let px = image.pixels()?;
-            let mut pm = Pixmap::from_vec(px.into_owned(), tiny_skia::IntSize::from_wh(image.width, image.height)?)?;
+            let mut pm = Pixmap::from_vec(
+                px.into_owned(),
+                tiny_skia::IntSize::from_wh(image.width, image.height)?,
+            )?;
             for _ in 0..level {
                 pm = halve(&pm)?;
             }
@@ -194,11 +227,21 @@ fn sk_spread(s: Spread) -> SpreadMode {
 
 fn shader(p: &Paint) -> Option<Shader<'static>> {
     let stops = |s: &[crate::paint::Stop]| -> Vec<tiny_skia::GradientStop> {
-        s.iter().map(|s| tiny_skia::GradientStop::new(s.offset.clamp(0.0, 1.0), sk_color(s.color))).collect()
+        s.iter()
+            .map(|s| tiny_skia::GradientStop::new(s.offset.clamp(0.0, 1.0), sk_color(s.color)))
+            .collect()
     };
     match p {
         Paint::Solid(c) => Some(Shader::SolidColor(sk_color(*c))),
-        Paint::Linear { x1, y1, x2, y2, stops: s, spread, transform } => {
+        Paint::Linear {
+            x1,
+            y1,
+            x2,
+            y2,
+            stops: s,
+            spread,
+            transform,
+        } => {
             if (x1 - x2).abs() < 1e-6 && (y1 - y2).abs() < 1e-6 {
                 return s.last().map(|l| Shader::SolidColor(sk_color(l.color)));
             }
@@ -210,7 +253,16 @@ fn shader(p: &Paint) -> Option<Shader<'static>> {
                 *transform,
             )
         }
-        Paint::Radial { fx, fy, cx, cy, r, stops: s, spread, transform } => {
+        Paint::Radial {
+            fx,
+            fy,
+            cx,
+            cy,
+            r,
+            stops: s,
+            spread,
+            transform,
+        } => {
             if *r <= 0.0 {
                 return s.last().map(|l| Shader::SolidColor(sk_color(l.color)));
             }
@@ -228,7 +280,11 @@ fn shader(p: &Paint) -> Option<Shader<'static>> {
 }
 
 fn sk_paint(p: &Paint) -> Option<tiny_skia::Paint<'static>> {
-    Some(tiny_skia::Paint { shader: shader(p)?, anti_alias: true, ..tiny_skia::Paint::default() })
+    Some(tiny_skia::Paint {
+        shader: shader(p)?,
+        anti_alias: true,
+        ..tiny_skia::Paint::default()
+    })
 }
 
 fn sk_stroke(s: &StrokeStyle) -> tiny_skia::Stroke {
@@ -295,8 +351,18 @@ impl Canvas for RasterCanvas<'_> {
             Some(Push::Clip(m)) => self.mask = m,
             Some(Push::Opacity(a)) => {
                 if let Some(layer) = self.layers.pop() {
-                    let paint = PixmapPaint { opacity: a.clamp(0.0, 1.0), ..PixmapPaint::default() };
-                    self.target().draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::identity(), None);
+                    let paint = PixmapPaint {
+                        opacity: a.clamp(0.0, 1.0),
+                        ..PixmapPaint::default()
+                    };
+                    self.target().draw_pixmap(
+                        0,
+                        0,
+                        layer.as_ref(),
+                        &paint,
+                        Transform::identity(),
+                        None,
+                    );
                 }
             }
             None => {}
@@ -323,13 +389,26 @@ impl Canvas for RasterCanvas<'_> {
         // Device size of the drawn image (axis scales of the current transform).
         let sx = (ts.sx * ts.sx + ts.ky * ts.ky).sqrt();
         let sy = (ts.kx * ts.kx + ts.sy * ts.sy).sqrt();
-        let (tw, th) = ((w * sx).round().max(1.0) as u32, (h * sy).round().max(1.0) as u32);
+        let (tw, th) = (
+            (w * sx).round().max(1.0) as u32,
+            (h * sy).round().max(1.0) as u32,
+        );
         let mask = self.mask.take();
         if let Some(pm) = self.image_pixmap(image, tw, th) {
             let (iw, ih) = (pm.width() as f32, pm.height() as f32);
             let local = Transform::from_scale(w / iw, h / ih);
-            let shader = tiny_skia::Pattern::new(pm.as_ref(), SpreadMode::Pad, FilterQuality::Bicubic, 1.0, local);
-            let paint = tiny_skia::Paint { shader, anti_alias: true, ..tiny_skia::Paint::default() };
+            let shader = tiny_skia::Pattern::new(
+                pm.as_ref(),
+                SpreadMode::Pad,
+                FilterQuality::Bicubic,
+                1.0,
+                local,
+            );
+            let paint = tiny_skia::Paint {
+                shader,
+                anti_alias: true,
+                ..tiny_skia::Paint::default()
+            };
             if let Some(r) = tiny_skia::Rect::from_xywh(0.0, 0.0, w, h) {
                 self.target().fill_rect(r, &paint, ts, mask.as_ref());
             }
@@ -338,15 +417,27 @@ impl Canvas for RasterCanvas<'_> {
     }
 
     fn draw_glyphs(&mut self, run: &GlyphRun, paint: &Paint) {
-        let Some(path) = run_path(self.glyphs, run) else { return };
+        let Some(path) = run_path(self.glyphs, run) else {
+            return;
+        };
         self.fill_path(&path, paint, FillRule::Winding);
         if run.embolden > 0.0 {
-            self.stroke_path(&path, paint, &StrokeStyle { join: LineJoin::Round, ..StrokeStyle::new(run.embolden) });
+            self.stroke_path(
+                &path,
+                paint,
+                &StrokeStyle {
+                    join: LineJoin::Round,
+                    ..StrokeStyle::new(run.embolden)
+                },
+            );
         }
     }
 
     fn resolution(&self) -> f32 {
-        (self.ts.sx * self.ts.sy - self.ts.kx * self.ts.ky).abs().sqrt().max(0.01)
+        (self.ts.sx * self.ts.sy - self.ts.kx * self.ts.ky)
+            .abs()
+            .sqrt()
+            .max(0.01)
     }
 }
 
@@ -367,14 +458,22 @@ pub fn blur(pixmap: &mut Pixmap, sigma: f32) {
 
 fn box_sizes(sigma: f32) -> [usize; 3] {
     // W3C filter-effects: d = floor(s * 3 * sqrt(2 * pi) / 4 + 0.5).
-    let d = (sigma * 3.0 * (2.0 * std::f32::consts::PI).sqrt() / 4.0 + 0.5).floor().max(1.0) as usize;
+    let d = (sigma * 3.0 * (2.0 * std::f32::consts::PI).sqrt() / 4.0 + 0.5)
+        .floor()
+        .max(1.0) as usize;
     let r = d / 2;
     [r, r, r]
 }
 
 fn box_pass(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize, horizontal: bool) {
     let (n, lines) = if horizontal { (w, h) } else { (h, w) };
-    let idx = |line: usize, i: usize| if horizontal { (line * w + i) * 4 } else { (i * w + line) * 4 };
+    let idx = |line: usize, i: usize| {
+        if horizontal {
+            (line * w + i) * 4
+        } else {
+            (i * w + line) * 4
+        }
+    };
     let win = (2 * r + 1) as u32;
     for line in 0..lines {
         let mut sum = [0u32; 4];
@@ -407,6 +506,7 @@ fn box_pass(src: &[u8], dst: &mut [u8], w: usize, h: usize, r: usize, horizontal
 }
 
 /// Encode a premultiplied pixmap as PNG.
+#[must_use]
 pub fn encode_png(pixmap: &Pixmap) -> Option<Vec<u8>> {
     pixmap.encode_png().ok()
 }

@@ -14,6 +14,25 @@
 //!
 //! Pure library: resources (fonts, images) come through [`Resources`].
 
+// Layout arithmetic moves between CSS px (f32/f64), LayoutUnits (i32, 1/64 px) and DOM
+// counts. Values are bounded by the slide viewport, and the truncating conversions are the
+// ones Blink makes; geometry code names boxes x/y/w/h as CSS does.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_wrap,
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    // Layout procedures follow Blink's (long) algorithms step by step; keyword tables list
+    // CSS values one per arm; per-line helper structs sit next to their use.
+    clippy::too_many_lines,
+    clippy::match_same_arms,
+    clippy::items_after_statements,
+    clippy::type_complexity,
+    clippy::struct_excessive_bools
+)]
+
 mod autofit;
 mod chart;
 mod css;
@@ -151,9 +170,12 @@ pub fn layout_deck_document(html: &str, res: &dyn Resources, opts: &LayoutOption
         }
     }
     mark_used_fonts(&mut e);
+    e.clear_text_cache();
+    e.memoize_matching(true);
     for &p in &previews {
         autofit::fit(&mut e, p);
     }
+    e.memoize_matching(false);
     lay(&mut e);
     let mut em = snapshot::Emitter::new(&mut e);
     let slides = em.slides();
@@ -233,52 +255,123 @@ fn mark_used_fonts(e: &mut Engine<'_>) {
 }
 
 #[cfg(test)]
-mod debug_tests {
+mod tests {
     use super::*;
-    struct NoRes;
-    impl Resources for NoRes {
-        fn fetch(&self, _: &str) -> Option<std::sync::Arc<Vec<u8>>> { None }
-        fn system_font(&self, _: &str) -> Option<std::sync::Arc<Vec<u8>>> { None }
-    }
-    #[test]
-    fn dbg_kern() {
-        let data = std::fs::read(std::env::var("KFONT").unwrap()).unwrap();
-        let mut fcx = parley::FontContext::new();
-        let ov = parley::fontique::FontInfoOverride { family_name: Some("P"), ..Default::default() };
-        fcx.collection.register_fonts(parley::fontique::Blob::new(std::sync::Arc::new(data) as std::sync::Arc<dyn AsRef<[u8]> + Send + Sync>), Some(ov));
-        let mut lcx: parley::LayoutContext<u32> = parley::LayoutContext::new();
-        for t in ["Elevated outdoor space offering", "AVATAR To", "Kathmandu location."] {
-            let mut b = lcx.ranged_builder(&mut fcx, t, 1.0, false);
-            b.push_default(parley::StyleProperty::FontFamily(parley::FontFamily::List(std::borrow::Cow::Owned(vec![parley::FontFamilyName::Named("P".into())]))));
-            b.push_default(parley::StyleProperty::FontSize(12.44));
-            let mut l = b.build(t);
-            l.break_all_lines(None);
-            let line = l.lines().next().unwrap();
-            eprintln!("{t}: {}", line.metrics().advance);
+    use std::sync::Arc;
+
+    /// Fonts from the system font directories, when present; nothing else.
+    struct SysFonts;
+
+    impl Resources for SysFonts {
+        fn fetch(&self, _url: &str) -> Option<Arc<Vec<u8>>> {
+            None
+        }
+        fn system_font(&self, file: &str) -> Option<Arc<Vec<u8>>> {
+            fn find(dir: &std::path::Path, file: &str) -> Option<std::path::PathBuf> {
+                for e in std::fs::read_dir(dir).ok()?.flatten() {
+                    let p = e.path();
+                    if p.is_dir() {
+                        if let Some(f) = find(&p, file) {
+                            return Some(f);
+                        }
+                    } else if p.file_name().is_some_and(|n| n == file) {
+                        return Some(p);
+                    }
+                }
+                None
+            }
+            let p = find(std::path::Path::new("/usr/share/fonts"), file)?;
+            std::fs::read(p).ok().map(Arc::new)
         }
     }
-    #[test]
-    fn dbg_deck() {
-        let html = std::fs::read_to_string("/tmp/claude-0/s/791557286697/scratchpad/s4/decks/tpl-general.html").unwrap();
-        let vp = Viewport { width: 3000.0, height: 720.0 };
-        let dom = dom::parse(&html);
-        let e = Engine::new(dom, &NoRes, vp, Some(host_sheet(vp)), "http://x/");
-        let a = e.dom.find(|el| el.attr("id") == Some("slide-0")).unwrap();
-        let s = e.style(a).unwrap();
-        eprintln!("S2 {:?}", e.sheets_debug()[2].rules[3].selectors);
-        eprintln!("ox={} w={} flex-basis={} disp={}", s.get("overflow-x"), s.get("width"), s.get("flex-basis"), s.get("display"));
+
+    fn doc(slide: &str) -> String {
+        format!(
+            "<!DOCTYPE html><html><head></head><body style=\"margin:0\"><div id=\"presentation-slides-wrapper\">\
+             <div style=\"position:relative;width:1280px;height:720px;overflow:hidden\">{slide}</div></div></body></html>"
+        )
     }
+
+    fn run(slide: &str) -> LayoutResult {
+        layout_deck_document(&doc(slide), &SysFonts, &LayoutOptions::default())
+    }
+
+    fn rect(r: &LayoutResult, id: &str) -> (f64, f64, f64, f64) {
+        let n = r.snapshot.slides[0].nodes.iter().find(|n| n.attrs.get("id").map(String::as_str) == Some(id)).expect("node");
+        (n.rect.x, n.rect.y, n.rect.w, n.rect.h)
+    }
+
     #[test]
-    fn dbg_var() {
-        let html = format!("<html><head><style data-presenton-host-css>{}</style></head><body><div id=a class=\"slide-export-inner group font-syne\">x</div></body></html>", crate::html::host_css());
-        let vp = Viewport { width: 3000.0, height: 720.0 };
-        let dom = dom::parse(&html);
-        let e = Engine::new(dom, &NoRes, vp, Some(host_sheet(vp)), "http://x/");
-        let a = e.dom.find(|el| el.attr("id") == Some("a")).unwrap();
-        let s = e.style(a).unwrap();
-        let root = e.dom.find(|el| el.tag == "html").unwrap();
-        let st = Stylesheet::parse("#w .m {\n    width: 1280px !important;\n    flex: 0 0 720px !important;\n    overflow: hidden !important;\n  }", vp);
-        eprintln!("rules={:?}", st.rules.iter().map(|r| r.decls.iter().map(|d| format!("{}={}/{}", d.name, d.value, d.important)).collect::<Vec<_>>()).collect::<Vec<_>>());
-        eprintln!("ff={} vars={:?}", s.get("font-family"), e.style(root).unwrap().vars.get("--font-syne"));
+    fn absolute_boxes_use_inline_geometry() {
+        let r = run("<div id=\"a\" style=\"position:absolute;left:10.5px;top:20px;width:100px;height:50.25px\"></div>");
+        assert_eq!(r.snapshot.slides.len(), 1);
+        assert_eq!((r.snapshot.slides[0].width, r.snapshot.slides[0].height), (1280.0, 720.0));
+        assert_eq!(rect(&r, "a"), (10.5, 20.0, 100.0, 50.25));
+        assert!(r.coverage[0].native());
+    }
+
+    #[test]
+    fn flex_row_centres_items() {
+        let r = run(
+            "<div style=\"position:absolute;left:0;top:0;width:400px;height:100px;display:flex;justify-content:center;align-items:center;gap:20px\">\
+             <div id=\"a\" style=\"width:100px;height:40px\"></div><div id=\"b\" style=\"width:60px;height:80px\"></div></div>",
+        );
+        assert_eq!(rect(&r, "a"), (110.0, 30.0, 100.0, 40.0));
+        assert_eq!(rect(&r, "b"), (230.0, 10.0, 60.0, 80.0));
+    }
+
+    #[test]
+    fn grid_fr_tracks() {
+        let r = run(
+            "<div style=\"position:absolute;left:0;top:0;width:300px;height:100px;display:grid;grid-template-columns:1fr 2fr\">\
+             <div id=\"a\"></div><div id=\"b\"></div></div>",
+        );
+        assert_eq!(rect(&r, "a"), (0.0, 0.0, 100.0, 100.0));
+        assert_eq!(rect(&r, "b"), (100.0, 0.0, 200.0, 100.0));
+    }
+
+    #[test]
+    fn rotation_reports_aabb_and_matrix() {
+        let r = run("<div id=\"a\" style=\"position:absolute;left:100px;top:100px;width:100px;height:50px;transform:rotate(90deg)\"></div>");
+        assert_eq!(rect(&r, "a"), (125.0, 75.0, 50.0, 100.0));
+        let n = r.snapshot.slides[0].nodes.iter().find(|n| n.attrs.get("id").map(String::as_str) == Some("a")).expect("node");
+        assert_eq!(n.matrix, Some([0.0, 1.0, -1.0, 0.0]));
+        assert_eq!((n.size.w, n.size.h), (100.0, 50.0));
+    }
+
+    #[test]
+    fn coverage_gaps_route_slides_to_the_browser() {
+        let r = run("<div style=\"float:left;width:10px;height:10px\"></div>");
+        assert!(r.coverage[0].gaps.contains(&Gap::Float));
+        assert!(!r.coverage[0].native());
+        let r = run("<div data-smart-slide-instance=\"1\"></div>");
+        assert_eq!(r.coverage[0].gaps, vec![Gap::Smart]);
+        assert!(!r.coverage[0].native());
+    }
+
+    #[test]
+    fn text_lines_break_at_the_box_width() {
+        if SysFonts.system_font("LiberationSans-Regular.ttf").is_none() {
+            eprintln!("skipped: Liberation Sans not installed");
+            return;
+        }
+        let r = run(
+            "<div id=\"t\" style=\"position:absolute;left:0;top:0;width:120px;font:16px/20px Arial\">alpha beta gamma delta</div>",
+        );
+        let slide = &r.snapshot.slides[0];
+        let n = slide.nodes.iter().find(|n| n.attrs.get("id").map(String::as_str) == Some("t")).expect("node");
+        assert_eq!(n.font.as_deref(), Some("Arial"));
+        let lines: Vec<&str> = n
+            .children
+            .iter()
+            .filter_map(|c| match c {
+                presenton_export::snapshot::Child::Text(t) => Some(t),
+                presenton_export::snapshot::Child::Element(_) => None,
+            })
+            .flat_map(|t| t.lines.iter().map(|l| l.text.as_str()))
+            .filter(|l| !l.trim().is_empty())
+            .collect();
+        assert!(lines.len() >= 2, "{lines:?}");
+        assert!((n.rect.h - 20.0 * lines.len() as f64).abs() < 1e-9, "{}", n.rect.h);
     }
 }

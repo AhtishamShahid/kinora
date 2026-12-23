@@ -5,7 +5,8 @@
 
 use std::collections::HashMap;
 
-use super::css::{Cascade, PseudoElement, Stylesheet, Viewport};
+use super::css::{Cascade, PseudoElement, RuleIndex, Stylesheet, Viewport, index_sheet};
+use std::sync::Arc;
 use super::dom::{Dom, NodeData};
 use super::font::{FontDb, Resources};
 use super::style::{Style, StyleInput, compute, len_pct};
@@ -57,8 +58,6 @@ pub struct Geo {
 /// One line fragment of a text node, relative to the IFC root's border box.
 #[derive(Debug, Clone)]
 pub struct Frag {
-    /// Byte offset in the node's data where this line's characters start.
-    pub start: usize,
     pub x: f64,
     pub y: f64,
     pub w: f64,
@@ -124,10 +123,17 @@ pub struct Engine<'r> {
     pub res: &'r dyn Resources,
     /// Pending absolutely positioned elements per containing block.
     pending_abs: HashMap<usize, Vec<usize>>,
-    /// Elements whose computed text is needed for font loads.
-    pub measure_only: bool,
     /// IFC root → widest line (scrollable overflow width of the inline content).
-    pub scroll_w: HashMap<usize, Lu>,
+    /// Horizontal extent (left, right) of each IFC root's line boxes, hanging white space
+    /// excluded, relative to the root's border box.
+    pub scroll_w: HashMap<usize, (Lu, Lu)>,
+    /// Rule indices of the cascade's sheets, built on the first restyle.
+    rule_index: Vec<Arc<RuleIndex>>,
+    /// Selector-match memo used by [`Engine::restyle`] while enabled (see
+    /// [`Engine::memoize_matching`]).
+    match_memo: Option<super::css::MatchMemo>,
+    /// Shaped paragraphs by IFC root; dropped by [`Engine::restyle`] for touched roots.
+    pub(crate) text_cache: HashMap<usize, super::text::Built>,
     /// Index of the host sheet in `sheets` and the shared parsed host CSS.
     host: (Option<usize>, Option<&'static Stylesheet>),
     /// Document URL (relative URLs resolve against it).
@@ -146,6 +152,9 @@ pub fn abs_url(base: Option<&url::Url>, u: &str) -> String {
         None => t.to_owned(),
     }
 }
+
+/// Tag of the anonymous block boxes wrapped around text runs in flex and grid containers.
+pub const ANON_TAG: &str = "presenton-anon";
 
 const UA_CSS: &str = "html,address,blockquote,body,dd,div,dl,dt,fieldset,form,frame,frameset,h1,h2,h3,h4,h5,h6,noframes,ol,p,ul,center,dir,hr,menu,pre,header,footer,main,nav,section,article,aside,figure,figcaption,legend,details,summary{display:block}\
 head,link,meta,script,style,title,template,noscript,area,base,basefont,datalist,param,rp{display:none}\
@@ -267,25 +276,36 @@ impl<'r> Engine<'r> {
             natural: HashMap::new(),
             res,
             pending_abs: HashMap::new(),
-            measure_only: false,
             scroll_w: HashMap::new(),
+            rule_index: Vec::new(),
+            match_memo: None,
+            text_cache: HashMap::new(),
             host: (None, None),
             base,
         };
         engine.compute_styles_from(0, host_index, host_css);
+        engine.wrap_anonymous_items();
         engine
     }
 
-    fn cascade<'s>(sheets: &'s [Stylesheet], host_index: Option<usize>, host: Option<&'s Stylesheet>) -> Cascade<'s> {
+    /// The cascade of `sheets`, reusing (or filling) the per-sheet rule indices in `idx`.
+    fn cascade<'s>(sheets: &'s [Stylesheet], host_index: Option<usize>, host: Option<&'s Stylesheet>, idx: &mut Vec<Arc<RuleIndex>>) -> Cascade<'s> {
         let mut c = Cascade::default();
+        let mut k = 0;
         for (i, s) in sheets.iter().enumerate() {
-            if Some(i) == host_index {
-                if let Some(h) = host {
-                    c.push(h, false);
+            let sheet = if Some(i) == host_index {
+                match host {
+                    Some(h) => h,
+                    None => continue,
                 }
             } else {
-                c.push(s, i == 0);
+                s
+            };
+            if idx.len() <= k {
+                idx.push(Arc::new(index_sheet(sheet)));
             }
+            c.push_indexed(sheet, i == 0, Arc::clone(&idx[k]));
+            k += 1;
         }
         c
     }
@@ -366,24 +386,51 @@ impl<'r> Engine<'r> {
         self.styles[i] = Some(s);
     }
 
-    #[cfg(test)]
-    pub fn sheets_debug(&self) -> &[Stylesheet] {
-        &self.sheets
-    }
-
     /// Recompute the styles of `root`'s subtree (after `overrides` changed).
     pub fn restyle(&mut self, root: usize) {
+        self.invalidate_text(root);
         let (hi, h) = self.host;
         let sheets = std::mem::take(&mut self.sheets);
         {
-            let cascade = Self::cascade(&sheets, hi, h);
+            let mut idx = std::mem::take(&mut self.rule_index);
+            let cascade = Self::cascade(&sheets, hi, h, &mut idx);
+            self.rule_index = idx;
+            let mut cascade = cascade;
+            cascade.memo = self.match_memo.take().map(std::cell::RefCell::new);
             let mut order = vec![root];
             order.extend(self.dom.descendants(root));
             for i in order {
                 self.compute_one(&cascade, i);
             }
+            self.match_memo = cascade.memo.map(std::cell::RefCell::into_inner);
         }
         self.sheets = sheets;
+    }
+
+    /// Drop cached shaping for IFCs that contain or are inside `root`.
+    pub fn invalidate_text(&mut self, root: usize) {
+        if self.text_cache.is_empty() {
+            return;
+        }
+        let mut cur = Some(root);
+        while let Some(c) = cur {
+            self.text_cache.remove(&c);
+            cur = self.dom.nodes[c].parent;
+        }
+        for d in self.dom.descendants(root) {
+            self.text_cache.remove(&d);
+        }
+    }
+
+    /// Drop all cached shaping (e.g. after more fonts became available).
+    pub fn clear_text_cache(&mut self) {
+        self.text_cache.clear();
+    }
+
+    /// Memoise selector matching across restyles (`on`), or drop the memo. Only for phases
+    /// that change overrides but neither the DOM structure nor attributes selectors read.
+    pub fn memoize_matching(&mut self, on: bool) {
+        self.match_memo = on.then(HashMap::new);
     }
 
     pub fn set_override(&mut self, el: usize, prop: &str, value: Option<String>) {
@@ -408,7 +455,7 @@ impl<'r> Engine<'r> {
     // ---------------------------------------------------------------------------------------
     // Box helpers
 
-    fn edge(&self, s: &Style, prop: &str, cb_w: Lu) -> Lu {
+    fn edge(s: &Style, prop: &str, cb_w: Lu) -> Lu {
         match s.len_pct(prop) {
             Some((px, pct)) => lu(px) + lu(pct / 100.0 * to_px(cb_w) as f32),
             None => 0,
@@ -418,10 +465,10 @@ impl<'r> Engine<'r> {
     pub fn padding(&self, i: usize, cb_w: Lu) -> Edges {
         let Some(s) = self.style(i) else { return Edges::default() };
         Edges {
-            top: self.edge(s, "padding-top", cb_w),
-            right: self.edge(s, "padding-right", cb_w),
-            bottom: self.edge(s, "padding-bottom", cb_w),
-            left: self.edge(s, "padding-left", cb_w),
+            top: Self::edge(s, "padding-top", cb_w),
+            right: Self::edge(s, "padding-right", cb_w),
+            bottom: Self::edge(s, "padding-bottom", cb_w),
+            left: Self::edge(s, "padding-left", cb_w),
         }
     }
 
@@ -441,10 +488,10 @@ impl<'r> Engine<'r> {
         let auto = |p: &str| s.get(p) == "auto";
         (
             Edges {
-                top: self.edge(s, "margin-top", cb_w),
-                right: self.edge(s, "margin-right", cb_w),
-                bottom: self.edge(s, "margin-bottom", cb_w),
-                left: self.edge(s, "margin-left", cb_w),
+                top: Self::edge(s, "margin-top", cb_w),
+                right: Self::edge(s, "margin-right", cb_w),
+                bottom: Self::edge(s, "margin-bottom", cb_w),
+                left: Self::edge(s, "margin-left", cb_w),
             },
             [auto("margin-top"), auto("margin-right"), auto("margin-bottom"), auto("margin-left")],
         )
@@ -535,6 +582,60 @@ impl<'r> Engine<'r> {
             }),
             NodeData::Document => false,
         }
+    }
+
+    /// Contiguous text runs directly inside flex and grid containers become anonymous
+    /// block items (an [`ANON_TAG`] element, transparent to the snapshot).
+    fn wrap_anonymous_items(&mut self) {
+        let containers: Vec<usize> = (0..self.dom.nodes.len())
+            .filter(|&i| self.style(i).is_some_and(|s| matches!(s.display(), "flex" | "inline-flex" | "grid" | "inline-grid")))
+            .collect();
+        for i in containers {
+            let kids = self.dom.nodes[i].children.clone();
+            if !kids.iter().any(|&c| matches!(self.dom.nodes[c].data, NodeData::Text(_)) && !self.whitespace_only(c, i)) {
+                continue;
+            }
+            let mut out: Vec<usize> = Vec::new();
+            let mut run: Vec<usize> = Vec::new();
+            let flush = |this: &mut Self, run: &mut Vec<usize>, out: &mut Vec<usize>| {
+                if run.is_empty() {
+                    return;
+                }
+                if run.iter().all(|&c| this.whitespace_only(c, i)) {
+                    out.append(run);
+                    return;
+                }
+                let anon = this.dom.nodes.len();
+                this.dom.nodes.push(super::dom::DomNode {
+                    parent: Some(i),
+                    children: std::mem::take(run),
+                    data: NodeData::Element(super::dom::Element {
+                        tag: ANON_TAG.into(),
+                        attrs: vec![("style".into(), "display:block".into())],
+                        svg: false,
+                    }),
+                });
+                for &c in &this.dom.nodes[anon].children.clone() {
+                    this.dom.nodes[c].parent = Some(anon);
+                }
+                this.styles.push(None);
+                this.before.push(None);
+                this.after.push(None);
+                this.geo.push(Geo::default());
+                out.push(anon);
+            };
+            for c in kids {
+                if matches!(self.dom.nodes[c].data, NodeData::Text(_)) {
+                    run.push(c);
+                } else {
+                    flush(self, &mut run, &mut out);
+                    out.push(c);
+                }
+            }
+            flush(self, &mut run, &mut out);
+            self.dom.nodes[i].children = out;
+        }
+        self.restyle(0);
     }
 
     fn whitespace_only(&self, c: usize, parent: usize) -> bool {
@@ -910,10 +1011,10 @@ impl<'r> Engine<'r> {
                 None
             } else {
                 len_pct(&basis).and_then(|(px, pct)| {
-                    if pct != 0.0 {
-                        main_avail.map(|m| lu(px) + lu(pct / 100.0 * to_px(m) as f32))
-                    } else {
+                    if pct == 0.0 {
                         Some(lu(px))
+                    } else {
+                        main_avail.map(|m| lu(px) + lu(pct / 100.0 * to_px(m) as f32))
                     }
                 })
             };
@@ -922,8 +1023,8 @@ impl<'r> Engine<'r> {
                 .map(|v| self.to_border_box(c, v, row, cw));
             let base = if let Some(b) = basis_v {
                 self.to_border_box(c, b, row, cw)
-            } else if basis == "auto" && main_size_spec.is_some() {
-                main_size_spec.expect("some")
+            } else if let Some(m) = main_size_spec.filter(|_| basis == "auto") {
+                m
             } else if row {
                 self.intrinsic_widths(c).1
             } else {
@@ -1004,7 +1105,7 @@ impl<'r> Engine<'r> {
                 it.frozen = if growing { it.grow == 0.0 || it.base > it.hypo } else { it.shrink == 0.0 || it.base < it.hypo };
                 it.main = if it.frozen { it.hypo } else { it.base };
             }
-            for _ in 0..line.len() + 1 {
+            for _ in 0..=line.len() {
                 if line.iter().all(|&k| its[k].frozen) {
                     break;
                 }
@@ -1015,7 +1116,7 @@ impl<'r> Engine<'r> {
                     let total: f32 = unfrozen.iter().map(|&k| its[k].grow).sum();
                     let free = if total < 1.0 { (free as f32 * total) as Lu } else { free };
                     for &k in &unfrozen {
-                        let share = if total > 0.0 { (free as f64 * f64::from(its[k].grow) / f64::from(total)) as Lu } else { 0 };
+                        let share = if total > 0.0 { (f64::from(free) * f64::from(its[k].grow) / f64::from(total)) as Lu } else { 0 };
                         its[k].main = its[k].base + share;
                     }
                 } else {
@@ -1227,10 +1328,6 @@ impl<'r> Engine<'r> {
 
     fn layout_grid(&mut self, i: usize, cw: Lu, ch: Option<Lu>, origin: (Lu, Lu)) -> Lu {
         super::grid::layout(self, i, cw, ch, origin)
-    }
-
-    pub fn host_sheet(&self) -> Option<&'static Stylesheet> {
-        self.host.1
     }
 }
 

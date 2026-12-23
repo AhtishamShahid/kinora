@@ -63,7 +63,10 @@ pub fn image_size(b: &[u8]) -> Option<(u32, u32)> {
             (Some(w), Some(h), _) => (w, h),
             (Some(w), None, Some((vw, vh))) if vw > 0.0 => (w, w * vh / vw),
             (None, Some(h), Some((vw, vh))) if vh > 0.0 => (h * vw / vh, h),
-            (None, None, Some((vw, vh))) => (vw, vh),
+            // No intrinsic size: the 300x150 default object size, keeping the viewBox ratio.
+            (None, None, Some((vw, vh))) if vw > 0.0 && vh > 0.0 => {
+                if vw / vh < 2.0 { (150.0 * vw / vh, 150.0) } else { (300.0, 300.0 * vh / vw) }
+            }
             _ => (300.0, 150.0),
         };
         return Some((w.round() as u32, h.round() as u32));

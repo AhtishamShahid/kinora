@@ -370,15 +370,12 @@ pub fn decode_entities(s: &str) -> String {
                 _ => None,
             }
         };
-        match decoded {
-            Some(d) => {
-                out.push_str(&d);
-                rest = &rest[end + usize::from(has_semi)..];
-            }
-            None => {
-                out.push('&');
-                rest = &rest[1..];
-            }
+        if let Some(d) = decoded {
+            out.push_str(&d);
+            rest = &rest[end + usize::from(has_semi)..];
+        } else {
+            out.push('&');
+            rest = &rest[1..];
         }
     }
     out.push_str(rest);

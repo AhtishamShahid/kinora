@@ -16,8 +16,9 @@
 //! | `Calibri` / `Cambria` | Carlito / Caladea |
 //! | anything else not supplied by `@font-face` (`Albert Sans`, `Tahoma`, `Noto Sans Arabic`, `Roboto`, ...) | unavailable |
 //!
-//! Characters no family of the list covers fall back, in order, to DejaVu Sans, Liberation
-//! Sans, WenQuanYi Zen Hei (CJK), Inter, DejaVu Sans Mono, Unifont.
+//! Characters no family of the list covers fall back, in order, to Liberation Serif (the
+//! standard font: Hebrew, Greek, Cyrillic), DejaVu Sans (Arabic), Liberation Sans, WenQuanYi
+//! Zen Hei (CJK), Inter, DejaVu Sans Mono, Unifont.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -124,7 +125,7 @@ pub fn is_generic(name: &str) -> bool {
 }
 
 /// Per-character system fallback order.
-const CHAR_FALLBACK: &[SysFaces] = &[DEJAVU, LIB_SANS, WQY, INTER, DEJAVU_MONO, UNIFONT];
+const CHAR_FALLBACK: &[SysFaces] = &[LIB_SERIF, DEJAVU, LIB_SANS, WQY, INTER, DEJAVU_MONO, UNIFONT];
 
 /// Chromium's rounded metrics for one face at one size.
 #[derive(Debug, Clone, Copy, Default)]
@@ -155,7 +156,6 @@ pub struct Face {
     desc: f32,
     gap: f32,
     pub has_opsz: bool,
-    pub has_wght: bool,
     coverage: Option<HashMap<u32, bool>>,
     data: Arc<Vec<u8>>,
 }
@@ -260,7 +260,7 @@ impl<'r> FontDb<'r> {
     }
 
     fn register(&mut self, data: Arc<Vec<u8>>, weight: (f32, f32), italic: bool, web: bool) -> Option<usize> {
-        let (upem, asc, desc, gap, has_opsz, has_wght) = read_metrics(&data, 0)?;
+        let (upem, asc, desc, gap, has_opsz, _) = read_metrics(&data, 0)?;
         self.counter += 1;
         let alias = format!("presenton-face-{}", self.counter);
         let ov = FontInfoOverride {
@@ -278,7 +278,6 @@ impl<'r> FontDb<'r> {
             desc,
             gap,
             has_opsz,
-            has_wght,
             coverage: None,
             data,
         });
@@ -392,11 +391,10 @@ impl<'r> FontDb<'r> {
     pub fn stack(&mut self, families: &[String], weight: f32, italic: bool) -> (Vec<usize>, Option<usize>) {
         let mut out = Vec::new();
         for f in families {
-            if let Some(face) = self.match_family(f, weight, italic) {
-                if !out.contains(&face) {
+            if let Some(face) = self.match_family(f, weight, italic)
+                && !out.contains(&face) {
                     out.push(face);
                 }
-            }
         }
         if out.is_empty()
             && let Some(d) = self.default_face(weight, italic)

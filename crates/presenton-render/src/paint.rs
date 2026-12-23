@@ -19,9 +19,24 @@ pub struct Color {
 }
 
 impl Color {
-    pub const BLACK: Color = Color { r: 0, g: 0, b: 0, a: 1.0 };
-    pub const WHITE: Color = Color { r: 255, g: 255, b: 255, a: 1.0 };
-    pub const TRANSPARENT: Color = Color { r: 0, g: 0, b: 0, a: 0.0 };
+    pub const BLACK: Color = Color {
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 1.0,
+    };
+    pub const WHITE: Color = Color {
+        r: 255,
+        g: 255,
+        b: 255,
+        a: 1.0,
+    };
+    pub const TRANSPARENT: Color = Color {
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 0.0,
+    };
 
     #[must_use]
     pub fn rgba(r: u8, g: u8, b: u8, a: f32) -> Self {
@@ -30,7 +45,10 @@ impl Color {
 
     #[must_use]
     pub fn with_alpha(self, a: f32) -> Self {
-        Self { a: self.a * a, ..self }
+        Self {
+            a: self.a * a,
+            ..self
+        }
     }
 
     #[must_use]
@@ -140,7 +158,13 @@ pub struct StrokeStyle {
 impl StrokeStyle {
     #[must_use]
     pub fn new(width: f32) -> Self {
-        Self { width, cap: LineCap::Butt, join: LineJoin::Miter, miter_limit: 10.0, dash: None }
+        Self {
+            width,
+            cap: LineCap::Butt,
+            join: LineJoin::Miter,
+            miter_limit: 10.0,
+            dash: None,
+        }
     }
 }
 
@@ -173,13 +197,29 @@ impl Image {
     /// An image from premultiplied RGBA8 pixels (`width * height * 4` bytes).
     #[must_use]
     pub fn from_premultiplied(width: u32, height: u32, rgba: Vec<u8>) -> Self {
-        Self { width, height, id: next_id(), inner: Arc::new(ImageInner { encoded: None, pixels: Some(rgba) }) }
+        Self {
+            width,
+            height,
+            id: next_id(),
+            inner: Arc::new(ImageInner {
+                encoded: None,
+                pixels: Some(rgba),
+            }),
+        }
     }
 
     /// An image from encoded bytes whose size is already known.
     #[must_use]
     pub fn from_encoded(width: u32, height: u32, bytes: Vec<u8>, format: ImageFormat) -> Self {
-        Self { width, height, id: next_id(), inner: Arc::new(ImageInner { encoded: Some((bytes, format)), pixels: None }) }
+        Self {
+            width,
+            height,
+            id: next_id(),
+            inner: Arc::new(ImageInner {
+                encoded: Some((bytes, format)),
+                pixels: None,
+            }),
+        }
     }
 
     /// The encoded bytes, when the image came from a file.
@@ -198,7 +238,8 @@ impl Image {
         }
         let (bytes, format) = self.inner.encoded.as_ref()?;
         let px = crate::image::decode_pixels(bytes, *format)?;
-        (px.len() == self.width as usize * self.height as usize * 4).then_some(std::borrow::Cow::Owned(px))
+        (px.len() == self.width as usize * self.height as usize * 4)
+            .then_some(std::borrow::Cow::Owned(px))
     }
 }
 
@@ -209,7 +250,10 @@ fn next_id() -> u64 {
 
 impl std::fmt::Debug for Image {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Image").field("width", &self.width).field("height", &self.height).finish_non_exhaustive()
+        f.debug_struct("Image")
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .finish_non_exhaustive()
     }
 }
 
@@ -224,7 +268,10 @@ pub struct FontFace {
 
 impl std::fmt::Debug for FontFace {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("FontFace").field("id", &self.id).field("index", &self.index).finish_non_exhaustive()
+        f.debug_struct("FontFace")
+            .field("id", &self.id)
+            .field("index", &self.index)
+            .finish_non_exhaustive()
     }
 }
 
@@ -322,25 +369,53 @@ pub fn rrect_path(x: f32, y: f32, w: f32, h: f32, radii: &Radii) -> Option<Path>
         }
     }
     // Cubic approximation of a quarter ellipse.
-    const K: f32 = 0.552_284_8;
+    let k_arc: f32 = 0.552_284_8;
     let mut pb = PathBuilder::new();
     let (l, t, rr, b) = (x, y, x + w, y + h);
     pb.move_to(l + r[0][0], t);
     pb.line_to(rr - r[1][0], t);
     if r[1][0] > 0.0 && r[1][1] > 0.0 {
-        pb.cubic_to(rr - r[1][0] * (1.0 - K), t, rr, t + r[1][1] * (1.0 - K), rr, t + r[1][1]);
+        pb.cubic_to(
+            rr - r[1][0] * (1.0 - k_arc),
+            t,
+            rr,
+            t + r[1][1] * (1.0 - k_arc),
+            rr,
+            t + r[1][1],
+        );
     }
     pb.line_to(rr, b - r[2][1]);
     if r[2][0] > 0.0 && r[2][1] > 0.0 {
-        pb.cubic_to(rr, b - r[2][1] * (1.0 - K), rr - r[2][0] * (1.0 - K), b, rr - r[2][0], b);
+        pb.cubic_to(
+            rr,
+            b - r[2][1] * (1.0 - k_arc),
+            rr - r[2][0] * (1.0 - k_arc),
+            b,
+            rr - r[2][0],
+            b,
+        );
     }
     pb.line_to(l + r[3][0], b);
     if r[3][0] > 0.0 && r[3][1] > 0.0 {
-        pb.cubic_to(l + r[3][0] * (1.0 - K), b, l, b - r[3][1] * (1.0 - K), l, b - r[3][1]);
+        pb.cubic_to(
+            l + r[3][0] * (1.0 - k_arc),
+            b,
+            l,
+            b - r[3][1] * (1.0 - k_arc),
+            l,
+            b - r[3][1],
+        );
     }
     pb.line_to(l, t + r[0][1]);
     if r[0][0] > 0.0 && r[0][1] > 0.0 {
-        pb.cubic_to(l, t + r[0][1] * (1.0 - K), l + r[0][0] * (1.0 - K), t, l + r[0][0], t);
+        pb.cubic_to(
+            l,
+            t + r[0][1] * (1.0 - k_arc),
+            l + r[0][0] * (1.0 - k_arc),
+            t,
+            l + r[0][0],
+            t,
+        );
     }
     pb.close();
     pb.finish()

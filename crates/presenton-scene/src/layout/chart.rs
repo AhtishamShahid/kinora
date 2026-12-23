@@ -19,6 +19,8 @@ fn obj(v: &mut Value) -> Option<&mut Map<String, Value>> {
 pub fn hydrate(mut config: Value) -> Value {
     let mut options = config.get("options").cloned().filter(Value::is_object).unwrap_or_else(|| json!({}));
     if let Some(o) = obj(&mut options) {
+        // Chart.js always materialises `options.scales`.
+        o.entry("scales").or_insert_with(|| json!({}));
         o.insert("animation".into(), json!(false));
         o.insert("responsive".into(), json!(false));
         o.insert("maintainAspectRatio".into(), json!(false));

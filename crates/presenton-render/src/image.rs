@@ -25,11 +25,18 @@ pub fn decode(bytes: Vec<u8>) -> Option<Decoded> {
         return text.contains("<svg").then_some(Decoded::Svg(text));
     };
     let size = imagesize::blob_size(&bytes).ok()?;
-    let (w, h) = (u32::try_from(size.width).ok()?, u32::try_from(size.height).ok()?);
+    let (w, h) = (
+        u32::try_from(size.width).ok()?,
+        u32::try_from(size.height).ok()?,
+    );
     if w == 0 || h == 0 {
         return None;
     }
-    let (w, h) = if format == ImageFormat::Jpeg && jpeg_orientation_swaps(&bytes) { (h, w) } else { (w, h) };
+    let (w, h) = if format == ImageFormat::Jpeg && jpeg_orientation_swaps(&bytes) {
+        (h, w)
+    } else {
+        (w, h)
+    };
     Some(Decoded::Raster(Image::from_encoded(w, h, bytes, format)))
 }
 
@@ -54,11 +61,19 @@ pub fn jpeg_orientation(b: &[u8]) -> Option<u16> {
             let le = t.get(..2)? == b"II";
             let r16 = |o: usize| -> Option<u16> {
                 let s: [u8; 2] = t.get(o..o + 2)?.try_into().ok()?;
-                Some(if le { u16::from_le_bytes(s) } else { u16::from_be_bytes(s) })
+                Some(if le {
+                    u16::from_le_bytes(s)
+                } else {
+                    u16::from_be_bytes(s)
+                })
             };
             let r32 = |o: usize| -> Option<u32> {
                 let s: [u8; 4] = t.get(o..o + 4)?.try_into().ok()?;
-                Some(if le { u32::from_le_bytes(s) } else { u32::from_be_bytes(s) })
+                Some(if le {
+                    u32::from_le_bytes(s)
+                } else {
+                    u32::from_be_bytes(s)
+                })
             };
             let ifd = r32(4)? as usize;
             let n = usize::from(r16(ifd)?);
@@ -113,14 +128,21 @@ pub fn decode_pixels(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
             let (w, h) = (usize::from(d.width()), usize::from(d.height()));
             let frame = d.read_next_frame().ok()??;
             let mut out = vec![0u8; w * h * 4];
-            let (fl, ft, fw) = (usize::from(frame.left), usize::from(frame.top), usize::from(frame.width));
+            let (fl, ft, fw) = (
+                usize::from(frame.left),
+                usize::from(frame.top),
+                usize::from(frame.width),
+            );
             for (row, line) in frame.buffer.chunks_exact(fw * 4).enumerate() {
                 let y = ft + row;
                 if y >= h {
                     break;
                 }
                 let start = (y * w + fl) * 4;
-                let n = line.len().min(out.len().saturating_sub(start)).min((w - fl.min(w)) * 4);
+                let n = line
+                    .len()
+                    .min(out.len().saturating_sub(start))
+                    .min((w - fl.min(w)) * 4);
                 out[start..start + n].copy_from_slice(&line[..n]);
             }
             out
@@ -132,7 +154,9 @@ pub fn decode_pixels(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
 
 fn decode_png(bytes: &[u8]) -> Option<Vec<u8>> {
     let mut d = png::Decoder::new(std::io::Cursor::new(bytes));
-    d.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA);
+    d.set_transformations(
+        png::Transformations::normalize_to_color8() | png::Transformations::ALPHA,
+    );
     let mut r = d.read_info().ok()?;
     let mut buf = vec![0u8; r.output_buffer_size()?];
     let info = r.next_frame(&mut buf).ok()?;
