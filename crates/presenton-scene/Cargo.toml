@@ -22,4 +22,5 @@ url = "2"
 parley = { version = "0.14", default-features = false, features = ["std"] }
 read-fonts = "0.47"
 presenton-export = { path = "../presenton-export" }
+presenton-smart = { path = "../presenton-smart" }
 

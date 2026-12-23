@@ -4,10 +4,13 @@
 //!
 //! Selectors that cannot match a static, non-interactive document (`:hover`, `:focus`,
 //! unknown pseudo-classes, `::placeholder`, ...) never match. `@media` is evaluated against
-//! the layout viewport; `@supports` is taken as true; `@container`, `@keyframes` and other
-//! at-rules are dropped.
+//! the layout viewport and `@supports` against what Chromium supports; nested rules, `@layer`
+//! order, `@scope` (root and proximity, no limit) and `@property` follow the specifications,
+//! as Tailwind CSS 4 output needs them. `@container`, `@keyframes` and other at-rules are
+//! dropped.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use super::dom::{Dom, NodeData};
 
@@ -31,13 +34,33 @@ pub struct FontFace {
 pub struct Stylesheet {
     pub rules: Vec<Rule>,
     pub font_faces: Vec<FontFace>,
+    /// `@property` registrations by name.
+    pub registered: HashMap<String, Registered>,
+    /// Cascade layer names in order of appearance.
+    layers: Vec<String>,
+}
+
+/// An `@property` rule.
+#[derive(Debug, Clone)]
+pub struct Registered {
+    pub inherits: bool,
+    pub initial: Option<String>,
+    /// Its syntax is not `*`: it has a type, and no value can be empty.
+    pub typed: bool,
 }
 
 #[derive(Debug)]
 pub struct Rule {
     pub selectors: Vec<Selector>,
     pub decls: Vec<Decl>,
+    /// Root selectors of the enclosing `@scope`.
+    pub scope: Option<Arc<Vec<Selector>>>,
+    /// Position of the rule's layer in the sheet; [`UNLAYERED`] outside layers.
+    pub layer: u16,
 }
+
+/// Unlayered declarations win over every layer.
+const UNLAYERED: u16 = u16::MAX;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PseudoElement {
@@ -89,8 +112,12 @@ pub enum PseudoClass {
     Empty,
     NthChild(i32, i32),
     NthLastChild(i32, i32),
-    Not(Vec<Selector>),
-    Is(Vec<Selector>),
+    Not(Arc<Vec<Selector>>),
+    Is(Arc<Vec<Selector>>),
+    /// `:where()`: `:is()` without specificity.
+    Where(Arc<Vec<Selector>>),
+    /// `:scope`.
+    Scope,
 }
 
 /// Viewport used for `@media` and viewport units.
@@ -171,19 +198,59 @@ fn next_brace_or_semi(s: &[u8], mut i: usize) -> (usize, u8) {
     (s.len(), 0)
 }
 
+/// Where a nested block of rules sits.
+#[derive(Clone)]
+struct Place {
+    vp: Viewport,
+    /// Selectors of the enclosing style rule, which `&` stands for.
+    parents: Option<Arc<Vec<Selector>>>,
+    scope: Option<Arc<Vec<Selector>>>,
+    layer: Option<String>,
+    depth: u8,
+}
+
+/// Blocks nested deeper than this are dropped.
+const MAX_NESTING: u8 = 16;
+
 impl Stylesheet {
     /// Parse a stylesheet; `@media` is evaluated against `vp`.
     #[must_use]
     pub fn parse(css: &str, vp: Viewport) -> Self {
         let mut sheet = Stylesheet::default();
         let css = strip_comments(css);
-        sheet.parse_block(&css, vp);
+        sheet.parse_block(&css, &Place { vp, parents: None, scope: None, layer: None, depth: 0 });
         sheet
     }
 
-    fn parse_block(&mut self, css: &str, vp: Viewport) {
+    /// Position of layer `name`, added at the end when it is new.
+    fn layer(&mut self, name: &str) -> u16 {
+        let at = self.layers.iter().position(|l| l == name).unwrap_or_else(|| {
+            self.layers.push(name.to_owned());
+            self.layers.len() - 1
+        });
+        u16::try_from(at).unwrap_or(UNLAYERED - 1).min(UNLAYERED - 1)
+    }
+
+    /// Add a rule of `place` for the declarations in `text`.
+    fn push_rule(&mut self, selectors: &[Selector], text: &str, place: &Place) {
+        let decls = parse_declarations(text);
+        if decls.is_empty() || selectors.is_empty() {
+            return;
+        }
+        let layer = place.layer.clone().map_or(UNLAYERED, |l| self.layer(&l));
+        self.rules.push(Rule { selectors: selectors.to_vec(), decls, scope: place.scope.clone(), layer });
+    }
+
+    /// The contents of a style sheet, an at-rule or a style rule (then `place.parents` is set
+    /// and declarations are allowed between the rules).
+    fn parse_block(&mut self, css: &str, place: &Place) {
+        if place.depth > MAX_NESTING {
+            return;
+        }
         let b = css.as_bytes();
         let mut i = 0;
+        // Declarations since the last nested rule.
+        let mut decls = String::new();
         while i < b.len() {
             while i < b.len() && (b[i].is_ascii_whitespace() || b[i] == b';' || b[i] == b'}') {
                 i += 1;
@@ -194,49 +261,137 @@ impl Stylesheet {
             let (p, c) = next_brace_or_semi(b, i);
             let prelude = css[i..p].trim();
             if c != b'{' {
+                if let Some(names) = prelude.strip_prefix("@layer") {
+                    for name in names.split(',') {
+                        self.layer(&layer_name(place.layer.as_deref(), name.trim()));
+                    }
+                } else if place.parents.is_some() && !prelude.starts_with('@') {
+                    decls.push_str(prelude);
+                    decls.push(';');
+                }
                 i = p + 1;
                 continue;
             }
             let end = block_end(b, p + 1);
-            let body = &css[p + 1..end.min(css.len())];
+            let body = &css[(p + 1).min(css.len())..end.min(css.len())];
             i = end + 1;
+            if let Some(parents) = &place.parents
+                && !decls.is_empty()
+            {
+                self.push_rule(parents, &std::mem::take(&mut decls), place);
+            }
+            let inner = Place { depth: place.depth + 1, ..place.clone() };
             if let Some(at) = prelude.strip_prefix('@') {
                 let (name, cond) = at.split_once(|c: char| c.is_ascii_whitespace() || c == '(').map_or((at, ""), |(n, _)| (n, &at[n.len()..]));
-                match name.to_ascii_lowercase().as_str() {
-                    "media" => {
-                        if media_matches(cond, vp) {
-                            self.parse_block(body, vp);
-                        }
-                    }
-                    "supports" => {
-                        if !cond.trim_start().starts_with("not") {
-                            self.parse_block(body, vp);
-                        }
-                    }
-                    "layer" => self.parse_block(body, vp),
-                    "font-face" => {
-                        if let Some(f) = parse_font_face(body) {
-                            self.font_faces.push(f);
-                        }
-                    }
-                    _ => {}
-                }
+                self.at_rule(&name.to_ascii_lowercase(), cond, body, inner);
                 continue;
             }
             let selectors: Vec<Selector> = split_top(prelude, b',')
                 .iter()
-                .filter_map(|s| parse_selector(s.trim()))
+                .filter_map(|s| parse_selector(&nested_selector(s.trim(), place), &nesting(place)))
                 .collect();
-            if selectors.is_empty() {
-                continue;
+            if !selectors.is_empty() {
+                self.parse_block(body, &Place { parents: Some(Arc::new(selectors)), ..inner });
             }
-            let decls = parse_declarations(body);
-            if decls.is_empty() {
-                continue;
-            }
-            self.rules.push(Rule { selectors, decls });
+        }
+        if let Some(parents) = &place.parents {
+            self.push_rule(parents, &decls, place);
         }
     }
+
+    fn at_rule(&mut self, name: &str, cond: &str, body: &str, place: Place) {
+        match name {
+            "media" => {
+                if media_matches(cond, place.vp) {
+                    self.parse_block(body, &place);
+                }
+            }
+            "supports" => {
+                if supports(cond, 0) {
+                    self.parse_block(body, &place);
+                }
+            }
+            "layer" => {
+                // An anonymous layer is one of its own.
+                let own = if cond.trim().is_empty() { format!("\u{0}{}", self.layers.len()) } else { cond.trim().to_owned() };
+                let name = layer_name(place.layer.as_deref(), &own);
+                self.layer(&name);
+                self.parse_block(body, &Place { layer: Some(name), ..place });
+            }
+            "scope" => {
+                let root = cond.trim().strip_prefix('(').and_then(|c| c.split_once(')')).map_or("", |(root, _)| root);
+                let roots: Vec<Selector> = split_top(root, b',').iter().filter_map(|s| parse_selector(s.trim(), &nesting(&place))).collect();
+                if !roots.is_empty() {
+                    self.parse_block(body, &Place { scope: Some(Arc::new(roots)), parents: None, ..place });
+                }
+            }
+            "property" => {
+                let mut registered = Registered { inherits: true, initial: None, typed: false };
+                for d in parse_raw_declarations(body) {
+                    match d.name.as_str() {
+                        "syntax" => registered.typed = !d.value.contains('*'),
+                        "inherits" => registered.inherits = d.value != "false",
+                        "initial-value" => registered.initial = Some(d.value),
+                        _ => {}
+                    }
+                }
+                self.registered.insert(cond.trim().to_owned(), registered);
+            }
+            "font-face" => {
+                if let Some(f) = parse_font_face(body) {
+                    self.font_faces.push(f);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn layer_name(outer: Option<&str>, name: &str) -> String {
+    outer.map_or_else(|| name.to_owned(), |o| format!("{o}.{name}"))
+}
+
+/// What `&` stands for at `place`.
+fn nesting(place: &Place) -> PseudoClass {
+    let scope = || {
+        let compound = Compound { pseudos: vec![PseudoClass::Scope], ..Compound::default() };
+        Selector { compounds: vec![compound], combinators: Vec::new(), specificity: (0, 1, 0), pseudo: None }
+    };
+    place.parents.as_ref().map_or_else(|| PseudoClass::Where(Arc::new(vec![scope()])), |p| PseudoClass::Is(Arc::clone(p)))
+}
+
+/// A nested rule's selector without `&` is relative to the parent rule.
+fn nested_selector(s: &str, place: &Place) -> String {
+    let relative = s.starts_with(['>', '+', '~']);
+    if relative || (place.parents.is_some() && !s.contains('&')) { format!("& {s}") } else { s.to_owned() }
+}
+
+/// `@supports` conditions, answered for current Chromium: everything is supported except the
+/// other engines' properties style sheets probe for.
+fn supports(cond: &str, depth: u8) -> bool {
+    const UNSUPPORTED: [&str; 4] = ["-moz-", "margin-trim", "-webkit-hyphens", "-ms-"];
+    let cond = cond.trim();
+    if depth > MAX_NESTING {
+        return false;
+    }
+    let terms = split_ws(cond);
+    if terms.first().is_some_and(|t| t.eq_ignore_ascii_case("not")) {
+        return !supports(&terms[1..].join(" "), depth + 1);
+    }
+    if terms.iter().any(|t| t.eq_ignore_ascii_case("and")) {
+        return terms.split(|t| t.eq_ignore_ascii_case("and")).all(|t| supports(&t.join(" "), depth + 1));
+    }
+    if terms.iter().any(|t| t.eq_ignore_ascii_case("or")) {
+        return terms.split(|t| t.eq_ignore_ascii_case("or")).any(|t| supports(&t.join(" "), depth + 1));
+    }
+    let Some(inner) = cond.strip_prefix('(').and_then(|c| c.strip_suffix(')')) else {
+        // `selector(…)`, `font-tech(…)`.
+        return !cond.is_empty();
+    };
+    if inner.trim_start().starts_with('(') || inner.trim_start().to_ascii_lowercase().starts_with("not") {
+        return supports(inner, depth + 1);
+    }
+    !UNSUPPORTED.iter().any(|u| inner.trim_start().to_ascii_lowercase().starts_with(u))
 }
 
 fn media_matches(cond: &str, vp: Viewport) -> bool {
@@ -491,8 +646,9 @@ pub fn parse_declarations(body: &str) -> Vec<Decl> {
     out
 }
 
-fn parse_selector(s: &str) -> Option<Selector> {
-    if s.is_empty() {
+/// `nesting` is what `&` stands for.
+fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
+    if s.is_empty() || s.len() > 10_000 {
         return None;
     }
     let mut compounds: Vec<Compound> = Vec::new();
@@ -548,6 +704,10 @@ fn parse_selector(s: &str) -> Option<Selector> {
         has_cur = true;
         match c {
             b'*' => i += 1,
+            b'&' => {
+                cur.pseudos.push(nesting.clone());
+                i += 1;
+            }
             b'.' => {
                 let e = ident_end(i + 1);
                 cur.classes.push(css_unescape(&s[i + 1..e]));
@@ -592,6 +752,7 @@ fn parse_selector(s: &str) -> Option<Selector> {
                 match (name.as_str(), arg) {
                     ("before", None) => pseudo = Some(PseudoElement::Before),
                     ("after", None) => pseudo = Some(PseudoElement::After),
+                    ("scope", None) => cur.pseudos.push(PseudoClass::Scope),
                     ("root", None) => cur.pseudos.push(PseudoClass::Root),
                     ("first-child", None) => cur.pseudos.push(PseudoClass::FirstChild),
                     ("last-child", None) => cur.pseudos.push(PseudoClass::LastChild),
@@ -612,18 +773,13 @@ fn parse_selector(s: &str) -> Option<Selector> {
                         }
                     }
                     ("not", Some(a)) => {
-                        let list: Vec<Selector> = split_top(a, b',').iter().filter_map(|x| parse_selector(x.trim())).collect();
-                        cur.pseudos.push(PseudoClass::Not(list));
+                        let list: Vec<Selector> = split_top(a, b',').iter().filter_map(|x| parse_selector(x.trim(), nesting)).collect();
+                        cur.pseudos.push(PseudoClass::Not(Arc::new(list)));
                     }
                     ("is" | "where" | "matches" | "-webkit-any", Some(a)) => {
-                        let list: Vec<Selector> = split_top(a, b',').iter().filter_map(|x| parse_selector(x.trim())).collect();
-                        if name == "where" {
-                            cur.pseudos.push(PseudoClass::Is(list));
-                            // specificity handled below via marker
-                            cur.attrs.push(AttrSel { name: "\u{0}where".into(), op: None });
-                        } else {
-                            cur.pseudos.push(PseudoClass::Is(list));
-                        }
+                        let list: Vec<Selector> = split_top(a, b',').iter().filter_map(|x| parse_selector(x.trim(), nesting)).collect();
+                        let list = Arc::new(list);
+                        cur.pseudos.push(if name == "where" { PseudoClass::Where(list) } else { PseudoClass::Is(list) });
                     }
                     _ => {
                         if double || matches!(name.as_str(), "first-line" | "first-letter") {
@@ -711,21 +867,18 @@ fn parse_nth(a: &str) -> Option<(i32, i32)> {
 fn specificity(sel: &Selector) -> (u32, u32, u32) {
     let mut s = (0, 0, 0);
     for c in &sel.compounds {
-        let where_marker = c.attrs.iter().any(|a| a.name == "\u{0}where");
         if c.id.is_some() {
             s.0 += 1;
         }
         s.1 += u32::try_from(c.classes.len()).unwrap_or(0);
-        s.1 += u32::try_from(c.attrs.iter().filter(|a| a.name != "\u{0}where").count()).unwrap_or(0);
+        s.1 += u32::try_from(c.attrs.len()).unwrap_or(0);
         if c.tag.is_some() {
             s.2 += 1;
         }
         for p in &c.pseudos {
             match p {
+                PseudoClass::Where(_) => {}
                 PseudoClass::Not(list) | PseudoClass::Is(list) => {
-                    if matches!(p, PseudoClass::Is(_)) && where_marker {
-                        continue;
-                    }
                     let m = list.iter().map(|x| x.specificity).max().unwrap_or((0, 0, 0));
                     s.0 += m.0;
                     s.1 += m.1;
@@ -744,7 +897,7 @@ fn specificity(sel: &Selector) -> (u32, u32, u32) {
 // ---------------------------------------------------------------------------------------------
 // Matching
 
-fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound) -> bool {
+fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound, scope: Option<usize>) -> bool {
     if c.never {
         return false;
     }
@@ -767,9 +920,6 @@ fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound) -> bool {
         }
     }
     for a in &c.attrs {
-        if a.name == "\u{0}where" {
-            continue;
-        }
         let Some(v) = el.attr(&a.name) else {
             return false;
         };
@@ -811,8 +961,10 @@ fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound) -> bool {
                 let (i, n) = sibling_index(dom, el_idx);
                 nth(*a, *b, n - i + 1)
             }
-            PseudoClass::Not(list) => !list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s)),
-            PseudoClass::Is(list) => list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s)),
+            PseudoClass::Not(list) => !list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s, scope)),
+            PseudoClass::Is(list) | PseudoClass::Where(list) => list.iter().any(|s| s.pseudo.is_none() && selector_matches(dom, el_idx, s, scope)),
+            // Outside `@scope`, `:scope` is the document element.
+            PseudoClass::Scope => scope.map_or_else(|| parent_element(dom, el_idx).is_none(), |s| s == el_idx),
         };
         if !ok {
             return false;
@@ -860,10 +1012,25 @@ fn prev_element(dom: &Dom, el: usize) -> Option<usize> {
     None
 }
 
-/// Whether `sel` (ignoring its pseudo-element) matches element `el`.
+/// Whether `sel` (ignoring its pseudo-element) matches element `el`; `scope` is the root of
+/// the `@scope` the rule is in.
 #[must_use]
-pub fn selector_matches(dom: &Dom, el: usize, sel: &Selector) -> bool {
-    match_from(dom, el, sel, 0)
+pub fn selector_matches(dom: &Dom, el: usize, sel: &Selector, scope: Option<usize>) -> bool {
+    match_from(dom, el, sel, 0, scope)
+}
+
+/// The nearest scope root at or above `el`, and how many generations up it is.
+fn scope_root(dom: &Dom, el: usize, roots: &[Selector]) -> Option<(usize, u32)> {
+    let mut cur = Some(el);
+    let mut hops = 0;
+    while let Some(n) = cur {
+        if roots.iter().any(|r| r.pseudo.is_none() && selector_matches(dom, n, r, None)) {
+            return Some((n, hops));
+        }
+        cur = parent_element(dom, n);
+        hops += 1;
+    }
+    None
 }
 
 fn bloom_bit(kind: u8, key: &str) -> u64 {
@@ -921,31 +1088,31 @@ fn ancestors_may_match(sel: &Selector, bloom: u64) -> bool {
     true
 }
 
-fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize) -> bool {
+fn match_from(dom: &Dom, el: usize, sel: &Selector, k: usize, scope: Option<usize>) -> bool {
     // compounds are stored right to left: `k` = 0 is the subject.
-    if !compound_matches(dom, el, &sel.compounds[k]) {
+    if !compound_matches(dom, el, &sel.compounds[k], scope) {
         return false;
     }
     if k + 1 == sel.compounds.len() {
         return true;
     }
     match sel.combinators[k] {
-        Combinator::Child => parent_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1)),
+        Combinator::Child => parent_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1, scope)),
         Combinator::Descendant => {
             let mut cur = parent_element(dom, el);
             while let Some(p) = cur {
-                if match_from(dom, p, sel, k + 1) {
+                if match_from(dom, p, sel, k + 1, scope) {
                     return true;
                 }
                 cur = parent_element(dom, p);
             }
             false
         }
-        Combinator::Adjacent => prev_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1)),
+        Combinator::Adjacent => prev_element(dom, el).is_some_and(|p| match_from(dom, p, sel, k + 1, scope)),
         Combinator::Sibling => {
             let mut cur = prev_element(dom, el);
             while let Some(p) = cur {
-                if match_from(dom, p, sel, k + 1) {
+                if match_from(dom, p, sel, k + 1, scope) {
                     return true;
                 }
                 cur = prev_element(dom, p);
@@ -974,24 +1141,36 @@ pub struct RuleIndex {
 #[derive(Debug, Default)]
 pub struct Cascade<'a> {
     /// (sheet, is user-agent origin)
-    pub sheets: Vec<(&'a Stylesheet, bool, std::sync::Arc<RuleIndex>)>,
+    pub sheets: Vec<(&'a Stylesheet, bool, Arc<RuleIndex>)>,
+    /// `@property` registrations of all sheets (later sheets win).
+    pub registered: HashMap<&'a str, &'a Registered>,
     /// Optional memo of match results, by element and pseudo-element: (key, sheet, rule,
     /// declaration). Valid while the DOM's structure and matched attributes are unchanged.
     pub memo: Option<std::cell::RefCell<MatchMemo>>,
 }
 
+/// Cascade sort key: origin and importance with the layer; specificity with the scope
+/// proximity as its last component; order.
+pub type CascadeKey = (u32, (u32, u32, u32, u32), usize);
+
+/// First component of the [`CascadeKey`] of author declarations outside layers.
+pub fn author_rank(important: bool) -> u32 {
+    // Layers count the other way round for important declarations: unlayered ones lose.
+    if important { 3 << 16 } else { (1 << 16) | u32::from(UNLAYERED) }
+}
+
 /// Memoised selector matching results (see [`Cascade::memo`]).
-pub type MatchMemo = HashMap<(usize, Option<PseudoElement>), Vec<((u8, (u32, u32, u32), usize), usize, usize, usize)>>;
+pub type MatchMemo = HashMap<(usize, Option<PseudoElement>), Vec<(CascadeKey, usize, usize, usize)>>;
 
 /// Index keys (0 id, 1 class, 2 tag) of a compound's first `:is()`/`:where()` list when
 /// every alternative is a single compound with such a key.
 fn is_keys(c: &Compound) -> Option<Vec<(u8, String)>> {
     let list = c.pseudos.iter().find_map(|p| match p {
-        PseudoClass::Is(l) => Some(l),
+        PseudoClass::Is(l) | PseudoClass::Where(l) => Some(l),
         _ => None,
     })?;
     let mut keys = Vec::new();
-    for sel in list {
+    for sel in list.iter() {
         if sel.compounds.len() != 1 || sel.pseudo.is_some() {
             return None;
         }
@@ -1038,7 +1217,7 @@ pub fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
                         v.push(entry);
                     }
                 }
-            } else if let Some(a) = last.attrs.iter().find(|a| a.name != "\u{0}where") {
+            } else if let Some(a) = last.attrs.first() {
                 idx.by_attr.entry(a.name.to_ascii_lowercase()).or_default().push(entry);
             } else if sel.pseudo.is_some() {
                 idx.universal_pseudo.push(entry);
@@ -1054,19 +1233,18 @@ pub fn index_sheet(sheet: &Stylesheet) -> RuleIndex {
 #[derive(Debug, Clone)]
 pub struct Matched<'a> {
     pub decl: &'a Decl,
-    /// (important+origin rank, specificity, order)
-    pub key: (u8, (u32, u32, u32), usize),
+    pub key: CascadeKey,
 }
 
 impl<'a> Cascade<'a> {
     #[cfg(test)]
     pub fn push(&mut self, sheet: &'a Stylesheet, user_agent: bool) {
-        let idx = index_sheet(sheet);
-        self.sheets.push((sheet, user_agent, std::sync::Arc::new(idx)));
+        self.push_indexed(sheet, user_agent, Arc::new(index_sheet(sheet)));
     }
 
     /// Append a sheet with a prebuilt index (see [`index_sheet`]).
-    pub fn push_indexed(&mut self, sheet: &'a Stylesheet, user_agent: bool, idx: std::sync::Arc<RuleIndex>) {
+    pub fn push_indexed(&mut self, sheet: &'a Stylesheet, user_agent: bool, idx: Arc<RuleIndex>) {
+        self.registered.extend(sheet.registered.iter().map(|(name, r)| (name.as_str(), r)));
         self.sheets.push((sheet, user_agent, idx));
     }
 
@@ -1092,6 +1270,8 @@ impl<'a> Cascade<'a> {
         };
         let mut order = 0usize;
         let bloom = ancestor_bloom(dom, el);
+        // Scope roots of `el` by `@scope` rule.
+        let mut scopes: Vec<(Arc<Vec<Selector>>, Option<(usize, u32)>)> = Vec::new();
         for (sheet_no, (sheet, ua, idx)) in self.sheets.iter().enumerate() {
             let mut cands: Vec<(usize, usize)> = Vec::new();
             if let Some(id) = e.attr("id")
@@ -1137,11 +1317,27 @@ impl<'a> Cascade<'a> {
                     // Another selector of the same rule already matched with higher or equal
                     // specificity handled below; keep the max specificity.
                 }
-                if !ancestors_may_match(sel, bloom) || !selector_matches(dom, el, sel) {
+                if !ancestors_may_match(sel, bloom) {
+                    continue;
+                }
+                let (scope, proximity) = match &rule.scope {
+                    None => (None, 0),
+                    Some(roots) => match scopes.iter().find(|(r, _)| Arc::ptr_eq(r, roots)) {
+                        Some((_, None)) => continue,
+                        Some((_, Some((root, hops)))) => (Some(*root), u32::MAX - hops),
+                        None => {
+                            let found = scope_root(dom, el, roots);
+                            scopes.push((Arc::clone(roots), found));
+                            let Some((root, hops)) = found else { continue };
+                            (Some(root), u32::MAX - hops)
+                        }
+                    },
+                };
+                if !selector_matches(dom, el, sel, scope) {
                     continue;
                 }
                 // Highest specificity among the rule's matching selectors.
-                let spec = sel.specificity;
+                let spec = (sel.specificity.0, sel.specificity.1, sel.specificity.2, proximity);
                 if ri == last_rule {
                     // Update the specificity of already pushed decls of this rule.
                     for (m, ..) in out.iter_mut().rev().take(rule.decls.len()) {
@@ -1156,9 +1352,9 @@ impl<'a> Cascade<'a> {
                 for (di, d) in rule.decls.iter().enumerate() {
                     let rank = match (d.important, *ua) {
                         (false, true) => 0,
-                        (false, false) => 1,
-                        (true, false) => 3,
-                        (true, true) => 4,
+                        (false, false) => (1 << 16) | u32::from(rule.layer),
+                        (true, false) => (3 << 16) | u32::from(UNLAYERED - rule.layer),
+                        (true, true) => 4 << 16,
                     };
                     out.push((Matched { decl: d, key: (rank, spec, base + di) }, sheet_no, ri, di));
                 }
@@ -1194,8 +1390,68 @@ mod tests {
         assert!(!names.contains(&("color", "green")));
         assert_eq!(m.iter().filter(|m| m.decl.value == "red").count(), 1);
         let red = m.iter().find(|m| m.decl.value == "red").expect("red");
-        assert_eq!(red.key.1, (1, 1, 0));
+        assert_eq!(red.key.1, (1, 1, 0, 0));
         let before = c.matched(&dom, span, Some(PseudoElement::Before));
         assert_eq!(before.len(), 1);
+    }
+
+    fn winner(css: &str, html: &str, prop: &str) -> Option<String> {
+        let sheet = Stylesheet::parse(css, Viewport { width: 1280.0, height: 720.0 });
+        let dom = parse(html);
+        let el = dom.find(|e| e.attr("id") == Some("x")).expect("#x");
+        let mut c = Cascade::default();
+        c.push(&sheet, false);
+        let mut m = c.matched(&dom, el, None);
+        m.sort_by_key(|m| m.key);
+        m.iter().rev().find(|m| m.decl.name == prop).map(|m| m.decl.value.clone())
+    }
+
+    #[test]
+    fn nesting() {
+        let html = "<div class=\"a on\"><p id=x class=\"b\">t</p></div>";
+        let w = |css: &str| winner(css, html, "color");
+        assert_eq!(w(".a { .b { color: red } }").as_deref(), Some("red"));
+        assert_eq!(w(".b { .a & { color: red } }").as_deref(), Some("red"));
+        assert_eq!(w(".a { &.on > .b { color: red } > .b { color: blue } }").as_deref(), Some("red"));
+        assert_eq!(w(".b { color: red; @media (min-width: 640px) { color: blue } }").as_deref(), Some("blue"));
+        assert_eq!(w(".b { color: red; @media (min-width: 6400px) { color: blue } }").as_deref(), Some("red"));
+        assert_eq!(w(".b { @supports (color: color-mix(in lab, red, red)) { color: red } }").as_deref(), Some("red"));
+        assert_eq!(w(".b { &:hover { color: red } }"), None);
+        // Declarations after a nested rule still count, in order.
+        assert_eq!(w(".b { color: red; @media all { color: blue } color: green }").as_deref(), Some("green"));
+        assert_eq!(w(":where(.a > :not(:last-child)) { color: red }"), None);
+        assert_eq!(w(".a { :where(& > :last-child) { color: red } }").as_deref(), Some("red"));
+    }
+
+    #[test]
+    fn scope_and_layers() {
+        let html = "<section data-s><div data-s><p id=x class=b>t</p></div></section><p class=b>u</p>";
+        let w = |css: &str| winner(css, html, "color");
+        assert_eq!(w("@scope ([data-s]) { .b { color: red } } .b { color: blue }").as_deref(), Some("red"));
+        assert_eq!(w("@scope (section) { .b { color: red } } @scope ([data-s]) { .b { color: blue } } @scope (section) { .b { color: green } }").as_deref(), Some("blue"));
+        assert_eq!(w("@scope (h1) { .b { color: red } }"), None);
+        assert_eq!(w("@scope (div) { :scope > .b { color: red } & .b { color: blue } }").as_deref(), Some("red"));
+        assert_eq!(w("@layer one, two; @layer two { p { color: red } } @layer one { #x { color: blue } }").as_deref(), Some("red"));
+        assert_eq!(w("p { color: green } @layer one { #x { color: blue } }").as_deref(), Some("green"));
+        assert_eq!(w("p { color: green !important } @layer one { p { color: blue !important } }").as_deref(), Some("blue"));
+    }
+
+    #[test]
+    fn support_conditions() {
+        assert!(supports("(color: color-mix(in lab, red, red))", 0));
+        assert!(supports("(display: grid) and (not (margin-trim: inline))", 0));
+        assert!(!supports("not (display: grid)", 0));
+        // The probe of Tailwind's fallback for engines without `@property`.
+        assert!(!supports("((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b))))", 0));
+    }
+
+    #[test]
+    fn hostile_sheets_end() {
+        let vp = Viewport { width: 1280.0, height: 720.0 };
+        let deep = "a{".repeat(100_000);
+        assert!(Stylesheet::parse(&deep, vp).rules.is_empty());
+        for css in ["@", "@scope (", "@layer", "a{b:c;@", "&", "a{&{&{&", "@property", "}{", "a:not(", "\\", "a{\u{e9}:\\"] {
+            let _ = Stylesheet::parse(css, vp);
+        }
     }
 }

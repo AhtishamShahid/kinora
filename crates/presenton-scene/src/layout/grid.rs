@@ -51,6 +51,9 @@ fn parse_tracks(v: &str, out: &mut Vec<Track>) -> bool {
             let mut one = Vec::new();
             ok &= parse_tracks(rest.trim(), &mut one);
             for _ in 0..n {
+                if out.len() + one.len() > MAX_TRACKS {
+                    return false;
+                }
                 out.extend(one.iter().copied());
             }
         } else if let Some(inner) = t.strip_prefix("minmax(").and_then(|x| x.strip_suffix(')')) {
@@ -66,12 +69,15 @@ fn parse_tracks(v: &str, out: &mut Vec<Track>) -> bool {
     ok
 }
 
+/// More tracks and higher line numbers than any slide has; hostile styles ask for billions.
+const MAX_TRACKS: usize = 1000;
+
 fn line_no(v: &str) -> Option<i32> {
-    v.trim().parse().ok()
+    v.trim().parse::<i32>().ok().map(|n| n.clamp(-(MAX_TRACKS as i32), MAX_TRACKS as i32))
 }
 
 fn span_of(v: &str) -> Option<i32> {
-    v.trim().strip_prefix("span").and_then(|n| n.trim().parse().ok())
+    v.trim().strip_prefix("span").and_then(|n| n.trim().parse::<i32>().ok()).map(|n| n.min(MAX_TRACKS as i32))
 }
 
 struct Placed {
@@ -129,7 +135,8 @@ fn place(e: &mut Engine<'_>, i: usize, kids: &[usize], ncols: usize) -> Vec<Plac
             let mut r = cur_r;
             let mut col = fixed_col.unwrap_or(cur_c);
             loop {
-                if col + cspan > ncols {
+                // An item starting past the last column makes more of them.
+                if col + cspan > ncols && fixed_col.is_none() {
                     r += 1;
                     col = fixed_col.unwrap_or(0);
                     continue;
@@ -138,7 +145,11 @@ fn place(e: &mut Engine<'_>, i: usize, kids: &[usize], ncols: usize) -> Vec<Plac
                 if free {
                     break;
                 }
-                col += 1;
+                if fixed_col.is_some() {
+                    r += 1;
+                } else {
+                    col += 1;
+                }
             }
             (r, col)
         };

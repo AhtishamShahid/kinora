@@ -42,6 +42,7 @@ mod font;
 mod grid;
 mod image;
 mod shorthand;
+mod smart;
 mod snapshot;
 mod style;
 mod svg;
@@ -50,7 +51,7 @@ mod text;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
-use presenton_export::snapshot::{DeckSnapshot, SCHEMA_VERSION};
+use presenton_export::snapshot::{ChartSnapshot, DeckSnapshot, SCHEMA_VERSION};
 use serde_json::Value;
 
 pub use engine::Gap;
@@ -90,12 +91,12 @@ impl SlideCoverage {
     /// layout (the canvas box); their Chart.js-resolved details are approximated.
     #[must_use]
     pub fn native(&self) -> bool {
-        !self.gaps.iter().any(|g| matches!(g, Gap::Math | Gap::Smart | Gap::WritingMode | Gap::Float | Gap::AtomicInline | Gap::Table))
+        !self.gaps.iter().any(|g| matches!(g, Gap::Math | Gap::Smart | Gap::SmartScript | Gap::WritingMode | Gap::Float | Gap::AtomicInline | Gap::Table))
     }
 }
 
 /// Native layout result.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct LayoutResult {
     pub snapshot: DeckSnapshot,
     pub coverage: Vec<SlideCoverage>,
@@ -126,13 +127,62 @@ pub fn layout_presentation(presentation: &Value, deck: &crate::html::DeckOptions
     result
 }
 
+/// What `presenton-smart` has to resolve before [`layout_smart_deck_document`] can lay out the
+/// document's Smart slides; `None` when it has none.
+#[must_use]
+pub fn smart_request(html: &str) -> Option<presenton_smart::Request> {
+    Some(smart::SmartDeck::parse(html)?.request())
+}
+
+/// [`layout_deck_document`] with the document's Smart slides laid out too, from the answer to
+/// their [`smart_request`]. They keep [`Gap::Smart`]; [`Gap::SmartScript`] marks the ones whose
+/// scripts were not reproduced.
+#[must_use]
+pub fn layout_smart_deck_document(
+    html: &str,
+    resolved: &presenton_smart::Response,
+    res: &dyn Resources,
+    opts: &LayoutOptions,
+) -> LayoutResult {
+    let Some(deck) = smart::SmartDeck::parse(html) else { return layout_deck_document(html, res, opts) };
+    let (dom, charts, unresolved) = deck.apply(resolved);
+    layout_dom(dom, charts, &unresolved, SMART_BUDGET, res, opts).unwrap_or_else(|| {
+        // Too much work: the other slides without the Smart ones, which are the browser's then.
+        let mut result = layout_deck_document(html, res, opts);
+        for c in result.coverage.iter_mut().filter(|c| c.gaps.contains(&Gap::Smart)) {
+            c.gaps.push(Gap::SmartScript);
+        }
+        result
+    })
+}
+
+/// Box layouts for a deck with Smart slides, whose markup is not under our control. The decks
+/// of `parity/smart-corpus` need at most 10,322.
+const SMART_BUDGET: u32 = 200_000;
+
 /// Lay out a deck document (the `/pdf-maker`-equivalent page) and snapshot its slides.
 #[must_use]
 pub fn layout_deck_document(html: &str, res: &dyn Resources, opts: &LayoutOptions) -> LayoutResult {
+    layout_dom(dom::parse(html), HashMap::new(), &[], u32::MAX, res, opts).unwrap_or_default()
+}
+
+/// `None` when more than `budget` box layouts would be needed.
+fn layout_dom(
+    dom: dom::Dom,
+    charts: HashMap<usize, ChartSnapshot>,
+    unresolved: &[usize],
+    budget: u32,
+    res: &dyn Resources,
+    opts: &LayoutOptions,
+) -> Option<LayoutResult> {
     let vp = Viewport { width: opts.viewport.0, height: opts.viewport.1 };
-    let host = (html.contains("data-presenton-host-css")).then(|| host_sheet(vp));
-    let dom = dom::parse(html);
+    let host = dom.find(|e| e.attr("data-presenton-host-css").is_some()).map(|_| host_sheet(vp));
     let mut e = Engine::new(dom, res, vp, host, &opts.base_url);
+    e.charts = charts;
+    e.budget = budget;
+    for &mount in unresolved {
+        e.note_gap(mount, Gap::SmartScript);
+    }
     // `useFontLoader`'s explicit loads (400 and 700 of every presentation font).
     for family in deck_font_families(&e) {
         e.fonts.load(&family, 400.0, false);
@@ -177,6 +227,9 @@ pub fn layout_deck_document(html: &str, res: &dyn Resources, opts: &LayoutOption
     }
     e.memoize_matching(false);
     lay(&mut e);
+    if e.budget == 0 {
+        return None;
+    }
     let mut em = snapshot::Emitter::new(&mut e);
     let slides = em.slides();
     drop(em);
@@ -197,29 +250,19 @@ pub fn layout_deck_document(html: &str, res: &dyn Resources, opts: &LayoutOption
         gaps.dedup();
         coverage.push(SlideCoverage { position: k, gaps });
     }
-    LayoutResult {
+    Some(LayoutResult {
         snapshot: DeckSnapshot { version: SCHEMA_VERSION, slides: slides.into_iter().map(|(_, s)| s).collect() },
         coverage,
-    }
+    })
 }
 
 /// `window.__PRESENTON_DECK__.fontFamilies` of the deck document.
 fn deck_font_families(e: &Engine<'_>) -> Vec<String> {
-    for i in e.dom.descendants(0) {
-        if e.dom.element(i).is_some_and(|el| el.tag == "script") {
-            let t = e.dom.own_text(i);
-            if let Some(json) = t.strip_prefix("window.__PRESENTON_DECK__=").and_then(|j| j.strip_suffix(';'))
-                && let Ok(v) = serde_json::from_str::<Value>(json)
-            {
-                return v
-                    .get("fontFamilies")
-                    .and_then(Value::as_array)
-                    .map(|a| a.iter().filter_map(Value::as_str).map(str::to_owned).collect())
-                    .unwrap_or_default();
-            }
-        }
-    }
-    Vec::new()
+    smart::deck_json(&e.dom)
+        .as_ref()
+        .and_then(|v| v.get("fontFamilies")?.as_array())
+        .map(|a| a.iter().filter_map(Value::as_str).map(str::to_owned).collect())
+        .unwrap_or_default()
 }
 
 /// Web fonts Chromium loads because rendered text uses them.

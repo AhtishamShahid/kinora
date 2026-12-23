@@ -219,3 +219,31 @@ fn chart_png_from_config() {
         assert!(painted > 500, "{kind}: {painted}");
     }
 }
+
+/// A chart that ran in `presenton-smart`: its recorded drawing is painted, scaled to the box.
+#[test]
+fn recorded_drawing() {
+    let res = NoResources;
+    let mut deck = deck();
+    let drawing = serde_json::json!({ "width": 200, "height": 150, "ops": [
+        { "op": "fill", "path": [0, 0, 0, 1, 100, 0, 1, 100, 150, 1, 0, 150, 3], "paint": {"color": "#ff0000"}, "alpha": 1, "evenodd": false },
+        { "op": "clip", "path": [0, 100, 0, 1, 150, 0, 1, 150, 150, 1, 100, 150, 3], "evenodd": false },
+        { "op": "fill", "path": [0, 0, 0, 1, 200, 0, 1, 200, 150, 1, 0, 150, 3],
+          "paint": {"linear": [100, 0, 100, 150], "stops": [[0, "#0000ff"], [1, "#00ff00"]], "m": [1, 0, 0, 1, 0, 0]}, "alpha": 1, "evenodd": false },
+        { "op": "unclip" },
+        { "op": "stroke", "path": [0, 150, 75, 1, 200, 75], "paint": {"color": "rgb(0, 0, 0)"}, "alpha": 1,
+          "line": {"width": 10, "cap": "butt", "join": "miter", "miter": 10, "dash": [], "dash_offset": 0} },
+        { "op": "fill", "path": [0, 1e30], "paint": {"color": "#000000"}, "alpha": 1, "evenodd": false }
+    ] });
+    let mut node = serde_json::to_value(&deck.slides[0].nodes[4]).unwrap();
+    node["content"]["chart"]["drawing"] = drawing;
+    deck.slides[0].nodes[4] = serde_json::from_value(node).unwrap();
+    let mut r = Renderer::new(FontLibrary::with_default_chain(&[]), &res);
+    let img = decode(&r.render_png(&deck.slides[0], 1.0).unwrap());
+    // The canvas is at (700, 300), twice as large as the drawing.
+    assert_eq!(pixel(&img, 800, 450), [255, 0, 0, 255]);
+    let (top, bottom) = (pixel(&img, 950, 305), pixel(&img, 950, 595));
+    assert!(top[2] > 245 && top[1] < 10 && bottom[1] > 245 && bottom[2] < 10, "{top:?} {bottom:?}");
+    assert_eq!(pixel(&img, 1050, 450), [0, 0, 0, 255]);
+    assert_eq!(pixel(&img, 1050, 400), [255, 255, 255, 255]);
+}

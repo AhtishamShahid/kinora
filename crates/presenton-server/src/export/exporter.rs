@@ -10,7 +10,9 @@
 //!
 //! 1. **native** (no browser) for every slide the native layout covers:
 //!    PPTX through the snapshot mapper, with pictures rendered by
-//!    `presenton-render`; PDF pages drawn by `presenton-render`;
+//!    `presenton-render`; PDF pages drawn by `presenton-render`.
+//!    With `PRESENTON_EXPORT_BACKEND=native` that includes Smart slides, after
+//!    [`smart`] has resolved their classes and chart scripts;
 //! 2. **browser** for the others (Smart slides with the Tailwind runtime and
 //!    the `useSmartChartInjection` port, LaTeX, …): the same document is
 //!    loaded into the shared headless Chromium (started only then), then
@@ -32,7 +34,7 @@ use presenton_scene::html::{DeckDocument, DeckSlideKind};
 use serde_json::Value;
 
 use super::browser::{self, Assets, PAGE_ORIGIN};
-use super::native;
+use super::{native, smart};
 use crate::auth::principal::Owner;
 use crate::state::AppState;
 
@@ -103,6 +105,23 @@ pub struct Exporter<'a> {
     owner: Owner,
 }
 
+/// The deck's Smart slides without a browser ([`smart`]); `None` when that failed.
+async fn resolve_smart(html: &str) -> Option<presenton_smart::Response> {
+    let request = presenton_scene::layout::smart_request(html)?;
+    match smart::resolve(&request).await {
+        Ok(response) => {
+            for (i, slide) in response.slides.iter().enumerate().filter(|(_, s)| !s.gaps.is_empty()) {
+                tracing::info!(smart_slide = i, gaps = ?slide.gaps, "export: the slide's scripts need the browser");
+            }
+            Some(response)
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "Smart slides could not be resolved natively");
+            None
+        }
+    }
+}
+
 /// The deck after native layout, with the slides that need the browser.
 struct Planned {
     snapshot: DeckSnapshot,
@@ -159,7 +178,8 @@ impl<'a> Exporter<'a> {
     /// `None`: every slide needs the browser.
     async fn plan(&self, deck: &DeckDocument, res: &Arc<native::NativeResources>, format: Format, backend: native::Backend) -> Result<Option<Planned>, ExportError> {
         let kinds: Vec<DeckSlideKind> = deck.slides.iter().map(|s| s.kind).collect();
-        if kinds.iter().all(|k| *k == DeckSlideKind::Smart) && !kinds.is_empty() {
+        let native_smart = backend == native::Backend::Native && kinds.contains(&DeckSlideKind::Smart);
+        if !native_smart && kinds.iter().all(|k| *k == DeckSlideKind::Smart) && !kinds.is_empty() {
             tracing::info!(slides = kinds.len(), "export plan: Smart deck, every slide goes through the browser");
             return Ok(None);
         }
@@ -168,8 +188,9 @@ impl<'a> Exporter<'a> {
         #[allow(clippy::cast_precision_loss)]
         let vp = (w as f32, h as f32);
         let k2 = kinds.clone();
+        let smart = if native_smart { resolve_smart(&deck.html).await } else { None };
         let started = std::time::Instant::now();
-        let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, &res2, vp, &page_url()))
+        let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, smart.as_ref(), &res2, vp, &page_url()))
             .await
             .map_err(|e| ExportError::Render(format!("native layout stopped: {e}")))?;
         if snapshot.slides.len() != kinds.len() {

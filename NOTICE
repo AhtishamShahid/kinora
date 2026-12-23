@@ -41,6 +41,20 @@ Adobe CMap resources, as packed by PDF.js
 KaTeX 0.18.10 (https://katex.org)
   MIT License; see crates/presenton-scene/src/html/assets/katex-LICENSE.
 
+Tailwind CSS 4.3.3 browser build (https://tailwindcss.com)
+  MIT License. Copyright Tailwind Labs, Inc.
+Chart.js 4.5.1 (https://www.chartjs.org) and chartjs-plugin-datalabels 2.2.0
+  MIT License. Copyright Chart.js Contributors; chartjs-plugin-datalabels
+  contributors.
+  Compressed copies are part of the server binary and run in its embedded
+  JavaScript engine; licenses in crates/presenton-smart/js/vendor.
+
+QuickJS-NG (https://github.com/quickjs-ng/quickjs), through rquickjs
+  (https://github.com/DelSkayn/rquickjs)
+  MIT License. Copyright Fabrice Bellard, Charlie Gordon, Ben Noordhuis and
+  Saul Ibarra Corretge; rquickjs: Mees Delzenne and rquickjs contributors.
+  Linked into the server binary.
+
 models.dev model metadata (https://models.dev)
   MIT License. A field subset is in crates/presenton-llm/data/models.json.gz.
 

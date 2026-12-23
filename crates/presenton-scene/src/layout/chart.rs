@@ -120,5 +120,6 @@ pub fn snapshot(el: &Element) -> Option<ChartSnapshot> {
         options: plain(config.get("options").unwrap_or(&Value::Null)),
         resolved,
         scales: Value::Null,
+        drawing: None,
     })
 }

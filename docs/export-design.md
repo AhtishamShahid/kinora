@@ -393,7 +393,7 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
 - **Then:** wait for fonts, charts and a quiet DOM, run `snapshot.js` (PPTX) or `printToPDF`
   (PDF).
 - **Later (gated).** Blitz, plus Tailwind compiled in Rust, plus QuickJS capturing Chart.js
-  configs. A slide is enabled natively only when its snapshot matches the browser's on a
+  configs (scripts and styles done, see §11). A slide is enabled natively only when its snapshot matches the browser's on a
   Smart-slide corpus (E5 shows 98 % of boxes today). Until then Chromium stays the only
   external runtime, and only Smart-mode users pay for it.
 
@@ -557,3 +557,52 @@ Same decks, same CDP commands and `snapshot.js`, compared with chrome-headless-s
 - Its PDF output is raster only.
 
 Worth another look when Tailwind's browser build and computed styles work.
+
+## 11. Smart slides without a browser: scripts and styles (2026-12)
+
+Step 1 of dropping Chromium for Smart slides. `presenton-smart` computes what the page's
+scripts do before layout; `presenton_scene::layout` puts the result into the document and lays
+it out. Off by default: Smart slides still go to Chromium. `PRESENTON_EXPORT_BACKEND=native`
+takes the new route, and slides whose scripts need a browser (`Gap::SmartScript`) still fall
+back one by one.
+
+- **Same JavaScript, no page.** The vendored Tailwind browser build, Chart.js and
+  chartjs-plugin-datalabels (146 KB compressed in the binary) run in QuickJS-NG (`rquickjs`).
+  Tailwind gets the class names and returns the style sheet, byte for byte Chromium's. The slide
+  scripts run against the real Chart.js on a small DOM (`js/dom.js`), an `en-US` number formatter
+  (`js/intl.js`) and a canvas that records drawing calls (`js/canvas.js`). A stub `Chart` would
+  have to imitate scriptable options, tick callbacks and plugins; the real one just runs them.
+- **Two results per chart.** The `ChartSnapshot` the in-page walker takes, for the native PPTX
+  chart, and `ChartSnapshot::drawing`, the recorded canvas calls, which
+  `presenton_render::chart::replay` paints for PDF and pictures.
+- **CSS.** The layout's CSS engine reads the generated sheet directly: nesting, `@scope`,
+  `@layer` order, `@supports`, `@property`, non-inherited custom properties, math functions,
+  `oklch()` / `oklab()` / `color-mix()`, logical properties, gradients `in oklab`.
+- **Isolation.** The scripts are model-written and QuickJS is C, so they run in a child process:
+  this binary started again with an empty environment, JSON on stdin and stdout, two at a time.
+  In the engine: 1 s per slide, 5 s for all scripts, 5 s for Tailwind, 64 MB heap per realm, bounded
+  stack, drawing and output. Around it: `setrlimit` (1 GB address space, 20 s CPU, no files
+  written, no core dumps) and a 15 s kill. A slide that hits an engine limit goes to the browser
+  alone; when the process dies, all Smart slides of that deck do. Against the same work in
+  process the child costs about 8 ms and 7 MB more, and it is needed: some QuickJS built-ins
+  (`Array.prototype.sort` on `{length: 2**32 - 1}`) never check the deadline, and the release
+  profile aborts on panic.
+- **Markup is untrusted too.** Layout runs in the server process, so slides nested deeper than 64
+  elements or with more than 20,000 nodes or 200 KB of text, and decks needing over 200,000 box
+  layouts (the corpus needs at most 10,322), are left to the browser. Nested flex and grid
+  containers still cost twice as much per level; measuring them once is work for the layout step.
+
+Per deck of `parity/smart-corpus` (17 decks, 96 slides): 65-284 ms, median 128 ms, 15-19 MB peak
+in the child. CSS is identical for 17 of 17 decks, chart settings for 26 of 26 charts, and no
+slide has a script gap.
+
+Script gaps (the slide goes to the browser): changing the slide's content, classes or ids;
+reading layout, computed styles or media queries; delayed or repeating timers; network, storage
+and other browser objects; locales other than `en-US` and date formatting; canvas shadows,
+patterns, pictures, pixel access, outlined or gradient text, conic gradients and unusual
+blending; drawing on a canvas without Chart.js. Known inexactness without a gap: canvas text is
+measured with Liberation Sans, so charts using another font can be laid out a few pixels off.
+
+Regenerating fixtures: `presenton-scene`'s `smart-request` example writes the request of a deck
+document, `presenton-smart`'s `resolve` runs it, and `layout-snapshot` accepts documents with
+Smart slides as they are.

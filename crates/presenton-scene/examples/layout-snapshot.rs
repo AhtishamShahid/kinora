@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use presenton_scene::layout::{LayoutOptions, Resources, layout_deck_document};
+use presenton_scene::layout::{LayoutOptions, Resources, layout_deck_document, layout_smart_deck_document, smart_request};
 
 struct Fs {
     routes: Vec<(String, PathBuf)>,
@@ -105,7 +105,15 @@ fn main() {
         }
         let html = std::fs::read_to_string(&p).expect("read deck");
         let t = Instant::now();
-        let r = layout_deck_document(&html, &fs, &LayoutOptions::default());
+        let opts = LayoutOptions::default();
+        let r = match smart_request(&html) {
+            // Smart slides: classes and scripts resolved in this process.
+            Some(request) => {
+                let smart = presenton_smart::resolve(&request, &presenton_smart::Limits::default()).expect("Smart slides");
+                layout_smart_deck_document(&html, &smart, &fs, &opts)
+            }
+            None => layout_deck_document(&html, &fs, &opts),
+        };
         let ms = t.elapsed().as_secs_f64() * 1000.0;
         let gaps: Vec<String> = r.coverage.iter().filter(|c| !c.gaps.is_empty()).map(|c| format!("{}:{:?}", c.position, c.gaps)).collect();
         eprintln!("{name}: {} slides, {ms:.0} ms, gaps {gaps:?}", r.snapshot.slides.len());

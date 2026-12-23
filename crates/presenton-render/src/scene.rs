@@ -580,7 +580,7 @@ impl<'a> Painter<'a, '_> {
         clip: &Path,
     ) {
         let (ax, ay, aw, ah) = area;
-        if let Some(gr) = css::gradient(layer) {
+        if let Some(gr) = css::painted_gradient(layer) {
             let (tw, th) = bg_size(size, aw, ah, None);
             let (ox, oy) = bg_position(pos, aw, ah, tw, th);
             if let Some(p) = gradient_paint(&gr, ax + ox, ay + oy, tw, th) {
@@ -658,7 +658,7 @@ impl<'a> Painter<'a, '_> {
     fn background_paint(&self, n: &Node, g: &Geom) -> Option<Paint> {
         let images = n.style("background-image");
         for layer in css::split_top(images, ',') {
-            if let Some(gr) = css::gradient(layer) {
+            if let Some(gr) = css::painted_gradient(layer) {
                 return gradient_paint(&gr, 0.0, 0.0, g.w, g.h);
             }
         }
@@ -765,7 +765,9 @@ impl<'a> Painter<'a, '_> {
             }
             Content::Canvas { chart, data_url } => {
                 canvas.push_transform(Transform::from_translate(x, y));
-                if let Some(chart) = chart {
+                if let Some(drawing) = chart.as_ref().and_then(|c| c.drawing.as_ref()) {
+                    crate::chart::replay(self.ctx, canvas, drawing, w, h);
+                } else if let Some(chart) = chart {
                     let cfg = crate::chart::ChartConfig::from_snapshot(chart);
                     crate::chart::paint(self.ctx, canvas, &cfg, w, h);
                 } else if let Some(url) = data_url

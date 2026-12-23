@@ -3,8 +3,9 @@
 //! The renderer's output is generated, well-formed markup (plus SVG from template assets), so
 //! this is not a general HTML5 parser: it handles start/end tags, quoted and unquoted
 //! attributes, void elements, raw-text elements (`script`, `style`), comments, character
-//! references and self-closing tags in SVG. Mis-nested end tags close up to the nearest open
-//! element with the same name, as the HTML tree builder does for the common cases.
+//! references, self-closing tags in SVG, optional end tags and implied table bodies.
+//! Mis-nested end tags close up to the nearest open element with the same name, as the HTML
+//! tree builder does for the common cases.
 
 /// A parsed document: a flat arena, `nodes[0]` is the synthetic document root.
 #[derive(Debug, Default)]
@@ -19,7 +20,7 @@ pub struct DomNode {
     pub data: NodeData,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum NodeData {
     Document,
     Element(Element),
@@ -119,6 +120,21 @@ impl Dom {
         s
     }
 
+    /// Copy the contents of `other` into element `parent`.
+    pub fn graft(&mut self, parent: usize, other: &Dom) {
+        let mut stack: Vec<(usize, usize)> = other.nodes[0].children.iter().rev().map(|&c| (c, parent)).collect();
+        while let Some((n, to)) = stack.pop() {
+            let id = self.push(to, other.nodes[n].data.clone());
+            stack.extend(other.nodes[n].children.iter().rev().map(|&c| (c, id)));
+        }
+    }
+
+    /// Append a `<style>` element holding `css` to `parent`.
+    pub fn append_style(&mut self, parent: usize, css: &str) {
+        let style = self.push(parent, NodeData::Element(Element { tag: "style".into(), attrs: Vec::new(), svg: false }));
+        self.push(style, NodeData::Text(css.to_owned()));
+    }
+
     fn push(&mut self, parent: usize, data: NodeData) -> usize {
         let id = self.nodes.len();
         self.nodes.push(DomNode {
@@ -129,6 +145,25 @@ impl Dom {
         self.nodes[parent].children.push(id);
         id
     }
+}
+
+/// Parse markup as `element.innerHTML = html` does: without `<html>`, `<head>` and `<body>`
+/// elements, their contents kept.
+#[must_use]
+pub fn parse_fragment(html: &str) -> Dom {
+    let mut dom = parse(html);
+    while let Some(i) = dom.find(|e| !e.svg && matches!(e.tag.as_str(), "html" | "head" | "body")) {
+        let Some(parent) = dom.nodes[i].parent else { break };
+        let kids = std::mem::take(&mut dom.nodes[i].children);
+        for &k in &kids {
+            dom.nodes[k].parent = Some(parent);
+        }
+        if let Some(at) = dom.nodes[parent].children.iter().position(|&c| c == i) {
+            dom.nodes[parent].children.splice(at..=at, kids);
+        }
+        dom.nodes[i].parent = None;
+    }
+    dom
 }
 
 /// Parse a document (or fragment).
@@ -212,22 +247,25 @@ pub fn parse(html: &str) -> Dom {
             dom.element(top).is_some_and(|e| e.svg)
         });
         i += 1 + consumed;
-        let parent = *stack.last().expect("root");
         let tag = el.tag.clone();
         let raw = !el.svg && (tag == "script" || tag == "style" || tag == "textarea" || tag == "title");
         let void = !el.svg && VOID.contains(&tag.as_str());
-        // Implied end tags for the few HTML elements whose end tag is optional.
-        if !el.svg && (tag == "li" || tag == "p")
-            && let Some(&top) = stack.last()
-            && dom.element(top).is_some_and(|e| e.tag == tag)
-        {
-            stack.pop();
+        if !el.svg {
+            close_implied(&dom, &mut stack, &tag);
+            // Rows directly in a table get a `<tbody>`, cells outside a row a `<tr>`.
+            for (child, wrapper) in [("tr", "tbody"), ("td", "tr"), ("th", "tr")] {
+                let top = *stack.last().expect("root");
+                let outside = |e: &Element| match wrapper {
+                    "tbody" => e.tag == "table",
+                    _ => matches!(e.tag.as_str(), "tbody" | "thead" | "tfoot"),
+                };
+                if tag == child && dom.element(top).is_some_and(outside) {
+                    let made = Element { tag: wrapper.to_owned(), attrs: Vec::new(), svg: false };
+                    stack.push(dom.push(top, NodeData::Element(made)));
+                }
+            }
         }
-        let parent = if stack.last() == Some(&parent) {
-            parent
-        } else {
-            *stack.last().expect("root")
-        };
+        let parent = *stack.last().expect("root");
         let id = dom.push(parent, NodeData::Element(el));
         if raw {
             let close = format!("</{tag}");
@@ -249,6 +287,38 @@ pub fn parse(html: &str) -> Dom {
     }
     flush_text(&mut dom, &stack, text_start, html.len());
     dom
+}
+
+/// Close the open elements whose end tag a `<tag>` start tag implies.
+fn close_implied(dom: &Dom, stack: &mut Vec<usize>, tag: &str) {
+    // (elements closed, elements the search does not look beyond)
+    let (closes, within): (&[&str], &[&str]) = match tag {
+        "li" => (&["li"], &["ul", "ol", "menu"]),
+        "dt" | "dd" => (&["dt", "dd"], &["dl"]),
+        "option" | "optgroup" => (&["option"], &["select", "datalist", "optgroup"]),
+        "td" | "th" => (&["td", "th"], &["table", "tr"]),
+        "tr" => (&["tr"], &["table", "tbody", "thead", "tfoot"]),
+        "tbody" | "thead" | "tfoot" => (&["tbody", "thead", "tfoot"], &["table"]),
+        "address" | "article" | "aside" | "blockquote" | "div" | "dl" | "fieldset" | "figcaption" | "figure"
+        | "footer" | "form" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "header" | "hr" | "main" | "menu" | "nav"
+        | "ol" | "p" | "pre" | "section" | "table" | "ul" => (&["p"], &["button", "td", "th", "table", "caption"]),
+        _ => return,
+    };
+    // Bounded, as model-written markup can nest without end.
+    for (at, &n) in stack.iter().enumerate().rev().take(256) {
+        let Some(e) = dom.element(n) else { return };
+        if e.svg || within.contains(&e.tag.as_str()) {
+            return;
+        }
+        if closes.contains(&e.tag.as_str()) {
+            stack.truncate(at);
+            return;
+        }
+        // A list item is not closed through a block that is not one of the plain wrappers.
+        if matches!(tag, "li" | "dt" | "dd") && matches!(e.tag.as_str(), "table" | "td" | "th" | "section" | "article") {
+            return;
+        }
+    }
 }
 
 /// Parse a start tag after `<`; returns the element, whether it was self-closing (`/>`), and
@@ -327,7 +397,20 @@ fn parse_tag(s: &str, in_svg: bool) -> (Element, bool, usize) {
     (Element { tag, attrs, svg }, self_closing && svg, i)
 }
 
-/// Decode character references (`&amp;`, `&#39;`, `&#x27;`, a few named ones).
+/// The HTML named character reference `&name;`.
+fn named_entity(name: &str) -> Option<String> {
+    use std::collections::HashMap;
+    static TABLE: std::sync::LazyLock<HashMap<&str, &str>> = std::sync::LazyLock::new(|| {
+        include_str!("../../../presenton-server/src/generation/html_entities.txt")
+            .lines()
+            .filter_map(|l| l.strip_prefix("e\t")?.split_once('\t'))
+            .filter_map(|(name, code)| Some((name.strip_suffix(';')?, code)))
+            .collect()
+    });
+    TABLE.get(name)?.split('+').map(|h| u32::from_str_radix(h, 16).ok().and_then(char::from_u32)).collect()
+}
+
+/// Decode character references (`&amp;`, `&#39;`, `&#x27;`, `&eacute;`).
 #[must_use]
 pub fn decode_entities(s: &str) -> String {
     if !s.contains('&') {
@@ -352,6 +435,7 @@ pub fn decode_entities(s: &str) -> String {
             code.map(|c| char::from_u32(c).unwrap_or('\u{fffd}').to_string())
         } else {
             match name {
+                "" => None,
                 "amp" => Some("&".to_owned()),
                 "lt" => Some("<".to_owned()),
                 "gt" => Some(">".to_owned()),
@@ -367,6 +451,7 @@ pub fn decode_entities(s: &str) -> String {
                 "bull" => Some("\u{2022}".to_owned()),
                 "middot" => Some("\u{b7}".to_owned()),
                 "times" => Some("\u{d7}".to_owned()),
+                _ if has_semi => named_entity(name),
                 _ => None,
             }
         };
@@ -401,6 +486,21 @@ mod tests {
         let svg_kids: Vec<_> = d.element_children(svg).collect();
         assert_eq!(svg_kids.len(), 2);
         assert_eq!(d.element(svg_kids[1]).expect("g").tag, "linearGradient");
+    }
+
+    #[test]
+    fn optional_tags_and_fragments() {
+        let d = parse_fragment(
+            "<html><body><table><tr><td>a<td>b<tr><th>c</table><ul><li>x<li>y</ul><p>one<div>&eacute;&check;</div></body></html>",
+        );
+        let tags = |i: usize| d.element_children(i).filter_map(|c| Some(d.element(c)?.tag.clone())).collect::<Vec<_>>();
+        assert_eq!(tags(0), ["table", "ul", "p", "div"]);
+        let tbody = d.find(|e| e.tag == "tbody").expect("tbody");
+        assert_eq!(tags(tbody), ["tr", "tr"]);
+        assert_eq!(tags(d.element_children(tbody).next().expect("tr")), ["td", "td"]);
+        assert_eq!(tags(d.find(|e| e.tag == "ul").expect("ul")), ["li", "li"]);
+        let div = d.find(|e| e.tag == "div").expect("div");
+        assert_eq!(d.own_text(div), "\u{e9}\u{2713}");
     }
 
     #[test]

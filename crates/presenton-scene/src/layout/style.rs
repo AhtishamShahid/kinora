@@ -6,8 +6,9 @@
 
 use std::collections::HashMap;
 
-use super::css::{Cascade, Decl, PseudoElement, parse_declarations, split_top, split_ws, unquote};
+use super::css::{Cascade, CascadeKey, Decl, PseudoElement, Registered, author_rank, parse_declarations, split_top, split_ws, unquote};
 use super::dom::Dom;
+use presenton_export::mapper::css;
 
 /// (name, inherited, initial value)
 pub const PROPS: &[(&str, bool, &str)] = &[
@@ -168,6 +169,8 @@ pub struct Style {
     values: Vec<std::sync::Arc<str>>,
     /// Custom properties (inherited).
     pub vars: std::sync::Arc<HashMap<String, String>>,
+    /// Custom properties registered with `inherits: false`: this element's own values.
+    own_vars: HashMap<String, String>,
     /// Computed font size in px.
     pub font_size: f32,
 }
@@ -178,6 +181,7 @@ impl Style {
         let mut s = Style {
             values: PROPS.iter().map(|p| std::sync::Arc::from(p.2)).collect(),
             vars: std::sync::Arc::default(),
+            own_vars: HashMap::new(),
             font_size: 16.0,
         };
         s.finish_initial();
@@ -302,6 +306,11 @@ pub fn fmt_num(v: f64) -> String {
         return "0".to_owned();
     }
     let mag = v.abs().log10().floor() as i32;
+    if mag >= 6 {
+        // `3.35544e+07`, as C++ streams print it.
+        let digits = fmt_num(v / 10f64.powi(mag));
+        return format!("{digits}e+{mag:02}");
+    }
     let decimals = (5 - mag).max(0) as usize;
     let mut s = format!("{v:.decimals$}");
     if s.contains('.') {
@@ -362,16 +371,31 @@ pub fn compute_length(v: &str, cx: LenCtx) -> Option<String> {
     if v == "0" {
         return Some("0px".into());
     }
-    if let Some(inner) = v.strip_prefix("calc(").and_then(|x| x.strip_suffix(')')) {
-        return calc(inner, cx);
+    if v.ends_with(')') {
+        let Calc::Len { px, pct } = math(v, cx)? else { return None };
+        return Some(if pct == 0.0 {
+            fmt_px_f32(px)
+        } else if px == 0.0 {
+            format!("{}%", fmt_num(f64::from(pct)))
+        } else {
+            format!("calc({}% + {px}px)", fmt_num(f64::from(pct)))
+        });
     }
+    dimension(v, cx)
+}
+
+/// Resolve a number with a unit.
+fn dimension(v: &str, cx: LenCtx) -> Option<String> {
     let (num, unit) = split_unit(v)?;
     let px = match unit {
         "px" => num,
         "em" => num * cx.font_size,
         "rem" => num * cx.root_font_size,
         "vw" => num * cx.vw / 100.0,
-        "vh" => num * cx.vh / 100.0,
+        "vh" | "dvh" | "svh" | "lvh" => num * cx.vh / 100.0,
+        "dvw" | "svw" | "lvw" => num * cx.vw / 100.0,
+        // Advance of `0`: half an em in the fonts slides use, as the specification falls back to.
+        "ch" => num * cx.font_size * 0.5,
         "pt" => num * 4.0 / 3.0,
         "in" => num * 96.0,
         "cm" => num * 96.0 / 2.54,
@@ -411,41 +435,176 @@ fn split_unit(v: &str) -> Option<(f32, &str)> {
     Some((v[..end].parse().ok()?, &v[end..]))
 }
 
-fn calc(inner: &str, cx: LenCtx) -> Option<String> {
-    // Sums of terms; products/quotients by plain numbers.
-    let toks = split_ws(inner);
-    let mut px = 0.0f32;
-    let mut pct = 0.0f32;
-    let mut sign = 1.0f32;
-    let mut i = 0;
-    while i < toks.len() {
-        let t = toks[i];
-        match t {
-            "+" => sign = 1.0,
-            "-" => sign = -1.0,
-            _ => {
-                let mut factor = 1.0f32;
-                while i + 2 < toks.len() + 1 && toks.get(i + 1).is_some_and(|o| *o == "*" || *o == "/") {
-                    let n: f32 = toks.get(i + 2)?.parse().ok()?;
-                    factor = if toks[i + 1] == "*" { factor * n } else { factor / n };
-                    i += 2;
-                }
-                let t = t.trim_start_matches('(').trim_end_matches(')');
-                let c = compute_length(t, cx)?;
-                let (a, b) = len_pct(&c)?;
-                px += sign * a * factor;
-                pct += sign * b * factor;
+/// A `calc()` value: a number, or a length-percentage.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Calc {
+    Num(f32),
+    Len { px: f32, pct: f32 },
+}
+
+/// Recursive-descent evaluation of a math expression: `+ - * /`, parentheses, `calc`, `min`,
+/// `max`, `clamp`, and the constants Tailwind uses. `None` when it is invalid, or compares
+/// lengths with percentages (only layout could).
+struct Math<'a> {
+    s: &'a str,
+    cx: LenCtx,
+    depth: u8,
+}
+
+impl Math<'_> {
+    fn skip(&mut self) -> bool {
+        let t = self.s.trim_start();
+        let any = t.len() < self.s.len();
+        self.s = t;
+        any
+    }
+
+    /// Consume `c` and white space before it; without `c`, nothing.
+    fn eat(&mut self, c: char) -> bool {
+        self.s.trim_start().strip_prefix(c).map(|r| self.s = r).is_some()
+    }
+
+    fn sum(&mut self) -> Option<Calc> {
+        let mut v = self.product()?;
+        loop {
+            // `+` and `-` need white space around them.
+            let space = self.skip();
+            let sign = match self.s.as_bytes().first() {
+                Some(b'+') if space => 1.0,
+                Some(b'-') if space => -1.0,
+                _ => return Some(v),
+            };
+            self.s = &self.s[1..];
+            let w = self.product()?;
+            v = match (v, w) {
+                (Calc::Num(a), Calc::Num(b)) => Calc::Num(a + sign * b),
+                (Calc::Len { px, pct }, Calc::Len { px: x, pct: p }) => Calc::Len { px: px + sign * x, pct: pct + sign * p },
+                _ => return None,
+            };
+        }
+    }
+
+    fn product(&mut self) -> Option<Calc> {
+        let mut v = self.term()?;
+        loop {
+            if self.eat('*') {
+                v = match (v, self.term()?) {
+                    (Calc::Num(a), Calc::Num(b)) => Calc::Num(a * b),
+                    (Calc::Len { px, pct }, Calc::Num(n)) | (Calc::Num(n), Calc::Len { px, pct }) => {
+                        // `0% * infinity` must not become NaN.
+                        let times = |x: f32| if x == 0.0 { 0.0 } else { x * n };
+                        Calc::Len { px: times(px), pct: times(pct) }
+                    }
+                    _ => return None,
+                };
+            } else if self.eat('/') {
+                let Calc::Num(n) = self.term()? else { return None };
+                v = match v {
+                    Calc::Num(a) => Calc::Num(a / n),
+                    Calc::Len { px, pct } => Calc::Len { px: px / n, pct: pct / n },
+                };
+            } else {
+                return Some(v);
             }
         }
-        i += 1;
     }
-    Some(if pct == 0.0 {
-        fmt_px_f32(px)
-    } else if px == 0.0 {
-        format!("{}%", fmt_num(f64::from(pct)))
-    } else {
-        format!("calc({}% + {px}px)", fmt_num(f64::from(pct)))
+
+    fn term(&mut self) -> Option<Calc> {
+        self.skip();
+        if self.depth > 32 {
+            return None;
+        }
+        self.depth += 1;
+        let v = self.term_inner();
+        self.depth -= 1;
+        v
+    }
+
+    fn term_inner(&mut self) -> Option<Calc> {
+        if self.eat('(') {
+            let v = self.sum()?;
+            return self.eat(')').then_some(v);
+        }
+        let word = self.s.find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '.' | '%' | '-' | '+'))).unwrap_or(self.s.len());
+        let (token, rest) = self.s.split_at(word);
+        let name = token.to_ascii_lowercase();
+        if let Some(inside) = rest.strip_prefix('(') {
+            self.s = inside;
+            let mut args = vec![self.sum()?];
+            while self.eat(',') {
+                args.push(self.sum()?);
+            }
+            if !self.eat(')') {
+                return None;
+            }
+            return Self::function(name.trim_start_matches("-webkit-"), &args);
+        }
+        // The number may run into an operator: `2-1px` is one invalid token, `2*3` is not.
+        self.s = rest;
+        match name.trim_start_matches(['+', '-']) {
+            "infinity" => return Some(Calc::Num(if name.starts_with('-') { f32::MIN } else { f32::MAX })),
+            "pi" => return Some(Calc::Num(std::f32::consts::PI)),
+            "e" => return Some(Calc::Num(std::f32::consts::E)),
+            _ => {}
+        }
+        if let Ok(n) = token.parse::<f32>() {
+            return n.is_finite().then_some(Calc::Num(n));
+        }
+        let (px, pct) = len_pct(&dimension(token, self.cx)?)?;
+        Some(Calc::Len { px, pct })
+    }
+
+    fn function(name: &str, args: &[Calc]) -> Option<Calc> {
+        if name == "calc" {
+            return if let [one] = args { Some(*one) } else { None };
+        }
+        // Comparable only when all are numbers, all pure lengths or all pure percentages.
+        let plain = |f: fn(&Calc) -> Option<f32>| args.iter().map(f).collect::<Option<Vec<f32>>>();
+        type Wrap = fn(f32) -> Calc;
+        let (values, wrap): (Vec<f32>, Wrap) = if let Some(v) = plain(|c| if let Calc::Num(n) = c { Some(*n) } else { None }) {
+            (v, Calc::Num)
+        } else if let Some(v) = plain(|c| if let Calc::Len { px, pct: 0.0 } = c { Some(*px) } else { None }) {
+            (v, |px| Calc::Len { px, pct: 0.0 })
+        } else {
+            let v = plain(|c| if let Calc::Len { px: 0.0, pct } = c { Some(*pct) } else { None })?;
+            (v, |pct| Calc::Len { px: 0.0, pct })
+        };
+        match (name, values.as_slice()) {
+            ("min", [first, more @ ..]) => Some(wrap(more.iter().fold(*first, |a, b| a.min(*b)))),
+            ("max", [first, more @ ..]) => Some(wrap(more.iter().fold(*first, |a, b| a.max(*b)))),
+            ("clamp", [low, value, high]) => Some(wrap(low.max(value.min(*high)))),
+            ("abs", [v]) => Some(wrap(v.abs())),
+            _ => None,
+        }
+    }
+}
+
+/// Evaluate `v` when it is a math function.
+fn math(v: &str, cx: LenCtx) -> Option<Calc> {
+    let lower = v.trim_start().to_ascii_lowercase();
+    if !["calc(", "min(", "max(", "clamp(", "-webkit-calc(", "abs("].iter().any(|f| lower.starts_with(f)) {
+        return None;
+    }
+    let mut m = Math { s: v, cx, depth: 0 };
+    let value = m.sum()?;
+    m.skip();
+    // `calc(infinity * 1px)` is as long as lengths get.
+    let limit = |x: f32| if x.is_nan() { 0.0 } else { x.clamp(-33_554_432.0, 33_554_432.0) };
+    m.s.is_empty().then_some(match value {
+        Calc::Num(n) => Calc::Num(if n.is_nan() { 0.0 } else { n }),
+        Calc::Len { px, pct } => Calc::Len { px: limit(px), pct: limit(pct) },
     })
+}
+
+/// A plain number, or a math function giving one.
+fn number(v: &str, cx: LenCtx) -> Option<f32> {
+    if let Ok(n) = v.parse::<f32>() {
+        return Some(n);
+    }
+    match math(v, cx)? {
+        Calc::Num(n) => Some(n),
+        Calc::Len { .. } => None,
+    }
 }
 
 /// Parse a CSS colour into RGBA (0–255 channels, alpha 0–1).
@@ -454,6 +613,9 @@ pub fn parse_color(v: &str) -> Option<[f32; 4]> {
     let v = v.trim();
     let lower = v.to_ascii_lowercase();
     if let Some(hex) = lower.strip_prefix('#') {
+        if !hex.is_ascii() {
+            return None;
+        }
         let h = |s: &str| u8::from_str_radix(s, 16).ok().map(f32::from);
         let d = |c: char| -> Option<f32> { c.to_digit(16).map(|x| (x * 17) as f32) };
         let cs: Vec<char> = hex.chars().collect();
@@ -515,7 +677,165 @@ pub fn parse_color(v: &str) -> Option<[f32; 4]> {
         };
         return Some([f(0.0), f(8.0), f(4.0), a]);
     }
-    named_color(&lower)
+    if let Some(c) = named_color(&lower) {
+        return Some(c);
+    }
+    let c = if lower.starts_with("color-mix(") { css::color(&color_mix(&lower, 0)?)? } else { css::authored_color(&lower)? };
+    Some([c.r as f32, c.g as f32, c.b as f32, c.a.clamp(0.0, 1.0) as f32])
+}
+
+/// The computed value of a colour as Chromium serialises it: `rgb()` for the older syntaxes,
+/// while `oklch()`, `oklab()` and mixed colours stay in their colour space.
+pub fn color_value(v: &str) -> Option<String> {
+    let v = v.trim();
+    let lower = v.to_ascii_lowercase();
+    if lower.starts_with("color-mix(") {
+        return color_mix(&lower, 0);
+    }
+    let modern = ["oklch(", "oklab("].into_iter().find_map(|f| Some((f, lower.strip_prefix(f)?.strip_suffix(')')?)));
+    let Some((function, inner)) = modern else { return parse_color(v).map(fmt_color) };
+    css::color(&lower)?;
+    let (main, alpha) = inner.split_once('/').map_or((inner, None), |(m, a)| (m, Some(a)));
+    // Full-scale values of the components' percentages.
+    let scales: [f64; 3] = if function == "oklch(" { [1.0, 0.4, 360.0] } else { [1.0, 0.4, 0.4] };
+    let number = |t: &str, scale: f64| -> Option<String> {
+        let t = t.trim();
+        if t == "none" {
+            return Some(t.to_owned());
+        }
+        Some(fmt_num(match t.strip_suffix('%') {
+            Some(p) => p.parse::<f64>().ok()? / 100.0 * scale,
+            None => t.trim_end_matches("deg").parse().ok()?,
+        }))
+    };
+    let parts: Vec<String> = main.split_whitespace().zip(scales).map(|(t, scale)| number(t, scale)).collect::<Option<_>>()?;
+    let alpha = alpha.and_then(|a| number(a, 1.0)).filter(|a| a != "1").map_or_else(String::new, |a| format!(" / {a}"));
+    Some(format!("{function}{}{alpha})", parts.join(" ")))
+}
+
+/// Whether a computed colour is in one of the newer colour spaces.
+pub fn is_modern(v: &str) -> bool {
+    ["oklch(", "oklab(", "color("].iter().any(|f| v.starts_with(f))
+}
+
+/// `color-mix(in <space>, <color> [<percentage>], <color> [<percentage>])`, computed. Mixed in
+/// sRGB or Oklab (any other space counts as Oklab, which Tailwind asks for).
+fn color_mix(v: &str, depth: u8) -> Option<String> {
+    if depth > 4 {
+        return None;
+    }
+    let args = v.strip_prefix("color-mix(")?.strip_suffix(')')?;
+    let parts = split_top(args, b',');
+    let [space, a, b] = parts.as_slice() else { return None };
+    let srgb = space.split_whitespace().nth(1) == Some("srgb");
+    // Components in the mixing space with alpha, and the share.
+    let side = |s: &str| -> Option<([f64; 4], Option<f64>)> {
+        let mut color = None;
+        let mut share = None;
+        for t in split_ws(s.trim()) {
+            if let Some(p) = t.strip_suffix('%').and_then(|p| p.parse::<f64>().ok()) {
+                share = Some(p.clamp(0.0, 100.0) / 100.0);
+                continue;
+            }
+            let t = if t.starts_with("color-mix(") { color_mix(t, depth + 1)? } else { t.to_owned() };
+            color = Some(if srgb {
+                let c = parse_color(&t)?;
+                [f64::from(c[0]) / 255.0, f64::from(c[1]) / 255.0, f64::from(c[2]) / 255.0, f64::from(c[3])]
+            } else {
+                to_oklab(&t)?
+            });
+        }
+        Some((color?, share))
+    };
+    let ((x, p), (y, q)) = (side(a)?, side(b)?);
+    let (p, q) = match (p, q) {
+        (None, None) => (0.5, 0.5),
+        (Some(p), None) => (p, 1.0 - p),
+        (None, Some(q)) => (1.0 - q, q),
+        (Some(p), Some(q)) => (p, q),
+    };
+    let sum = p + q;
+    if sum <= 0.0 {
+        return None;
+    }
+    // Premultiplied by alpha, so a transparent side only fades the other colour.
+    let (x_weight, y_weight) = (x[3] * p / sum, y[3] * q / sum);
+    let alpha = x_weight + y_weight;
+    let mixed: [f64; 3] = std::array::from_fn(|i| if alpha > 0.0 { (x[i] * x_weight + y[i] * y_weight) / alpha } else { 0.0 });
+    let alpha = alpha * sum.min(1.0);
+    let parts = mixed.map(fmt_num).join(" ");
+    let alpha = if alpha >= 1.0 { String::new() } else { format!(" / {}", fmt_num(alpha)) };
+    Some(if srgb { format!("color(srgb {parts}{alpha})") } else { format!("oklab({parts}{alpha})") })
+}
+
+/// Oklab components and alpha of a colour.
+fn to_oklab(v: &str) -> Option<[f64; 4]> {
+    if let Some(value) = color_value(v).filter(|c| c.starts_with("okl")) {
+        let inner = value[6..].trim_end_matches(')').replace('/', " ").replace("none", "0");
+        let n: Vec<f64> = inner.split_whitespace().filter_map(|t| t.parse().ok()).collect();
+        let (a, b) = if value.starts_with("oklch(") {
+            let hue = n.get(2)?.to_radians();
+            (n.get(1)? * hue.cos(), n.get(1)? * hue.sin())
+        } else {
+            (*n.get(1)?, *n.get(2)?)
+        };
+        return Some([*n.first()?, a, b, n.get(3).copied().unwrap_or(1.0)]);
+    }
+    let c = parse_color(v)?;
+    let linear = |v: f32| {
+        let v = f64::from(v) / 255.0;
+        if v <= 0.040_45 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    let (r, g, b) = (linear(c[0]), linear(c[1]), linear(c[2]));
+    let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
+    let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
+    let s = (0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b).cbrt();
+    Some([
+        0.210_454_255_3 * l + 0.793_617_785_0 * m - 0.004_072_046_8 * s,
+        1.977_998_495_1 * l - 2.428_592_205_0 * m + 0.450_593_709_9 * s,
+        0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766_0 * s,
+        f64::from(c[3]),
+    ])
+}
+
+/// A property value kept as text, with what later steps should not have to understand worked
+/// out: math functions, relative lengths and colours.
+fn lower_values(v: &str, cx: LenCtx, depth: u8) -> String {
+    if depth > 8 {
+        return v.to_owned();
+    }
+    let args = |t: &str| {
+        let list: Vec<String> = split_top(t, b',').iter().map(|a| split_ws(a.trim()).iter().map(|t| token(t, cx, depth)).collect::<Vec<_>>().join(" ")).collect();
+        list.join(", ")
+    };
+    fn token(t: &str, cx: LenCtx, depth: u8) -> String {
+        if t.starts_with(['"', '\'']) || t.to_ascii_lowercase().starts_with("url(") || t.to_ascii_lowercase().starts_with("path(") {
+            return t.to_owned();
+        }
+        if let Some(value) = math(t, cx) {
+            return match value {
+                Calc::Num(n) => fmt_num(f64::from(n)),
+                Calc::Len { .. } => compute_length(t, cx).unwrap_or_else(|| t.to_owned()),
+            };
+        }
+        if let Some((_, unit)) = split_unit(t)
+            && matches!(unit, "em" | "rem" | "vw" | "vh" | "pt")
+            && let Some(l) = dimension(t, cx)
+        {
+            return l;
+        }
+        let function = t.find('(').filter(|_| t.ends_with(')'));
+        if (function.is_some() || t.starts_with('#'))
+            && let Some(c) = color_value(t)
+        {
+            return c;
+        }
+        match function {
+            Some(open) if open > 0 => format!("{}({})", &t[..open], lower_values(&t[open + 1..t.len() - 1], cx, depth + 1)),
+            _ => t.to_owned(),
+        }
+    }
+    args(v)
 }
 
 #[allow(clippy::unreadable_literal, clippy::match_same_arms)] // CSS named-colour table, as written in the spec
@@ -611,8 +931,28 @@ pub fn fmt_families(v: &str) -> String {
 // ---------------------------------------------------------------------------------------------
 // Style resolution
 
+/// The custom properties `var()` sees on one element.
+struct Vars<'a> {
+    inherited: &'a HashMap<String, String>,
+    own: &'a HashMap<String, String>,
+    registered: &'a HashMap<&'a str, &'a Registered>,
+}
+
+impl Vars<'_> {
+    fn get(&self, name: &str) -> Option<&str> {
+        self.own
+            .get(name)
+            .or_else(|| self.inherited.get(name))
+            .map(String::as_str)
+            .or_else(|| self.registered.get(name).and_then(|r| r.initial.as_deref()))
+    }
+}
+
+/// Longest value `var()` references may expand to; nested references could grow without end.
+const MAX_VALUE: usize = 1 << 16;
+
 /// Resolve `var()` references in `v`.
-fn substitute(v: &str, vars: &HashMap<String, String>, depth: u32) -> Option<String> {
+fn substitute(v: &str, vars: &Vars<'_>, depth: u32) -> Option<String> {
     if !v.contains("var(") {
         return Some(v.to_owned());
     }
@@ -642,10 +982,13 @@ fn substitute(v: &str, vars: &HashMap<String, String>, depth: u32) -> Option<Str
         let inner = &after[..end];
         let (name, fallback) = inner.split_once(',').map_or((inner.trim(), None), |(a, b)| (a.trim(), Some(b.trim())));
         let val = match vars.get(name) {
-            Some(x) if !x.trim().is_empty() || fallback.is_none() => x.clone(),
-            _ => fallback?.to_owned(),
+            Some(x) if !x.trim().is_empty() || fallback.is_none() => x,
+            _ => fallback?,
         };
-        out.push_str(&substitute(&val, vars, depth + 1)?);
+        out.push_str(&substitute(val, vars, depth + 1)?);
+        if out.len() > MAX_VALUE {
+            return None;
+        }
         rest = &after[(end + 1).min(after.len())..];
     }
     out.push_str(rest);
@@ -684,24 +1027,23 @@ fn parsed_style_attr(text: &str) -> std::rc::Rc<Vec<Decl>> {
 pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo: Option<PseudoElement>, extra_inline: Option<&str>) -> Option<Style> {
     let matched = input.cascade.matched(input.dom, el, pseudo);
     let element = input.dom.element(el)?;
-    let mut decls: Vec<(u8, (u32, u32, u32), usize, &Decl)> = matched.iter().map(|m| (m.key.0, m.key.1, m.key.2, m.decl)).collect();
+    let mut decls: Vec<(CascadeKey, &Decl)> = matched.iter().map(|m| (m.key, m.decl)).collect();
     let inline_owned: Vec<Decl>;
     let inline_base: std::rc::Rc<Vec<Decl>>;
     if pseudo.is_none() {
         inline_base = parsed_style_attr(element.attr("style").unwrap_or(""));
         inline_owned = extra_inline.map(parse_declarations).unwrap_or_default();
         for (i, d) in inline_base.iter().chain(inline_owned.iter()).enumerate() {
-            let rank = if d.important { 3 } else { 1 };
-            decls.push((rank, (1, 0, 0), usize::MAX / 2 + i, d));
+            // Inline style beats any selector.
+            let rank = if d.important { author_rank(true) + 0xffff } else { author_rank(false) };
+            decls.push(((rank, (u32::MAX, 0, 0, 0), i), d));
         }
         // Presentation attributes of replaced elements (width/height on img/canvas/svg).
     }
-    if pseudo.is_some() && !decls.iter().any(|d| d.3.name == "content") {
+    if pseudo.is_some() && !decls.iter().any(|d| d.1.name == "content") {
         return None;
     }
-    // Inline style beats any selector: rank 1 with specificity (1,0,0) + huge order is
-    // equivalent for non-important; for important, author inline beats author rules.
-    decls.sort_by(|a, b| (a.0, if a.2 >= usize::MAX / 2 { (u32::MAX, 0, 0) } else { a.1 }, a.2).cmp(&(b.0, if b.2 >= usize::MAX / 2 { (u32::MAX, 0, 0) } else { b.1 }, b.2)));
+    decls.sort_by_key(|d| d.0);
 
     static INITIAL: std::sync::LazyLock<Style> = std::sync::LazyLock::new(Style::initial);
     let base: &Style = &INITIAL;
@@ -710,31 +1052,71 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     let mut specified: Vec<Option<std::borrow::Cow<'_, str>>> = vec![None; PROPS.len()];
     // Custom properties: copy the inherited map only when a declaration changes it
     // (Tailwind re-declares its `--tw-*` defaults on every element).
-    let vars_changed = decls.iter().any(|d| d.3.name.starts_with("--") && parent_style.vars.get(&d.3.name) != Some(&d.3.value));
+    let registered = &input.cascade.registered;
+    let inherits = |name: &str| registered.get(name).is_none_or(|r| r.inherits);
+    let vars_changed = decls
+        .iter()
+        .any(|(_, d)| d.name.starts_with("--") && inherits(&d.name) && parent_style.vars.get(&d.name) != Some(&d.value));
     let mut vars: HashMap<String, String> = if vars_changed { (*parent_style.vars).clone() } else { HashMap::new() };
-    for (_, _, _, d) in &decls {
+    let mut own_vars: HashMap<String, String> = HashMap::new();
+    for (_, d) in &decls {
         if d.name.starts_with("--") {
-            if vars_changed {
-                vars.insert(d.name.clone(), d.value.clone());
+            let inherited = inherits(&d.name);
+            if inherited && !vars_changed {
+                continue;
+            }
+            let map = if inherited { &mut vars } else { &mut own_vars };
+            match d.value.as_str() {
+                "initial" => {
+                    map.remove(&d.name);
+                }
+                // Not a length, number or colour: the registered initial value.
+                "" if registered.get(d.name.as_str()).is_some_and(|r| r.typed) => {
+                    map.remove(&d.name);
+                }
+                "inherit" | "unset" | "revert" | "revert-layer" if inherited => match parent_style.vars.get(&d.name) {
+                    Some(v) => drop(map.insert(d.name.clone(), v.clone())),
+                    None => drop(map.remove(&d.name)),
+                },
+                "inherit" => {
+                    if let Some(v) = parent_style.own_vars.get(&d.name) {
+                        map.insert(d.name.clone(), v.clone());
+                    }
+                }
+                _ => drop(map.insert(d.name.clone(), d.value.clone())),
             }
         } else if let Some(i) = prop_index(&d.name) {
             specified[i] = Some(std::borrow::Cow::Borrowed(d.value.as_str()));
         }
     }
-    // Resolve var() inside custom properties.
-    if vars_changed {
-        let snapshot = vars.clone();
-        for v in vars.values_mut() {
-            if v.contains("var(") {
-                *v = substitute(v, &snapshot, 0).unwrap_or_default();
-            }
+    // Resolve var() inside custom properties. One that cannot be resolved is not set at all.
+    let unresolved = |map: &HashMap<String, String>| map.values().any(|v| v.contains("var("));
+    if unresolved(&vars) || unresolved(&own_vars) {
+        let (vars_before, own_before) = (vars.clone(), own_vars.clone());
+        let inherited = if vars_changed { &vars_before } else { &*parent_style.vars };
+        let seen = Vars { inherited, own: &own_before, registered };
+        for map in [&mut vars, &mut own_vars] {
+            map.retain(|_, v| {
+                if !v.contains("var(") {
+                    return true;
+                }
+                match substitute(v, &seen, 0) {
+                    Some(x) => {
+                        *v = x;
+                        true
+                    }
+                    None => false,
+                }
+            });
         }
     }
     let mut style = Style {
         values: Vec::with_capacity(PROPS.len()),
         vars: if vars_changed { std::sync::Arc::new(vars) } else { std::sync::Arc::clone(&parent_style.vars) },
+        own_vars,
         font_size: parent_style.font_size,
     };
+    let seen = Vars { inherited: &style.vars, own: &style.own_vars, registered };
     // Re-expand shorthands pending var() substitution.
     let mut pending: HashMap<String, Vec<Decl>> = HashMap::new();
     for (i, slot) in specified.iter_mut().enumerate() {
@@ -742,14 +1124,14 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         if let Some(rest) = v.strip_prefix('\u{1}') {
             let (short, val) = rest.split_once('\u{1}').unwrap_or((rest, ""));
             let expanded = pending.entry(format!("{short}\u{1}{val}")).or_insert_with(|| {
-                let val = substitute(val, &style.vars, 0).unwrap_or_default();
+                let val = substitute(val, &seen, 0).unwrap_or_default();
                 let mut out = Vec::new();
                 super::shorthand::expand_value(short, &val, false, &mut out);
                 out
             });
             *slot = expanded.iter().find(|d| d.name == PROPS[i].0).map(|d| std::borrow::Cow::Owned(d.value.clone()));
         } else if v.contains("var(") {
-            *slot = substitute(v, &style.vars, 0).map(std::borrow::Cow::Owned);
+            *slot = substitute(v, &seen, 0).map(std::borrow::Cow::Owned);
             if slot.as_deref() == Some("") {
                 *slot = None;
             }
@@ -782,6 +1164,20 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     }
     style.font_size = font_size;
     let cx = LenCtx { font_size, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1 };
+    // `currentcolor` inside `color-mix()`: the element's own colour (the parent's in `color`).
+    let color_i = prop_index("color").expect("color");
+    let mixed = |v: &str, color: &str| v.to_ascii_lowercase().replace("currentcolor", &color.replace(", ", ","));
+    let has_mix = |v: &str| v.contains("color-mix(") && v.to_ascii_lowercase().contains("currentcolor");
+    let parent_color = parent_style.get("color").to_owned();
+    if let Some(v) = specified[color_i].as_deref().filter(|v| has_mix(v)) {
+        specified[color_i] = Some(std::borrow::Cow::Owned(mixed(v, &parent_color)));
+    }
+    if specified.iter().flatten().any(|v| has_mix(v)) {
+        let own = specified[color_i].as_deref().and_then(color_value).unwrap_or(parent_color);
+        for slot in specified.iter_mut().flatten().filter(|v| has_mix(v)) {
+            *slot = std::borrow::Cow::Owned(mixed(slot, &own));
+        }
+    }
     for (i, (name, inherited, _)) in PROPS.iter().enumerate() {
         let inherited_value = || std::sync::Arc::clone(&parent_style.values[i]);
         let initial_value = || std::sync::Arc::clone(&base.values[i]);
@@ -833,13 +1229,16 @@ const LENGTH_PROPS: &[&str] = &[
     "border-bottom-right-radius", "border-bottom-left-radius", "row-gap", "column-gap",
 ];
 
+/// What makes a value kept as text need [`lower_values`].
+const LOWERED: &[&str] = &["calc(", "min(", "max(", "clamp(", "oklch(", "oklab(", "color-mix(", "rem", "em", "vw", "vh"];
+
 fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<String> {
     let lower = v.to_ascii_lowercase();
     if name.ends_with("color") || name == "-webkit-text-fill-color" {
         if lower == "currentcolor" {
             return Some(if name == "color" { parent.get("color").to_owned() } else { "currentcolor".to_owned() });
         }
-        return parse_color(v).map(fmt_color);
+        return color_value(v);
     }
     if LENGTH_PROPS.contains(&name) {
         if matches!(lower.as_str(), "auto" | "none" | "normal" | "fit-content" | "max-content" | "min-content" | "content") {
@@ -884,7 +1283,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
             if lower == "normal" {
                 return Some(lower);
             }
-            if let Ok(n) = v.parse::<f32>() {
+            if let Some(n) = number(v, cx) {
                 return Some(format!("{n}"));
             }
             let c = compute_length(v, cx)?;
@@ -900,16 +1299,35 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
             Some(fmt_px_f32(px + pct * cx.font_size / 100.0))
         }
         "opacity" => {
-            let n: f32 = if let Some(p) = v.strip_suffix('%') { p.parse::<f32>().ok()? / 100.0 } else { v.parse().ok()? };
+            let n: f32 = if let Some(p) = v.strip_suffix('%') { p.parse::<f32>().ok()? / 100.0 } else { number(v, cx)? };
             Some(fmt_num(f64::from(n.clamp(0.0, 1.0))))
         }
-        "z-index" | "order" => Some(lower),
-        "flex-grow" | "flex-shrink" => Some(fmt_num(v.parse::<f64>().ok()?)),
+        "z-index" | "order" => Some(match math(v, cx) {
+            Some(Calc::Num(n)) => fmt_num(f64::from(n.round().clamp(-2e9, 2e9))),
+            _ => lower,
+        }),
+        "flex-grow" | "flex-shrink" => Some(fmt_num(v.parse::<f64>().ok().or_else(|| number(v, cx).map(f64::from))?)),
         "display" | "white-space" => Some(lower),
         "font-size" => None,
         "text-align" if lower == "match-parent" => Some(parent.get("text-align").to_owned()),
         "box-shadow" | "text-shadow" if lower != "none" => Some(shadow(v, cx, parent, name == "box-shadow")),
         "clip-path" if lower.starts_with("path(") => Some(requote_path(v)),
+        "filter" if lower != "none" => Some(
+            split_ws(v)
+                .iter()
+                .map(|f| match f.strip_prefix("drop-shadow(").and_then(|a| a.strip_suffix(')')) {
+                    Some(args) => format!("drop-shadow({})", shadow(args, cx, parent, false)),
+                    None => lower_values(f, cx, 0),
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+        "transform" | "clip-path" | "mask-image" | "background-image" | "transform-origin"
+        | "background-position" | "background-size" | "object-position" | "rotate" | "scale" | "translate"
+            if LOWERED.iter().any(|f| lower.contains(f)) =>
+        {
+            Some(lower_values(v, cx, 0))
+        }
         "transform" | "clip-path" | "mask-image" | "background-image" | "filter" | "box-shadow" | "text-shadow"
         | "grid-template-columns" | "grid-template-rows" | "content" | "transform-origin" | "background-position"
         | "background-size" | "object-position" | "rotate" | "scale" | "translate" | "font-variation-settings"
@@ -943,8 +1361,8 @@ fn shadow(v: &str, cx: LenCtx, parent: &Style, box_shadow: bool) -> String {
             for t in split_ws(layer.trim()) {
                 if t.eq_ignore_ascii_case("inset") {
                     inset = true;
-                } else if let Some(c) = parse_color(t) {
-                    color = Some(fmt_color(c));
+                } else if let Some(c) = color_value(t) {
+                    color = Some(c);
                 } else if let Some(l) = compute_length(t, cx) {
                     lens.push(l);
                 }
@@ -981,10 +1399,57 @@ mod tests {
     }
 
     #[test]
+    fn math_functions() {
+        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0 };
+        let l = |v: &str| compute_length(v, cx);
+        assert_eq!(l("calc(0.25rem * 4)").as_deref(), Some("16px"));
+        assert_eq!(l("calc(calc(0.25rem * 3) * calc(1 - 0))").as_deref(), Some("12px"));
+        assert_eq!(l("calc((100% - 20px) / 2)").as_deref(), Some("calc(50% + -10px)"));
+        assert_eq!(l("calc(1/2 * 100%)").as_deref(), Some("50%"));
+        assert_eq!(l("calc(100%*-1)").as_deref(), Some("-100%"));
+        assert_eq!(l("min(2em, 30px)").as_deref(), Some("30px"));
+        assert_eq!(l("clamp(1rem, 10vw, 48px)").as_deref(), Some("48px"));
+        assert_eq!(l("calc(infinity * 1px)").as_deref(), Some("33554432px"));
+        for bad in ["calc(", "calc()", "calc(1px +)", "calc(1px 2px)", "calc(1px * 2px)", "min(50%, 20px)", "calc(2)"] {
+            assert_eq!(l(bad), None, "{bad}");
+        }
+        assert_eq!(l(&"calc(".repeat(10_000)), None);
+        assert_eq!(number("calc(1.75 / 1.25)", cx), Some(1.4));
+    }
+
+    #[test]
+    fn values_kept_as_text() {
+        let cx = LenCtx { font_size: 20.0, root_font_size: 16.0, vw: 1280.0, vh: 720.0 };
+        let l = |v: &str| lower_values(v, cx, 0);
+        assert_eq!(l("calc(calc(1 / 2 * 100%) * -1) calc(0.25rem*4)"), "-50% 16px");
+        assert_eq!(l("rotate(calc(45deg)) translate(1em,2px)"), "rotate(calc(45deg)) translate(20px, 2px)");
+        assert_eq!(l("linear-gradient(to right in oklab, oklch(70% 0.1 20) 0%, #fff calc(50% + 10%))"), "linear-gradient(to right in oklab, oklch(0.7 0.1 20) 0%, rgb(255, 255, 255) 60%)");
+        assert_eq!(l("url(data:a,calc(1px+2px)) , drop-shadow(0 0 1rem #000)"), "url(data:a,calc(1px+2px)), drop-shadow(0 0 16px rgb(0, 0, 0))");
+    }
+
+    #[test]
+    fn mixed_colors() {
+        let c = |v: &str| parse_color(v).map(fmt_color);
+        assert_eq!(c("color-mix(in oklab, #fff 10%, transparent)").as_deref(), Some("rgba(255, 255, 255, 0.1)"));
+        assert_eq!(color_value("color-mix(in oklab, oklch(0.746 0.16 232.661) 40%, transparent)").as_deref(), Some("oklab(0.746 -0.0970448 -0.12721 / 0.4)"));
+        assert_eq!(color_value("oklch(98.5% 0 none)").as_deref(), Some("oklch(0.985 0 none)"));
+        assert_eq!(color_value("oklch(0.5 0.1 20 / 50%)").as_deref(), Some("oklch(0.5 0.1 20 / 0.5)"));
+        assert_eq!(color_value("color-mix(in srgb, #fff 20%, transparent)").as_deref(), Some("color(srgb 1 1 1 / 0.2)"));
+        assert_eq!(c("color-mix(in srgb, #ff0000, #0000ff)").as_deref(), Some("rgb(128, 0, 128)"));
+        // Chromium: color-mix(in oklab, red, blue) = oklab(0.5400 0.0962 -0.0929).
+        assert_eq!(c("color-mix(in oklab, red, blue)").as_deref(), Some("rgb(140, 83, 162)"));
+        assert_eq!(c("oklch(70.4% 0.04 256.788)").as_deref(), Some("rgb(144, 161, 185)"));
+        assert_eq!(c("rebeccapurple").as_deref(), Some("rgb(102, 51, 153)"));
+        assert_eq!(c("#\u{e9}\u{e9}\u{e9}a"), None);
+    }
+
+    #[test]
     fn numbers_and_colors() {
         assert_eq!(fmt_num(70.270_8), "70.2708");
         assert_eq!(fmt_num(1_100.030_000_000_000_2), "1100.03");
         assert_eq!(fmt_num(0.5), "0.5");
+        assert_eq!(fmt_px(33_554_432.0), "3.35544e+07px");
+        assert_eq!(parse_px("3.35544e+07px"), Some(33_554_400.0));
         assert_eq!(fmt_color(parse_color("#E5E7EB").expect("c")), "rgb(229, 231, 235)");
         assert_eq!(fmt_color(parse_color("#3b82f680").expect("c")), "rgba(59, 130, 246, 0.5)");
         assert_eq!(fmt_color(parse_color("rgba(0,0,0,0.35)").expect("c")), "rgba(0, 0, 0, 0.35)");

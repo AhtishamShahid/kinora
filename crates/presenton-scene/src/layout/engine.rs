@@ -88,6 +88,8 @@ pub enum Gap {
     AtomicInline,
     /// Smart (HTML) slide: needs the browser.
     Smart,
+    /// Smart slide whose scripts could not be reproduced outside a browser.
+    SmartScript,
     /// Images whose natural size could not be read.
     ImageSize,
     /// Charts: resolved Chart.js scales/element styles are not reproduced.
@@ -120,6 +122,11 @@ pub struct Engine<'r> {
     /// Extra inline declarations per element (CSSOM `element.style.x = ...` writes).
     pub overrides: HashMap<usize, Vec<(String, String)>>,
     pub gaps: HashMap<usize, Vec<Gap>>,
+    /// Charts of Smart slides by canvas element.
+    pub charts: HashMap<usize, presenton_export::snapshot::ChartSnapshot>,
+    /// Box layouts still allowed. Nested flex and grid containers measure their contents again
+    /// at every level, so a few dozen of them would take years.
+    pub budget: u32,
     sheets: Vec<Stylesheet>,
     pub natural: HashMap<String, Option<(u32, u32)>>,
     pub res: &'r dyn Resources,
@@ -274,6 +281,8 @@ impl<'r> Engine<'r> {
             vp,
             overrides: HashMap::new(),
             gaps: HashMap::new(),
+            charts: HashMap::new(),
+            budget: u32::MAX,
             sheets,
             natural: HashMap::new(),
             res,
@@ -668,6 +677,10 @@ impl<'r> Engine<'r> {
 
     /// Lay out element `i`; returns its border-box size and stores it in `geo`.
     pub fn layout(&mut self, i: usize, av: Avail) -> (Lu, Lu) {
+        if self.budget == 0 {
+            return (0, 0);
+        }
+        self.budget -= 1;
         let Some(s) = self.style(i) else {
             return (0, 0);
         };
@@ -893,6 +906,10 @@ impl<'r> Engine<'r> {
     // Intrinsic sizes (border-box widths): (min-content, max-content)
 
     pub fn intrinsic_widths(&mut self, i: usize) -> (Lu, Lu) {
+        if self.budget == 0 {
+            return (0, 0);
+        }
+        self.budget -= 1;
         let Some(s) = self.style(i) else { return (0, 0) };
         let display = s.display().to_owned();
         let pad = self.padding(i, 0);

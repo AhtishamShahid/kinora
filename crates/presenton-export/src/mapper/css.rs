@@ -29,6 +29,190 @@ fn byte(v: f64) -> u8 {
     v.round().clamp(0.0, 255.0) as u8
 }
 
+/// A colour as an author writes it: everything [`color`] reads plus the CSS named colours and
+/// `hsl()`/`hwb()`, which never appear in computed styles.
+#[must_use]
+pub fn authored_color(s: &str) -> Option<Rgba> {
+    let s = s.trim();
+    if let Some(c) = color(s) {
+        return Some(c);
+    }
+    let lower = s.to_ascii_lowercase();
+    if let Some(rgb) = named(&lower) {
+        let ch = |shift: u32| f64::from((rgb >> shift) & 255);
+        return Some(Rgba { r: ch(16), g: ch(8), b: ch(0), a: 1.0 });
+    }
+    let (func, inner) = lower.split_once('(')?;
+    let inner = inner.strip_suffix(')')?.replace('/', " / ").replace(',', " ");
+    let parts: Vec<&str> = inner.split_whitespace().filter(|p| *p != "/").collect();
+    let [h, a, b, rest @ ..] = parts.as_slice() else { return None };
+    let alpha = match rest {
+        [] => 1.0,
+        [x] => num_pct(x, 1.0)?.clamp(0.0, 1.0),
+        _ => return None,
+    };
+    let percent = |v: &str| v.trim_end_matches('%').parse::<f64>().ok().map(|v| (v / 100.0).clamp(0.0, 1.0));
+    let (h, a, b) = (hue(h)?, percent(a)?, percent(b)?);
+    let hsl = |s: f64, l: f64, n: f64| {
+        let k = (n + h / 30.0).rem_euclid(12.0);
+        l - s * l.min(1.0 - l) * (k - 3.0).min(9.0 - k).clamp(-1.0, 1.0)
+    };
+    let ch = |n: f64| match func {
+        "hsl" | "hsla" => Some(255.0 * hsl(a, b, n)),
+        "hwb" if a + b >= 1.0 => Some(255.0 * a / (a + b)),
+        "hwb" => Some(255.0 * (hsl(1.0, 0.5, n) * (1.0 - a - b) + a)),
+        _ => None,
+    };
+    Some(Rgba { r: ch(0.0)?, g: ch(8.0)?, b: ch(4.0)?, a: alpha })
+}
+
+/// The CSS named colours.
+#[allow(clippy::unreadable_literal, clippy::too_many_lines)] // the table as the specification writes it
+fn named(name: &str) -> Option<u32> {
+    Some(match name {
+        "aliceblue" => 0xf0f8ff,
+        "antiquewhite" => 0xfaebd7,
+        "aqua" | "cyan" => 0x00ffff,
+        "aquamarine" => 0x7fffd4,
+        "azure" => 0xf0ffff,
+        "beige" => 0xf5f5dc,
+        "bisque" => 0xffe4c4,
+        "black" => 0x000000,
+        "blanchedalmond" => 0xffebcd,
+        "blue" => 0x0000ff,
+        "blueviolet" => 0x8a2be2,
+        "brown" => 0xa52a2a,
+        "burlywood" => 0xdeb887,
+        "cadetblue" => 0x5f9ea0,
+        "chartreuse" => 0x7fff00,
+        "chocolate" => 0xd2691e,
+        "coral" => 0xff7f50,
+        "cornflowerblue" => 0x6495ed,
+        "cornsilk" => 0xfff8dc,
+        "crimson" => 0xdc143c,
+        "darkblue" => 0x00008b,
+        "darkcyan" => 0x008b8b,
+        "darkgoldenrod" => 0xb8860b,
+        "darkgray" | "darkgrey" => 0xa9a9a9,
+        "darkgreen" => 0x006400,
+        "darkkhaki" => 0xbdb76b,
+        "darkmagenta" => 0x8b008b,
+        "darkolivegreen" => 0x556b2f,
+        "darkorange" => 0xff8c00,
+        "darkorchid" => 0x9932cc,
+        "darkred" => 0x8b0000,
+        "darksalmon" => 0xe9967a,
+        "darkseagreen" => 0x8fbc8f,
+        "darkslateblue" => 0x483d8b,
+        "darkslategray" | "darkslategrey" => 0x2f4f4f,
+        "darkturquoise" => 0x00ced1,
+        "darkviolet" => 0x9400d3,
+        "deeppink" => 0xff1493,
+        "deepskyblue" => 0x00bfff,
+        "dimgray" | "dimgrey" => 0x696969,
+        "dodgerblue" => 0x1e90ff,
+        "firebrick" => 0xb22222,
+        "floralwhite" => 0xfffaf0,
+        "forestgreen" => 0x228b22,
+        "fuchsia" | "magenta" => 0xff00ff,
+        "gainsboro" => 0xdcdcdc,
+        "ghostwhite" => 0xf8f8ff,
+        "gold" => 0xffd700,
+        "goldenrod" => 0xdaa520,
+        "gray" | "grey" => 0x808080,
+        "green" => 0x008000,
+        "greenyellow" => 0xadff2f,
+        "honeydew" => 0xf0fff0,
+        "hotpink" => 0xff69b4,
+        "indianred" => 0xcd5c5c,
+        "indigo" => 0x4b0082,
+        "ivory" => 0xfffff0,
+        "khaki" => 0xf0e68c,
+        "lavender" => 0xe6e6fa,
+        "lavenderblush" => 0xfff0f5,
+        "lawngreen" => 0x7cfc00,
+        "lemonchiffon" => 0xfffacd,
+        "lightblue" => 0xadd8e6,
+        "lightcoral" => 0xf08080,
+        "lightcyan" => 0xe0ffff,
+        "lightgoldenrodyellow" => 0xfafad2,
+        "lightgreen" => 0x90ee90,
+        "lightgray" | "lightgrey" => 0xd3d3d3,
+        "lightpink" => 0xffb6c1,
+        "lightsalmon" => 0xffa07a,
+        "lightseagreen" => 0x20b2aa,
+        "lightskyblue" => 0x87cefa,
+        "lightslategray" | "lightslategrey" => 0x778899,
+        "lightsteelblue" => 0xb0c4de,
+        "lightyellow" => 0xffffe0,
+        "lime" => 0x00ff00,
+        "limegreen" => 0x32cd32,
+        "linen" => 0xfaf0e6,
+        "maroon" => 0x800000,
+        "mediumaquamarine" => 0x66cdaa,
+        "mediumblue" => 0x0000cd,
+        "mediumorchid" => 0xba55d3,
+        "mediumpurple" => 0x9370db,
+        "mediumseagreen" => 0x3cb371,
+        "mediumslateblue" => 0x7b68ee,
+        "mediumspringgreen" => 0x00fa9a,
+        "mediumturquoise" => 0x48d1cc,
+        "mediumvioletred" => 0xc71585,
+        "midnightblue" => 0x191970,
+        "mintcream" => 0xf5fffa,
+        "mistyrose" => 0xffe4e1,
+        "moccasin" => 0xffe4b5,
+        "navajowhite" => 0xffdead,
+        "navy" => 0x000080,
+        "oldlace" => 0xfdf5e6,
+        "olive" => 0x808000,
+        "olivedrab" => 0x6b8e23,
+        "orange" => 0xffa500,
+        "orangered" => 0xff4500,
+        "orchid" => 0xda70d6,
+        "palegoldenrod" => 0xeee8aa,
+        "palegreen" => 0x98fb98,
+        "paleturquoise" => 0xafeeee,
+        "palevioletred" => 0xdb7093,
+        "papayawhip" => 0xffefd5,
+        "peachpuff" => 0xffdab9,
+        "peru" => 0xcd853f,
+        "pink" => 0xffc0cb,
+        "plum" => 0xdda0dd,
+        "powderblue" => 0xb0e0e6,
+        "purple" => 0x800080,
+        "rebeccapurple" => 0x663399,
+        "red" => 0xff0000,
+        "rosybrown" => 0xbc8f8f,
+        "royalblue" => 0x4169e1,
+        "saddlebrown" => 0x8b4513,
+        "salmon" => 0xfa8072,
+        "sandybrown" => 0xf4a460,
+        "seagreen" => 0x2e8b57,
+        "seashell" => 0xfff5ee,
+        "sienna" => 0xa0522d,
+        "silver" => 0xc0c0c0,
+        "skyblue" => 0x87ceeb,
+        "slateblue" => 0x6a5acd,
+        "slategray" | "slategrey" => 0x708090,
+        "snow" => 0xfffafa,
+        "springgreen" => 0x00ff7f,
+        "steelblue" => 0x4682b4,
+        "tan" => 0xd2b48c,
+        "teal" => 0x008080,
+        "thistle" => 0xd8bfd8,
+        "tomato" => 0xff6347,
+        "turquoise" => 0x40e0d0,
+        "violet" => 0xee82ee,
+        "wheat" => 0xf5deb3,
+        "white" => 0xffffff,
+        "whitesmoke" => 0xf5f5f5,
+        "yellow" => 0xffff00,
+        "yellowgreen" => 0x9acd32,
+        _ => return None,
+    })
+}
+
 /// A length in px from a computed value such as `12.5px`; 0 for anything else.
 #[must_use]
 pub fn px(v: &str) -> f64 {
@@ -191,6 +375,9 @@ pub fn color(s: &str) -> Option<Rgba> {
         return None;
     }
     if let Some(h) = lower.strip_prefix('#') {
+        if !h.is_ascii() {
+            return None;
+        }
         let full: String = match h.len() {
             3 | 4 => h.chars().flat_map(|c| [c, c]).collect(),
             6 | 8 => h.to_owned(),
@@ -426,6 +613,63 @@ pub fn gradient(v: &str) -> Option<Gradient> {
     Some(Gradient::Radial { prelude, stops: parse_stops(rest)? })
 }
 
+/// [`gradient`] for a painter: also accepts an interpolation space (`in oklab`, as Tailwind CSS
+/// 4 writes) and adds stops where a gradient in Oklab differs from the sRGB one between them.
+#[must_use]
+pub fn painted_gradient(v: &str) -> Option<Gradient> {
+    const STEPS: u32 = 16;
+    let v = v.trim();
+    let open = v.find('(')?;
+    let first = split_top(v[open + 1..].strip_suffix(')')?, ',').first().copied()?;
+    let line = format!(" {}", first.trim());
+    let space = line.split_once(" in ").map(|(line, space)| (line.trim(), space.trim()));
+    let mut g = match space {
+        Some((line, _)) => {
+            let rest = &v[open + 1 + v[open + 1..].find(first)? + first.len()..];
+            let rest = if line.is_empty() { rest.trim_start_matches([',', ' ']) } else { rest };
+            gradient(&format!("{}{line}{rest}", &v[..=open]))?
+        }
+        None => gradient(v)?,
+    };
+    // Without a space it is Oklab as soon as one colour is in a newer syntax.
+    let modern = ["oklch(", "oklab(", "color(", " lab(", " lch("].iter().any(|f| v.contains(f));
+    if space.map_or(!modern, |(_, s)| s != "oklab") {
+        return Some(g);
+    }
+    let (Gradient::Linear { stops, .. } | Gradient::Radial { stops, .. }) = &mut g;
+    let positions = resolved_positions(stops);
+    let mut out: Vec<Stop> = Vec::new();
+    for (i, (stop, at)) in stops.iter().zip(&positions).enumerate() {
+        if i > 0 && *at > positions[i - 1] {
+            let (a, b, from) = (oklab(stops[i - 1].color), oklab(stop.color), positions[i - 1]);
+            for k in 1..STEPS {
+                let t = f64::from(k) / f64::from(STEPS);
+                // Premultiplied, so a transparent end does not darken the middle.
+                let alpha = a[3] * (1.0 - t) + b[3] * t;
+                let mixed = |n: usize| if alpha > 0.0 { (a[n] * a[3] * (1.0 - t) + b[n] * b[3] * t) / alpha } else { 0.0 };
+                out.push(Stop { color: oklab_to_rgba(mixed(0), mixed(1), mixed(2), alpha), pos: Some(from + (at - from) * t) });
+            }
+        }
+        out.push(Stop { pos: Some(*at), ..stop.clone() });
+    }
+    *stops = out;
+    Some(g)
+}
+
+/// Oklab components and alpha.
+fn oklab(c: Rgba) -> [f64; 4] {
+    let (r, g, b) = (srgb_to_linear(c.r / 255.0), srgb_to_linear(c.g / 255.0), srgb_to_linear(c.b / 255.0));
+    let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
+    let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
+    let s = (0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b).cbrt();
+    [
+        0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s,
+        1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
+        0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
+        c.a,
+    ]
+}
+
 /// The `url(...)` of a background image layer.
 #[must_use]
 pub fn url(v: &str) -> Option<String> {
@@ -467,6 +711,21 @@ mod tests {
         assert_eq!(color("oklab(0.627955 0.224863 0.125846)").map(|c| c.hex()), Some("#FF0000".into()));
         assert_eq!(color("color(srgb 1 0 0 / 0.5)").map(|c| (c.hex(), c.a)), Some(("#FF0000".into(), 0.5)));
         assert_eq!(color("lab(54.2905 80.8049 69.891)").map(|c| c.hex()), Some("#FF0000".into()));
+    }
+
+    #[test]
+    fn gradients_in_oklab() {
+        // Middle of red and blue: Chromium paints rgb(140, 83, 162).
+        for v in ["linear-gradient(to right in oklab, rgb(255, 0, 0), rgb(0, 0, 255))", "linear-gradient(to right, oklch(0.627955 0.257683 29.2339) 0%, rgb(0, 0, 255) 100%)"] {
+            let g = painted_gradient(v).expect("gradient");
+            assert!(matches!(g, Gradient::Linear { angle: 90.0, .. }));
+            let mid = g.stops().iter().find(|s| s.pos == Some(50.0)).expect("middle").color;
+            assert_eq!((mid.r.round(), mid.g.round(), mid.b.round()), (140.0, 83.0, 162.0), "{v}");
+        }
+        assert_eq!(painted_gradient("linear-gradient(in oklab, #fff 0%, #000 100%)").map(|g| g.stops().len()), Some(17));
+        assert_eq!(painted_gradient("radial-gradient(circle at 20% 30% in oklab, #fff, #000)").map(|g| matches!(g, Gradient::Radial { prelude, .. } if prelude == "circle at 20% 30%")), Some(true));
+        let plain = "linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255))";
+        assert_eq!(painted_gradient(plain), gradient(plain));
     }
 
     #[test]

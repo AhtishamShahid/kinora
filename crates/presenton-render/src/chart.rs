@@ -6,13 +6,16 @@
 //! the legend, the title, and chartjs-plugin-datalabels labels with Presenton's formatter and
 //! contrast colours. The layout follows Chart.js's box layout (padding, legend, title, axis
 //! sizes from measured tick labels).
+//!
+//! Charts that ran in `presenton-smart` carry the drawing Chart.js itself made; [`replay`]
+//! repeats it instead.
 
 use presenton_export::mapper::css;
-use presenton_export::snapshot::ChartSnapshot;
+use presenton_export::snapshot::{CanvasDrawing, CanvasLine, CanvasOp, CanvasPaint, CanvasText, ChartSnapshot};
 use serde_json::Value;
 
 use crate::paint::{
-    Canvas, Color, FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, StrokeStyle, Transform,
+    Canvas, Color, FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, Spread, Stop, StrokeStyle, Transform,
     rect_path,
 };
 use crate::scene::Ctx;
@@ -296,16 +299,19 @@ enum Baseline {
     Top,
     Middle,
     Bottom,
+    Alphabetic,
 }
 
 struct Painter<'a, 'r> {
     ctx: &'a mut Ctx<'r>,
+    /// Whether text may use `@font-face` fonts (see [`Ctx::chart_web_fonts`]).
+    web_fonts: bool,
 }
 
 impl Painter<'_, '_> {
     /// The family list Chromium's canvas uses: without web fonts unless allowed.
     fn family(&self, font: &Font) -> String {
-        if self.ctx.chart_web_fonts {
+        if self.web_fonts {
             return font.family.clone();
         }
         let kept: Vec<String> = crate::fonts::parse_family_list(&font.family)
@@ -364,6 +370,7 @@ impl Painter<'_, '_> {
             Baseline::Top => shaped.ascent,
             Baseline::Middle => (shaped.ascent - shaped.descent) / 2.0,
             Baseline::Bottom => -shaped.descent,
+            Baseline::Alphabetic => 0.0,
         };
         canvas.push_transform(
             Transform::from_translate(x, y).pre_concat(Transform::from_rotate(rotate)),
@@ -629,12 +636,180 @@ fn line_path(x1: f32, y1: f32, x2: f32, y2: f32) -> Option<Path> {
     pb.finish()
 }
 
+// ------------------------------------------------------------------ recorded drawings
+
+/// Repeat a recorded canvas drawing in a `w`×`h` box at the canvas origin. The recording comes
+/// from untrusted scripts, so nothing in it is taken to be sensible.
+pub fn replay(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, drawing: &CanvasDrawing, w: f32, h: f32) {
+    let Some(bounds) = rect_path(0.0, 0.0, w, h) else { return };
+    if !(drawing.width > 0.0 && drawing.height > 0.0) {
+        return;
+    }
+    let mut p = Painter { ctx, web_fonts: true };
+    canvas.push_clip(&bounds, FillRule::Winding);
+    canvas.push_transform(Transform::from_scale(w / drawing.width, h / drawing.height));
+    let mut clips = 0usize;
+    for op in &drawing.ops {
+        match op {
+            CanvasOp::Fill { path, paint, alpha, evenodd } => {
+                if let (Some(path), Some(paint)) = (recorded_path(path), recorded_paint(paint, *alpha)) {
+                    canvas.fill_path(&path, &paint, rule(*evenodd));
+                }
+            }
+            CanvasOp::Stroke { path, paint, alpha, line } => {
+                if let (Some(path), Some(paint), Some(style)) =
+                    (recorded_path(path), recorded_paint(paint, *alpha), recorded_line(line))
+                {
+                    canvas.stroke_path(&path, &paint, &style);
+                }
+            }
+            CanvasOp::Text(text) => p.recorded_text(canvas, text),
+            CanvasOp::Clip { path, evenodd } => {
+                // An empty clip hides everything drawn under it.
+                let nothing = || rect_path(-2.0, -2.0, 1.0, 1.0).unwrap_or_else(|| bounds.clone());
+                canvas.push_clip(&recorded_path(path).unwrap_or_else(nothing), rule(*evenodd));
+                clips += 1;
+            }
+            CanvasOp::Unclip => {
+                if clips > 0 {
+                    canvas.pop();
+                    clips -= 1;
+                }
+            }
+        }
+    }
+    for _ in 0..clips + 2 {
+        canvas.pop();
+    }
+}
+
+fn rule(evenodd: bool) -> FillRule {
+    if evenodd { FillRule::EvenOdd } else { FillRule::Winding }
+}
+
+fn recorded_path(flat: &[f32]) -> Option<Path> {
+    const FAR: f32 = 100_000.0;
+    let mut pb = PathBuilder::new();
+    let mut rest = flat;
+    while let Some((&verb, tail)) = rest.split_first() {
+        let count = match verb as i32 {
+            0 | 1 => 2,
+            2 => 6,
+            _ => 0,
+        };
+        let points = tail.get(..count)?;
+        if !points.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        let c = |i: usize| points[i].clamp(-FAR, FAR);
+        match verb as i32 {
+            0 => pb.move_to(c(0), c(1)),
+            1 => pb.line_to(c(0), c(1)),
+            2 => pb.cubic_to(c(0), c(1), c(2), c(3), c(4), c(5)),
+            _ => pb.close(),
+        }
+        rest = &tail[count..];
+    }
+    pb.finish()
+}
+
+fn recorded_paint(paint: &CanvasPaint, alpha: f32) -> Option<Paint> {
+    if let Some(color) = &paint.color {
+        return Some(Paint::Solid(recorded_color(color).with_alpha(alpha.clamp(0.0, 1.0))));
+    }
+    let stops: Vec<Stop> = paint
+        .stops
+        .iter()
+        .map(|(offset, color)| Stop { offset: offset.clamp(0.0, 1.0), color: recorded_color(color).with_alpha(alpha.clamp(0.0, 1.0)) })
+        .collect();
+    let [a, b, c, d, e, f] = paint.m.unwrap_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+    let transform = Transform::from_row(a, b, c, d, e, f);
+    transform.invert()?;
+    let last = stops.last()?.color;
+    let spread = Spread::Pad;
+    if let Some([x1, y1, x2, y2]) = paint.linear {
+        // A canvas paints nothing with a gradient between equal points.
+        return ((x1, y1) != (x2, y2)).then_some(Paint::Linear { x1, y1, x2, y2, stops, spread, transform });
+    }
+    let [fx, fy, r0, cx, cy, r] = paint.radial?;
+    if r <= 0.0 {
+        return Some(Paint::Solid(last));
+    }
+    // The start circle's radius becomes an offset of the stops.
+    let inner = (r0 / r).clamp(0.0, 1.0);
+    let stops = stops.into_iter().map(|s| Stop { offset: inner + s.offset * (1.0 - inner), ..s }).collect();
+    Some(Paint::Radial { fx, fy, cx, cy, r, stops, spread, transform })
+}
+
+fn recorded_color(s: &str) -> Color {
+    let c = css::authored_color(s).unwrap_or(css::Rgba::BLACK);
+    let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
+    Color { r: b(c.r), g: b(c.g), b: b(c.b), a: c.a.clamp(0.0, 1.0) as f32 }
+}
+
+fn recorded_line(line: &CanvasLine) -> Option<StrokeStyle> {
+    if !(line.width > 0.0 && line.width < 10_000.0) {
+        return None;
+    }
+    let mut style = StrokeStyle::new(line.width);
+    style.cap = match line.cap.as_str() {
+        "round" => LineCap::Round,
+        "square" => LineCap::Square,
+        _ => LineCap::Butt,
+    };
+    style.join = match line.join.as_str() {
+        "round" => LineJoin::Round,
+        "bevel" => LineJoin::Bevel,
+        _ => LineJoin::Miter,
+    };
+    style.miter_limit = line.miter.clamp(1.0, 100.0);
+    // Dashes too short to see would only cost time.
+    let usable = line.dash.iter().all(|d| d.is_finite() && *d >= 0.0) && line.dash.iter().sum::<f32>() >= 0.5;
+    if usable && line.dash.len() <= 32 {
+        style.dash = Some((line.dash.clone(), if line.dash_offset.is_finite() { line.dash_offset } else { 0.0 }));
+    }
+    Some(style)
+}
+
+impl Painter<'_, '_> {
+    fn recorded_text(&mut self, canvas: &mut dyn Canvas, t: &CanvasText) {
+        let [a, b, c, d, e, f] = t.m;
+        let transform = Transform::from_row(a, b, c, d, e, f);
+        if transform.invert().is_none() || !(t.font.size > 0.0 && t.font.size < 2000.0) {
+            return;
+        }
+        let Some(Paint::Solid(color)) = recorded_paint(&t.paint, t.alpha) else { return };
+        let font = Font {
+            family: t.font.family.clone(),
+            size: t.font.size,
+            weight: t.font.weight,
+            italic: t.font.italic,
+            line_height: t.font.size,
+        };
+        let align = match t.align.as_str() {
+            "center" => Align::Center,
+            "right" => Align::Right,
+            _ => Align::Left,
+        };
+        let base = match t.baseline.as_str() {
+            "top" | "hanging" => Baseline::Top,
+            "middle" => Baseline::Middle,
+            "bottom" | "ideographic" => Baseline::Bottom,
+            _ => Baseline::Alphabetic,
+        };
+        canvas.push_transform(transform);
+        self.text(canvas, &t.text, &font, color, t.x, t.y, align, base, 0.0);
+        canvas.pop();
+    }
+}
+
 /// Paint `cfg` into a `w`×`h` box at the canvas origin.
 pub fn paint(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, w: f32, h: f32) {
     if w <= 0.0 || h <= 0.0 {
         return;
     }
-    let mut p = Painter { ctx };
+    let web_fonts = ctx.chart_web_fonts;
+    let mut p = Painter { ctx, web_fonts };
     let opts = &cfg.options;
     let kind = cfg.kind.as_str();
     let pad = padding(get(opts, &["layout", "padding"]));

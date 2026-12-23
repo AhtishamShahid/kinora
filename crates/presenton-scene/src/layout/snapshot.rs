@@ -12,7 +12,7 @@ use super::css::{split_top, split_ws};
 use super::dom::NodeData;
 use super::engine::{Engine, SKIP_TAGS, to_px};
 use super::font::is_generic;
-use super::style::{Style, fmt_color, fmt_num, fmt_px, len_pct, parse_color, parse_px};
+use super::style::{Style, color_value, fmt_num, fmt_px, is_modern, len_pct, parse_px};
 
 /// 2D affine `[a, b, c, d, e, f]` (CSS `matrix()` order).
 pub type Affine = [f64; 6];
@@ -465,8 +465,10 @@ impl<'a, 'r> Emitter<'a, 'r> {
                 return Some(index);
             }
             "canvas" => {
-                let chart = super::chart::snapshot(&el);
-                if chart.is_some() {
+                let ran = self.e.charts.get(&i).cloned();
+                let live = ran.is_some();
+                let chart = ran.or_else(|| super::chart::snapshot(&el));
+                if chart.is_some() && !live {
                     self.e.note_gap(i, super::engine::Gap::Chart);
                 }
                 nodes[index].content = Some(Content::Canvas { chart, data_url: None });
@@ -608,20 +610,44 @@ fn serialize_images(v: &str, base: Option<&url::Url>) -> String {
         .join(", ")
 }
 
+/// A gradient as Chromium serialises it: older colours as `rgb()`, corners named horizontal side
+/// first, and `in oklab` left out where the stops' colours imply it.
 fn serialize_gradient(g: &str) -> String {
     let Some(open) = g.find('(') else { return g.to_owned() };
     let name = &g[..open];
     let inner = &g[open + 1..g.len().saturating_sub(1)];
-    let parts: Vec<String> = split_top(inner, b',')
+    let mut modern = false;
+    let mut parts: Vec<String> = split_top(inner, b',')
         .iter()
         .map(|p| {
             split_ws(p.trim())
                 .iter()
-                .map(|t| parse_color(t).map_or_else(|| (*t).to_owned(), fmt_color))
+                .map(|t| {
+                    let c = color_value(t);
+                    modern |= c.as_deref().is_some_and(is_modern);
+                    c.unwrap_or_else(|| (*t).to_owned())
+                })
                 .collect::<Vec<_>>()
                 .join(" ")
         })
         .collect();
+    if let Some(first) = parts.first_mut().filter(|p| p.contains(" in ") || p.starts_with("in ") || p.starts_with("to ")) {
+        let (line, space) = match first.split_once("in ") {
+            Some((line, space)) => (line.trim(), space.trim()),
+            None => (first.as_str(), ""),
+        };
+        let line = match line {
+            "to top left" => "to left top",
+            "to top right" => "to right top",
+            "to bottom left" => "to left bottom",
+            "to bottom right" => "to right bottom",
+            "to bottom" => "",
+            other => other,
+        };
+        let space = if space.is_empty() || (modern && space == "oklab") { String::new() } else { format!("in {space}") };
+        *first = [line, &space].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" ");
+    }
+    parts.retain(|p| !p.is_empty());
     format!("{name}({})", parts.join(", "))
 }
 

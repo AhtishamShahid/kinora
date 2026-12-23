@@ -81,6 +81,7 @@ encoding_rs = "0.8"
 presenton-browser = { path = "../presenton-browser" }
 presenton-export = { path = "../presenton-export" }
 presenton-scene = { path = "../presenton-scene" }
+presenton-smart = { path = "../presenton-smart" }
 # Native export and template previews (src/export/native.rs): PDF, PNG pictures, previews.
 presenton-render = { path = "../presenton-render" }
 md-5 = "0.10"

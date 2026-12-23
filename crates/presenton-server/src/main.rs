@@ -1,3 +1,5 @@
+use std::process::ExitCode;
+
 use anyhow::Result;
 use clap::Parser;
 use presenton_server::config::Config;
@@ -12,8 +14,17 @@ static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 #[cfg(target_os = "linux")]
 const _: &str = env!("JEMALLOC_SYS_WITH_MALLOC_CONF", "jemalloc options missing: build inside the workspace (.cargo/config.toml)");
 
+fn main() -> Result<ExitCode> {
+    // The child process Smart slides' scripts run in (`export::smart`); not a public command.
+    if std::env::args_os().nth(1).is_some_and(|a| a == presenton_smart::child::ARGUMENT) {
+        return Ok(presenton_smart::child::main());
+    }
+    serve()?;
+    Ok(ExitCode::SUCCESS)
+}
+
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn serve() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_env("LOG_LEVEL").unwrap_or_else(|_| EnvFilter::new("info")))
         .init();

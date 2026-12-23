@@ -47,6 +47,15 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// ```
 pub const SNAPSHOT_JS: &str = include_str!("../assets/snapshot.js");
 
+/// The part of [`SNAPSHOT_JS`] that reads a live chart: function declarations of `plain` and
+/// `chartOf(canvas)`, which give a [`ChartSnapshot`]. `None` if its section markers moved.
+#[must_use]
+pub fn chart_capture_js() -> Option<&'static str> {
+    let (_, rest) = SNAPSHOT_JS.split_once("// ---- Chart.js capture")?;
+    let (section, _) = rest.split_once("// ---- walk")?;
+    section.split_once('\n').map(|(_, code)| code)
+}
+
 /// A whole deck.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -265,6 +274,86 @@ pub struct ChartSnapshot {
     /// Scales as laid out: `{id: {type, axis, position, min, max, display, stacked}}`.
     #[serde(skip_serializing_if = "Value::is_null")]
     pub scales: Value,
+    /// What the chart draws, in canvas pixels: only for charts that ran natively
+    /// (`presenton-smart`); a browser snapshot has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub drawing: Option<CanvasDrawing>,
+}
+
+/// The drawing calls of one canvas of `width` × `height` pixels, in order.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct CanvasDrawing {
+    pub width: f32,
+    pub height: f32,
+    pub ops: Vec<CanvasOp>,
+}
+
+/// One recorded canvas drawing call. Paths are flat: `0 x y` move, `1 x y` line,
+/// `2 x1 y1 x2 y2 x y` cubic, `3` close.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "lowercase")]
+pub enum CanvasOp {
+    Fill { path: Vec<f32>, paint: CanvasPaint, alpha: f32, evenodd: bool },
+    Stroke { path: Vec<f32>, paint: CanvasPaint, alpha: f32, line: CanvasLine },
+    Text(Box<CanvasText>),
+    /// Intersect the clip until the matching [`CanvasOp::Unclip`].
+    Clip { path: Vec<f32>, evenodd: bool },
+    Unclip,
+}
+
+/// A fill or stroke style: a CSS colour, or a gradient whose geometry `m` maps to the canvas.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CanvasPaint {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// `x0 y0 x1 y1`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linear: Option<[f32; 4]>,
+    /// `x0 y0 r0 x1 y1 r1`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radial: Option<[f32; 6]>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stops: Vec<(f32, String)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub m: Option<[f32; 6]>,
+}
+
+/// Stroke geometry in canvas pixels.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CanvasLine {
+    pub width: f32,
+    /// `butt`, `round`, `square`.
+    pub cap: String,
+    /// `miter`, `round`, `bevel`.
+    pub join: String,
+    pub miter: f32,
+    pub dash: Vec<f32>,
+    pub dash_offset: f32,
+}
+
+/// `fillText`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CanvasText {
+    pub text: String,
+    pub x: f32,
+    pub y: f32,
+    pub m: [f32; 6],
+    pub font: CanvasFont,
+    /// `left`, `center`, `right`.
+    pub align: String,
+    /// A canvas `textBaseline`.
+    pub baseline: String,
+    pub paint: CanvasPaint,
+    pub alpha: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CanvasFont {
+    pub family: String,
+    pub size: f32,
+    pub weight: f32,
+    pub italic: bool,
 }
 
 /// Recorded computed-style properties and their defaults (a property is only

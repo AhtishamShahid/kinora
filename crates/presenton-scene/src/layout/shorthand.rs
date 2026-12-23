@@ -32,6 +32,18 @@ fn longhands(name: &str) -> Vec<String> {
     match name {
         "margin" | "padding" => SIDES.iter().map(|x| format!("{name}-{x}")).collect(),
         "inset" => s(&["top", "right", "bottom", "left"]),
+        // Logical shorthands, for the horizontal left-to-right mode slides use.
+        "margin-inline" | "padding-inline" | "margin-block" | "padding-block" => {
+            let (prop, axis) = name.split_once('-').unwrap_or((name, ""));
+            axis_sides(axis).iter().map(|x| format!("{prop}-{x}")).collect()
+        }
+        "inset-inline" | "inset-block" => s(axis_sides(&name["inset-".len()..])),
+        "border-inline-width" | "border-inline-style" | "border-inline-color" | "border-block-width"
+        | "border-block-style" | "border-block-color" => {
+            let mut parts = name.splitn(3, '-').skip(1);
+            let (axis, prop) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+            axis_sides(axis).iter().map(|x| format!("border-{x}-{prop}")).collect()
+        }
         "border-width" | "border-style" | "border-color" => {
             let prop = &name["border-".len()..];
             SIDES.iter().map(|x| format!("border-{x}-{prop}")).collect()
@@ -51,6 +63,7 @@ fn longhands(name: &str) -> Vec<String> {
             "background-position",
             "background-repeat",
             "background-clip",
+            "-webkit-background-clip",
             "background-origin",
             "background-attachment",
         ]),
@@ -66,6 +79,7 @@ fn longhands(name: &str) -> Vec<String> {
         "list-style" => s(&["list-style-type", "list-style-position", "list-style-image"]),
         "mask" | "-webkit-mask" => s(&["mask-image"]),
         "white-space" => s(&["white-space"]),
+        "background-clip" | "-webkit-background-clip" => s(&["background-clip", "-webkit-background-clip"]),
         "font" => s(&["font-style", "font-weight", "font-size", "line-height", "font-family"]),
         "grid-column" => s(&["grid-column-start", "grid-column-end"]),
         "grid-row" => s(&["grid-row-start", "grid-row-end"]),
@@ -74,8 +88,38 @@ fn longhands(name: &str) -> Vec<String> {
     }
 }
 
+/// Physical sides of a logical axis.
+fn axis_sides(axis: &str) -> &'static [&'static str] {
+    if axis == "block" { &["top", "bottom"] } else { &["left", "right"] }
+}
+
 fn alias(name: &str) -> &str {
     match name {
+        "margin-inline-start" => "margin-left",
+        "margin-inline-end" => "margin-right",
+        "margin-block-start" => "margin-top",
+        "margin-block-end" => "margin-bottom",
+        "padding-inline-start" => "padding-left",
+        "padding-inline-end" => "padding-right",
+        "padding-block-start" => "padding-top",
+        "padding-block-end" => "padding-bottom",
+        "inset-inline-start" => "left",
+        "inset-inline-end" => "right",
+        "inset-block-start" => "top",
+        "inset-block-end" => "bottom",
+        "border-inline-start-width" => "border-left-width",
+        "border-inline-start-style" => "border-left-style",
+        "border-inline-start-color" => "border-left-color",
+        "border-inline-end-width" => "border-right-width",
+        "border-inline-end-style" => "border-right-style",
+        "border-inline-end-color" => "border-right-color",
+        "border-start-start-radius" => "border-top-left-radius",
+        "border-start-end-radius" => "border-top-right-radius",
+        "border-end-start-radius" => "border-bottom-left-radius",
+        "border-end-end-radius" => "border-bottom-right-radius",
+        "inline-size" => "width",
+        "block-size" => "height",
+        "-webkit-mask-composite" => "mask-composite",
         "-webkit-clip-path" => "clip-path",
         "-webkit-mask-image" => "mask-image",
         "-webkit-text-decoration" => "text-decoration",
@@ -154,6 +198,19 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                 }
             }
         }
+        "margin-inline" | "padding-inline" | "margin-block" | "padding-block" | "inset-inline" | "inset-block"
+        | "border-inline-width" | "border-inline-style" | "border-inline-color" | "border-block-width"
+        | "border-block-style" | "border-block-color" => {
+            if let Some(a) = toks.first() {
+                let l = longhands(name);
+                push(out, &l[0], a, imp);
+                push(out, &l[1], toks.get(1).unwrap_or(a), imp);
+            }
+        }
+        "background-clip" | "-webkit-background-clip" => {
+            push(out, "background-clip", v, imp);
+            push(out, "-webkit-background-clip", v, imp);
+        }
         "border" => {
             for side in SIDES {
                 border_side(&format!("border-{side}"), v, imp, out);
@@ -223,6 +280,7 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             push(out, "background-size", &sizes.join(", "), imp);
             push(out, "background-repeat", &repeats.join(", "), imp);
             push(out, "background-clip", clip, imp);
+            push(out, "-webkit-background-clip", clip, imp);
         }
         "overflow" => {
             let x = toks.first().copied().unwrap_or("visible");
@@ -404,6 +462,9 @@ mod tests {
         let bg = exp("background", "#FFFFFF");
         assert_eq!(bg[0].1, "#FFFFFF");
         assert_eq!(bg[1].1, "none");
+        assert_eq!(exp("padding-inline", "12px")[1], ("padding-right".into(), "12px".into()));
+        assert_eq!(exp("margin-block-start", "4px")[0].0, "margin-top");
+        assert_eq!(exp("border-block-width", "1px 2px")[1], ("border-bottom-width".into(), "2px".into()));
         let v = exp("margin", "var(--x)");
         assert!(v[0].1.starts_with('\u{1}'));
     }

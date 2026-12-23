@@ -13,6 +13,7 @@ pub mod browser;
 pub mod exporter;
 pub mod filename;
 pub mod native;
+pub mod smart;
 
 use std::path::{Path, PathBuf};
 
