@@ -537,3 +537,23 @@ NODE_PATH=$(npm root -g) node tools/export-design/measure-browser.mjs --deck $S/
 The text cases for E3 are extracted from the E2 dump. The extraction maps each Chromium
 platform font to its file by PostScript name with fontTools, and keeps single-font,
 uniform-style, unshrunk boxes. The extraction is `extract-text-cases.py <upstream> <layout-dump> <out.json>`, run with the measure venv, which has fontTools.
+
+## 9. Obscura as a Chromium replacement (evaluated 2026-12, not adopted)
+
+[Obscura](https://github.com/h4ckf0r0day/obscura) 0.2.9 (Rust + V8, Apache-2.0) has its own
+layout engine and speaks CDP. 37 MB compressed against 105 MB for chrome-headless-shell.
+Same decks, same CDP commands and `snapshot.js`, compared with chrome-headless-shell:
+
+- `smart-54` (Tailwind browser runtime, the case Chromium is kept for): utility classes had
+  no effect and the first slide rendered blank white. Cause not investigated; the harness
+  waited for the deck's ready flag, not for Tailwind specifically.
+- 19 decks that completed: 80% of boxes within 0.5 px, 21% of text nodes (wrong
+  `getClientRects` lines on 263 of 433 text nodes, although screenshots wrap alike).
+- `getComputedStyle` returned an empty string for many properties the mapper reads
+  (background-image, box-shadow, filter, clip-path, ...).
+- `gen-autofit` hung; `gen-variants`, `tpl-civic` and `tpl-dynamic` never became ready
+  within about 15 s (Chromium: 0.4-1.3 s). The run hit its time limit there, so the other
+  14 template decks and Obscura's memory use were not measured.
+- Its PDF output is raster only.
+
+Worth another look when Tailwind's browser build and computed styles work.
