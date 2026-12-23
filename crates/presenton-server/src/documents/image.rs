@@ -2,10 +2,12 @@
 //! (`DocumentConversionService.convert_image_to_png`: `exif_transpose`, alpha
 //! pasted onto white, RGB), LiteParse turns the PNG into a one-page PDF with
 //! ImageMagick (`-density 150`, so the page is `px * 72 / 150` points) and
-//! OCRs it at 300 dpi (`render → tesseract → grid`). The Pillow step runs
-//! natively (PNG, JPEG, GIF, BMP, TIFF, WebP decoders reproducing Pillow's
-//! modes, first frame, transparency and orientation handling); the
-//! ImageMagick step runs the real `convert`/`magick` (see `convert.rs`).
+//! OCRs it at 300 dpi (`render → tesseract → grid`). Both steps run
+//! natively: [`decode_like_pillow`] reproduces Pillow's decoding (PNG, JPEG,
+//! GIF, BMP, TIFF, WebP: modes, first frame, transparency and orientation),
+//! and `pdf::parse_image_pages` renders the page ImageMagick's PDF described
+//! without making the PDF. [`decode_like_imagemagick`] reads image files that
+//! reached ImageMagick without Pillow (extensionless uploads LiteParse sniffs).
 // JS-semantics port: exact float comparisons and the upstream short names are intentional.
 #![allow(clippy::many_single_char_names)]
 
@@ -60,13 +62,129 @@ impl Pixels {
     }
 }
 
+/// Whose reading of 16-bit samples to reproduce.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Flavor {
+    /// Pillow: `I;16` gray clips at 255, 16-bit color keeps the high byte.
+    Pillow,
+    /// ImageMagick (Q16) writing 8-bit PDF samples: `ScaleQuantumToChar`.
+    ImageMagick,
+}
+
+impl Flavor {
+    fn gray16(self, hi: u8, lo: u8) -> u8 {
+        match self {
+            Self::Pillow => clip16(hi, lo),
+            Self::ImageMagick => quantum_to_char(hi, lo),
+        }
+    }
+
+    fn color16_word(self, v: u16) -> u8 {
+        let [hi, lo] = v.to_be_bytes();
+        self.color16(hi, lo)
+    }
+
+    fn color16(self, hi: u8, lo: u8) -> u8 {
+        match self {
+            Self::Pillow => hi,
+            Self::ImageMagick => quantum_to_char(hi, lo),
+        }
+    }
+}
+
+/// ImageMagick Q16 `ScaleQuantumToChar`.
+fn quantum_to_char(hi: u8, lo: u8) -> u8 {
+    let q = u32::from(u16::from_be_bytes([hi, lo])) + 128;
+    u8::try_from((q - (q >> 8)) >> 8).unwrap_or(255)
+}
+
 /// Decodes like `Image.open` + `seek(0)` + `exif_transpose` + the
 /// RGB/white-background conversion of `convert_image_to_png`; `None` where
 /// Pillow would raise. Formats are recognized by content, as Pillow does.
 #[must_use]
 pub fn decode_like_pillow(bytes: &[u8]) -> Option<Rgb> {
-    let px = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        decode_png(bytes)
+    decode_pixels(bytes, Flavor::Pillow)?.finish()
+}
+
+/// One image (frame or page) of a file as ImageMagick hands it to its PDF
+/// writer: the frame's own pixels, its page (canvas) size and its offset on
+/// that page, all in pixels.
+pub struct ImFrame {
+    pub raster: super::pdf::Raster,
+    pub page: (u32, u32),
+    pub offset: (i32, i32),
+}
+
+/// The images `convert <file> -density 150 ... <pdf>` writes one page each
+/// for, decoded the way ImageMagick reads them (for files LiteParse got
+/// without Pillow's normalization): no EXIF orientation applied, alpha and
+/// PNG `tRNS` kept as a soft mask, 16-bit samples and TIFF color maps scaled
+/// like `ScaleQuantumToChar`, every GIF frame uncomposited at its offset,
+/// every TIFF page. Animated WebP gives its first frame only.
+#[must_use]
+pub fn decode_like_imagemagick(bytes: &[u8]) -> Option<Vec<ImFrame>> {
+    if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+        return gif_frames(bytes);
+    }
+    let mut frames = vec![im_frame(decode_pixels(bytes, Flavor::ImageMagick)?, None)?];
+    if bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*") {
+        let mut page = 1;
+        while let Some(px) = decode_tiff_page(bytes, Flavor::ImageMagick, page) {
+            frames.extend(im_frame(px, None));
+            page += 1;
+        }
+    }
+    Some(frames)
+}
+
+fn im_frame(px: Pixels, canvas: Option<((u32, u32), (i32, i32))>) -> Option<ImFrame> {
+    let (width, height) = (usize::try_from(px.width).ok()?, usize::try_from(px.height).ok()?);
+    let n = width.checked_mul(height)?;
+    let (page, offset) = canvas.unwrap_or(((px.width, px.height), (0, 0)));
+    let raster = if px.alpha {
+        let src = px.data.get(..n * 4)?;
+        let rgb = src.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
+        let alpha = src.chunks_exact(4).map(|p| p[3]).collect();
+        super::pdf::Raster { width, height, rgb, alpha: Some(alpha) }
+    } else {
+        let mut rgb = px.data;
+        if rgb.len() < n * 3 {
+            return None;
+        }
+        rgb.truncate(n * 3);
+        super::pdf::Raster { width, height, rgb, alpha: None }
+    };
+    Some(ImFrame { raster, page, offset })
+}
+
+/// Every GIF frame on its own (ImageMagick without `-coalesce`): the frame
+/// rectangle, its palette, its transparency index as alpha.
+fn gif_frames(bytes: &[u8]) -> Option<Vec<ImFrame>> {
+    let mut opts = gif::DecodeOptions::new();
+    opts.set_color_output(gif::ColorOutput::Indexed);
+    let mut dec = opts.read_info(Cursor::new(bytes)).ok()?;
+    let screen = (u32::from(dec.width()), u32::from(dec.height()));
+    let global = dec.global_palette().map(<[u8]>::to_vec);
+    let mut frames = Vec::new();
+    while let Ok(Some(frame)) = dec.read_next_frame() {
+        let palette = frame.palette.as_deref().or(global.as_deref()).unwrap_or_default();
+        let color = |i: u8| {
+            let k = usize::from(i) * 3;
+            palette.get(k..k + 3).map_or([0, 0, 0], |c| [c[0], c[1], c[2]])
+        };
+        let (w, h) = (u32::from(frame.width), u32::from(frame.height));
+        let px = match frame.transparent {
+            Some(t) => Pixels::rgba(w, h, frame.buffer.iter().flat_map(|&i| { let c = color(i); [c[0], c[1], c[2], if i == t { 0 } else { 255 }] }).collect()),
+            None => Pixels::rgb(w, h, frame.buffer.iter().flat_map(|&i| color(i)).collect()),
+        };
+        frames.extend(im_frame(px, Some((screen, (i32::from(frame.left), i32::from(frame.top))))));
+    }
+    (!frames.is_empty()).then_some(frames)
+}
+
+fn decode_pixels(bytes: &[u8], flavor: Flavor) -> Option<Pixels> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        decode_png(bytes, flavor)
     } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
         decode_jpeg(bytes)
     } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
@@ -74,13 +192,12 @@ pub fn decode_like_pillow(bytes: &[u8]) -> Option<Rgb> {
     } else if bytes.starts_with(b"BM") {
         decode_bmp(bytes)
     } else if bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*") {
-        decode_tiff(bytes)
+        decode_tiff_page(bytes, flavor, 0)
     } else if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
         decode_webp(bytes)
     } else {
         None
-    }?;
-    px.finish()
+    }
 }
 
 /// Unpacks `bits`-per-sample rows (1/2/4/8, MSB first) to one byte per sample.
@@ -114,7 +231,7 @@ fn clip16(hi: u8, lo: u8) -> u8 {
     u8::try_from(u16::from_be_bytes([hi, lo]).min(255)).unwrap_or(255)
 }
 
-fn decode_png(bytes: &[u8]) -> Option<Pixels> {
+fn decode_png(bytes: &[u8], flavor: Flavor) -> Option<Pixels> {
     let mut dec = png::Decoder::new(Cursor::new(bytes));
     dec.set_transformations(png::Transformations::IDENTITY);
     let mut reader = dec.read_info().ok()?;
@@ -145,6 +262,31 @@ fn decode_png(bytes: &[u8]) -> Option<Pixels> {
             }
             if trns.is_some() { Pixels::rgba(w, h, out) } else { Pixels::rgb(w, h, out) }
         }
+        png::ColorType::Grayscale | png::ColorType::Rgb if flavor == Flavor::ImageMagick && trns.is_some() => {
+            // ImageMagick turns a gray/RGB `tRNS` color into transparency.
+            // The `png` crate keeps 16-bit keys as is and the low bytes of shorter ones.
+            let t = trns.unwrap_or_default();
+            let key: Vec<u16> = if bits == 16 { t.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect() } else { t.iter().map(|&v| u16::from(v)).collect() };
+            let comps = if info.color_type == png::ColorType::Rgb { 3 } else { 1 };
+            let mut out = Vec::with_capacity(wu * hu * 4);
+            for y in 0..hu {
+                let row = &buf[y * stride..(y + 1) * stride];
+                let raw: Vec<u16> = if bits == 16 {
+                    row.chunks_exact(2).take(wu * comps).map(|c| u16::from_be_bytes([c[0], c[1]])).collect()
+                } else {
+                    unpack_row(row, bits, wu * comps).into_iter().map(u16::from).collect()
+                };
+                for p in raw.chunks_exact(comps) {
+                    let to8 = |v: u16| if bits == 16 { flavor.color16_word(v) } else if comps == 1 { scale_gray(u8::try_from(v).unwrap_or(0), bits) } else { u8::try_from(v).unwrap_or(0) };
+                    let a = if p == key.get(..comps).unwrap_or(&[]) { 0 } else { 255 };
+                    match comps {
+                        1 => { let g = to8(p[0]); out.extend([g, g, g, a]); }
+                        _ => out.extend([to8(p[0]), to8(p[1]), to8(p[2]), a]),
+                    }
+                }
+            }
+            Pixels::rgba(w, h, out)
+        }
         png::ColorType::Grayscale => {
             // Mode 1/L/I;16; tRNS is ignored by convert("RGB").
             let mut out = Vec::with_capacity(wu * hu * 3);
@@ -152,7 +294,7 @@ fn decode_png(bytes: &[u8]) -> Option<Pixels> {
                 let row = &buf[y * stride..(y + 1) * stride];
                 if bits == 16 {
                     for x in 0..wu {
-                        out.extend([clip16(row[2 * x], row[2 * x + 1]); 3]);
+                        out.extend([flavor.gray16(row[2 * x], row[2 * x + 1]); 3]);
                     }
                 } else {
                     for v in unpack_row(row, bits, wu) {
@@ -163,18 +305,20 @@ fn decode_png(bytes: &[u8]) -> Option<Pixels> {
             Pixels::rgb(w, h, out)
         }
         ct => {
-            // RGB / LA / RGBA; 16-bit samples keep their high byte.
+            // RGB / LA / RGBA (16-bit samples: see `Flavor::color16`).
             let (comps, alpha) = match ct {
                 png::ColorType::GrayscaleAlpha => (2, true),
                 png::ColorType::Rgb => (3, false),
                 _ => (4, true),
             };
-            let step = if bits == 16 { 2 } else { 1 };
             let mut out = Vec::with_capacity(wu * hu * 4);
             for y in 0..hu {
                 let row = &buf[y * stride..(y + 1) * stride];
                 for x in 0..wu {
-                    let s = |c: usize| row[(x * comps + c) * step];
+                    let s = |c: usize| {
+                        let i = x * comps + c;
+                        if bits == 16 { flavor.color16(row[i * 2], row[i * 2 + 1]) } else { row[i] }
+                    };
                     match comps {
                         2 => out.extend([s(0), s(0), s(0), s(1)]),
                         3 => out.extend([s(0), s(1), s(2)]),
@@ -432,20 +576,29 @@ fn bmp_rle(src: &[u8], idx: &mut [u8], w: usize, h: usize, rle4: bool, top_down:
 /// TIFF first page (`tiff` crate) with Pillow's mode conversions; palette
 /// images are read as gray indices and mapped through `ColorMap`.
 #[allow(clippy::too_many_lines)]
-fn decode_tiff(bytes: &[u8]) -> Option<Pixels> {
+fn decode_tiff_page(bytes: &[u8], flavor: Flavor, page: usize) -> Option<Pixels> {
     use tiff::ColorType as C;
     use tiff::decoder::{Decoder, DecodingResult};
     use tiff::tags::Tag;
     let mut owned = None;
     let mut dec = Decoder::new(Cursor::new(bytes)).ok()?;
+    if page > 0 {
+        dec.seek_to_image(page).ok()?;
+    }
     let photometric: u16 = dec.find_tag_unsigned(Tag::PhotometricInterpretation).ok()??;
     let colormap: Option<Vec<u16>> = if photometric == 3 { dec.find_tag_unsigned_vec(Tag::ColorMap).ok()? } else { None };
     if photometric == 3 {
         // The crate rejects palette images: re-read them as BlackIsZero.
-        owned = Some(tiff_with_photometric(bytes, 1)?);
+        owned = Some(tiff_with_photometric(bytes, page, 1)?);
     }
     let mut dec = match &owned {
-        Some(b) => Decoder::new(Cursor::new(b.as_slice())).ok()?,
+        Some(b) => {
+            let mut d = Decoder::new(Cursor::new(b.as_slice())).ok()?;
+            if page > 0 {
+                d.seek_to_image(page).ok()?;
+            }
+            d
+        }
         None => dec,
     };
     let (w, h) = dec.dimensions().ok()?;
@@ -460,7 +613,7 @@ fn decode_tiff(bytes: &[u8]) -> Option<Pixels> {
         _ => return None,
     };
     let sample = |i: usize| -> u8 {
-        if depth16 { samples8[i * 2] } else { samples8[i] }
+        if depth16 { flavor.color16(samples8[i * 2], samples8[i * 2 + 1]) } else { samples8[i] }
     };
     let mut px = match ct {
         C::Gray(bits) | C::Palette(bits) if bits < 8 || colormap.is_some() => {
@@ -473,7 +626,7 @@ fn decode_tiff(bytes: &[u8]) -> Option<Pixels> {
                         Some(m) => {
                             let n = m.len() / 3;
                             let k = usize::from(v);
-                            out.extend([0, n, 2 * n].map(|o| (m.get(o + k).copied().unwrap_or(0) >> 8) as u8));
+                            out.extend([0, n, 2 * n].map(|o| flavor.color16_word(m.get(o + k).copied().unwrap_or(0))));
                         }
                         None => out.extend([scale_gray(v, bits); 3]),
                     }
@@ -481,7 +634,7 @@ fn decode_tiff(bytes: &[u8]) -> Option<Pixels> {
             }
             Pixels::rgb(w, h, out)
         }
-        C::Gray(16) => Pixels::rgb(w, h, (0..wu * hu).flat_map(|i| [clip16(samples8[2 * i], samples8[2 * i + 1]); 3]).collect()),
+        C::Gray(16) => Pixels::rgb(w, h, (0..wu * hu).flat_map(|i| [flavor.gray16(samples8[2 * i], samples8[2 * i + 1]); 3]).collect()),
         C::Gray(8) => Pixels::rgb(w, h, (0..wu * hu).flat_map(|i| [samples8[i]; 3]).collect()),
         C::GrayA(_) => Pixels::rgba(w, h, (0..wu * hu).flat_map(|i| { let (g, a) = (sample(2 * i), sample(2 * i + 1)); [g, g, g, a] }).collect()),
         C::RGB(_) | C::YCbCr(_) => Pixels::rgb(w, h, (0..wu * hu * 3).map(sample).collect()),
@@ -510,12 +663,18 @@ fn decode_tiff(bytes: &[u8]) -> Option<Pixels> {
     Some(px)
 }
 
-/// A copy of the TIFF with IFD0's `PhotometricInterpretation` set to `value`.
-fn tiff_with_photometric(bytes: &[u8], value: u16) -> Option<Vec<u8>> {
+/// A copy of the TIFF with IFD `page`'s `PhotometricInterpretation` set to `value`.
+fn tiff_with_photometric(bytes: &[u8], page: usize, value: u16) -> Option<Vec<u8>> {
     let le = bytes.starts_with(b"II");
     let r16 = |o: usize| bytes.get(o..o + 2).map(|b| if le { u16::from_le_bytes([b[0], b[1]]) } else { u16::from_be_bytes([b[0], b[1]]) });
     let r32 = |o: usize| bytes.get(o..o + 4).map(|b| if le { u32::from_le_bytes([b[0], b[1], b[2], b[3]]) } else { u32::from_be_bytes([b[0], b[1], b[2], b[3]]) });
-    let ifd = r32(4)? as usize;
+    let mut ifd = r32(4)? as usize;
+    for _ in 0..page {
+        ifd = r32(ifd + 2 + usize::from(r16(ifd)?) * 12)? as usize;
+        if ifd == 0 {
+            return None;
+        }
+    }
     let n = usize::from(r16(ifd)?);
     let mut out = bytes.to_vec();
     for i in 0..n {
@@ -591,19 +750,6 @@ fn apply_orientation(img: Rgb, o: u16) -> Rgb {
         }
     }
     Rgb { width: u32::try_from(nw).unwrap_or(0), height: u32::try_from(nh).unwrap_or(0), data: out }
-}
-
-/// The PNG `convert_image_to_png` writes (8-bit RGB).
-pub fn encode_png(img: &Rgb) -> Result<Vec<u8>, png::EncodingError> {
-    let mut out = Vec::new();
-    let mut enc = png::Encoder::new(&mut out, img.width, img.height);
-    enc.set_color(png::ColorType::Rgb);
-    enc.set_depth(png::BitDepth::Eight);
-    enc.set_compression(png::Compression::Fast);
-    let mut w = enc.write_header()?;
-    w.write_image_data(&img.data)?;
-    w.finish()?;
-    Ok(out)
 }
 
 #[cfg(test)]

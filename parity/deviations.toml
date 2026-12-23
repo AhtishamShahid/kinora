@@ -158,3 +158,21 @@ old = "/api/github-stars prerendered at Next build time (revalidate 3600): first
 new = "fetched from the GitHub API on first request, then cached for an hour"
 goldens = ["goldens/contract/59-next-static.json"]
 status = "proposed"
+
+[[deviation]]
+id = "documents-svg-no-ghostscript"
+area = "documents"
+old = "an uploaded .svg (only accepted under an image MIME type, image/svg+xml is rejected) goes to LiteParse's ImageMagick conversion, which needs Ghostscript: on a host with ImageMagick and gs it is rasterised and OCRed; the upstream Docker image has no Ghostscript and answers 500 'Failed to parse document <name>: Conversion failed: Ghostscript is required to convert SVG files but is not installed. ...'"
+new = "always that 500 answer, word for word (ImageMagick and Ghostscript are no longer used); behaviour of the upstream image is unchanged"
+goldens = []
+status = "proposed"
+evidence = "Rendering natively was rejected: presenton-render's usvg is built without text support, so the text an OCR pass is for would not be drawn; adding usvg text means fontdb + rustybuzz + system fonts for a path that only a mislabeled upload reaches."
+
+[[deviation]]
+id = "documents-extensionless-image"
+area = "documents"
+old = "an extensionless upload that LiteParse sniffs as an image goes to ImageMagick unnormalised (convert <file> -density 150 -units PixelsPerInch <pdf>): no EXIF orientation, alpha as a soft mask, one page per GIF frame / TIFF page / animated WebP frame, JPEG data re-encoded, then OCR at the LiteParse DPI"
+new = "decoded natively the way ImageMagick reads it (image::decode_like_imagemagick: no orientation, alpha and PNG tRNS as soft mask, 16-bit samples and TIFF colour maps via ScaleQuantumToChar, every GIF frame uncomposited at its offset, every TIFF page) and the same pages built without a PDF. Not reproduced: JPEG re-encoding (the decoded original is used), animated WebP frames after the first, ImageMagick's BMP 16/32-bit and associated-alpha TIFF rounding, its resource limits, and the stderr text of a failed decode"
+goldens = []
+status = "proposed"
+evidence = "64 gen_image_cases.py images + 4 gen_ocr_cases.py images + parity memo.png/photo.jpg, uploaded without extension, against the previous path with ImageMagick 6.9.12: extracted text identical for 69/70 (the animated WebP loses its second frame's text), rasters handed to tesseract byte-identical for 58/70 first pages (the rest: 9 JPEG-coded sources off by re-encoding noise, 3 BMP/TIFF off by 1 or by BMP alpha). Images with an extension do not take this path and stay byte-identical."

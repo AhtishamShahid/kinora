@@ -160,42 +160,76 @@ fn liteparse_pdf_bytes(path: &Path, bytes: &[u8], dpi: u32, ocr_language: &str) 
     }
 }
 
-/// `load_image`: Pillow → `<stem>.png` → LiteParse (ImageMagick PDF at
-/// 150 ppi, OCR at 300 dpi).
+/// `load_image`: Pillow → `<stem>.png` → LiteParse, which had ImageMagick
+/// turn the PNG into a one-page PDF at 150 ppi and OCRed it at 300 dpi. No
+/// PDF is made any more: [`image_pages_text`] builds the page it described.
 fn load_image(path: &Path, ocr_language: &str) -> Result<String, DocumentError> {
     let bytes = std::fs::read(path).map_err(|e| failed(path, &e.to_string()))?;
     let Some(rgb) = image::decode_like_pillow(&bytes) else {
         return Err(DocumentError::BadRequest(office::unreadable_document_message(path)));
     };
-    let dir = convert::TempDir::new().map_err(|e| DocumentError::Internal(e.into()))?;
-    let png_path = dir.0.join(format!("{}.png", path.file_stem().map(|s| s.to_string_lossy()).unwrap_or_default()));
-    std::fs::write(&png_path, image::encode_png(&rgb).map_err(|e| DocumentError::Internal(e.into()))?).map_err(|e| DocumentError::Internal(e.into()))?;
-    liteparse_converted(&png_path, convert::image_to_pdf, 300, ocr_language)
+    drop(bytes);
+    let (w, h) = (rgb.width, rgb.height);
+    let raster = pdf::Raster { width: usize::try_from(w).unwrap_or(0), height: usize::try_from(h).unwrap_or(0), rgb: rgb.data, alpha: None };
+    let frame = image::ImFrame { raster, page: (w, h), offset: (0, 0) };
+    Ok(image_pages_text(&[frame], 300, ocr_language))
 }
 
-/// LiteParse on a file `convertToPdf` hands to LibreOffice or ImageMagick.
-fn liteparse_converted(
-    path: &Path,
-    conversion: fn(&Path, &Path) -> Result<std::path::PathBuf, String>,
-    dpi: u32,
-    ocr_language: &str,
-) -> Result<String, DocumentError> {
+/// LiteParse's text for the PDF `convert <file> -density 150 -units
+/// PixelsPerInch <pdf>` makes of these images, one page each: the page is
+/// the image's canvas at 150 ppi, the image is drawn at 150 ppi at its
+/// offset (taken as points, as ImageMagick writes it), nothing else.
+/// ImageMagick prints the sizes with C's `%g`.
+fn image_pages_text(frames: &[image::ImFrame], dpi: u32, ocr_language: &str) -> String {
+    let pages: Vec<pdf::ImagePage<'_>> = frames
+        .iter()
+        .map(|f| {
+            let side = |px: usize| imagemagick_pt(u32::try_from(px).unwrap_or(u32::MAX));
+            pdf::ImagePage {
+                image: &f.raster,
+                size: (imagemagick_pt(f.page.0), imagemagick_pt(f.page.1)),
+                matrix: [side(f.raster.width), 0.0, 0.0, side(f.raster.height), f64::from(f.offset.0), f64::from(f.offset.1)],
+            }
+        })
+        .collect();
+    let opts = pdf::PdfOptions { dpi, ocr_language: runner_ocr_language(ocr_language) };
+    runner_text(&pdf::parse_image_pages(&pages, &opts))
+}
+
+/// `%g` of `72 * px / 150` (six significant digits), as the PDF reader
+/// parses it back.
+fn imagemagick_pt(px: u32) -> f64 {
+    let v = 72.0 * f64::from(px) / 150.0;
+    format!("{v:.5e}").parse().unwrap_or(v)
+}
+
+/// LiteParse on a file `convertToPdf` hands to LibreOffice.
+fn liteparse_office(path: &Path, ocr_language: &str) -> Result<String, DocumentError> {
     let dir = convert::TempDir::new().map_err(|e| failed(path, &format!("Conversion failed: {e}")))?;
-    let pdf = conversion(path, &dir.0).map_err(|e| failed(path, &format!("Conversion failed: {e}")))?;
+    let pdf = convert::office_to_pdf(path, &dir.0).map_err(|e| failed(path, &format!("Conversion failed: {e}")))?;
     let bytes = std::fs::read(&pdf).map_err(|e| failed(path, &e.to_string()))?;
-    liteparse_pdf_bytes(path, &bytes, dpi, ocr_language)
+    liteparse_pdf_bytes(path, &bytes, liteparse_dpi(), ocr_language)
 }
 
 /// Any other extension: LiteParse's `convertToPdf` (a file with no
-/// extension is sniffed first, like `file-type`).
+/// extension is sniffed first, like `file-type`). Images it gave to
+/// ImageMagick are decoded natively the way ImageMagick reads them;
+/// `.svg` keeps the error upstream answers without Ghostscript.
 fn liteparse_other(path: &Path, ocr_language: &str) -> Result<String, DocumentError> {
     let bytes = std::fs::read(path).map_err(|e| failed(path, &format!("Conversion failed: {e}")))?;
     let ext = office::suffix_lower(path);
     let ext = if ext.is_empty() { sniff_extension(&bytes).unwrap_or_default() } else { ext };
     match ext.as_str() {
         ".pdf" => liteparse_pdf_bytes(path, &bytes, liteparse_dpi(), ocr_language),
-        e if LIBREOFFICE.contains(&e) => liteparse_converted(path, convert::office_to_pdf, liteparse_dpi(), ocr_language),
-        e if IMAGEMAGICK.contains(&e) => liteparse_converted(path, convert::image_to_pdf, liteparse_dpi(), ocr_language),
+        e if LIBREOFFICE.contains(&e) => liteparse_office(path, ocr_language),
+        ".svg" => Err(failed(path, &format!("Conversion failed: {}", convert::SVG_UNSUPPORTED))),
+        e if IMAGE.contains(&e) => match image::decode_like_imagemagick(&bytes) {
+            Some(frames) => {
+                drop(bytes);
+                Ok(image_pages_text(&frames, liteparse_dpi(), ocr_language))
+            }
+            None => Err(failed(path, &format!("Conversion failed: {}", convert::image_undecodable(&ext)))),
+        },
         _ => Ok(runner_text(&String::from_utf8_lossy(&bytes))),
     }
 }
@@ -205,9 +239,6 @@ const LIBREOFFICE: &[&str] = &[
     ".doc", ".docx", ".docm", ".dot", ".dotm", ".dotx", ".odt", ".ott", ".ppt", ".pptx", ".pptm", ".pot", ".potm", ".potx", ".odp",
     ".otp", ".rtf", ".pages", ".key", ".xls", ".xlsx", ".xlsm", ".xlsb", ".ods", ".ots", ".csv", ".tsv", ".numbers",
 ];
-
-/// LiteParse's image extensions (ImageMagick).
-const IMAGEMAGICK: &[&str] = &[".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".webp", ".svg"];
 
 /// `file-type`'s magic-number detection, for the formats LiteParse acts on
 /// (others read as text either way).
@@ -424,4 +455,15 @@ mod tests {
         assert_eq!(runner_ocr_language(" deu, eng "), "deu+eng");
         assert_eq!(runner_ocr_language(""), "eng");
     }
+
+    #[test]
+    #[allow(clippy::float_cmp)]
+    fn imagemagick_page_sizes() {
+        // `%g` keeps six significant digits.
+        assert_eq!(imagemagick_pt(361), 173.28);
+        assert_eq!(imagemagick_pt(360), 172.8);
+        assert_eq!(imagemagick_pt(20834), 10000.3);
+        assert_eq!(imagemagick_pt(1), 0.48);
+    }
 }
+

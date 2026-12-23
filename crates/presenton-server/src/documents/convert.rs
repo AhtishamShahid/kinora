@@ -1,18 +1,28 @@
-//! LiteParse's `convertToPdf` external conversions: LibreOffice for office
-//! formats and ImageMagick for images, found and invoked with the same
-//! commands, arguments, timeouts and error messages
-//! (`@llamaindex/liteparse` 1.5.2 `conversion/convertToPdf.js`). Both
-//! programs are optional runtime dependencies: without them the upstream
-//! "is not installed" errors are returned.
+//! LiteParse's `convertToPdf` external conversion for office formats:
+//! LibreOffice, found and invoked with the same command, arguments, timeout
+//! and error messages (`@llamaindex/liteparse` 1.5.2
+//! `conversion/convertToPdf.js`). It is an optional runtime dependency:
+//! without it the upstream "is not installed" error is returned. Images,
+//! which LiteParse gave to ImageMagick, are handled natively (see
+//! `image::decode_like_imagemagick` and `pdf::parse_image_pages`); only
+//! their error messages live here.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-const IMAGEMAGICK_MISSING: &str = "ImageMagick is not installed. Please install ImageMagick to convert images. On macOS: brew install imagemagick, On Ubuntu: apt-get install imagemagick, On Windows: choco install imagemagick.app";
 const LIBREOFFICE_MISSING: &str = "LibreOffice is not installed. Please install LibreOffice to convert office documents. On macOS: brew install --cask libreoffice, On Ubuntu: apt-get install libreoffice, On Windows: choco install libreoffice-fresh";
-const GHOSTSCRIPT_HINT: &str = "On macOS: brew install ghostscript, On Ubuntu: apt-get install ghostscript, On Windows: choco install ghostscript";
+/// LiteParse's answer for `.svg` (ImageMagick needs Ghostscript for it, and
+/// the upstream image ships without it).
+pub const SVG_UNSUPPORTED: &str = "Ghostscript is required to convert SVG files but is not installed. On macOS: brew install ghostscript, On Ubuntu: apt-get install ghostscript, On Windows: choco install ghostscript";
+
+/// The failure for an image file that cannot be decoded (ImageMagick's
+/// exit status 1; its stderr wording is not reproduced).
+#[must_use]
+pub fn image_undecodable(ext: &str) -> String {
+    format!("Command failed with code 1: the {} image could not be decoded", ext.trim_start_matches('.').to_uppercase())
+}
 
 /// `getTmpDir`: `LITEPARSE_TMPDIR`, else the OS temp dir.
 fn tmp_root() -> PathBuf {
@@ -109,15 +119,6 @@ fn is_executable(p: &Path) -> bool {
     }
 }
 
-/// `findImageMagickCommand`: `magick`, then `convert`, each verified with `-version`.
-fn find_imagemagick() -> Option<PathBuf> {
-    ["magick", "convert"].into_iter().find_map(|c| {
-        let path = which(c)?;
-        let out = execute(&path, &["-version".as_ref()], 5000).ok()?;
-        out.to_lowercase().contains("imagemagick").then_some(path)
-    })
-}
-
 /// `findLibreOfficeCommand`.
 fn find_libreoffice() -> Option<PathBuf> {
     for c in ["libreoffice", "soffice"] {
@@ -137,28 +138,6 @@ fn find_libreoffice() -> Option<PathBuf> {
 
 fn stem(path: &Path) -> String {
     path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
-}
-
-/// `convertImageToPdf` into `out_dir`; the error is LiteParse's message.
-pub fn image_to_pdf(file: &Path, out_dir: &Path) -> Result<PathBuf, String> {
-    let magick = find_imagemagick().ok_or_else(|| IMAGEMAGICK_MISSING.to_owned())?;
-    let ext = super::office::suffix_lower(file);
-    let label = ext.trim_start_matches('.').to_uppercase();
-    if [".svg", ".eps", ".ps", ".ai"].contains(&ext.as_str()) && which("gs").is_none() {
-        return Err(format!("Ghostscript is required to convert {label} files but is not installed. {GHOSTSCRIPT_HINT}"));
-    }
-    let pdf = out_dir.join(format!("{}.pdf", stem(file)));
-    let args: [&std::ffi::OsStr; 6] = [file.as_os_str(), "-density".as_ref(), "150".as_ref(), "-units".as_ref(), "PixelsPerInch".as_ref(), pdf.as_os_str()];
-    execute(&magick, &args, 60_000).map_err(|msg| {
-        if msg.contains("gs") && msg.contains("command not found") {
-            format!("Ghostscript is required to convert {label} files but is not installed. {GHOSTSCRIPT_HINT}")
-        } else if msg.contains("FailedToExecuteCommand") && msg.contains("gs") {
-            format!("Ghostscript failed during {label} conversion. Ensure Ghostscript is properly installed: brew install ghostscript")
-        } else {
-            msg
-        }
-    })?;
-    Ok(pdf)
 }
 
 /// `convertOfficeDocument` into `out_dir`.

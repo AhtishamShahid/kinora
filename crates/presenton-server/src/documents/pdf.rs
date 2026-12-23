@@ -3,7 +3,9 @@
 //! `PdfJsEngine.extractPage`, OCR for text-poor pages (`processPageOcr`, see
 //! `ocr`), then the grid projection (`grid`). Page rendering for OCR only
 //! composites the page's top-level images onto white (pdfium also draws
-//! vector art and text; see `parity/deviations.toml`).
+//! vector art and text; see `parity/deviations.toml`). Image uploads enter
+//! through [`parse_image_pages`], the same pipeline on the one-image page
+//! ImageMagick used to produce.
 // JS-semantics port: exact float comparisons and the upstream short names are intentional.
 #![allow(clippy::float_cmp, clippy::many_single_char_names, clippy::manual_midpoint)]
 
@@ -67,6 +69,10 @@ fn viewport(page: &hayro_syntax::page::Page<'_>) -> Viewport {
         Rotation::Flipped => 180,
         Rotation::FlippedHorizontal => 270,
     };
+    viewport_of(vb, rotation)
+}
+
+fn viewport_of(vb: [f64; 4], rotation: i32) -> Viewport {
     let (cx, cy) = ((vb[2] + vb[0]) / 2.0, (vb[3] + vb[1]) / 2.0);
     let (a, b, c, d) = match rotation {
         180 => (-1.0, 0.0, 0.0, 1.0),
@@ -375,12 +381,17 @@ pub(crate) fn render_size(width_pt: f64, height_pt: f64, dpi: u32) -> (usize, us
     ((width_pt.floor() * scale).floor().max(1.0) as usize, (height_pt.floor() * scale).floor().max(1.0) as usize)
 }
 
-/// White page with the top-level images composited (bilinear sampling).
-fn render_page(images: &[PlacedImage<'_>], vp: &Viewport, dpi: u32) -> Rgb {
+/// A white page bitmap at `dpi` and the matrix from PDF user space to its pixels.
+fn blank_page(vp: &Viewport, dpi: u32) -> (Rgb, M) {
     let (w, h) = render_size(vp.width, vp.height, dpi);
     #[allow(clippy::cast_precision_loss)]
     let dev = transform(&[w as f64 / vp.width, 0.0, 0.0, h as f64 / vp.height, 0.0, 0.0], &vp.transform);
-    let mut canvas = Rgb { width: u32::try_from(w).unwrap_or(0), height: u32::try_from(h).unwrap_or(0), data: vec![255; w * h * 3] };
+    (Rgb { width: u32::try_from(w).unwrap_or(0), height: u32::try_from(h).unwrap_or(0), data: vec![255; w * h * 3] }, dev)
+}
+
+/// White page with the top-level images composited (bilinear sampling).
+fn render_page(images: &[PlacedImage<'_>], vp: &Viewport, dpi: u32) -> Rgb {
+    let (mut canvas, dev) = blank_page(vp, dpi);
     for im in images {
         let raster = match &im.src {
             ImageSrc::XObject(s) => decode_image(s, false),
@@ -524,7 +535,7 @@ pub(crate) fn decode_image(s: &Stream<'_>, inline: bool) -> Option<Raster> {
     let d = s.dict();
     let width = usize::try_from(dict_get(d, b"Width", b"W").and_then(Object::into_i32)?).ok()?;
     let height = usize::try_from(dict_get(d, b"Height", b"H").and_then(Object::into_i32)?).ok()?;
-    if width == 0 || height == 0 || width.saturating_mul(height) > 100_000_000 {
+    if width == 0 || height == 0 || width.saturating_mul(height) > MAX_IMAGE_PIXELS {
         return None;
     }
     let is_mask = matches!(dict_get(d, b"ImageMask", b"IM"), Some(Object::Boolean(true)));
@@ -701,6 +712,42 @@ mod scanned_probe {
             println!("COUNT {} {n}", f.file_name().expect("name").to_string_lossy());
         }
     }
+}
+
+/// Images with more pixels than this are not decoded (the page stays white).
+const MAX_IMAGE_PIXELS: usize = 100_000_000;
+
+/// One page of an ImageMagick image PDF: `/MediaBox [0 0 <w> <h>]` and
+/// `q <a> 0 0 <d> <e> <f> cm /Im0 Do Q`.
+pub(crate) struct ImagePage<'a> {
+    pub image: &'a Raster,
+    /// The `MediaBox` width and height in pt.
+    pub size: (f64, f64),
+    /// The image matrix (`cm` operands).
+    pub matrix: M,
+}
+
+/// LiteParse `parse(pdf).text` for a PDF whose pages each hold just one
+/// image (no text layer): what ImageMagick's `-density 150` PDF of an image
+/// file amounted to. Each page is rendered, OCRed and laid out exactly as
+/// [`parse_pdf`] would (the page box is read as `f32`, the matrix as `f64`).
+#[allow(clippy::cast_possible_truncation)]
+pub(crate) fn parse_image_pages(pages: &[ImagePage<'_>], opts: &PdfOptions) -> String {
+    let as_box = |v: f64| f64::from(v as f32);
+    let mut out = Vec::with_capacity(pages.len());
+    for page in pages {
+        let vp = viewport_of([0.0, 0.0, as_box(page.size.0), as_box(page.size.1)], 0);
+        let (mut canvas, dev) = blank_page(&vp, opts.dpi);
+        if page.image.width.saturating_mul(page.image.height) <= MAX_IMAGE_PIXELS {
+            draw_image(&mut canvas, page.image, &transform(&dev, &page.matrix));
+        }
+        let mut data = PageData { width: vp.width, height: vp.height, items: Vec::new(), images: 1, garbled: Vec::new() };
+        let words = ocr::recognize(&canvas, opts.dpi, &opts.ocr_language);
+        drop(canvas);
+        merge_ocr(&mut data, &words, opts.dpi, true);
+        out.push(PageItems { width: data.width, height: data.height, items: data.items });
+    }
+    grid::project_pages(&out)
 }
 
 /// LiteParse `parse(pdf).text` for PDF bytes.
