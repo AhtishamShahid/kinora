@@ -1,0 +1,17 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Launch deck for Driplet, a (fictional) smart water monitor that clamps onto the main pipe without plumbing. Detects leaks in 30 seconds, learns household usage, shuts off with optional valve, battery lasts 2 years, IP67. Price: Driplet Home 129 dollars, Driplet Plus with auto shut-off valve 249, Driplet Pro for landlords 449 (5 sensors, dashboard, API). Launch 14 April; preorders 3 March. Beta result: 1,200 homes, average water saving 17 percent, 94 leaks caught.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "inspirational",
+ "verbosity": "concise",
+ "instructions": "Dark, premium, Apple-keynote feel.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "1": "renderer: centring translate applied twice (app stylesheet transform + Tailwind 4 translate), circles are off centre"
+ }
+}

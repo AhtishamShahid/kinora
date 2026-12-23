@@ -1,0 +1,14 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "A short history of printing for a museum talk: woodblock printing in Tang-dynasty China (the Diamond Sutra is dated 868), movable type by Bi Sheng around 1040, metal type in Korea (Jikji, 1377), Gutenberg in Mainz around 1450 and the 42-line Bible about 1455, steam press at The Times in 1814, linotype 1886, offset printing early 1900s, laser printing from the 1970s.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "educational",
+ "verbosity": "standard",
+ "instructions": "Museum exhibition look, serif type, cream paper.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Lora": "/vendor/fonts/serif/lora/Lora[wght].ttf"
+ }
+}

@@ -1,0 +1,94 @@
+<!-- PRESENTATION_TITLE: Bayes' Theorem -->
+<!-- SLIDE_START -->
+<section data-slide-type="title" data-slide-title="Bayes' Theorem" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#1E1B4B] text-white" style="font-family:'Inter',sans-serif">
+  <div class="absolute -bottom-16 -right-10 select-none text-[300px] font-black italic leading-none text-white/[0.04]" style="font-family:Georgia,serif" aria-hidden="true" data-decorative="true">P(A|B)</div>
+  <div class="relative flex h-full flex-col justify-center p-20">
+    <p class="text-xl font-medium text-[#A5B4FC]">Statistics I · Lecture 6</p>
+    <h1 class="mt-4 text-[80px] font-extrabold leading-none tracking-tight">Bayes' theorem</h1>
+    <p class="mt-6 text-2xl text-white/70">Updating what we believe when evidence arrives</p>
+    <div class="mt-14 inline-flex w-fit items-center rounded-2xl border border-white/15 bg-white/5 px-10 py-6 text-[36px] italic" style="font-family:Georgia,'Times New Roman',serif">
+      P(A | B) =&nbsp;<span class="inline-flex flex-col items-center not-italic"><span class="border-b-2 border-white px-3 pb-1 italic">P(B | A) P(A)</span><span class="px-3 pt-1 italic">P(B)</span></span>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Conditional probability" class="relative h-[720px] w-[1280px] overflow-hidden bg-white text-[#1E1B4B]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full gap-14 p-16">
+    <div class="flex flex-1 flex-col">
+      <h2 class="text-[44px] font-bold leading-tight">Conditional probability</h2>
+      <p class="mt-4 text-xl leading-relaxed text-slate-600">Knowing that B happened shrinks the world to B. We ask what share of it also lies in A.</p>
+      <div class="mt-8 rounded-2xl bg-[#EEF2FF] p-8 text-center text-[40px]">
+        <math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mfrac></mrow></math>
+      </div>
+      <p class="mt-8 text-lg leading-relaxed">Defined only when <em>P</em>(<em>B</em>) &gt; 0. In general <em>P</em>(<em>A</em> | <em>B</em>) ≠ <em>P</em>(<em>B</em> | <em>A</em>), and confusing the two is the classic mistake.</p>
+    </div>
+    <div class="flex w-[480px] items-center justify-center">
+      <svg width="470" height="360" viewBox="0 0 470 360"><rect x="4" y="4" width="462" height="352" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><circle cx="180" cy="180" r="118" fill="#6366F1" fill-opacity=".35" stroke="#4F46E5" stroke-width="3"/><circle cx="295" cy="180" r="118" fill="#F59E0B" fill-opacity=".4" stroke="#D97706" stroke-width="3"/><text x="115" y="188" font-size="34" font-weight="700" fill="#312E81" text-anchor="middle">A</text><text x="358" y="188" font-size="34" font-weight="700" fill="#78350F" text-anchor="middle">B</text><text x="238" y="186" font-size="22" font-weight="600" fill="#1E1B4B" text-anchor="middle">A ∩ B</text></svg>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Deriving the theorem" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F8FAFC] text-[#1E1B4B]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col p-16">
+    <h2 class="text-[44px] font-bold">Three lines to the theorem</h2>
+    <div class="mt-10 flex flex-1 flex-col justify-between">
+      <div class="grid grid-cols-[56px_1fr_380px] items-center gap-6 rounded-2xl bg-white px-8 py-6 shadow-sm"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-xl font-bold text-white">1</span><p class="text-[30px]" style="font-family:Georgia,serif"><i>P</i>(<i>A</i> ∩ <i>B</i>) = <i>P</i>(<i>A</i> | <i>B</i>) · <i>P</i>(<i>B</i>)</p><p class="text-lg text-slate-500">Definition, rearranged</p></div>
+      <div class="grid grid-cols-[56px_1fr_380px] items-center gap-6 rounded-2xl bg-white px-8 py-6 shadow-sm"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-xl font-bold text-white">2</span><p class="text-[30px]" style="font-family:Georgia,serif"><i>P</i>(<i>A</i> ∩ <i>B</i>) = <i>P</i>(<i>B</i> | <i>A</i>) · <i>P</i>(<i>A</i>)</p><p class="text-lg text-slate-500">Same event, conditioning on A instead</p></div>
+      <div class="grid grid-cols-[56px_1fr_380px] items-center gap-6 rounded-2xl bg-[#4F46E5] px-8 py-6 text-white shadow-lg"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-xl font-bold text-[#4F46E5]">3</span><div class="flex items-center text-[30px]" style="font-family:Georgia,serif"><span><i>P</i>(<i>A</i> | <i>B</i>) =</span><span class="ml-3 inline-block text-center align-middle"><span class="block border-b border-white px-2"><i>P</i>(<i>B</i> | <i>A</i>) <i>P</i>(<i>A</i>)</span><span class="block px-2"><i>P</i>(<i>B</i>)</span></span></div><p class="text-lg text-white/80">Set equal, divide by P(B)</p></div>
+      <p class="text-center text-xl text-slate-600">with <span class="text-2xl" style="font-family:Georgia,serif"><i>P</i>(<i>B</i>) = Σ<sub>i</sub> <i>P</i>(<i>B</i> | <i>A</i><sub>i</sub>) <i>P</i>(<i>A</i><sub>i</sub>)</span> by the law of total probability</p>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Worked example" class="relative h-[720px] w-[1280px] overflow-hidden bg-white text-[#1E1B4B]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col px-16 py-12">
+    <h2 class="text-[40px] font-bold leading-tight">A positive test, but probably healthy</h2>
+    <p class="mt-2 text-lg text-slate-500">Prevalence 1% · sensitivity 95% · specificity 90%</p>
+    <div class="mt-8 flex flex-1 flex-col items-center">
+      <div class="rounded-xl bg-[#1E1B4B] px-10 py-4 text-xl font-semibold text-white">1,000 people</div>
+      <svg width="700" height="44" viewBox="0 0 700 44"><path d="M350 0v14H140v30M350 14h210v30" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>
+      <div class="grid w-full max-w-[980px] grid-cols-2 gap-16">
+        <div class="flex flex-col items-center"><div class="w-full rounded-xl border-2 border-[#F59E0B] bg-[#FFFBEB] py-4 text-center text-xl"><b>10</b> ill</div><div class="mt-6 grid w-full grid-cols-2 gap-4 text-center"><div class="rounded-xl bg-[#F59E0B] p-4 text-white"><p class="text-3xl font-bold">9.5</p><p class="text-base">test positive</p></div><div class="rounded-xl bg-slate-100 p-4"><p class="text-3xl font-bold">0.5</p><p class="text-base">test negative</p></div></div></div>
+        <div class="flex flex-col items-center"><div class="w-full rounded-xl border-2 border-[#4F46E5] bg-[#EEF2FF] py-4 text-center text-xl"><b>990</b> healthy</div><div class="mt-6 grid w-full grid-cols-2 gap-4 text-center"><div class="rounded-xl bg-[#4F46E5] p-4 text-white"><p class="text-3xl font-bold">99</p><p class="text-base">test positive</p></div><div class="rounded-xl bg-slate-100 p-4"><p class="text-3xl font-bold">891</p><p class="text-base">test negative</p></div></div></div>
+      </div>
+      <div class="mt-auto flex items-center gap-5 text-[28px]" style="font-family:Georgia,serif"><span><i>P</i>(ill | +) =</span><span class="inline-flex flex-col items-center leading-tight"><span class="border-b-2 border-[#1E1B4B] px-4">9.5</span><span class="px-4">9.5 + 99</span></span><span>≈</span><span class="rounded-xl bg-[#FEF3C7] px-5 py-2 font-bold text-[#B45309]">8.8%</span></div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="The prior matters" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#1E1B4B] text-white" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col gap-6 p-14">
+    <h2 class="text-[40px] font-bold leading-tight">Same test, different prior, very different answer</h2>
+    <div class="flex min-h-0 flex-1 items-stretch gap-8">
+      <div class="rounded-2xl bg-white p-6"><p class="text-lg font-semibold text-[#1E1B4B]">Posterior P(ill | +) by prevalence, %</p><canvas id="chart-b4735e" width="740" height="430" class="mt-3"></canvas></div>
+      <div class="flex flex-1 flex-col justify-between">
+        <p class="text-xl leading-relaxed text-white/80">At 1% prevalence most positives are false alarms. At 50% the same result is almost conclusive.</p>
+        <div class="rounded-2xl bg-white/10 p-6"><p class="text-sm font-semibold uppercase tracking-wider text-[#A5B4FC]">Odds form</p><p class="mt-3 text-[22px] leading-relaxed">posterior odds = prior odds × likelihood ratio</p><p class="mt-3 text-[22px]" style="font-family:Georgia,serif"><i>LR</i><sub>+</sub> = 0.95 / 0.10 = 9.5</p></div>
+        <p class="rounded-2xl bg-[#F59E0B] p-6 text-xl font-semibold text-[#1E1B4B]">Always ask for the base rate first.</p>
+      </div>
+    </div>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-b4735e'); if (!canvas) return; new Chart(canvas, { type: 'scatter', data: { datasets: [{ label: 'Posterior', data: [{x:0.1,y:0.9},{x:1,y:8.8},{x:5,y:33.3},{x:10,y:51.4},{x:20,y:70.4},{x:50,y:90.5}], showLine: true, borderColor: '#4F46E5', backgroundColor: '#4F46E5', borderWidth: 3, pointRadius: 7, tension: 0.35 }] }, options: { responsive: false, animation: false, layout: { padding: { top: 20, right: 30 } }, scales: { x: { min: 0, max: 55, title: { display: true, text: 'Prevalence (%)', font: { size: 15 } } }, y: { min: 0, max: 100, title: { display: true, text: 'P(ill | +) (%)', font: { size: 15 } } } }, plugins: { legend: { display: false }, datalabels: { align: 'right', anchor: 'end', offset: 4, color: '#1E1B4B', font: { weight: 'bold', size: 14 }, formatter: (p) => p.y + '%' } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="closing" data-slide-title="Your turn" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#EEF2FF] text-[#1E1B4B]" style="font-family:'Inter',sans-serif">
+  <div class="grid h-full grid-cols-3 gap-8 p-16">
+    <div class="col-span-2 flex flex-col rounded-3xl bg-white p-10 shadow-xl">
+      <h2 class="text-[40px] font-bold">Your turn</h2>
+      <p class="mt-5 text-xl leading-relaxed">A spam filter flags 98% of spam and 3% of genuine mail. Suppose 20% of incoming mail is spam. A message is flagged.</p>
+      <ol class="mt-8 list-[lower-alpha] space-y-4 pl-8 text-xl leading-relaxed marker:font-bold marker:text-[#4F46E5]"><li>Draw the tree for 1,000 messages.</li><li>Find <em>P</em>(spam | flagged).</li><li>What happens if only 2% of mail is spam?</li></ol>
+      <p class="mt-auto border-t border-slate-200 pt-5 text-base text-slate-500">Hint: count flagged messages in both branches before dividing.</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-3xl bg-[#4F46E5] p-10 text-white">
+      <p class="text-lg font-semibold uppercase tracking-wider text-[#C7D2FE]">Remember</p>
+      <p class="text-[34px] font-bold leading-snug">Evidence updates belief. It does not replace it.</p>
+      <p class="text-lg text-white/75">prior × likelihood ∝ posterior</p>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->

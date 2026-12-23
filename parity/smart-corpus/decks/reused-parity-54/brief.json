@@ -1,0 +1,17 @@
+{
+ "provenance": "reused",
+ "source": "goldens/contract/54-generate-smart.json (slides from crates/parity-mock-llm/src/smart.rs; \"Manual edit\" from parity/scenarios/54-generate-smart.json)",
+ "note": "Mock-LLM slides, simpler than real output.",
+ "content": null,
+ "n_slides": 4,
+ "language": null,
+ "tone": null,
+ "verbosity": null,
+ "instructions": null,
+ "include_title_slide": false,
+ "include_table_of_contents": false,
+ "position_check": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ }
+}

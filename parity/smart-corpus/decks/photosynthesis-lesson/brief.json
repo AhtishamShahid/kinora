@@ -1,0 +1,14 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "A 45-minute biology lesson on photosynthesis for 14-15 year olds. Cover: what plants need, the word and symbol equation, where it happens (chloroplast), light-dependent and light-independent stages, limiting factors (light intensity, CO2, temperature) with a graph of the shape of the light curve, and a quick quiz at the end.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "educational",
+ "verbosity": "concise",
+ "instructions": "Friendly, colourful, big text.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ }
+}

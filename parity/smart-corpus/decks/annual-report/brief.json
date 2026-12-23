@@ -1,0 +1,17 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Annual financial results of Harrow & Vane Shipping (fictional), FY2025, for investors. EUR millions, FY2025 vs FY2024: Revenue 1,842 vs 1,705; Operating costs 1,391 vs 1,318; EBITDA 451 vs 387; Depreciation 142 vs 131; EBIT 309 vs 256; Net finance cost 38 vs 44; Tax 65 vs 51; Net profit 206 vs 161. Segments revenue FY25: Containers 968, Bulk 512, Logistics 362. FY24: 901, 489, 315. EBITDA bridge: volume +52, pricing +31, fuel -14, wages -11, other +6. Balance sheet: net debt 612 (FY24 705), leverage 1.4x (1.8x), equity ratio 46% (42%). Fleet 64 vessels, average age 9.2 years. Dividend proposed 1.35 euro per share (1.10). Outlook FY2026: revenue growth 4-6%, EBITDA 460-490, capex 180.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "professional",
+ "verbosity": "text-heavy",
+ "instructions": "Include the full income statement as a table.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "1": "renderer: the app stylesheet makes thead and tr separate tables, so the header columns do not line up"
+ }
+}

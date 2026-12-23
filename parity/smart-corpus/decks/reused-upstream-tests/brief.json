@@ -1,0 +1,21 @@
+{
+ "provenance": "reused",
+ "source": "upstream servers/fastapi/tests/unit/test_smart_chat_assistant.py (VALID_SMART_HTML, VALID_SMART_CHART_HTML)",
+ "note": "Minimal fixtures; nearly unstyled.",
+ "content": null,
+ "n_slides": 2,
+ "language": null,
+ "tone": null,
+ "verbosity": null,
+ "instructions": null,
+ "include_title_slide": false,
+ "include_table_of_contents": false,
+ "position_check": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "0": "fixture: heading at the very top of the canvas",
+  "1": "fixture: bare chart in the corner"
+ }
+}

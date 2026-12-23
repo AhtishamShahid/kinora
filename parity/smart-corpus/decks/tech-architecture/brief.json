@@ -1,0 +1,15 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Architecture overview of an event-driven order platform for engineers. Components: web/mobile clients, API gateway, order service, payment service, inventory service, Kafka event bus, PostgreSQL per service, Redis cache, analytics pipeline into a warehouse. Explain why we moved from the monolith, the request flow for placing an order, the outbox pattern with a code sample, service level objectives (availability 99.95%, p95 latency 180 ms, order events delivered within 2 s), latency before/after (p50 210->62, p95 940->180, p99 2100->410 ms), and the migration roadmap Q1-Q4.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "professional",
+ "verbosity": "standard",
+ "instructions": "Engineers are the audience. Dark theme, monospace accents.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf",
+  "JetBrains Mono": "/vendor/fonts/monospace/jetbrainsmono/JetBrainsMono[wght].ttf"
+ }
+}

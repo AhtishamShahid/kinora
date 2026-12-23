@@ -1,0 +1,69 @@
+<!-- PRESENTATION_TITLE: Port Ellery Climate and Air Report 2024 -->
+<!-- SLIDE_START -->
+<section data-slide-type="title" data-slide-title="Climate and Air Report" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B2545] font-['Manrope'] text-white">
+  <div class="absolute inset-x-0 bottom-0 flex h-[250px] items-end gap-0" aria-hidden="true" data-decorative="true"><span class="h-[22%] flex-1 bg-[#2A6F97]"></span><span class="h-[34%] flex-1 bg-[#468FAF]"></span><span class="h-[30%] flex-1 bg-[#61A5C2]"></span><span class="h-[52%] flex-1 bg-[#A9D6E5]"></span><span class="h-[48%] flex-1 bg-[#FDE2C4]"></span><span class="h-[62%] flex-1 bg-[#F9C784]"></span><span class="h-[54%] flex-1 bg-[#FCAF58]"></span><span class="h-[80%] flex-1 bg-[#F77F00]"></span><span class="h-full flex-1 bg-[#D62828]"></span><span class="h-[92%] flex-1 bg-[#9D0208]"></span></div>
+  <div class="relative px-20 pt-20">
+    <p class="text-lg font-semibold text-[#F9C784]">City of Port Ellery · Report to council</p>
+    <h1 class="mt-5 max-w-[980px] text-[76px] font-extrabold leading-[1.04] tracking-tight">Climate and air report 2024</h1>
+    <p class="mt-6 max-w-[760px] text-[22px] leading-relaxed text-white/75">Summers are warming, emissions are falling, and the air is getting cleaner. Here is the evidence and what to fund next.</p>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Summers are warming" class="relative h-[720px] w-[1280px] overflow-hidden bg-white font-['Manrope'] text-[#0B2545]">
+  <div class="flex h-full flex-col px-14 py-12">
+    <h2 class="text-[40px] font-extrabold leading-tight tracking-tight">Summers now run about 1.5&nbsp;°C above the baseline</h2>
+    <p class="mt-2 text-lg text-slate-500">Mean summer temperature anomaly versus 1991–2010, °C</p>
+    <div class="mt-6 flex-1"><canvas id="chart-5e01aa" width="1150" height="450"></canvas></div>
+    <div class="flex items-center justify-between border-t border-slate-200 pt-4 text-base"><p><strong>Takeaway:</strong> every year since 2018 has been at least 0.8 °C warmer than the baseline.</p><p class="text-slate-400">Source: city weather stations</p></div>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-5e01aa'); if (!canvas) return; const values = [0.2,0.5,0.4,0.9,0.8,1.1,0.9,1.4,1.6,1.5]; const colors = values.map(v => v < 0.5 ? '#A9D6E5' : v < 1 ? '#F9C784' : v < 1.5 ? '#F77F00' : '#D62828'); new Chart(canvas, { type: 'bar', data: { labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'], datasets: [{ label: 'Anomaly (°C)', data: values, backgroundColor: colors, borderRadius: 6 }] }, options: { responsive: false, animation: false, layout: { padding: { top: 24 } }, scales: { y: { beginAtZero: true, suggestedMax: 1.8, grid: { color: '#EDF2F7' }, ticks: { callback: v => '+' + v.toFixed(1) } }, x: { grid: { display: false }, ticks: { font: { size: 15, family: 'Manrope' } } } }, plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'end', formatter: v => '+' + v.toFixed(1), font: { size: 15, weight: 'bold' }, color: '#0B2545' } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Emissions by sector" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F1F6FA] font-['Manrope'] text-[#0B2545]">
+  <div class="grid h-full grid-cols-[1fr_340px] gap-10 px-14 py-12">
+    <div class="flex min-w-0 flex-col"><h2 class="text-[38px] font-extrabold leading-tight tracking-tight">Emissions are down 22% since 2016</h2><p class="mt-2 text-lg text-slate-500">By sector, kilotonnes of CO₂</p><div class="mt-6 rounded-2xl bg-white p-5"><canvas id="chart-c1d5f0" width="760" height="450"></canvas></div></div>
+    <aside class="flex flex-col justify-center divide-y divide-[#0B2545]/10">
+      <div class="py-5"><p class="text-lg font-bold">Total</p><p class="mt-1 flex items-baseline gap-2"><span class="text-3xl font-extrabold">1,153</span><span class="text-slate-400">→</span><span class="text-3xl font-extrabold text-[#2A6F97]">894</span></p><p class="text-sm text-slate-500">kt CO₂, 2016 to 2024</p></div>
+      <div class="py-5"><p class="text-lg font-bold">Transport</p><p class="mt-1 text-base leading-relaxed text-slate-600">Still the largest source at 318 kt, but 92 kt lower than in 2016.</p></div>
+      <div class="py-5"><p class="text-lg font-bold">Waste</p><p class="mt-1 text-base leading-relaxed text-slate-600">Fell by 31%, the steepest relative drop of any sector.</p></div>
+    </aside>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-c1d5f0'); if (!canvas) return; new Chart(canvas, { type: 'line', data: { labels: ['2016','2020','2024'], datasets: [ { label: 'Waste', data: [88,79,61], fill: true, backgroundColor: '#A9D6E5', borderColor: '#A9D6E5' }, { label: 'Industry', data: [290,248,214], fill: true, backgroundColor: '#61A5C2', borderColor: '#61A5C2' }, { label: 'Buildings', data: [365,340,301], fill: true, backgroundColor: '#2A6F97', borderColor: '#2A6F97' }, { label: 'Transport', data: [410,372,318], fill: true, backgroundColor: '#0B2545', borderColor: '#0B2545' } ] }, options: { responsive: false, animation: false, elements: { point: { radius: 0 } }, scales: { y: { stacked: true, max: 1200 }, x: { grid: { display: false } } }, plugins: { legend: { position: 'right', reverse: true, labels: { boxWidth: 14 } }, datalabels: { align: (c) => c.dataIndex === 0 ? 45 : c.dataIndex === 2 ? 135 : 'bottom', color: (c) => c.datasetIndex === 0 ? '#0B2545' : '#ffffff', font: { weight: 'bold' } } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Cycling and clean air" class="relative h-[720px] w-[1280px] overflow-hidden bg-white font-['Manrope'] text-[#0B2545]">
+  <div class="flex h-full flex-col gap-5 px-14 py-12">
+    <div class="flex items-start justify-between gap-12"><h2 class="max-w-[700px] text-[38px] font-extrabold leading-tight tracking-tight">More cycling, cleaner air: both trends point the right way</h2><div class="flex gap-8 pt-2"><div><p class="text-4xl font-extrabold text-[#2A6F97]">×2.8</p><p class="text-sm text-slate-500">daily cycling trips</p></div><div><p class="text-4xl font-extrabold text-[#F77F00]">−36%</p><p class="text-sm text-slate-500">fine particles</p></div></div></div>
+    <canvas id="chart-88be14" width="1150" height="440"></canvas>
+    <p class="text-sm text-slate-500">Correlation does not prove cause: bus electrification and industrial filters also contributed. Source: city sensors and counters, 2018–2024.</p>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-88be14'); if (!canvas) return; new Chart(canvas, { data: { labels: ['2018','2019','2020','2021','2022','2023','2024'], datasets: [ { type: 'line', label: 'PM2.5 (µg/m³)', data: [14.2,13.8,11.0,11.4,10.6,9.7,9.1], borderColor: '#F77F00', backgroundColor: '#F77F00', borderWidth: 3, pointRadius: 5, yAxisID: 'y1', datalabels: { align: 'top', color: '#C2410C' } }, { type: 'bar', label: 'Cycling trips per day (thousand)', data: [21,24,33,38,44,51,58], backgroundColor: '#A9D6E5', borderRadius: 6, yAxisID: 'y', datalabels: { anchor: 'start', align: 'end', color: '#0B2545' } } ] }, options: { responsive: false, animation: false, scales: { y: { beginAtZero: true, max: 80, title: { display: true, text: 'Trips per day (thousand)' } }, y1: { position: 'right', min: 0, max: 16, grid: { drawOnChartArea: false }, title: { display: true, text: 'PM2.5 (µg/m³)' } }, x: { grid: { display: false } } }, plugins: { legend: { position: 'top' }, datalabels: { font: { weight: 'bold', size: 13 } } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Two districts, two needs" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0B2545] font-['Manrope'] text-white">
+  <div class="grid h-full grid-cols-2 gap-10 px-14 py-12">
+    <div class="flex flex-col"><h2 class="text-[38px] font-extrabold leading-tight tracking-tight">Harbour needs flood defences, Hillside needs transit</h2>
+      <div class="mt-8 space-y-5"><div class="rounded-2xl border border-[#FCAF58]/50 bg-[#FCAF58]/10 p-6"><p class="flex items-center gap-3 text-xl font-bold"><span class="h-3 w-3 rounded-full bg-[#FCAF58]"></span>Harbour</p><p class="mt-2 text-lg leading-relaxed text-white/80">Excellent transit (88), but weakest on flood readiness (38) and green space (42).</p></div><div class="rounded-2xl border border-[#61A5C2]/50 bg-[#61A5C2]/10 p-6"><p class="flex items-center gap-3 text-xl font-bold"><span class="h-3 w-3 rounded-full bg-[#61A5C2]"></span>Hillside</p><p class="mt-2 text-lg leading-relaxed text-white/80">Green and flood-ready (90), but poorly connected with a transit score of 45.</p></div></div>
+      <div class="mt-auto flex items-center gap-5"><canvas id="chart-3fa0c7" width="190" height="190"></canvas><p class="text-base leading-relaxed text-white/70"><b class="text-white">City electricity:</b> 75% now comes from wind, solar, hydro and biomass; 25% is imported.</p></div>
+    </div>
+    <div class="flex flex-col items-center justify-center rounded-3xl bg-white/5 p-6"><p class="mb-3 text-lg font-semibold">District scorecard, 0–100</p><canvas id="chart-d9e6b2" width="520" height="500"></canvas></div>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-d9e6b2'); if (!canvas) return; new Chart(canvas, { type: 'radar', data: { labels: ['Green space','Air quality','Transit','Flood readiness','Energy'], datasets: [ { label: 'Harbour', data: [42,55,88,38,61], borderColor: '#FCAF58', backgroundColor: 'rgba(252,175,88,0.25)', borderWidth: 3 }, { label: 'Hillside', data: [81,79,45,90,57], borderColor: '#61A5C2', backgroundColor: 'rgba(97,165,194,0.25)', borderWidth: 3 } ] }, options: { responsive: false, animation: false, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent', color: 'rgba(255,255,255,0.5)' }, grid: { color: 'rgba(255,255,255,0.15)' }, angleLines: { color: 'rgba(255,255,255,0.15)' }, pointLabels: { color: '#fff', font: { size: 15 } } } }, plugins: { legend: { labels: { color: '#fff' } }, datalabels: { display: false } } } }); })();</script>
+  <script>(() => { const canvas = document.querySelector('#chart-3fa0c7'); if (!canvas) return; new Chart(canvas, { type: 'polarArea', data: { labels: ['Wind','Solar','Hydro','Biomass','Imports'], datasets: [{ data: [34,21,12,8,25], backgroundColor: ['#61A5C2','#FCAF58','#2A6F97','#90BE6D','#94A3B8'], borderWidth: 0 }] }, options: { responsive: false, animation: false, scales: { r: { display: false } }, plugins: { legend: { display: false }, datalabels: { color: '#fff', font: { size: 11, weight: 'bold' } } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="closing" data-slide-title="What to fund next" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F1F6FA] font-['Manrope'] text-[#0B2545]">
+  <div class="flex h-full gap-10 px-14 py-12">
+    <div class="flex flex-col"><h2 class="text-[38px] font-extrabold leading-tight tracking-tight">Heat pumps cut the most carbon</h2><p class="mt-2 text-lg text-slate-500">Cost (M) versus annual CO₂ cut (kt); bubble size shows kt saved</p><div class="mt-5 rounded-2xl bg-white p-4 shadow-sm"><canvas id="chart-60cc8e" width="700" height="470"></canvas></div></div>
+    <div class="flex flex-1 flex-col justify-center"><p class="text-sm font-bold uppercase tracking-widest text-[#D62828]">Recommended order</p>
+      <ol class="mt-5 space-y-4"><li class="flex gap-4 rounded-xl bg-white p-4"><b class="text-2xl text-[#D62828]">1</b><span class="text-lg leading-snug"><b>Heat pumps</b><br>41 kt a year for 95M</span></li><li class="flex gap-4 rounded-xl bg-white p-4"><b class="text-2xl text-[#D62828]">2</b><span class="text-lg leading-snug"><b>Shore power</b><br>Best value: 18 kt for 40M</span></li><li class="flex gap-4 rounded-xl bg-white p-4"><b class="text-2xl text-[#D62828]">3</b><span class="text-lg leading-snug"><b>Electric buses</b><br>27 kt a year for 68M</span></li></ol>
+      <p class="mt-6 text-base leading-relaxed text-slate-600">Tram line 5 remains a strategic choice for access, not the cheapest carbon.</p></div>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-60cc8e'); if (!canvas) return; const projects = [ { n: 'Tram line 5', x: 210, y: 34, r: 24 }, { n: 'Heat pumps', x: 95, y: 41, r: 28 }, { n: 'Tree planting', x: 12, y: 4, r: 7 }, { n: 'Electric buses', x: 68, y: 27, r: 20 }, { n: 'Shore power', x: 40, y: 18, r: 14 } ]; new Chart(canvas, { type: 'bubble', data: { datasets: [{ data: projects, backgroundColor: ['#61A5C2','#D62828','#90BE6D','#F77F00','#FCAF58'] }] }, options: { responsive: false, animation: false, scales: { x: { min: 0, max: 250, title: { display: true, text: 'Cost (M)' } }, y: { min: 0, max: 50, title: { display: true, text: 'CO₂ cut (kt per year)' } } }, plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'end', formatter: (p) => p.n, color: '#0B2545', font: { weight: 'bold', size: 13 } } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->

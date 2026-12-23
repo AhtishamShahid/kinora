@@ -1,0 +1,18 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "架空の町「みどり湖町」の観光再生計画。住民説明会向け。現状：年間来訪者数 2019年 48万人、2021年 19万人、2023年 35万人、2024年 41万人。課題：日帰り客が8割、冬の閑散、担い手不足。施策：湖畔の古民家宿、冬の灯りまつり、若者向けガイド養成。目標：2027年に来訪者52万人、宿泊率を20%から35%へ。予算は3年間で2億4千万円（宿泊1.2億、イベント0.7億、人材0.5億）。",
+ "n_slides": 5,
+ "language": "Japanese",
+ "tone": "professional",
+ "verbosity": "standard",
+ "instructions": "落ち着いた和風のデザイン",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "2": "renderer: vertical-rl heading with fallback glyphs partly overlapping",
+  "3": "renderer: the app stylesheet makes thead and tr separate tables, so the header and footer columns do not line up"
+ }
+}

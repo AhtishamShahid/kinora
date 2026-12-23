@@ -1,0 +1,18 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "عرض تقديمي عن مشروع واحة الشمس (شركة خيالية): محطة طاقة شمسية بقدرة 120 ميجاواط لتزويد 45 ألف منزل. المراحل: الدراسة 2024، البناء 2025، التشغيل التجريبي 2026، التشغيل الكامل 2027. مزيج الإنتاج المتوقع: شمسي 62، بطاريات 23، شبكة 15 بالمئة. الإنتاج الشهري المتوقع بالجيجاواط ساعة: 14 16 20 23 26 28 29 28 24 20 16 13. الفوائد: خفض الانبعاثات، وظائف محلية (350 وظيفة)، استقرار الأسعار.",
+ "n_slides": 5,
+ "language": "Arabic",
+ "tone": "professional",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "0": "renderer: the decorative grid loses its skew",
+  "4": "author: in an RTL canvas the 23% label is cut off and 62% sits on the ring"
+ }
+}

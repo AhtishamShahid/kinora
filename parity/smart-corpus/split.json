@@ -1,0 +1,25 @@
+{
+ "seed": 20261223,
+ "unit": "deck",
+ "held_out": [
+  "bayes-maths",
+  "climate-data",
+  "hindi-upi",
+  "japanese-tourism",
+  "leadership-training",
+  "lisbon-travel"
+ ],
+ "development": [
+  "annual-report",
+  "arabic-solar",
+  "ngo-appeal",
+  "photosynthesis-lesson",
+  "printing-history",
+  "product-launch",
+  "qbr-saas",
+  "reused-parity-54",
+  "reused-survey",
+  "reused-upstream-tests",
+  "tech-architecture"
+ ]
+}

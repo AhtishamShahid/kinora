@@ -1,0 +1,17 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Half-day leadership training for new team leads: giving feedback (situation-behaviour-impact), delegation levels, decision matrix urgent/important, a difficult-conversation scenario, commitments. No charts.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "casual",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Plus Jakarta Sans": "/vendor/fonts/sans_serif/plusjakartasans/PlusJakartaSans[wght].ttf"
+ },
+ "imperfect": {
+  "2": "renderer: rotate-180 applied twice, the axis labels read top to bottom"
+ }
+}

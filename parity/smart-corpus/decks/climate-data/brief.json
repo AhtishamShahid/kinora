@@ -1,0 +1,14 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Data-driven climate and air quality report for the fictional city of Port Ellery, for the city council. Use charts wherever possible. Data: mean summer temperature anomaly vs 1991-2010 by year 2015-2024: 0.2 0.5 0.4 0.9 0.8 1.1 0.9 1.4 1.6 1.5 C. Emissions by sector kt CO2 2016/2020/2024: transport 410/372/318, buildings 365/340/301, industry 290/248/214, waste 88/79/61. Cycling trips per day (thousand) and PM2.5 (ug/m3) 2018-2024: 21 24 33 38 44 51 58; 14.2 13.8 11.0 11.4 10.6 9.7 9.1. District scorecard (0-100): green space, air quality, transit, flood readiness, energy for Harbour 42 55 88 38 61 and Hillside 81 79 45 90 57. Projects: cost (M), CO2 cut (kt/yr), readiness: tram line 5 cost 210 cut 34; heat pumps 95 / 41; tree planting 12 / 4; bus electrification 68 / 27; harbour shore power 40 / 18. Renewable electricity mix: wind 34 solar 21 hydro 12 biomass 8 imports 25.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "professional",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Manrope": "/vendor/fonts/sans_serif/manrope/Manrope[wght].ttf"
+ }
+}

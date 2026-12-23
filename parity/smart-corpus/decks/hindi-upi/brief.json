@@ -1,0 +1,14 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "छोटे दुकानदारों के लिए डिजिटल भुगतान की ट्रेनिंग। काल्पनिक ऐप 'सरल पे'। विषय: डिजिटल भुगतान के फायदे, QR कोड लगाने के 4 चरण, सुरक्षा के नियम (PIN किसी को न दें, रकम आने की पुष्टि ऐप में देखें, अनजान लिंक न खोलें), 60 दुकानों के पायलट का नतीजा: रोज़ के लेनदेन 18 से 31, नकद गिनने का समय 45 मिनट से 15 मिनट। अंत में मदद नंबर की जगह 'नज़दीकी केंद्र पर मिलें'।",
+ "n_slides": 5,
+ "language": "Hindi",
+ "tone": "casual",
+ "verbosity": "concise",
+ "instructions": "सरल भाषा, बड़े अक्षर",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Poppins": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf"
+ }
+}

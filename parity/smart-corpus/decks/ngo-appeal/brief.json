@@ -1,0 +1,18 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Donor appeal for Clearwell, a fictional NGO that repairs village wells. Facts: 46 wells repaired last year, 31,000 people reached, cost of one repair 2,400 euros, 9 of 10 repaired wells still working after two years thanks to local mechanics. Goal: fund 60 repairs in the next 12 months (144,000 euros), already raised 87,000. Donation use: 78% field work, 14% training mechanics, 8% administration. Ask: monthly giving of 20 euros.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "inspirational",
+ "verbosity": "concise",
+ "instructions": "Warm and human. No invented quotes.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "DM Sans": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "3": "author: the 8% pie label overlaps the chart title",
+  "1": "author: object-position crops the photo badly"
+ }
+}

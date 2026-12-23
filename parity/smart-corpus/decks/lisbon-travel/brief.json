@@ -1,0 +1,18 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Five days in Lisbon and the coast: travel deck for a group of friends. Day 1 Alfama and the castle, Day 2 Belém (tower, monastery, custard tarts), Day 3 Sintra day trip by train (about 40 minutes from Rossio), Day 4 Cascais beaches, Day 5 LX Factory and farewell dinner. Budget per person: stay 420, food 260, transport 70, activities 110 euros. Tips: buy a Viva Viagem card, wear good shoes, book Pena Palace ahead.",
+ "n_slides": 5,
+ "language": "English",
+ "tone": "casual",
+ "verbosity": "concise",
+ "instructions": "Editorial magazine look with photos.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Playfair Display": "/vendor/fonts/serif/playfairdisplay/PlayfairDisplay[wght].ttf",
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "3": "author: doughnut labels are cut off at the canvas edge and one overlaps the chart title"
+ }
+}

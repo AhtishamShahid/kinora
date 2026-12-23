@@ -1,0 +1,17 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Maths-heavy lesson: Bayes' theorem for first-year statistics students. Definition of conditional probability, derivation of Bayes' theorem, worked example: disease prevalence 1%, test sensitivity 95%, specificity 90% -> P(D|+) about 8.8%. Tree of 1000 people: 10 ill (9.5 positive), 990 healthy (99 positive). How the posterior changes with prevalence: 0.1% -> 0.9%, 1% -> 8.8%, 5% -> 33.3%, 10% -> 51.4%, 20% -> 70.4%, 50% -> 90.5%. Odds form. Exercise.",
+ "n_slides": 6,
+ "language": "English",
+ "tone": "educational",
+ "verbosity": "standard",
+ "instructions": "Show the formulas properly.",
+ "include_title_slide": true,
+ "include_table_of_contents": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ },
+ "imperfect": {
+  "4": "author: two point labels are crossed by the curve"
+ }
+}

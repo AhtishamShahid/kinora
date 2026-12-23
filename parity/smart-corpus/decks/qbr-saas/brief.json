@@ -1,0 +1,14 @@
+{
+ "provenance": "written by an LLM agent following the prompt (SMART_DIRECT_HTML_PROMPT), not a real user deck",
+ "content": "Q3 FY26 quarterly business review for Tallgrass Software, a (fictional) workflow SaaS for field-service companies. Audience: executive team and board observers. Revenue $48.2M (+12.4% YoY, plan $46.9M), gross margin 61.8% (+2.1 pts), active customers 9,412 (+840), logo churn 2.3% (+0.4 pts). Monthly recurring revenue by month Jan-Sep: 13.1, 13.4, 13.9, 14.2, 14.6, 15.0, 15.5, 16.0, 16.7 ($M). Revenue by region Q3 vs Q2: North America 24.6/23.1, Europe 13.8/12.9, APAC 6.7/5.8, LATAM 3.1/2.9. Pipeline stages: Qualified 38.0, Proposal 21.5, Negotiation 11.2, Closed won 6.4 ($M). Churn went up because of the August data migration. Q4 priorities: cut onboarding from 21 to 14 days, clear migration backlog of 312 accounts, launch usage-based pricing for mid-market, hire 14 engineers. Decisions needed: approve $1.8M migration support budget, confirm pricing launch date 3 November.",
+ "n_slides": 7,
+ "language": "English",
+ "tone": "professional",
+ "verbosity": "standard",
+ "instructions": "",
+ "include_title_slide": true,
+ "include_table_of_contents": true,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ }
+}

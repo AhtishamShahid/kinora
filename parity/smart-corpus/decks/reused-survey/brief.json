@@ -1,0 +1,17 @@
+{
+ "provenance": "reused",
+ "source": "the 12 \"syn-*\" slides behind docs/rust-alternatives.md section 1b (never committed there)",
+ "note": "Written by an LLM agent for the survey. The native layout engine has already been changed against these, so they can only be in the development set.",
+ "content": null,
+ "n_slides": 12,
+ "language": null,
+ "tone": null,
+ "verbosity": null,
+ "instructions": null,
+ "include_title_slide": false,
+ "include_table_of_contents": false,
+ "position_check": false,
+ "fonts": {
+  "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+ }
+}

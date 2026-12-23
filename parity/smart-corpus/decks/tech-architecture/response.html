@@ -1,0 +1,122 @@
+<!-- PRESENTATION_TITLE: Order Platform Architecture -->
+<!-- SLIDE_START -->
+<section data-slide-type="title" data-slide-title="Order Platform Architecture" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="absolute inset-0 opacity-[0.15]" aria-hidden="true" data-decorative="true" style="background-image:linear-gradient(#58A6FF 1px,transparent 1px),linear-gradient(90deg,#58A6FF 1px,transparent 1px);background-size:64px 64px"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0D1117] via-transparent to-[#0D1117]" aria-hidden="true" data-decorative="true"></div>
+  <div class="relative flex h-full flex-col justify-center px-20">
+    <p class="text-lg text-[#7EE787]" style="font-family:'JetBrains Mono',monospace">$ cat architecture/overview.md</p>
+    <h1 class="mt-6 text-[72px] font-bold leading-[1.05] tracking-tight">Order platform:<br>from monolith to events</h1>
+    <p class="mt-6 max-w-[720px] text-xl leading-relaxed text-[#8B949E]">How we place an order today, why it is five times faster at p95, and what we migrate next.</p>
+    <div class="mt-12 flex flex-wrap gap-3 text-sm" style="font-family:'JetBrains Mono',monospace"><span class="rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5">kafka</span><span class="rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5">postgresql</span><span class="rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5">redis</span><span class="rounded-md border border-[#30363D] bg-[#161B22] px-3 py-1.5">outbox</span></div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Why we left the monolith" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col p-14">
+    <h2 class="text-[40px] font-bold">Why we left the monolith</h2>
+    <div class="mt-8 grid flex-1 grid-cols-2 gap-px overflow-visible rounded-2xl bg-[#30363D] p-px">
+      <div class="rounded-l-2xl bg-[#161B22] p-9">
+        <p class="text-base text-[#F85149]" style="font-family:'JetBrains Mono',monospace">- before</p>
+        <h3 class="mt-3 text-2xl font-semibold">One deployable, one database</h3>
+        <ul class="mt-6 space-y-5 text-lg leading-snug text-[#8B949E]">
+          <li class="flex gap-4"><span class="text-[#F85149]">✕</span><span>A slow payment provider blocked every checkout thread</span></li>
+          <li class="flex gap-4"><span class="text-[#F85149]">✕</span><span>Inventory locks and order writes competed for the same tables</span></li>
+          <li class="flex gap-4"><span class="text-[#F85149]">✕</span><span>Teams queued behind a single release train</span></li>
+          <li class="flex gap-4"><span class="text-[#F85149]">✕</span><span>Analytics queries ran against production</span></li>
+        </ul>
+      </div>
+      <div class="rounded-r-2xl bg-[#161B22] p-9">
+        <p class="text-base text-[#7EE787]" style="font-family:'JetBrains Mono',monospace">+ after</p>
+        <h3 class="mt-3 text-2xl font-semibold">Services that own their data</h3>
+        <ul class="mt-6 space-y-5 text-lg leading-snug text-[#8B949E]">
+          <li class="flex gap-4"><span class="text-[#7EE787]">✓</span><span>Payments run asynchronously and retry without the user waiting</span></li>
+          <li class="flex gap-4"><span class="text-[#7EE787]">✓</span><span>Each service has its own <code class="rounded bg-[#0D1117] px-1.5 py-0.5 text-base text-[#79C0FF]">PostgreSQL</code> schema</span></li>
+          <li class="flex gap-4"><span class="text-[#7EE787]">✓</span><span>Independent deploys, independent scaling</span></li>
+          <li class="flex gap-4"><span class="text-[#7EE787]">✓</span><span>The warehouse subscribes to events instead of polling</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="System overview" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col p-14">
+    <div class="flex items-baseline justify-between"><h2 class="text-[40px] font-bold">System overview</h2><span class="text-sm text-[#8B949E]" style="font-family:'JetBrains Mono',monospace">sync ── async ┄┄</span></div>
+    <div class="mt-8 flex flex-1 flex-col gap-4">
+      <div class="flex justify-center gap-4"><div class="rounded-xl border border-[#30363D] bg-[#161B22] px-8 py-3 text-lg">Web client</div><div class="rounded-xl border border-[#30363D] bg-[#161B22] px-8 py-3 text-lg">Mobile client</div></div>
+      <div class="flex justify-center"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0v20M5 14l7 8 7-8" stroke="#8B949E" stroke-width="2" fill="none"/></svg></div>
+      <div class="flex items-center justify-between rounded-xl border border-[#1F6FEB] bg-[#1F6FEB]/15 px-8 py-4"><p class="text-xl font-semibold">API gateway</p><p class="text-base text-[#8B949E]">auth · rate limits · routing</p><p class="rounded-md bg-[#F85149]/20 px-3 py-1 text-sm text-[#FFA198]">Redis cache</p></div>
+      <div class="grid grid-cols-3 gap-6 px-10">
+        <div class="flex flex-col items-center"><svg width="24" height="26" viewBox="0 0 24 26" class="mb-2"><path d="M12 0v20M5 14l7 8 7-8" stroke="#8B949E" stroke-width="2" fill="none"/></svg><div class="w-full rounded-xl border border-[#30363D] bg-[#161B22] p-5"><p class="text-xl font-semibold">Order service</p><p class="mt-1 text-base text-[#8B949E]">order state machine</p><p class="mt-3 inline-block rounded bg-[#A371F7]/20 px-2 py-1 text-sm text-[#D2A8FF]" style="font-family:'JetBrains Mono',monospace">orders_db</p></div></div>
+        <div class="flex flex-col items-center"><svg width="24" height="26" viewBox="0 0 24 26" class="mb-2"><path d="M12 0v20M5 14l7 8 7-8" stroke="#8B949E" stroke-width="2" fill="none"/></svg><div class="w-full rounded-xl border border-[#30363D] bg-[#161B22] p-5"><p class="text-xl font-semibold">Payment service</p><p class="mt-1 text-base text-[#8B949E]">authorise, capture, refund</p><p class="mt-3 inline-block rounded bg-[#A371F7]/20 px-2 py-1 text-sm text-[#D2A8FF]" style="font-family:'JetBrains Mono',monospace">payments_db</p></div></div>
+        <div class="flex flex-col items-center"><svg width="24" height="26" viewBox="0 0 24 26" class="mb-2"><path d="M12 0v20M5 14l7 8 7-8" stroke="#8B949E" stroke-width="2" fill="none"/></svg><div class="w-full rounded-xl border border-[#30363D] bg-[#161B22] p-5"><p class="text-xl font-semibold">Inventory service</p><p class="mt-1 text-base text-[#8B949E]">reservations and stock</p><p class="mt-3 inline-block rounded bg-[#A371F7]/20 px-2 py-1 text-sm text-[#D2A8FF]" style="font-family:'JetBrains Mono',monospace">inventory_db</p></div></div>
+      </div>
+      <div class="mt-auto flex items-center gap-5"><div class="flex-1 rounded-xl border-2 border-dashed border-[#D29922] bg-[#D29922]/10 px-8 py-4 text-center text-xl font-semibold text-[#E3B341]">Kafka event bus</div><span class="text-2xl text-[#8B949E]">→</span><div class="rounded-xl border border-[#30363D] bg-[#161B22] px-8 py-4 text-lg">Analytics warehouse</div></div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Outbox pattern" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="grid h-full grid-cols-[5fr_7fr] gap-12 p-14">
+    <div class="flex min-w-0 flex-col justify-center">
+      <p class="text-base text-[#79C0FF]" style="font-family:'JetBrains Mono',monospace"># outbox</p>
+      <h2 class="mt-3 text-[40px] font-bold leading-tight">Never lose an event between commit and publish</h2>
+      <ol class="mt-8 list-inside list-decimal space-y-4 text-lg leading-relaxed text-[#C9D1D9] marker:font-bold marker:text-[#79C0FF]">
+        <li>Write the order and its event in one transaction</li>
+        <li>A relay reads unsent rows and publishes to Kafka</li>
+        <li>Consumers deduplicate by event id</li>
+      </ol>
+    </div>
+    <div class="flex min-w-0 items-center">
+      <div class="w-full rounded-2xl border border-[#30363D] bg-[#161B22] shadow-2xl">
+        <div class="flex items-center gap-2 border-b border-[#30363D] px-5 py-3"><span class="h-3 w-3 rounded-full bg-[#F85149]"></span><span class="h-3 w-3 rounded-full bg-[#D29922]"></span><span class="h-3 w-3 rounded-full bg-[#3FB950]"></span><span class="ml-3 text-sm text-[#8B949E]" style="font-family:'JetBrains Mono',monospace">place_order.sql</span></div>
+        <pre class="whitespace-pre-wrap p-6 text-[17px] leading-[1.7]" style="font-family:'JetBrains Mono',monospace"><code><span class="text-[#FF7B72]">BEGIN</span>;
+
+<span class="text-[#FF7B72]">INSERT INTO</span> orders (id, customer, total)
+<span class="text-[#FF7B72]">VALUES</span> ($1, $2, $3);
+
+<span class="text-[#FF7B72]">INSERT INTO</span> outbox (id, topic, payload)
+<span class="text-[#FF7B72]">VALUES</span> (gen_random_uuid(),
+        <span class="text-[#A5D6FF]">'order.placed'</span>, $4);
+
+<span class="text-[#FF7B72]">COMMIT</span>; <span class="text-[#8B949E]">-- both rows or neither</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="content" data-slide-title="Latency and objectives" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col p-14">
+    <h2 class="text-[40px] font-bold">p95 checkout latency fell from 940 ms to 180 ms</h2>
+    <div class="mt-6 flex min-h-0 flex-1 gap-8">
+      <div class="rounded-2xl border border-[#30363D] bg-[#161B22] p-6"><p class="text-lg font-semibold">Place-order latency (ms, log scale)</p><canvas id="chart-0fa9b6" width="700" height="420" class="mt-4"></canvas></div>
+      <div class="flex flex-1 flex-col gap-4">
+        <p class="text-lg font-semibold text-[#8B949E]">Service level objectives</p>
+        <div class="flex flex-1 flex-col justify-center rounded-2xl border border-[#30363D] bg-[#161B22] px-6"><p class="text-4xl font-bold text-[#7EE787]" style="font-family:'JetBrains Mono',monospace">99.95%</p><p class="mt-1 text-base text-[#8B949E]">availability</p></div>
+        <div class="flex flex-1 flex-col justify-center rounded-2xl border border-[#30363D] bg-[#161B22] px-6"><p class="text-4xl font-bold text-[#7EE787]" style="font-family:'JetBrains Mono',monospace">180 ms</p><p class="mt-1 text-base text-[#8B949E]">p95 place-order latency</p></div>
+        <div class="flex flex-1 flex-col justify-center rounded-2xl border border-[#30363D] bg-[#161B22] px-6"><p class="text-4xl font-bold text-[#7EE787]" style="font-family:'JetBrains Mono',monospace">&lt; 2 s</p><p class="mt-1 text-base text-[#8B949E]">order event delivery</p></div>
+      </div>
+    </div>
+  </div>
+  <script>(() => { const canvas = document.querySelector('#chart-0fa9b6'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['p50', 'p95', 'p99'], datasets: [ { label: 'Monolith', data: [210, 940, 2100], backgroundColor: '#484F58', borderRadius: 4 }, { label: 'Event-driven', data: [62, 180, 410], backgroundColor: '#58A6FF', borderRadius: 4 } ] }, options: { responsive: false, animation: false, color: '#E6EDF3', scales: { y: { type: 'logarithmic', min: 10, max: 5000, grid: { color: '#21262D' }, ticks: { color: '#8B949E', callback: (v) => [10,100,1000].includes(v) ? v + ' ms' : null } }, x: { grid: { display: false }, ticks: { color: '#E6EDF3', font: { family: 'JetBrains Mono', size: 15 } } } }, plugins: { legend: { position: 'top', align: 'start', labels: { color: '#E6EDF3', usePointStyle: true } }, datalabels: { anchor: 'end', align: 'end', color: '#E6EDF3', font: { weight: 'bold', size: 14 } } } } }); })();</script>
+</section>
+<!-- SLIDE_END -->
+<!-- SLIDE_START -->
+<section data-slide-type="closing" data-slide-title="Migration roadmap" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#0D1117] text-[#E6EDF3]" style="font-family:'Inter',sans-serif">
+  <div class="flex h-full flex-col p-14">
+    <h2 class="text-[40px] font-bold">Migration roadmap</h2>
+    <div class="mt-10 grid flex-1 grid-cols-[140px_repeat(4,1fr)] grid-rows-[auto_repeat(4,1fr)] items-center gap-x-3 gap-y-4 text-base">
+      <span></span><span class="text-center text-lg font-semibold text-[#8B949E]">Q1</span><span class="text-center text-lg font-semibold text-[#8B949E]">Q2</span><span class="text-center text-lg font-semibold text-[#8B949E]">Q3</span><span class="text-center text-lg font-semibold text-[#8B949E]">Q4</span>
+      <span class="text-lg font-semibold">Orders</span><div class="col-span-2 flex h-16 items-center rounded-lg bg-[#238636] px-5">Dual write, then cut over reads</div><div class="col-span-2 h-px bg-[#30363D]"></div>
+      <span class="text-lg font-semibold">Payments</span><div class="h-px bg-[#30363D]"></div><div class="col-span-2 flex h-16 items-center rounded-lg bg-[#1F6FEB] px-5">Async capture and retries</div><div class="h-px bg-[#30363D]"></div>
+      <span class="text-lg font-semibold">Inventory</span><div class="col-span-2 h-px bg-[#30363D]"></div><div class="col-span-2 flex h-16 items-center rounded-lg bg-[#8957E5] px-5">Reservations via events</div>
+      <span class="text-lg font-semibold">Analytics</span><div class="col-span-3 h-px bg-[#30363D]"></div><div class="flex h-16 items-center rounded-lg bg-[#9E6A03] px-5">Retire polling jobs</div>
+    </div>
+    <p class="mt-8 border-t border-[#30363D] pt-5 text-lg text-[#8B949E]"><span class="font-semibold text-[#E6EDF3]">Next step:</span> review the outbox relay runbook and agree on the read cut-over date for orders.</p>
+  </div>
+</section>
+<!-- SLIDE_END -->
