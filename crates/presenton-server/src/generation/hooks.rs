@@ -55,13 +55,38 @@ pub enum Memory<'a> {
 }
 
 /// HOOK(mem0): every `MEM0_PRESENTATION_MEMORY_SERVICE` call of the
-/// generation pipelines. mem0 is disabled in every supported configuration
-/// so far (`MEM0_ENABLED=false`): stores do nothing and retrieval answers
-/// `""`, which is what upstream's disabled service does.
-pub async fn memory(_presentation_id: uuid::Uuid, op: Memory<'_>) -> String {
+/// generation pipelines, served by [`crate::memory`] (stores answer `""`;
+/// with memory off, retrieval answers `""` too, as upstream's disabled service).
+pub async fn memory(presentation_id: uuid::Uuid, op: Memory<'_>) -> String {
+    let mem = crate::memory::global();
     match op {
-        Memory::StoreGenerationContext { .. } | Memory::StoreOutlines(_) | Memory::RetrieveContext(_) | Memory::StoreSlideEdit { .. } => String::new(),
+        Memory::StoreGenerationContext { system, user, documents, content, instructions } => {
+            mem.store_generation_context(presentation_id, system, user, documents, Some(content), instructions).await;
+            String::new()
+        }
+        Memory::StoreOutlines(outlines) => {
+            mem.store_generated_outlines(presentation_id, (!outlines.is_null()).then_some(outlines)).await;
+            String::new()
+        }
+        Memory::RetrieveContext(query) => mem.retrieve_context(presentation_id, query).await,
+        Memory::StoreSlideEdit { index, prompt, content } => {
+            mem.store_slide_edit(presentation_id, Some(index), prompt, content).await;
+            String::new()
+        }
     }
+}
+
+/// The `message_content_to_text` of the outline call's system and user
+/// messages (`get_outline_messages`), as upstream stores them in memory.
+#[must_use]
+pub fn outline_prompts(params: &super::outline::OutlineParams) -> (Option<String>, Option<String>) {
+    let messages = params.messages();
+    let text = |m: Option<&presenton_llm::Message>| match m? {
+        presenton_llm::Message::System { content } => Some(content.clone()).filter(|c| !c.is_empty()),
+        presenton_llm::Message::User { content } => crate::llm::utils::message_content_to_text(content),
+        _ => None,
+    };
+    (text(messages.first()), text(messages.get(1)))
 }
 
 // ------------------------------------------------------------------ documents

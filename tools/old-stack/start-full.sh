@@ -9,7 +9,8 @@
 #   <upstream-checkout> must contain presentation-export/ (scripts/sync-presentation-export.cjs)
 #   and document-extraction-liteparse/ (npm ci of the root package.json + liteparse_runner.mjs).
 #   <next-standalone-dir>: .next-build/standalone with .next-build/static copied in.
-# Env: MOCK_LLM_SCRIPT, MOCK_EXT_ROUTES, CHROMIUM (default /opt/pw-browsers/chromium).
+# Env: MOCK_LLM_SCRIPT, MOCK_EXT_ROUTES, CHROMIUM (default /opt/pw-browsers/chromium),
+#   MEM0_ENABLED (default false; tools/memory/record.sh turns it on).
 # Stop with: stop.sh <workdir>
 set -euo pipefail
 UP=$(realpath "$1"); PY=$2; NEXT=$(realpath "$3"); WD=$(realpath -m "$4"); PORT=${5:-5001}
@@ -30,7 +31,7 @@ svc mock "$ROOT/target/debug/parity-mock-llm" --addr "127.0.0.1:$MOCK" --record-
   ${MOCK_LLM_SCRIPT:+--script "$MOCK_LLM_SCRIPT"} ${MOCK_EXT_ROUTES:+--ext "$MOCK_EXT_ROUTES"}
 
 export APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" USER_CONFIG_PATH="$WD/appdata/userConfig.json" \
-  MIGRATE_DATABASE_ON_STARTUP=true MEM0_ENABLED=false SENTRY_DSN= \
+  MIGRATE_DATABASE_ON_STARTUP=true MEM0_ENABLED="${MEM0_ENABLED:-false}" SENTRY_DSN= \
   PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:$MOCK/_ext/community" \
   EXPORT_PACKAGE_ROOT="$UP/presentation-export" PRESENTON_APP_ROOT="$UP" \
   PUPPETEER_EXECUTABLE_PATH="$CHROMIUM" NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" \

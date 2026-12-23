@@ -11,6 +11,9 @@
 #   templates); required by template scenarios.
 #   SINGLE_USER=1 runs the single-user (DISABLE_AUTH, desktop) suite instead:
 #   parity/scenarios-single-user against goldens/single-user.
+#   MEMORY=1 runs the mem0 suite instead: the scenarios of tools/memory/env.sh
+#   with memory on, against goldens/memory (needs MEM0_FASTEMBED_CACHE and
+#   MEM0_SPACY_SITE_PACKAGES, see that file).
 #   PORT defaults to 5001, the port the goldens were recorded on (it shows up
 #   in absolute URLs such as template preview links).
 #   Each run gets a private network namespace (its own 127.0.0.1), so runs in
@@ -36,6 +39,12 @@ if [ "${SINGLE_USER:-0}" = 1 ]; then
   export DISABLE_AUTH=true
 fi
 names=("$@")
+if [ "${MEMORY:-0}" = 1 ]; then
+  # shellcheck source=../memory/env.sh
+  . tools/memory/env.sh
+  GOLDENS=goldens/memory
+  [ ${#names[@]} -eq 0 ] && names=("${MEMORY_SCENARIOS[@]}")
+fi
 [ ${#names[@]} -eq 0 ] && mapfile -t names < <(grep -v '^\s*#' "$PASSING" | grep -v '^\s*$')
 
 mkdir -p "$WD/appdata" "$WD/tmp" "$WD/out" "$WD/expected" "$WD/rec"
@@ -46,7 +55,7 @@ for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mk
 MOCK_PID=$!
 # Same environment as tools/old-stack/start-full.sh.
 APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT" \
-  USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true \
+  USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true MEM0_ENABLED="${MEM0_ENABLED:-false}" \
   PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community" \
   NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" \
   PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \

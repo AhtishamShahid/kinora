@@ -233,7 +233,7 @@ impl ChatMemory {
             for a in &fetched.assets {
                 crate::images::insert(db, a).await.map_err(|e| db_err(&e))?;
             }
-            mem0::presentation_store_slide_edit(self.presentation_id, target, &format!("[chat_tool_save_slide_replace] layout_id={layout_id}"), &updated);
+            mem0::presentation_store_slide_edit(self.presentation_id, target, &format!("[chat_tool_save_slide_replace] layout_id={layout_id}"), &updated).await;
             return Ok(json!({
                 "saved": true,
                 "action": "replaced",
@@ -287,7 +287,7 @@ impl ChatMemory {
         for a in &fetched.assets {
             crate::images::insert(db, a).await.map_err(|e| db_err(&e))?;
         }
-        mem0::presentation_store_slide_edit(self.presentation_id, insert_index, &format!("[chat_tool_save_slide_new] layout_id={layout_id}"), &new_content);
+        mem0::presentation_store_slide_edit(self.presentation_id, insert_index, &format!("[chat_tool_save_slide_new] layout_id={layout_id}"), &new_content).await;
         Ok(json!({
             "saved": true,
             "action": "created",

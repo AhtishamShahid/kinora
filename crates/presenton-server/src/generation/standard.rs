@@ -546,7 +546,8 @@ async fn generate_inner(ctx: &GenerateContext<'_>, req: &GenerateRequest, id: uu
             web_search: req.web_search,
             include_table_of_contents: req.include_table_of_contents,
         };
-        hooks::memory(id, hooks::Memory::StoreGenerationContext { system: None, user: None, documents: Some(&additional_context), content: &req.content, instructions: req.instructions.as_deref() }).await;
+        let (system, user) = hooks::outline_prompts(&params);
+        hooks::memory(id, hooks::Memory::StoreGenerationContext { system: system.as_deref(), user: user.as_deref(), documents: Some(&additional_context), content: &req.content, instructions: req.instructions.as_deref() }).await;
         let mut text = String::new();
         let mut failure = None;
         generate_ppt_outline(state, &params, false, disconnect, &mut |ev| match ev {

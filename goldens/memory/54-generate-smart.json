@@ -1,0 +1,1348 @@
+[
+  {
+    "step": 0,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/create",
+    "status": 200,
+    "body": {
+      "community_design_ids": [
+        101
+      ],
+      "content": "Coffee market overview",
+      "created_at": "<ts>",
+      "file_paths": null,
+      "fonts": null,
+      "generation_mode": "smart",
+      "id": "<uuid>",
+      "include_table_of_contents": false,
+      "include_title_slide": true,
+      "instructions": null,
+      "language": "English",
+      "layout": null,
+      "n_slides": 3,
+      "outlines": null,
+      "structure": null,
+      "theme": null,
+      "title": null,
+      "tone": "default",
+      "updated_at": "<ts>",
+      "verbosity": "standard",
+      "version": "v2-standard",
+      "web_search": false
+    }
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/create",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "Community references are available only in Smart mode",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/outlines/stream/${sp}",
+    "status": 200,
+    "body": [
+      {
+        "status": "Preparing your presentation outline",
+        "type": "status"
+      },
+      {
+        "status": "Drafting your presentation outline",
+        "type": "status"
+      },
+      {
+        "chunk": "{\"slides\":[{\"content\":\"C",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ontent market growth cus",
+        "type": "chunk"
+      },
+      {
+        "chunk": "tomers strategy quarterl",
+        "type": "chunk"
+      },
+      {
+        "chunk": "y results drive clear va",
+        "type": "chunk"
+      },
+      {
+        "chunk": "lue across teams with fo",
+        "type": "chunk"
+      },
+      {
+        "chunk": "cused\"},{\"content\":\"Cont",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ent 2 market growth cust",
+        "type": "chunk"
+      },
+      {
+        "chunk": "omers strategy quarterly",
+        "type": "chunk"
+      },
+      {
+        "chunk": " results drive clear val",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ue across teams with foc",
+        "type": "chunk"
+      },
+      {
+        "chunk": "used\"},{\"content\":\"Conte",
+        "type": "chunk"
+      },
+      {
+        "chunk": "nt 3 market growth custo",
+        "type": "chunk"
+      },
+      {
+        "chunk": "mers strategy quarterly ",
+        "type": "chunk"
+      },
+      {
+        "chunk": "results drive clear valu",
+        "type": "chunk"
+      },
+      {
+        "chunk": "e across teams with focu",
+        "type": "chunk"
+      },
+      {
+        "chunk": "sed\"}]}",
+        "type": "chunk"
+      },
+      {
+        "presentation": {
+          "community_design_ids": [
+            101
+          ],
+          "content": "Coffee market overview",
+          "created_at": "<ts>",
+          "file_paths": null,
+          "fonts": null,
+          "generation_mode": "smart",
+          "id": "<uuid>",
+          "include_table_of_contents": false,
+          "include_title_slide": true,
+          "instructions": null,
+          "language": "English",
+          "layout": null,
+          "n_slides": 3,
+          "outlines": {
+            "slides": [
+              {
+                "content": "Content market growth customers strategy quarterly results drive clear value across teams with focused"
+              },
+              {
+                "content": "Content 2 market growth customers strategy quarterly results drive clear value across teams with focused"
+              },
+              {
+                "content": "Content 3 market growth customers strategy quarterly results drive clear value across teams with focused"
+              }
+            ]
+          },
+          "structure": null,
+          "theme": null,
+          "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+          "tone": "default",
+          "updated_at": "<ts>",
+          "verbosity": "standard",
+          "version": "v2-standard",
+          "web_search": false
+        },
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/stream/${sp}",
+    "status": 200,
+    "body": [
+      {
+        "status": "Preparing Smart presentation",
+        "type": "status"
+      },
+      {
+        "fonts": {
+          "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+        },
+        "type": "fonts"
+      },
+      {
+        "status": "Applying community design reference",
+        "type": "status"
+      },
+      {
+        "html": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+        "index": 0,
+        "slide": {
+          "content": {
+            "title": "Coffee Market Overview"
+          },
+          "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 0,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "html": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+        "index": 1,
+        "slide": {
+          "content": {
+            "title": "Regional volume"
+          },
+          "html_content": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 1,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "html": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+        "index": 2,
+        "slide": {
+          "content": {
+            "title": "Next steps"
+          },
+          "html_content": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 2,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "duration_seconds": "<metric>",
+        "estimated": false,
+        "input_tokens": 10,
+        "model": "mock-model",
+        "output_tokens": 20,
+        "supports_thinking": false,
+        "thinking_tokens": null,
+        "thinking_tokens_estimated": false,
+        "tokens_per_second": "<metric>",
+        "total_tokens": 30,
+        "type": "generation_metrics"
+      },
+      {
+        "presentation": {
+          "can_regenerate": true,
+          "community_design_ids": [
+            101
+          ],
+          "content": "Coffee market overview",
+          "created_at": "<ts>",
+          "fonts": {
+            "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+          },
+          "generation_mode": "smart",
+          "id": "<uuid>",
+          "language": "English",
+          "n_slides": 3,
+          "slides": [
+            {
+              "content": {
+                "title": "Coffee Market Overview"
+              },
+              "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 0,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            },
+            {
+              "content": {
+                "title": "Regional volume"
+              },
+              "html_content": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 1,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            },
+            {
+              "content": {
+                "title": "Next steps"
+              },
+              "html_content": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 2,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            }
+          ],
+          "theme": null,
+          "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+          "tone": "default",
+          "type": "smart",
+          "updated_at": "<ts>",
+          "verbosity": "standard",
+          "version": "v2-standard"
+        },
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/${sp}",
+    "status": 200,
+    "body": {
+      "can_regenerate": true,
+      "community_design_ids": [
+        101
+      ],
+      "content": "Coffee market overview",
+      "created_at": "<ts>",
+      "fonts": {
+        "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+      },
+      "generation_mode": "smart",
+      "id": "<uuid>",
+      "language": "English",
+      "n_slides": 3,
+      "slides": [
+        {
+          "content": {
+            "title": "Coffee Market Overview"
+          },
+          "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 0,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "properties": null,
+          "speaker_note": "",
+          "ui": null
+        },
+        {
+          "content": {
+            "title": "Regional volume"
+          },
+          "html_content": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 1,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "properties": null,
+          "speaker_note": "",
+          "ui": null
+        },
+        {
+          "content": {
+            "title": "Next steps"
+          },
+          "html_content": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 2,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "properties": null,
+          "speaker_note": "",
+          "ui": null
+        }
+      ],
+      "theme": null,
+      "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+      "tone": "default",
+      "type": "smart",
+      "updated_at": "<ts>",
+      "verbosity": "standard",
+      "version": "v2-standard"
+    }
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/api/v1/ppt/slide/edit-html",
+    "status": 200,
+    "body": {
+      "content": {
+        "title": "Coffee Market Overview"
+      },
+      "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+      "id": "<uuid>",
+      "index": 0,
+      "layout": "smart-html",
+      "layout_group": "smart-html",
+      "presentation": "<uuid>",
+      "properties": null,
+      "speaker_note": "",
+      "ui": null
+    }
+  },
+  {
+    "step": 6,
+    "method": "PATCH",
+    "path": "/api/v1/ppt/presentation/slide_update",
+    "status": 200,
+    "body": {
+      "content": {
+        "title": "Manual edit"
+      },
+      "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Manual edit\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-black text-white\"><h1 class=\"text-[48px]\">Manual edit</h1></section>",
+      "id": "<uuid>",
+      "index": 0,
+      "layout": "smart-html",
+      "layout_group": "smart-html",
+      "presentation": "<uuid>",
+      "properties": null,
+      "speaker_note": null,
+      "ui": null
+    }
+  },
+  {
+    "step": 7,
+    "method": "PATCH",
+    "path": "/api/v1/ppt/presentation/slide_update",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "Slide not found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/${sp}/export",
+    "status": 200,
+    "body": {
+      "edit_path": "/presentation?id=<uuid>",
+      "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pdf",
+      "presentation_id": "<uuid>"
+    }
+  },
+  {
+    "step": 9,
+    "method": "GET",
+    "path": "/app_data/${spdf}",
+    "status": 200,
+    "body": {
+      "kind": "pdf",
+      "pdf": {
+        "media_boxes": [
+          "0 0 960 540"
+        ],
+        "pages": 3
+      }
+    }
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/${sp}/export",
+    "status": 200,
+    "body": {
+      "edit_path": "/presentation?id=<uuid>",
+      "path": "<APPDATA>/exports/users/<uuid>/Content-market-growth-customers-strategy-quarterly-results-drive-clear-value-across-teams-with_<uuid>.pptx",
+      "presentation_id": "<uuid>"
+    }
+  },
+  {
+    "step": 11,
+    "method": "GET",
+    "path": "/app_data/${spptx}",
+    "status": 200,
+    "body": {
+      "kind": "pptx",
+      "pptx": {
+        "embedded_fonts": [],
+        "slide_size": {
+          "h": 720.0,
+          "w": 1280.0
+        },
+        "slides": [
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "000000"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "shapes": [
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 2",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 5400.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 36.0
+                          },
+                          "t": "Manual edit"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 72.0,
+                  "w": 1282.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              }
+            ]
+          },
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "0F172B"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "shapes": [
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 3",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 4031.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 32.25
+                          },
+                          "t": "Regional volume"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 53.75,
+                  "w": 1154.0,
+                  "x": 64.0,
+                  "y": 64.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 4",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 2250.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "CAD5E2"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 15.0
+                          },
+                          "t": "Asia Pacific grows fastest at 6.8%."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 380.0,
+                  "w": 222.0,
+                  "x": 64.0,
+                  "y": 141.75
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 1",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 380.0,
+                  "w": 900.0,
+                  "x": 316.0,
+                  "y": 141.75
+                }
+              }
+            ]
+          },
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "0F172B"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "shapes": [
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 5",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 4031.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 32.25
+                          },
+                          "t": "Next steps"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 53.75,
+                  "w": 1154.0,
+                  "x": 64.0,
+                  "y": 64.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 6",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 2700.0,
+                      "lvl": 0.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 18.0
+                          },
+                          "t": "Expand cold brew"
+                        }
+                      ],
+                      "spcAft": 900.0,
+                      "spcBef": 0.0
+                    },
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 2700.0,
+                      "lvl": 0.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 18.0
+                          },
+                          "t": "Pilot capsule subscriptions"
+                        }
+                      ],
+                      "spcAft": 0.0,
+                      "spcBef": 0.0
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 84.0,
+                  "w": 1176.0,
+                  "x": 40.0,
+                  "y": 141.75
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/${sp}/regenerate",
+    "status": 204,
+    "body": ""
+  },
+  {
+    "step": 13,
+    "method": "GET",
+    "path": "/api/v1/ppt/presentation/stream/${sp}",
+    "status": 200,
+    "body": [
+      {
+        "status": "Preparing Smart presentation",
+        "type": "status"
+      },
+      {
+        "fonts": {
+          "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+        },
+        "type": "fonts"
+      },
+      {
+        "status": "Applying community design reference",
+        "type": "status"
+      },
+      {
+        "html": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+        "index": 0,
+        "slide": {
+          "content": {
+            "title": "Coffee Market Overview"
+          },
+          "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 0,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "html": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+        "index": 1,
+        "slide": {
+          "content": {
+            "title": "Regional volume"
+          },
+          "html_content": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 1,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "html": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+        "index": 2,
+        "slide": {
+          "content": {
+            "title": "Next steps"
+          },
+          "html_content": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+          "id": "<uuid>",
+          "index": 2,
+          "layout": "smart-html",
+          "layout_group": "smart-html",
+          "presentation": "<uuid>",
+          "speaker_note": "",
+          "ui": null
+        },
+        "slide_id": "<uuid>",
+        "type": "slide_html"
+      },
+      {
+        "duration_seconds": "<metric>",
+        "estimated": false,
+        "input_tokens": 10,
+        "model": "mock-model",
+        "output_tokens": 20,
+        "supports_thinking": false,
+        "thinking_tokens": null,
+        "thinking_tokens_estimated": false,
+        "tokens_per_second": "<metric>",
+        "total_tokens": 30,
+        "type": "generation_metrics"
+      },
+      {
+        "presentation": {
+          "can_regenerate": true,
+          "community_design_ids": [
+            101
+          ],
+          "content": "Coffee market overview",
+          "created_at": "<ts>",
+          "fonts": {
+            "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+          },
+          "generation_mode": "smart",
+          "id": "<uuid>",
+          "language": "English",
+          "n_slides": 3,
+          "slides": [
+            {
+              "content": {
+                "title": "Coffee Market Overview"
+              },
+              "html_content": "<section data-slide-type=\"title\" data-slide-title=\"Coffee Market Overview\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Coffee Market Overview</h2>\n<p class=\"text-[24px] text-slate-300 break-words\">Growth, formats and regional volume</p>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 0,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            },
+            {
+              "content": {
+                "title": "Regional volume"
+              },
+              "html_content": "<section data-slide-type=\"content\" data-slide-title=\"Regional volume\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Regional volume</h2>\n<div class=\"flex min-h-0 flex-row gap-8\"><p class=\"w-[260px] text-[20px] text-slate-300 break-words\">Asia Pacific grows fastest at 6.8%.</p><canvas id=\"chart-a1b2c1\" width=\"900\" height=\"380\"></canvas><script>(() => { const canvas = document.querySelector('#chart-a1b2c1'); if (!canvas) return; new Chart(canvas, { type: 'bar', data: { labels: ['Europe', 'North America', 'Asia Pacific'], datasets: [{ label: 'Volume (Mt)', data: [3.4, 1.9, 2.2], backgroundColor: ['#38bdf8', '#818cf8', '#f472b6'] }] }, options: { responsive: false, animation: false, plugins: { datalabels: { anchor: 'end', align: 'end' } } } }); })();</script></div>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 1,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            },
+            {
+              "content": {
+                "title": "Next steps"
+              },
+              "html_content": "<section data-slide-type=\"closing\" data-slide-title=\"Next steps\" class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\">\n<div class=\"flex h-full w-full min-w-0 flex-col gap-6 p-16\">\n<h2 class=\"text-[43px] font-bold leading-tight break-words\">Next steps</h2>\n<ul class=\"flex flex-col gap-3 text-[24px]\"><li>Expand cold brew</li><li>Pilot capsule subscriptions</li></ul>\n</div>\n</section>",
+              "id": "<uuid>",
+              "index": 2,
+              "layout": "smart-html",
+              "layout_group": "smart-html",
+              "presentation": "<uuid>",
+              "properties": null,
+              "speaker_note": "",
+              "ui": null
+            }
+          ],
+          "theme": null,
+          "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+          "tone": "default",
+          "type": "smart",
+          "updated_at": "<ts>",
+          "verbosity": "standard",
+          "version": "v2-standard"
+        },
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 14,
+    "method": "POST",
+    "path": "/api/v1/ppt/presentation/<uuid>/regenerate",
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "detail": "Presentation not found",
+      "retryable": false,
+      "source": "server",
+      "status_code": 404
+    }
+  },
+  {
+    "step": 15,
+    "method": "POST",
+    "path": "/api/v2/ppt/presentation/generate/smart",
+    "status": 200,
+    "body": {
+      "edit_path": "/presentation?id=<uuid>",
+      "path": "<APPDATA>/exports/users/<uuid>/Coffee-Market-Overview_<uuid>.pdf",
+      "presentation_id": "<uuid>"
+    }
+  },
+  {
+    "step": 16,
+    "method": "GET",
+    "path": "/app_data/${v2p}",
+    "status": 200,
+    "body": {
+      "kind": "pdf",
+      "pdf": {
+        "media_boxes": [
+          "0 0 960 540"
+        ],
+        "pages": 2
+      }
+    }
+  },
+  {
+    "step": 17,
+    "method": "POST",
+    "path": "/api/v2/ppt/presentation/generate/smart/async",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 0,
+        "presentation_id": "<uuid>",
+        "remaining_slides": 2
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Queued for Smart presentation generation",
+      "status": "pending",
+      "type": "presentation.smart.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 18,
+    "method": "GET",
+    "path": "/api/v1/async-tasks/status/${v2t}",
+    "status": 200,
+    "body": {
+      "created_at": "<ts>",
+      "data": {
+        "created_slides": 2,
+        "edit_path": "/presentation?id=<uuid>",
+        "export_as": "pptx",
+        "path": "<APPDATA>/exports/users/<uuid>/Coffee-Market-Overview_<uuid>.pptx",
+        "presentation_id": "<uuid>",
+        "remaining_slides": 0
+      },
+      "error": null,
+      "id": "task-<id>",
+      "message": "Smart presentation generation completed",
+      "status": "completed",
+      "type": "presentation.smart.generate",
+      "updated_at": "<ts>"
+    }
+  },
+  {
+    "step": 19,
+    "method": "GET",
+    "path": "/app_data/${v2tp}",
+    "status": 200,
+    "body": {
+      "kind": "pptx",
+      "pptx": {
+        "embedded_fonts": [],
+        "slide_size": {
+          "h": 720.0,
+          "w": 1280.0
+        },
+        "slides": [
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "0F172B"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "shapes": [
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 2",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 4031.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 32.25
+                          },
+                          "t": "Coffee Market Overview"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 53.75,
+                  "w": 1154.0,
+                  "x": 64.0,
+                  "y": 64.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 3",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 2700.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "CAD5E2"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 18.0
+                          },
+                          "t": "Growth, formats and regional volume"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 36.0,
+                  "w": 1154.0,
+                  "x": 64.0,
+                  "y": 141.75
+                }
+              }
+            ]
+          },
+          {
+            "background": {
+              "solid": {
+                "srgbClr": "0F172B"
+              }
+            },
+            "layout": "ppt/slideLayouts/slideLayout1.xml",
+            "shapes": [
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 4",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 4031.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "1",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "FFFFFF"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 32.25
+                          },
+                          "t": "Regional volume"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 53.75,
+                  "w": 1154.0,
+                  "x": 64.0,
+                  "y": 64.0
+                }
+              },
+              {
+                "fill": "none",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "sp",
+                "name": "Shape 5",
+                "text": {
+                  "body": {
+                    "anchor": "t",
+                    "autofit": "normAutofit",
+                    "bIns": 0.0,
+                    "lIns": 0.0,
+                    "rIns": 0.0,
+                    "tIns": 0.0,
+                    "wrap": "square"
+                  },
+                  "paragraphs": [
+                    {
+                      "algn": "l",
+                      "bullet": "none",
+                      "lnSpcPts": 2250.0,
+                      "runs": [
+                        {
+                          "props": {
+                            "b": "0",
+                            "fill": {
+                              "solid": {
+                                "srgbClr": "CAD5E2"
+                              }
+                            },
+                            "i": "0",
+                            "latin": "Syne",
+                            "sz": 15.0
+                          },
+                          "t": "Asia Pacific grows fastest at 6.8%."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "xfrm": {
+                  "h": 380.0,
+                  "w": 222.0,
+                  "x": 64.0,
+                  "y": 141.75
+                }
+              },
+              {
+                "descr": "",
+                "geom": {
+                  "preset": "rect"
+                },
+                "kind": "pic",
+                "name": "Presenton Native Image 1",
+                "picture": {
+                  "media_ext": "png",
+                  "stretch": true
+                },
+                "xfrm": {
+                  "h": 380.0,
+                  "w": 900.0,
+                  "x": 316.0,
+                  "y": 141.75
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "step": 20,
+    "method": "POST",
+    "path": "/api/v2/ppt/presentation/generate/smart",
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "detail": "A prompt, document, or community reference is required",
+      "retryable": false,
+      "source": "server",
+      "status_code": 400
+    }
+  },
+  {
+    "step": 21,
+    "method": "POST",
+    "path": "/api/v2/ppt/presentation/generate/smart",
+    "status": 500,
+    "body": {
+      "code": "internal_error",
+      "detail": "The server could not complete this request. Please try again. If it keeps failing, contact your administrator.",
+      "retryable": true,
+      "source": "server",
+      "status_code": 500
+    }
+  }
+]

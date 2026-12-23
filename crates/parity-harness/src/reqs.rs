@@ -20,7 +20,7 @@ use anyhow::{Context, Result, bail};
 use regex::Regex;
 use serde_json::{Value, json};
 
-use crate::mask;
+use crate::{mask, preview};
 
 pub const LLM_FILE: &str = "requests.jsonl";
 pub const EXT_FILE: &str = "ext-requests.jsonl";
@@ -115,9 +115,17 @@ fn load(dir: &Path, llm_file: &str, marks_file: &str, redact: &[(String, String)
     Ok(Recording { llm: read(llm_file), ext: read(EXT_FILE), marks })
 }
 
+/// One request in canonical form, with the preview images masked out of it
+/// (`export-preview-raster`, only in [`preview::SCENARIOS`]).
+#[derive(Clone)]
+struct Req {
+    text: String,
+    images: Vec<Vec<u8>>,
+}
+
 /// The masked, canonical form of each request line in `[start, end)`.
-fn slice(lines: &[String], (start, end): (usize, usize)) -> Vec<String> {
-    let mut out: Vec<String> = lines
+fn slice(lines: &[String], (start, end): (usize, usize), previews: bool) -> Vec<Req> {
+    let mut out: Vec<Req> = lines
         .get(start..end.min(lines.len()))
         .unwrap_or_default()
         .iter()
@@ -126,26 +134,50 @@ fn slice(lines: &[String], (start, end): (usize, usize)) -> Vec<String> {
             if let Value::Object(o) = &mut v {
                 o.remove("seq");
             }
-            serde_json::to_string(&mask_value(&v)).unwrap_or_default()
+            let images = if previews { preview::mask_images(&mut v) } else { Vec::new() };
+            Req { text: serde_json::to_string(&mask_value(&v)).unwrap_or_default(), images }
         })
         .collect();
-    out.sort();
+    out.sort_by(|a, b| a.text.cmp(&b.text));
     out
 }
 
-/// Multiset difference: (only in golden, only in actual).
-fn difference(golden: &[String], actual: &[String]) -> (Vec<String>, Vec<String>) {
-    let mut only_actual: Vec<String> = actual.to_vec();
+/// Multiset difference: (only in golden, only in actual, image mismatches of
+/// requests that match as text). Among equal texts, a golden request pairs
+/// with an actual one whose images all pass the perceptual check if any does.
+fn difference(golden: &[Req], actual: &[Req]) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let mut only_actual: Vec<Req> = actual.to_vec();
     let mut only_golden = Vec::new();
+    let mut mismatched = Vec::new();
+    let images_pass = |g: &Req, a: &Req| g.images.len() == a.images.len() && g.images.iter().zip(&a.images).all(|(x, y)| preview::accepts(x, y));
     for g in golden {
-        match only_actual.iter().position(|a| a == g) {
-            Some(i) => {
-                only_actual.remove(i);
-            }
-            None => only_golden.push(g.clone()),
+        let same_text: Vec<usize> = only_actual.iter().enumerate().filter(|(_, a)| a.text == g.text).map(|(i, _)| i).collect();
+        let Some(&first) = same_text.first() else {
+            only_golden.push(g.text.clone());
+            continue;
+        };
+        let chosen = same_text.iter().copied().find(|&i| images_pass(g, &only_actual[i]));
+        let i = chosen.unwrap_or(first);
+        let a = only_actual.remove(i);
+        if chosen.is_none() {
+            let scores: Vec<String> = g
+                .images
+                .iter()
+                .zip(&a.images)
+                .map(|(x, y)| preview::similarity(x, y).map_or_else(|| "size differs".to_owned(), |s| format!("{s:.3}")))
+                .collect();
+            mismatched.push(format!("{} golden / {} actual images, similarity [{}] (threshold {}) in:\n{}", g.images.len(), a.images.len(), scores.join(", "), preview::THRESHOLD, pretty(&g.text)));
         }
     }
-    (only_golden, only_actual)
+    (only_golden, only_actual.into_iter().map(|a| a.text).collect(), mismatched)
+}
+
+/// The golden preview images of the `export-preview-raster` scenarios, by sha256.
+#[must_use]
+pub fn golden_preview_images(golden_dir: &Path) -> std::collections::HashMap<String, Vec<u8>> {
+    let Ok(golden) = load(golden_dir, GOLDEN_LLM_FILE, GOLDEN_MARKS_FILE, &[]) else { return std::collections::HashMap::new() };
+    let ranges: Vec<(usize, usize)> = preview::SCENARIOS.iter().filter_map(|s| golden.marks.get(*s).map(|(l, _)| *l)).collect();
+    preview::golden_images(&golden.llm, &ranges)
 }
 
 fn pretty(line: &str) -> String {
@@ -178,8 +210,12 @@ pub fn reqdiff(golden_dir: &Path, actual_dir: &Path, redact: &[String], scenario
         for (kind, g_lines, a_lines, g_range, a_range) in
             [("llm", &golden.llm, &actual.llm, g_llm, a_llm), ("ext", &golden.ext, &actual.ext, g_ext, a_ext)]
         {
-            let (g, a) = (slice(g_lines, *g_range), slice(a_lines, *a_range));
-            let (missing, extra) = difference(&g, &a);
+            let previews = preview::covers(name);
+            let (g, a) = (slice(g_lines, *g_range, previews), slice(a_lines, *a_range, previews));
+            let (missing, extra, mismatched) = difference(&g, &a);
+            for m in &mismatched {
+                lines.push(format!("  ~ {kind} request images not perceptually equal: {m}"));
+            }
             for m in &missing {
                 lines.push(format!("  - {kind} request missing (golden):\n{}", pretty(m)));
             }
@@ -209,11 +245,47 @@ mod tests {
     use super::*;
 
     #[test]
+    #[allow(clippy::many_single_char_names)]
     fn masks_and_multiset() {
         let v = json!({"seq": 3, "body": {"id": "call_12_0", "date": "Today is 2026-01-02.", "b": 1, "a": 2}});
         let masked = serde_json::to_string(&mask_value(&v)).expect("json");
         assert_eq!(masked, r#"{"body":{"a":2,"b":1,"date":"Today is <date>.","id":"call_<seq>"},"seq":3}"#);
-        let (g, a) = difference(&["x".into(), "y".into()], &["y".into(), "z".into()]);
+        let r = |t: &str| Req { text: t.to_owned(), images: Vec::new() };
+        let (g, a, m) = difference(&[r("x"), r("y")], &[r("y"), r("z")]);
         assert_eq!((g, a), (vec!["x".to_owned()], vec!["z".to_owned()]));
+        assert!(m.is_empty());
+    }
+
+    #[test]
+    fn images_masked_only_in_preview_scenarios() {
+        use base64::Engine as _;
+        let mut png = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut png, 4, 2);
+            enc.set_color(png::ColorType::Grayscale);
+            let mut w = enc.write_header().expect("header");
+            w.write_image_data(&[255; 8]).expect("data");
+        }
+        let url = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(&png));
+        let line = json!({"messages": [{"content": [{"type": "image_url", "image_url": {"url": url}}]}]}).to_string();
+        let lines = vec![line];
+        let other = slice(&lines, (0, 1), false);
+        assert!(other[0].text.contains("data:image/png;base64,"), "other scenarios compare images byte for byte");
+        assert!(other[0].images.is_empty());
+        let prev = slice(&lines, (0, 1), true);
+        assert!(prev[0].text.contains("<png 4x2>"));
+        assert_eq!(prev[0].images, vec![png.clone()]);
+        // A different image of the same size is still a difference.
+        let mut other_png = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut other_png, 4, 2);
+            enc.set_color(png::ColorType::Grayscale);
+            let mut w = enc.write_header().expect("header");
+            w.write_image_data(&[0, 0, 0, 0, 255, 255, 255, 255]).expect("data");
+        }
+        let changed = Req { text: prev[0].text.clone(), images: vec![other_png] };
+        let (g, a, m) = difference(&prev, &[changed]);
+        assert!(g.is_empty() && a.is_empty());
+        assert_eq!(m.len(), 1);
     }
 }

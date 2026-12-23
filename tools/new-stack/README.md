@@ -85,3 +85,31 @@ was derived from the recording order:
 - `90-logout` is attributed; it made no requests.
 - Scenarios 50–80 (generation, chat, templates, MCP) are not attributed yet.
   They interleave LLM calls, so attributing them needs a re-recording.
+
+## 3. Template preview images (deviation `export-preview-raster`)
+
+Template previews (`fonts-upload-and-slides-preview`, `mcp-upload`) are
+rendered natively, so their PNG bytes differ from the old stack's export-core
+renders. Only in the scenarios `57-template-create` and `58-mcp`
+(`crates/parity-harness/src/preview.rs`):
+
+- `run` keeps every downloaded PNG as `<out>/files/<sha256>.png`.
+- `diff --golden <dir>` (default `goldens/contract`) accepts a downloaded PNG
+  in place of a golden one when the golden sha256 is one of the preview images
+  in that directory's LLM requests of these scenarios, the dimensions are
+  equal and the perceptual similarity is at least 0.85.
+- `req-diff` replaces every string that is exactly a
+  `data:image/png;base64,` URL with `<png WxH>`. Requests then match as text,
+  and every image pair of a matched request must pass the same check;
+  a failing pair is reported as `~ ... images not perceptually equal` with
+  its scores.
+
+The similarity is SSIM over 8× box-downsampled grey levels, averaged over the
+7×7 windows where either image has ink, maximised over translations up to
+±16 px. Plain SSIM is useless on sparse white slides (a blank page scores
+0.97–0.99). On the recorded previews, the native renders of the same slides
+score 0.89–1.00, a blank page at most 0.17, another slide at most 0.72, and
+the same slide with another font 0.77–0.83.
+`parity-harness similarity <a.png> <b.png>` prints the score.
+Other scenarios, other downloads and every other request field are compared
+exactly as before (unit tests in `preview.rs` and `reqs.rs`).

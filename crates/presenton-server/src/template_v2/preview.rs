@@ -342,9 +342,9 @@ pub async fn upload_fonts_and_preview(state: &AppState, owner: Owner, req: &Prev
         return Err(http(500, "Failed to generate slide images"));
     }
     let mut slide_paths = Vec::new();
-    for (i, src) in screenshots.iter().enumerate() {
+    for (i, png) in screenshots.iter().enumerate() {
         let dest = session_dir.join(format!("slide_{}.png", i + 1));
-        std::fs::copy(src, &dest).map_err(internal)?;
+        std::fs::write(&dest, png).map_err(internal)?;
         export_task::finalize_permissions(&dest, false);
         slide_paths.push(dest);
     }
@@ -1097,7 +1097,7 @@ fn asset_url_to_data_uri(state: &AppState, url: &str) -> String {
 }
 
 /// `render_pptx_slides_to_images`.
-async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path: &Path, pptx_bytes: &[u8], install: &[PathBuf], max_slides: usize, preview_fonts: &StrMap) -> Res<Vec<PathBuf>> {
+async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path: &Path, pptx_bytes: &[u8], install: &[PathBuf], max_slides: usize, preview_fonts: &StrMap) -> Res<Vec<Vec<u8>>> {
     let (url_css, covered, inline) = preview_font_css_and_inline_fonts(state, preview_fonts);
     let local_css = if install.is_empty() { String::new() } else { local_font_css(state, install, &covered) };
     let document = export_task::convert_pptx_to_json(state, owner, pptx_path).await?;
@@ -1115,11 +1115,11 @@ async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path:
     if !css.is_empty() {
         fonts_payload.insert("css".into(), Value::String(css.join("\n")));
     }
-    let paths = export_task::render_jsons_to_images(state, owner, &layouts, width, height, Some(&fonts_payload)).await?;
-    if paths.len() != layouts.len() {
-        return Err(http(500, format!("PPTX preview renderer returned an unexpected slide count: expected {}, got {}", layouts.len(), paths.len())));
+    let images = export_task::render_jsons_to_images(state, owner, &layouts, width, height, Some(&fonts_payload)).await?;
+    if images.len() != layouts.len() {
+        return Err(http(500, format!("PPTX preview renderer returned an unexpected slide count: expected {}, got {}", layouts.len(), images.len())));
     }
-    Ok(paths)
+    Ok(images)
 }
 
 #[cfg(test)]

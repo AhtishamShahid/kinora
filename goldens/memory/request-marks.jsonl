@@ -1,0 +1,8 @@
+{"scenario":"00-setup","llm":[0,0],"ext":[0,0]}
+{"scenario":"10-provider-settings","llm":[0,0],"ext":[0,0]}
+{"scenario":"40-presentations","llm":[0,0],"ext":[0,0]}
+{"scenario":"50-outline-stream","llm":[0,1],"ext":[0,0]}
+{"scenario":"51-generate-ui-standard","llm":[1,29],"ext":[0,0]}
+{"scenario":"52-generate-api-sync","llm":[29,74],"ext":[0,0]}
+{"scenario":"54-generate-smart","llm":[74,80],"ext":[0,4]}
+{"scenario":"56-chat","llm":[80,104],"ext":[4,4]}

@@ -3,17 +3,20 @@
 //! `PRESENTON_EXPORT_DEBUG_DIR` (diagnostics): the last export page and
 //! snapshot are written there as `page.html` / `snapshot.json`.
 //!
-//! Per deck, the [`Exporter`] picks a path:
+//! The deck document of `presenton_scene::html::deck_document` (upstream's
+//! `/pdf-maker` page) is laid out natively first (`presenton_scene::layout`,
+//! [`native`]). Per slide, the [`Exporter`] then picks a path
+//! ([`native::Backend`], `PRESENTON_EXPORT_BACKEND`):
 //!
-//! 1. **native** (no browser): [`native_export`], the seam where the native
-//!    scene layout (`presenton-scene::layout`, S4) plugs in. It declines every
-//!    deck until that lands;
-//! 2. **browser**: the deck document of `presenton_scene::html::deck_document`
-//!    (upstream's `/pdf-maker` page: Template V2 slides, and Smart slides with
-//!    the Tailwind runtime and the `useSmartChartInjection` port) is loaded
-//!    into the shared headless Chromium, then printed (`printToPDF`) or
-//!    snapshotted (`presenton_export::snapshot::SNAPSHOT_JS`) and mapped to a
-//!    PPTX ([`pptx`]).
+//! 1. **native** (no browser) for every slide the native layout covers:
+//!    PPTX through the snapshot mapper, with pictures rendered by
+//!    `presenton-render`; PDF pages drawn by `presenton-render`;
+//! 2. **browser** for the others (Smart slides with the Tailwind runtime and
+//!    the `useSmartChartInjection` port, LaTeX, …): the same document is
+//!    loaded into the shared headless Chromium (started only then), then
+//!    printed (`printToPDF`, its pages merged with the native ones) or
+//!    snapshotted (`presenton_export::snapshot::SNAPSHOT_JS`); its slides
+//!    replace the native ones in the snapshot that is mapped to the PPTX.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,9 +27,12 @@ use std::path::{Path, PathBuf};
 use presenton_browser::{Clip, Intercept, Page, ResourceLoader, SettleOptions};
 use presenton_export::snapshot::{DeckSnapshot, SNAPSHOT_JS};
 use presenton_export::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};
+use presenton_render::{PdfPage, Renderer};
+use presenton_scene::html::{DeckDocument, DeckSlideKind};
 use serde_json::Value;
 
 use super::browser::{self, Assets, PAGE_ORIGIN};
+use super::native;
 use crate::auth::principal::Owner;
 use crate::state::AppState;
 
@@ -76,20 +82,31 @@ const DECK_READY: &str = "document.documentElement.dataset.presentonDeck === 're
     && (!window.__PRESENTON_JSON_CHARTS__ || window.__PRESENTON_JSON_CHARTS__.status === 'ready')";
 
 /// `/pdf-maker` URL of export pages (relative URLs resolve against it).
-fn page_url() -> String {
+pub(super) fn page_url() -> String {
     format!("{PAGE_ORIGIN}/pdf-maker")
 }
 
-/// The native seam (S4): render without a browser when the native layout
-/// covers every slide of the deck. Not available yet.
-#[allow(clippy::unnecessary_wraps)]
-fn native_export(_presentation: &Value, _format: Format) -> Option<Result<Vec<u8>, ExportError>> {
-    None
+/// export-core measured PPTX geometry in a 3000 px wide viewport (see
+/// `PDF_PRINT_STYLE`); printing lays out on the @page box instead.
+fn viewport(format: Format) -> (u32, u32) {
+    match format {
+        Format::Pptx => (3000, 720),
+        Format::Pdf => (1280, 720),
+    }
 }
+
+/// Device pixels per CSS px of rasterised pictures (browser and native).
+const RASTER_SCALE: f64 = 2.0;
 
 pub struct Exporter<'a> {
     state: &'a AppState,
     owner: Owner,
+}
+
+/// The deck after native layout, with the slides that need the browser.
+struct Planned {
+    snapshot: DeckSnapshot,
+    browser: Vec<bool>,
 }
 
 impl<'a> Exporter<'a> {
@@ -100,59 +117,230 @@ impl<'a> Exporter<'a> {
 
     /// Render `presentation` (`PresentationWithSlides` JSON, as
     /// `/api/export-presentation-data/{id}` returns it).
+    ///
+    /// Slides the native layout covers are laid out and rendered in
+    /// process; the others (Smart slides, LaTeX, …) go through the shared
+    /// headless Chromium, which is only started when at least one slide
+    /// needs it ([`native::Backend`]).
     pub async fn render(&self, presentation: &Value, format: Format) -> Result<Vec<u8>, ExportError> {
-        if let Some(done) = native_export(presentation, format) {
-            return done;
-        }
-        let html = deck_html(presentation)?;
-        let assets = Assets::new(self.state, self.owner);
-        // export-core measured PPTX geometry in a 3000 px wide viewport (see
-        // PDF_PRINT_STYLE); printing lays out on the @page box instead.
-        let viewport = match format {
-            Format::Pptx => (3000, 720),
-            Format::Pdf => (1280, 720),
-        };
-        let browser = browser::shared(self.state);
-        let loader = browser::loader(assets);
-        let mut page = browser.new_page(Arc::clone(&loader), viewport).await?;
+        let deck = deck_document(presentation)?;
         let debug_dir = std::env::var_os("PRESENTON_EXPORT_DEBUG_DIR").map(PathBuf::from);
         if let Some(dir) = &debug_dir {
             let _ = std::fs::create_dir_all(dir);
-            let _ = std::fs::write(dir.join("page.html"), &html);
+            let _ = std::fs::write(dir.join("page.html"), &deck.html);
         }
-        page.set_content(&page_url(), html).await?;
+        let backend = native::Backend::from_env();
+        let res = Arc::new(native::NativeResources::new(self.state, self.owner));
+        let plan = if backend == native::Backend::Browser { None } else { self.plan(&deck, &res, format, backend).await? };
+        let Some(plan) = plan else {
+            return self.render_browser(&deck.html, format, debug_dir.as_deref()).await;
+        };
+        let page = if plan.browser.iter().any(|b| *b) { Some(self.open_page(&deck.html, format).await?) } else { None };
+        let out = match format {
+            Format::Pdf => self.pdf_mixed(&deck.html, plan, page.as_ref(), &res).await,
+            Format::Pptx => {
+                let work = self.work_dir();
+                let out = self.pptx_mixed(&deck.html, plan, page.as_ref(), &res, &work, debug_dir.as_deref()).await;
+                let _ = tokio::fs::remove_dir_all(&work).await;
+                out
+            }
+        };
+        if let Some(page) = page {
+            page.0.close().await;
+        }
+        out
+    }
+
+    fn work_dir(&self) -> PathBuf {
+        crate::temp_files::abspath(&self.state.config.temp_dir).join(format!("export-{}", uuid::Uuid::new_v4().simple()))
+    }
+
+    /// Lay the deck out natively and decide, per slide, native or browser.
+    /// `None`: every slide needs the browser.
+    async fn plan(&self, deck: &DeckDocument, res: &Arc<native::NativeResources>, format: Format, backend: native::Backend) -> Result<Option<Planned>, ExportError> {
+        let kinds: Vec<DeckSlideKind> = deck.slides.iter().map(|s| s.kind).collect();
+        if kinds.iter().all(|k| *k == DeckSlideKind::Smart) && !kinds.is_empty() {
+            tracing::info!(slides = kinds.len(), "export plan: Smart deck, every slide goes through the browser");
+            return Ok(None);
+        }
+        let (html, res2) = (deck.html.clone(), Arc::clone(res));
+        let (w, h) = viewport(format);
+        #[allow(clippy::cast_precision_loss)]
+        let vp = (w as f32, h as f32);
+        let k2 = kinds.clone();
+        let started = std::time::Instant::now();
+        let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, &res2, vp, &page_url()))
+            .await
+            .map_err(|e| ExportError::Render(format!("native layout stopped: {e}")))?;
+        if snapshot.slides.len() != kinds.len() {
+            tracing::warn!(native = snapshot.slides.len(), deck = kinds.len(), "native layout slide count differs; exporting through the browser");
+            return Ok(None);
+        }
+        let browser: Vec<bool> = kinds.iter().enumerate().map(|(i, k)| backend.needs_browser(*k, coverage.get(i))).collect();
+        for (i, c) in coverage.iter().enumerate() {
+            if browser.get(i).copied().unwrap_or(true) {
+                tracing::info!(slide = i, gaps = ?c.gaps, kind = ?kinds.get(i), "export: slide goes through the browser");
+            } else if !c.gaps.is_empty() {
+                tracing::info!(slide = i, gaps = ?c.gaps, "export: slide exported natively with approximated features");
+            }
+        }
+        tracing::info!(slides = kinds.len(), browser = browser.iter().filter(|b| **b).count(), layout_ms = started.elapsed().as_millis(), ?backend, "export plan");
+        if browser.iter().all(|b| *b) {
+            return Ok(None);
+        }
+        Ok(Some(Planned { snapshot, browser }))
+    }
+
+    /// Load the deck document into the shared browser and wait until it is ready.
+    async fn open_page(&self, html: &str, format: Format) -> Result<(Page, Arc<dyn ResourceLoader>), ExportError> {
+        let assets = Assets::new(self.state, self.owner);
+        let browser = browser::shared(self.state);
+        let loader = browser::loader(assets);
+        let mut page = browser.new_page(Arc::clone(&loader), viewport(format)).await?;
+        page.set_content(&page_url(), html.to_owned()).await?;
         let waited = page
             .settle(&SettleOptions { quiet: Duration::from_millis(300), max: Duration::from_secs(30), ready_when: Some(DECK_READY.to_owned()) })
             .await?;
         tracing::debug!(waited_ms = waited, "export page settled");
+        Ok((page, loader))
+    }
+
+    /// Every slide through the browser (the S5 path).
+    async fn render_browser(&self, html: &str, format: Format, debug_dir: Option<&Path>) -> Result<Vec<u8>, ExportError> {
+        let (page, loader) = self.open_page(html, format).await?;
         let out = match format {
-            Format::Pdf => page.print_pdf().await?,
+            Format::Pdf => page.print_pdf().await.map_err(ExportError::from),
             Format::Pptx => {
-                let work = crate::temp_files::abspath(&self.state.config.temp_dir).join(format!("export-{}", uuid::Uuid::new_v4().simple()));
-                let out = pptx(&page, loader.as_ref(), &work, debug_dir.as_deref()).await;
+                let work = self.work_dir();
+                let out = async {
+                    let snapshot = browser_snapshot(&page, debug_dir).await?;
+                    let mapped = map_deck(&snapshot, &MapOptions::default());
+                    let rasters = capture_rasters(&page, &mapped, &work, |_| true).await?;
+                    finish_pptx(mapped, loader.as_ref(), &work, rasters).await
+                }
+                .await;
                 let _ = tokio::fs::remove_dir_all(&work).await;
-                out?
+                out
             }
         };
         page.close().await;
-        Ok(out)
+        out
+    }
+
+    /// PDF: native pages drawn by `presenton-render`, browser-printed pages copied in.
+    async fn pdf_mixed(&self, html: &str, plan: Planned, page: Option<&(Page, Arc<dyn ResourceLoader>)>, res: &Arc<native::NativeResources>) -> Result<Vec<u8>, ExportError> {
+        let printed = match page {
+            Some((p, _)) => Some(Arc::new(p.print_pdf().await?)),
+            None => None,
+        };
+        let (html, res) = (html.to_owned(), Arc::clone(res));
+        let fallback = printed.clone();
+        let started = std::time::Instant::now();
+        let out = tokio::task::spawn_blocking(move || {
+            let mut renderer = Renderer::new(native::font_library(&html), res.as_ref());
+            let pages: Vec<PdfPage<'_>> = plan
+                .snapshot
+                .slides
+                .iter()
+                .enumerate()
+                .map(|(i, slide)| match (&printed, plan.browser[i]) {
+                    (Some(bytes), true) => PdfPage::Pdf { bytes: Arc::clone(bytes), page: i },
+                    _ => PdfPage::Slide(slide),
+                })
+                .collect();
+            renderer.render_pdf(&pages)
+        })
+        .await
+        .map_err(|e| ExportError::Render(format!("PDF renderer stopped: {e}")))?;
+        tracing::debug!(ms = started.elapsed().as_millis(), "native PDF rendered");
+        match (out, fallback) {
+            (Ok(bytes), _) => Ok(bytes),
+            // The browser's print did not paginate one slide per page: keep it whole.
+            (Err(e), Some(printed)) => {
+                tracing::warn!(error = %e, "mixed PDF failed; using the browser's PDF");
+                Ok(printed.as_ref().clone())
+            }
+            (Err(e), None) => Err(ExportError::Render(format!("Failed to render the PDF: {e}"))),
+        }
+    }
+
+    /// PPTX: the combined snapshot (native slides, browser slides) mapped once;
+    /// pictures rendered natively or captured in the browser, per slide.
+    async fn pptx_mixed(&self, html: &str, plan: Planned, page: Option<&(Page, Arc<dyn ResourceLoader>)>, res: &Arc<native::NativeResources>, work: &Path, debug_dir: Option<&Path>) -> Result<Vec<u8>, ExportError> {
+        let Planned { mut snapshot, browser } = plan;
+        if let Some((p, _)) = page {
+            let from_browser = browser_snapshot(p, None).await?;
+            if from_browser.slides.len() != snapshot.slides.len() {
+                return Err(ExportError::Render(format!("browser snapshot has {} slides, the deck {}", from_browser.slides.len(), snapshot.slides.len())));
+            }
+            for (i, slide) in from_browser.slides.into_iter().enumerate() {
+                if browser[i] {
+                    snapshot.slides[i] = slide;
+                }
+            }
+        }
+        if let Some(dir) = debug_dir {
+            let _ = std::fs::write(dir.join("snapshot.json"), serde_json::to_vec(&snapshot).unwrap_or_default());
+        }
+        tokio::fs::create_dir_all(work).await.map_err(|e| ExportError::Render(format!("cannot create {}: {e}", work.display())))?;
+        let mapped = map_deck(&snapshot, &MapOptions::default());
+        // Native pictures.
+        let (res2, work2, html2) = (Arc::clone(res), work.to_owned(), html.to_owned());
+        let requests: Vec<RasterRequest> = mapped.rasters.iter().filter(|r| !browser.get(r.slide).copied().unwrap_or(false)).cloned().collect();
+        let mut rasters = tokio::task::spawn_blocking(move || -> Result<HashMap<String, PathBuf>, ExportError> {
+            let mut out = HashMap::new();
+            if requests.is_empty() {
+                return Ok(out);
+            }
+            let mut renderer = Renderer::new(native::font_library(&html2), res2.as_ref());
+            for (i, r) in requests.iter().enumerate() {
+                let Some(slide) = snapshot.slides.get(r.slide) else { continue };
+                if r.clip.w <= 0.0 || r.clip.h <= 0.0 {
+                    continue;
+                }
+                #[allow(clippy::cast_possible_truncation)]
+                match renderer.render_request(slide, r, RASTER_SCALE as f32) {
+                    Ok(png) => {
+                        let path = work2.join(format!("native-raster-{i}.png"));
+                        std::fs::write(&path, png).map_err(|e| ExportError::Render(e.to_string()))?;
+                        out.insert(r.key.clone(), path);
+                    }
+                    Err(e) => tracing::warn!(error = %e, key = %r.key, "native raster failed"),
+                }
+            }
+            Ok(out)
+        })
+        .await
+        .map_err(|e| ExportError::Render(format!("raster renderer stopped: {e}")))??;
+        let loader: Arc<dyn ResourceLoader> = match page {
+            Some((p, loader)) => {
+                rasters.extend(capture_rasters(p, &mapped, work, |r| browser.get(r.slide).copied().unwrap_or(false)).await?);
+                Arc::clone(loader)
+            }
+            None => browser::loader(Assets::new(self.state, self.owner)),
+        };
+        finish_pptx(mapped, loader.as_ref(), work, rasters).await
     }
 }
 
-/// The `/pdf-maker` deck document (S2).
-fn deck_html(presentation: &Value) -> Result<String, ExportError> {
+/// The `/pdf-maker` deck document options (S2).
+pub(super) fn deck_options() -> presenton_scene::html::DeckOptions {
     let fastapi = std::env::var("NEXT_PUBLIC_FAST_API").ok().map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
-    let opts = presenton_scene::html::DeckOptions {
+    presenton_scene::html::DeckOptions {
         assets: presenton_scene::html::AssetEnv::Browser { page_origin: PAGE_ORIGIN.to_owned(), configured_fastapi_url: fastapi },
         chart_script_url: CHART_BROWSER_SCRIPT_URL.to_owned(),
         chart_datalabels_script_url: CHART_DATALABELS_SCRIPT_URL.to_owned(),
         tailwind_script_url: TAILWIND_BROWSER_SCRIPT_URL.to_owned(),
-    };
-    let deck = presenton_scene::html::deck_document(presentation, &opts);
+    }
+}
+
+/// The `/pdf-maker` deck document (S2).
+fn deck_document(presentation: &Value) -> Result<DeckDocument, ExportError> {
+    let deck = presenton_scene::html::deck_document(presentation, &deck_options());
     if deck.html.is_empty() {
         return Err(ExportError::Unavailable("The export page could not be built".into()));
     }
-    Ok(deck.html)
+    Ok(deck)
 }
 
 /// Pictures the mapper wants rendered: the slide's `node`, alone, on a
@@ -205,9 +393,6 @@ const RASTER_END_JS: &str = r#"(() => {
   for (const e of document.querySelectorAll("[data-presenton-raster-unfade]")) e.removeAttribute("data-presenton-raster-unfade");
 })()"#;
 
-/// Device pixels per CSS px of rasterised pictures.
-const RASTER_SCALE: f64 = 2.0;
-
 #[derive(serde::Deserialize)]
 struct Origin {
     x: f64,
@@ -259,30 +444,39 @@ fn picture_ext(content_type: &str, url: &str) -> &'static str {
     }
 }
 
-/// Snapshot the loaded deck, map it (S3's clean-room mapper) and write the
-/// PPTX, resolving rasters and network pictures into `work`.
-async fn pptx(page: &Page, loader: &dyn ResourceLoader, work: &Path, debug_dir: Option<&Path>) -> Result<Vec<u8>, ExportError> {
+/// `snapshot.js` over the loaded deck.
+async fn browser_snapshot(page: &Page, debug_dir: Option<&Path>) -> Result<DeckSnapshot, ExportError> {
     let snapshot: DeckSnapshot = page.evaluate_as(&format!("({SNAPSHOT_JS})({{}})")).await?;
     if let Some(dir) = debug_dir {
         let _ = std::fs::write(dir.join("snapshot.json"), serde_json::to_vec(&snapshot).unwrap_or_default());
     }
-    let mapped = map_deck(&snapshot, &MapOptions::default());
+    Ok(snapshot)
+}
+
+/// Screenshot the mapper's picture requests `wanted` selects, into `work`.
+async fn capture_rasters(page: &Page, mapped: &Mapped, work: &Path, wanted: impl Fn(&RasterRequest) -> bool) -> Result<HashMap<String, PathBuf>, ExportError> {
+    let mut rasters = HashMap::new();
+    let requests: Vec<(usize, &RasterRequest)> = mapped.rasters.iter().enumerate().filter(|(_, r)| wanted(r)).collect();
+    if requests.is_empty() {
+        return Ok(rasters);
+    }
+    tokio::fs::create_dir_all(work).await.map_err(|e| ExportError::Render(format!("cannot create {}: {e}", work.display())))?;
+    page.set_transparent_background(true).await?;
+    for (i, r) in requests {
+        if let Some(png) = capture_raster(page, r).await? {
+            let path = work.join(format!("raster-{i}.png"));
+            tokio::fs::write(&path, png).await.map_err(|e| ExportError::Render(e.to_string()))?;
+            rasters.insert(r.key.clone(), path);
+        }
+    }
+    page.set_transparent_background(false).await?;
+    Ok(rasters)
+}
+
+/// Fetch the network pictures of the mapped deck into `work` and write the PPTX.
+async fn finish_pptx(mapped: Mapped, loader: &dyn ResourceLoader, work: &Path, rasters: HashMap<String, PathBuf>) -> Result<Vec<u8>, ExportError> {
     tokio::fs::create_dir_all(work).await.map_err(|e| ExportError::Render(format!("cannot create {}: {e}", work.display())))?;
     let io = |e: std::io::Error| ExportError::Render(e.to_string());
-
-    let mut rasters: HashMap<String, PathBuf> = HashMap::new();
-    if !mapped.rasters.is_empty() {
-        page.set_transparent_background(true).await?;
-        for (i, r) in mapped.rasters.iter().enumerate() {
-            if let Some(png) = capture_raster(page, r).await? {
-                let path = work.join(format!("raster-{i}.png"));
-                tokio::fs::write(&path, png).await.map_err(io)?;
-                rasters.insert(r.key.clone(), path);
-            }
-        }
-        page.set_transparent_background(false).await?;
-    }
-
     let mut urls: HashMap<String, PathBuf> = HashMap::new();
     let deck = mapped.presentation().map_err(|e| ExportError::Render(format!("invalid presentation model: {e}")))?;
     for shape in deck.slides.iter().flat_map(|s| &s.shapes).chain(&deck.shapes) {
@@ -299,6 +493,7 @@ async fn pptx(page: &Page, loader: &dyn ResourceLoader, work: &Path, debug_dir: 
             urls.insert(src.path.clone(), path);
         }
     }
+    drop(deck);
     let work = work.to_owned();
     tokio::task::spawn_blocking(move || write_pptx(&mapped, &work, &rasters, &urls))
         .await

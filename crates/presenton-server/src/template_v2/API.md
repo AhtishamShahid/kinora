@@ -31,13 +31,12 @@ Status markers: **[done]** implemented and tested, **[wip]** in progress.
 | `generation.generate_prompted_slide_layout(prompt, layouts, merged, name, description, fonts)` | `prompted::generate_prompted_slide_layout(&TemplateLlm, prompt, &[layouts], Option<&[components]>, name, description, &fonts)` |
 | `theme.generate_template_theme(layouts, fonts)` | `theme::generate_template_theme(&state, &layouts, &fonts) -> Value` |
 | `_derive_template_theme(template)` | `crate::routes::template_v2::derive_template_theme(&Template) -> Option<Value>` |
-| `EXPORT_TASK_SERVICE.convert_pptx_to_json / render_jsons_to_images` | `export_task::convert_pptx_to_json(&state, owner, &path)`, `export_task::render_jsons_to_images(&state, owner, &jsons, w, h, fonts)` (spawn `node <EXPORT_PACKAGE_ROOT>/runner.mjs task.json`) |
+| `EXPORT_TASK_SERVICE.convert_pptx_to_json / render_jsons_to_images` | `export_task::convert_pptx_to_json(&state, owner, &path)`, `export_task::render_jsons_to_images(&state, owner, &jsons, w, h, fonts)` (native: `presenton_pptx::reader`; previews through `export::native::render_ui_previews`, returning PNG bytes) |
 | `upload_fonts_and_preview_handler(...)` | `preview::upload_fonts_and_preview(&state, owner, &PreviewRequest) -> Result<PreviewResult, ApiError>` |
 | `replace_fonts_in_pptx` / trim to N slides | `pptx_edit::replace_fonts_in_pptx`, `pptx_edit::trim_pptx_to_max_slides` |
 
 `TemplateLlm { client, model }`: build with `TemplateLlm::resolve(&state).await`.
 
-Runtime requirements for previews/template creation: `node` (or `LITEPARSE_NODE_BINARY`),
-`EXPORT_PACKAGE_ROOT` (upstream `presentation-export`, with `node_modules`) and a Chromium
-for puppeteer (`PUPPETEER_EXECUTABLE_PATH`). `/vendor/fonts/` resolves in
+Previews and template creation need no external runtime (no Node, no Chromium); the
+old `EXPORT_PACKAGE_ROOT` / `LITEPARSE_NODE_BINARY` variables are ignored. `/vendor/fonts/` resolves in
 `PRESENTON_NEXTJS_PUBLIC_DIR` (default `<static_dir>/../../nextjs/public`).

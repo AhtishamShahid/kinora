@@ -1,29 +1,22 @@
-//! `services/export_task_service.py`: runs the Node export runtime
-//! (`node <EXPORT_PACKAGE_ROOT>/runner.mjs <task.json>`) for the template
-//! pipeline's JSON-to-image slide rendering. The PPTX-to-JSON conversion is
-//! native (`presenton_pptx::reader`); its output handling is unchanged.
+//! `services/export_task_service.py`, without the Node export runtime: the
+//! template pipeline's PPTX-to-JSON conversion is the native reader
+//! (`presenton_pptx::reader`) and its JSON-to-image slide previews are
+//! rendered natively (`presenton-scene` layout + `presenton-render` raster,
+//! approved deviation `export-preview-raster`). The orchestration around
+//! them (asset localisation, output scoping, permissions) is ported as is.
 //!
-//! The runtime itself (`presentation-export`, with `@presenton/export-core`
-//! and a Chromium for Puppeteer) is the same external program upstream runs;
-//! this module reproduces the orchestration: task file, command line, child
-//! environment, response file and output-path checks.
-//!
-//! Environment (as upstream): `EXPORT_PACKAGE_ROOT` (else the
-//! `presentation-export` directory found next to the working directory),
-//! `LITEPARSE_NODE_BINARY` (default `node`), `PUPPETEER_EXECUTABLE_PATH`,
-//! `PUPPETEER_TMP_DIR`, `PUPPETEER_CACHE_DIR`, `PRESENTON_ELECTRON`.
+//! The runtime's environment variables (`EXPORT_PACKAGE_ROOT`,
+//! `LITEPARSE_NODE_BINARY`, `PUPPETEER_TMP_DIR`, `PUPPETEER_CACHE_DIR`) are
+//! accepted and ignored; nothing here starts a process.
 
 // Line-by-line port of the upstream Python module: its control flow and
 // naming are kept so the two can be compared side by side.
 #![allow(clippy::single_match_else, clippy::unnecessary_wraps)]
 
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
-use std::time::Duration;
 
 use base64::Engine as _;
 use serde_json::{Map, Value, json};
-use tokio::io::AsyncReadExt as _;
 
 use crate::auth::principal::Owner;
 use crate::error::ApiError;
@@ -31,74 +24,8 @@ use crate::state::AppState;
 
 type Res<T> = Result<T, ApiError>;
 
-const TIMEOUT_SECONDS: u64 = 300;
-const LOG_SNIPPET_LIMIT: usize = 600;
-const TAIL_LIMIT: usize = 8192;
-
 fn http(status: u16, detail: impl Into<String>) -> ApiError {
     ApiError::http(status, detail)
-}
-
-/// `_resolve_export_dir`.
-#[must_use]
-pub fn export_dir() -> PathBuf {
-    if let Ok(root) = std::env::var("EXPORT_PACKAGE_ROOT")
-        && !root.trim().is_empty()
-    {
-        return PathBuf::from(root.trim());
-    }
-    let cwd = std::env::current_dir().unwrap_or_default();
-    let candidates = [cwd.join("../../presentation-export"), cwd.join("../presentation-export")];
-    candidates.iter().find(|c| c.join("runner.mjs").is_file()).cloned().unwrap_or_else(|| candidates[0].clone())
-}
-
-fn node_binary() -> String {
-    std::env::var("LITEPARSE_NODE_BINARY").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "node".into())
-}
-
-/// `TEMP_DIRECTORY` (or `<tmp>/presenton`), per owner.
-fn owner_temp_root(state: &AppState, owner: Owner) -> PathBuf {
-    let mut root = state.config.temp_dir.clone();
-    if let Some(id) = owner.0 {
-        root = root.join(id.hyphenated().to_string());
-    }
-    root
-}
-
-fn build_node_env(state: &AppState, owner: Owner) -> Res<Vec<(String, String)>> {
-    let temp = owner_temp_root(state, owner);
-    let io = |e: std::io::Error| http(500, format!("Failed to run export task: {e}"));
-    std::fs::create_dir_all(&temp).map_err(io)?;
-    let puppeteer_tmp = std::env::var("PUPPETEER_TMP_DIR").ok().filter(|s| !s.is_empty()).map_or_else(|| temp.join("puppeteer"), PathBuf::from);
-    std::fs::create_dir_all(&puppeteer_tmp).map_err(io)?;
-    let puppeteer_cache = std::env::var("PUPPETEER_CACHE_DIR").ok().filter(|s| !s.is_empty()).map_or_else(|| temp.join("puppeteer-cache"), PathBuf::from);
-    std::fs::create_dir_all(&puppeteer_cache).map_err(io)?;
-    if std::env::var("PRESENTON_ELECTRON").is_ok_and(|v| v.eq_ignore_ascii_case("true")) {
-        let exe = std::env::var("PUPPETEER_EXECUTABLE_PATH").unwrap_or_default();
-        if exe.trim().is_empty() || !Path::new(exe.trim()).is_file() {
-            return Err(http(500, "The pinned Electron Chromium runtime is unavailable. Refusing to download or launch a different browser version."));
-        }
-    }
-    let s = |p: &Path| p.to_string_lossy().into_owned();
-    Ok(vec![
-        ("APP_DATA_DIRECTORY".into(), s(&state.config.app_data_dir)),
-        ("TEMP_DIRECTORY".into(), s(&temp)),
-        ("PUPPETEER_TMP_DIR".into(), s(&puppeteer_tmp)),
-        ("PUPPETEER_CACHE_DIR".into(), s(&puppeteer_cache)),
-        ("ASSETS_BASE_URL".into(), "/app_data".into()),
-    ])
-}
-
-fn ensure_runtime_ready(dir: &Path) -> Res<()> {
-    let entry = dir.join("runner.mjs");
-    if !entry.is_file() {
-        return Err(http(500, format!("Export runtime not found at {}", entry.display())));
-    }
-    let package = dir.join("node_modules/@presenton/export-core/dist/index.js");
-    if !package.is_file() {
-        return Err(http(500, format!("Export package not found at {}", package.display())));
-    }
-    Ok(())
 }
 
 /// `tempfile.mkdtemp(prefix=..., dir=...)`, removed when dropped
@@ -131,134 +58,6 @@ impl Drop for TempDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
-}
-
-/// `_snippet`.
-fn snippet(value: &str) -> String {
-    let text = value.trim();
-    if text.is_empty() {
-        return "<empty>".into();
-    }
-    let n = text.chars().count();
-    if n <= LOG_SNIPPET_LIMIT {
-        return text.to_owned();
-    }
-    let head: String = text.chars().take(LOG_SNIPPET_LIMIT).collect();
-    format!("{head}... [truncated {} chars]", n - LOG_SNIPPET_LIMIT)
-}
-
-/// `BoundedTextBuffer`.
-#[derive(Default)]
-struct Tail {
-    text: String,
-    truncated: usize,
-}
-
-impl Tail {
-    fn append(&mut self, chunk: &[u8]) {
-        self.text.push_str(&String::from_utf8_lossy(chunk));
-        let n = self.text.chars().count();
-        if n > TAIL_LIMIT {
-            let overflow = n - TAIL_LIMIT;
-            self.truncated += overflow;
-            self.text = self.text.chars().skip(overflow).collect();
-        }
-    }
-
-    fn get(&self) -> String {
-        let text = self.text.trim();
-        if self.truncated > 0 { format!("... [truncated {} chars]\n{text}", self.truncated).trim().to_owned() } else { text.to_owned() }
-    }
-}
-
-async fn drain(stream: Option<impl tokio::io::AsyncRead + Unpin>) -> Tail {
-    let mut tail = Tail::default();
-    if let Some(mut s) = stream {
-        let mut buf = vec![0u8; 65536];
-        while let Ok(n) = s.read(&mut buf).await {
-            if n == 0 {
-                break;
-            }
-            tail.append(&buf[..n]);
-        }
-    }
-    tail
-}
-
-/// `_run_task_locked`: write the task file, run the runner, read the response.
-pub async fn run_task(state: &AppState, owner: Owner, payload: &Value, response_error_detail: &str) -> Res<Value> {
-    let dir = export_dir();
-    ensure_runtime_ready(&dir)?;
-    let io = |e: std::io::Error| http(500, format!("Failed to run export task: {e}"));
-    let temp_root = owner_temp_root(state, owner);
-    std::fs::create_dir_all(&temp_root).map_err(io)?;
-    let temp = TempDir::create(&temp_root, "export-task-").map_err(io)?;
-    let task_path = temp.0.join("export_task.json");
-    let response_path = temp.0.join("export_task.response.json");
-    std::fs::write(&task_path, crate::template_v2::pyutil::dumps(payload)).map_err(io)?;
-    let env = build_node_env(state, owner)?;
-    let command = [node_binary(), dir.join("runner.mjs").to_string_lossy().into_owned(), task_path.to_string_lossy().into_owned()];
-    let mut child = tokio::process::Command::new(&command[0])
-        .args(&command[1..])
-        .current_dir(&dir)
-        .envs(env)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .map_err(io)?;
-    let shown: Vec<String> = command.iter().map(|c| serde_json::Value::String(c.clone()).to_string()).collect();
-    tracing::info!(pid = child.id(), command = %shown.join(" "), "[export_runtime] child started");
-    let stdout = tokio::spawn(drain(child.stdout.take()));
-    let stderr = tokio::spawn(drain(child.stderr.take()));
-    let status = match tokio::time::timeout(Duration::from_secs(TIMEOUT_SECONDS), child.wait()).await {
-        Ok(status) => status.map_err(io)?,
-        Err(_) => {
-            let _ = child.kill().await;
-            return Err(http(500, format!("Export task timed out after {TIMEOUT_SECONDS} seconds")));
-        }
-    };
-    let stdout = stdout.await.unwrap_or_default().get();
-    let stderr = stderr.await.unwrap_or_default().get();
-    let code = status.code().unwrap_or(-1);
-    tracing::info!(returncode = code, "[export_runtime] child exited");
-    if code != 0 {
-        tracing::error!(returncode = code, stderr = %stderr, stdout = %snippet(&stdout), "[export_runtime] export task failed");
-        return Err(http(500, format!("Export task failed. returncode={code} stderr={} stdout={}", snippet(&stderr), snippet(&stdout))));
-    }
-    if !response_path.is_file() {
-        return Err(http(500, response_error_detail));
-    }
-    let text = std::fs::read_to_string(&response_path).map_err(io)?;
-    serde_json::from_str(&text).map_err(|_| http(500, "Export task produced invalid JSON output"))
-}
-
-/// `_resolve_trusted_runtime_path`.
-fn trusted_runtime_path(state: &AppState, path_or_url: &str) -> Option<PathBuf> {
-    let candidate = match path_or_url.split_once("://") {
-        Some((scheme, rest)) if !scheme.is_empty() && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c)) => {
-            let raw = rest.find('/').map_or("", |i| &rest[i..]);
-            percent_encoding::percent_decode_str(raw.split(['?', '#']).next().unwrap_or("")).decode_utf8_lossy().into_owned()
-        }
-        _ => path_or_url.to_owned(),
-    };
-    let resolved = std::fs::canonicalize(&candidate).ok()?;
-    [&state.config.app_data_dir, &state.config.temp_dir]
-        .into_iter()
-        .filter_map(|root| std::fs::canonicalize(root).ok())
-        .any(|root| resolved.starts_with(&root) && resolved.is_file())
-        .then_some(resolved)
-}
-
-/// `_resolve_output_path`.
-fn output_path(state: &AppState, response: &Value) -> Res<PathBuf> {
-    for key in ["path", "file_path", "url"] {
-        if let Some(p) = response.get(key).and_then(Value::as_str).and_then(|v| trusted_runtime_path(state, v)) {
-            return Ok(p);
-        }
-    }
-    Err(http(500, "PPTX-to-HTML task completed without a valid output path"))
 }
 
 /// `finalize_export_permissions` (group and mode bits of generated files).
@@ -367,31 +166,31 @@ fn localize_image_assets(state: &AppState, value: &Value, cache: &mut std::colle
     }
 }
 
-/// `render_jsons_to_images`: the rendered PNG paths, one per slide.
-pub async fn render_jsons_to_images(state: &AppState, owner: Owner, data: &[Value], width: i64, height: i64, fonts: Option<&Map<String, Value>>) -> Res<Vec<PathBuf>> {
+/// `render_jsons_to_images`: one PNG per slide (`width`×`height`), rendered
+/// natively from the slide JSON (Template V2 UI, as `pptx-to-json` writes it).
+pub async fn render_jsons_to_images(state: &AppState, owner: Owner, data: &[Value], width: i64, height: i64, fonts: Option<&Map<String, Value>>) -> Res<Vec<Vec<u8>>> {
     if data.is_empty() {
         return Err(http(400, "At least one JSON slide is required"));
     }
     if width <= 0 || height <= 0 {
         return Err(http(400, "JSON-to-images dimensions must be positive"));
     }
+    let (Ok(w), Ok(h)) = (u32::try_from(width), u32::try_from(height)) else {
+        return Err(http(400, "JSON-to-images dimensions must be positive"));
+    };
     let mut cache = std::collections::HashMap::new();
-    let mut payload = json!({
-        "type": "json-to-images",
-        "jsons": data.iter().map(|s| localize_image_assets(state, s, &mut cache)).collect::<Vec<_>>(),
-        "width": width,
-        "height": height,
-    });
-    if let Some(f) = fonts.filter(|f| !f.is_empty()) {
-        payload["fonts"] = Value::Object(f.clone());
-    }
-    let response = run_task(state, owner, &payload, "JSON-to-images export task did not produce response files").await?;
-    let raw = response.get("file_paths").and_then(Value::as_array).filter(|a| a.len() == data.len()).ok_or_else(|| http(500, "JSON-to-images export task produced invalid output"))?;
-    let mut out = Vec::new();
-    for p in raw {
-        let path = output_path(state, &json!({"file_path": p}))?;
-        finalize_permissions(&path, false);
-        out.push(path);
+    let jsons: Vec<Value> = data.iter().map(|s| localize_image_assets(state, s, &mut cache)).collect();
+    drop(cache);
+    let fonts = fonts.filter(|f| !f.is_empty()).cloned();
+    let res = crate::export::native::NativeResources::new(state, owner);
+    let started = std::time::Instant::now();
+    let out = tokio::task::spawn_blocking(move || crate::export::native::render_ui_previews(&res, &jsons, w, h, fonts.as_ref()))
+        .await
+        .map_err(|e| http(500, format!("Failed to run export task: {e}")))?
+        .map_err(|e| http(500, format!("Export task failed. {e}")))?;
+    tracing::info!(slides = out.len(), ms = started.elapsed().as_millis(), "[export_runtime] JSON-to-images rendered natively");
+    if out.len() != data.len() {
+        return Err(http(500, "JSON-to-images export task produced invalid output"));
     }
     Ok(out)
 }

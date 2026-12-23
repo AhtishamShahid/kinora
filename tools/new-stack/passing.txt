@@ -18,14 +18,16 @@
 53-generate-api-async-webhooks
 54-generate-smart
 56-chat
+57-template-create
+58-mcp
+60-templates
+80-tasks-webhooks
 90-logout
-# 60-templates and 80-tasks-webhooks match except their first step, which lists
-# templates/tasks created by the generation scenarios, including 57.
-# 57-template-create: step 2 (template preview) still renders through the old
-# export package; native previews (phase 3b S8) replace it.
-# 58-mcp: identical in the full ordered chain; it needs 57 to run first.
+# 57-template-create / 58-mcp: template previews are rendered natively and
+# compared under the approved deviation export-preview-raster (dimensions +
+# perceptual similarity, see crates/parity-harness/src/preview.rs); 58 needs 57.
 # 59-next-static: snapshots match; /api/github-stars fetches live where the old
 # Next build served a build-time value (deviation github-stars-live, proposed).
-# 70-icons-fonts: icon search matches; font lists include fonts uploaded by 57;
-# step 4 is deviation static-404-body (proposed). 43-images: step 7 is deviation
-# image-delete-missing-500 (override golden goldens/new-stack/43-images.json).
+# 70-icons-fonts: identical except step 4, deviation static-404-body (proposed).
+# 43-images: step 7 is deviation image-delete-missing-500 (override golden
+# goldens/new-stack/43-images.json).

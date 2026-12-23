@@ -38,6 +38,7 @@
 
 mod mask;
 mod pptx_deviations;
+mod preview;
 mod reqs;
 
 use std::{
@@ -96,7 +97,16 @@ enum Cmd {
         scenarios: Vec<String>,
     },
     /// Diff two snapshot directories.
-    Diff { a: PathBuf, b: PathBuf },
+    Diff {
+        a: PathBuf,
+        b: PathBuf,
+        /// Golden directory whose LLM requests hold the preview images of the
+        /// `export-preview-raster` deviation (see `preview`).
+        #[arg(long, default_value = "goldens/contract")]
+        golden: PathBuf,
+    },
+    /// Print the perceptual similarity of two PNGs (`export-preview-raster`).
+    Similarity { a: PathBuf, b: PathBuf },
     /// Re-apply the current masks to existing snapshot files in place.
     Remask { files: Vec<PathBuf> },
 }
@@ -169,7 +179,15 @@ async fn main() -> Result<()> {
             run(&base, &scenarios, &out, &vars, &redact, rec_dir.as_deref()).await
         }
         Cmd::ReqDiff { golden, actual, redact, scenarios } => reqs::reqdiff(&golden, &actual, &redact, &scenarios),
-        Cmd::Diff { a, b } => diff(&a, &b),
+        Cmd::Diff { a, b, golden } => diff(&a, &b, &golden),
+        Cmd::Similarity { a, b } => {
+            let (a, b) = (std::fs::read(a)?, std::fs::read(b)?);
+            match preview::similarity(&a, &b) {
+                Some(s) => println!("{s:.4} (threshold {}, {})", preview::THRESHOLD, if preview::accepts(&a, &b) { "accepted" } else { "rejected" }),
+                None => println!("not comparable (undecodable or different sizes)"),
+            }
+            Ok(())
+        }
         Cmd::Remask { files } => {
             for f in files {
                 let mut steps: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(&f)?)?;
@@ -302,6 +320,13 @@ async fn run(
                     .collect();
                 let bytes = resp.bytes().await?;
                 let body = if step.download && status < 400 {
+                    // Downloaded PNGs are kept for the perceptual check of
+                    // `export-preview-raster` (`diff` reads `<out>/files/`).
+                    if bytes.starts_with(b"\x89PNG") {
+                        let dir = out.join("files");
+                        std::fs::create_dir_all(&dir)?;
+                        std::fs::write(dir.join(format!("{}.png", preview::sha256_hex(&bytes))), &bytes)?;
+                    }
                     file_summary(&ctype, &bytes)
                 } else {
                     let text = String::from_utf8_lossy(&bytes).into_owned();
@@ -475,28 +500,48 @@ fn normalized_pair(left: String, right: String) -> (String, String) {
     }
 }
 
-fn diff(a: &Path, b: &Path) -> Result<()> {
+fn diff(a: &Path, b: &Path, golden: &Path) -> Result<()> {
     let mut names: Vec<_> = std::fs::read_dir(a)?.filter_map(|e| e.ok().map(|e| e.file_name())).collect();
     names.sort();
     let mut differing = 0;
+    let mut preview_images = None;
     for name in names {
-        let left = std::fs::read_to_string(a.join(&name))?;
+        let mut left = std::fs::read_to_string(a.join(&name))?;
         let Ok(right) = std::fs::read_to_string(b.join(&name)) else {
             println!("MISSING in {}: {}", b.display(), name.to_string_lossy());
             differing += 1;
             continue;
         };
-        let (left, right) = normalized_pair(left, right);
-        if left != right {
-            differing += 1;
-            println!("DIFF {}", name.to_string_lossy());
-            let d = similar::TextDiff::from_lines(&left, &right);
-            print!("{}", d.unified_diff().context_radius(3));
+        let stem = name.to_string_lossy().trim_end_matches(".json").to_owned();
+        if preview::covers(&stem) && left != right {
+            let images = preview_images.get_or_insert_with(|| reqs::golden_preview_images(golden));
+            if let (Ok(mut l), Ok(r)) = (serde_json::from_str::<Value>(&left), serde_json::from_str::<Value>(&right))
+                && preview::accept_snapshot(&mut l, &r, images, &b.join("files"))
+            {
+                left = serde_json::to_string_pretty(&l)? + "\n";
+                // Re-render the actual side the same way, so only values differ.
+                let right_v: Value = serde_json::from_str(&right)?;
+                let right = serde_json::to_string_pretty(&right_v)? + "\n";
+                let (left, right) = normalized_pair(left, right);
+                report(&name, &left, &right, &mut differing);
+                continue;
+            }
         }
+        let (left, right) = normalized_pair(left, right);
+        report(&name, &left, &right, &mut differing);
     }
     if differing > 0 {
         bail!("{differing} snapshot(s) differ");
     }
     println!("snapshots identical");
     Ok(())
+}
+
+fn report(name: &std::ffi::OsStr, left: &str, right: &str, differing: &mut usize) {
+    if left != right {
+        *differing += 1;
+        println!("DIFF {}", name.to_string_lossy());
+        let d = similar::TextDiff::from_lines(left, right);
+        print!("{}", d.unified_diff().context_radius(3));
+    }
 }

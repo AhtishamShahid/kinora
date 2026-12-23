@@ -584,7 +584,7 @@ impl ChatMemory {
         p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
         p.title = Some(crate::generation::outline::title_from_outline(slides));
         presentations::save(&self.state.db, &mut p).await.map_err(|e| db_err(&e))?;
-        crate::chat::mem0::presentation_store_outlines(p.id, &p.outlines);
+        crate::chat::mem0::presentation_store_outlines(p.id, &p.outlines).await;
         Ok(())
     }
 
@@ -893,7 +893,7 @@ impl ChatMemory {
             }));
         }
         let q = query.map(py::strip).filter(|q| !q.is_empty()).unwrap_or("uploaded source document extracted PDF document text summary");
-        let fallback = crate::chat::mem0::presentation_retrieve_context(self.presentation_id, q);
+        let fallback = crate::chat::mem0::presentation_retrieve_context(self.presentation_id, q).await;
         if !py::strip(&fallback).is_empty() {
             let limit = usize::try_from(budget).unwrap_or(0);
             return Ok(json!({

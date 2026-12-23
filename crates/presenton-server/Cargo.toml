@@ -80,9 +80,13 @@ encoding_rs = "0.8"
 presenton-browser = { path = "../presenton-browser" }
 presenton-export = { path = "../presenton-export" }
 presenton-scene = { path = "../presenton-scene" }
+# Native export and template previews (src/export/native.rs): PDF, PNG pictures, previews.
+presenton-render = { path = "../presenton-render" }
 md-5 = "0.10"
 # Template V2 PPTX import (src/template_v2/export_task.rs): the native pptx-to-json reader.
 presenton-pptx = { path = "../presenton-pptx" }
+# mem0 memory (src/memory): the Snowball stemmer of fastembed's BM25 (py_rust_stemmers wraps this crate).
+rust-stemmers = "1.2"
 
 [dev-dependencies]
 flate2 = "1"

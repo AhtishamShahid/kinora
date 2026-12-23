@@ -240,7 +240,7 @@ pub async fn load_history(
         return Ok(messages);
     }
     let Resource::Presentation(presentation_id) = resource else { return Ok(Vec::new()) };
-    let legacy = crate::chat::mem0::chat_load_history(*presentation_id, conversation_id);
+    let legacy = crate::chat::mem0::chat_load_history(*presentation_id, conversation_id).await;
     if !legacy.is_empty() {
         replace_messages(db, owner, resource, conversation_id, &legacy).await?;
     }
@@ -259,16 +259,15 @@ pub async fn store_turn(
 ) -> sqlx::Result<()> {
     append_turn(db, owner, resource, conversation_id, user_message, assistant_message, tool_calls).await?;
     if let Resource::Presentation(presentation_id) = resource {
-        crate::chat::mem0::chat_store_turn(*presentation_id, conversation_id, user_message, assistant_message);
+        crate::chat::mem0::chat_store_turn(*presentation_id, conversation_id, user_message, assistant_message).await;
     }
     Ok(())
 }
 
 /// `ChatConversationStore.retrieve_semantic_context`.
-#[must_use]
-pub fn retrieve_semantic_context(resource: &Resource, conversation_id: uuid::Uuid, query: &str) -> String {
+pub async fn retrieve_semantic_context(resource: &Resource, conversation_id: uuid::Uuid, query: &str) -> String {
     match resource {
-        Resource::Presentation(id) => crate::chat::mem0::chat_retrieve_context(*id, conversation_id, query),
+        Resource::Presentation(id) => crate::chat::mem0::chat_retrieve_context(*id, conversation_id, query).await,
         Resource::Template(_) => String::new(),
     }
 }

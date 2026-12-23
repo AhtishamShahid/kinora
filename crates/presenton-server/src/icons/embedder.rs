@@ -124,6 +124,11 @@ impl Plan<'_> {
 impl Embedder {
     /// Load the tokenizer, `config.json` and the weights of `model.onnx` from `model_dir`.
     pub(crate) fn load(model_dir: &Path) -> Result<Self> {
+        Self::load_file(model_dir, "model.onnx")
+    }
+
+    /// [`Self::load`] with another ONNX file name (mem0's embedders).
+    pub(crate) fn load_file(model_dir: &Path, model_file: &str) -> Result<Self> {
         let tokenizer = BertTokenizer::load(model_dir)?;
         let config_path = model_dir.join("config.json");
         let config: BertConfig = serde_json::from_slice(
@@ -139,7 +144,7 @@ impl Embedder {
         ensure!(config.max_position_embeddings >= tokenizer.max_length(), "context longer than the position table");
         ensure!(usize::try_from(tokenizer.max_id())? < config.vocab_size, "tokenizer ids exceed the embedding table");
 
-        let path = model_dir.join("model.onnx");
+        let path = model_dir.join(model_file);
         let index = OnnxIndex::read(&path)?;
         let (word_offset, _) = index.float("embeddings.word_embeddings.weight", &[config.vocab_size, hidden])?;
 
@@ -222,6 +227,19 @@ impl Embedder {
         let norm = pooled.iter().map(|x| x * x).sum::<f64>().sqrt().max(1e-12);
         #[allow(clippy::cast_possible_truncation)] // the f64 -> f32 cast fastembed does
         Ok(pooled.iter().map(|x| (x / norm) as f32).collect())
+    }
+
+    /// fastembed's CLS pooling (`normalize(output[:, 0])`): the first
+    /// token's hidden state, L2-normalised in `f32` (norm 0 → 1e-12).
+    pub(crate) fn embed_cls(&self, text: &str) -> Result<Vec<f32>> {
+        let ids = self.tokenizer.encode(text);
+        let hidden = self.last_hidden_state(&ids)?;
+        let cls = &hidden[..self.dim()];
+        let mut norm = cls.iter().map(|x| x * x).sum::<f32>().sqrt();
+        if norm == 0.0 {
+            norm = 1e-12;
+        }
+        Ok(cls.iter().map(|x| x / norm).collect())
     }
 
     fn w(&self, range: &Range<usize>) -> &[f32] {

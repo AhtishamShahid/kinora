@@ -462,10 +462,10 @@ impl ChatService {
         let names = names.join(" ");
         let query: Vec<&str> = [first.as_str(), names.as_str()].into_iter().map(py::strip).filter(|p| !p.is_empty()).collect();
         let query = query.join(" ");
-        let presentation_memory = mem0::presentation_retrieve_context(self.presentation_id, &query);
-        let chat_memory = history::retrieve_semantic_context(&self.resource(), conversation_id, &query);
+        let presentation_memory = mem0::presentation_retrieve_context(self.presentation_id, &query).await;
+        let chat_memory = history::retrieve_semantic_context(&self.resource(), conversation_id, &query).await;
         if !attachment_memory.is_empty() {
-            mem0::presentation_store_document_text(self.presentation_id, &attachment_memory);
+            mem0::presentation_store_document_text(self.presentation_id, &attachment_memory).await;
         }
         let mut messages = vec![Message::system(prompts::build_system_prompt(&presentation_memory, &chat_memory, self.presentation_type))];
         for (role, content) in history {

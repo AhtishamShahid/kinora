@@ -127,7 +127,8 @@ async fn outline_stream(state: &AppState, owner: Owner, mut p: Presentation, sin
         web_search: p.web_search,
         include_table_of_contents: p.include_table_of_contents,
     };
-    hooks::memory(p.id, hooks::Memory::StoreGenerationContext { system: None, user: None, documents: Some(&additional_context), content: &p.content, instructions: p.instructions.as_deref() }).await;
+    let (system, user) = hooks::outline_prompts(&params);
+    hooks::memory(p.id, hooks::Memory::StoreGenerationContext { system: system.as_deref(), user: user.as_deref(), documents: Some(&additional_context), content: &p.content, instructions: p.instructions.as_deref() }).await;
 
     // Events are forwarded through an unbounded channel so the LLM stream
     // callback stays synchronous.

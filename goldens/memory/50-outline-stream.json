@@ -1,0 +1,166 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/outlines/stream/${pid}",
+    "status": 200,
+    "body": [
+      {
+        "status": "Preparing your presentation outline",
+        "type": "status"
+      },
+      {
+        "status": "Drafting your presentation outline",
+        "type": "status"
+      },
+      {
+        "chunk": "{\"slides\":[{\"content\":\"C",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ontent market growth cus",
+        "type": "chunk"
+      },
+      {
+        "chunk": "tomers strategy quarterl",
+        "type": "chunk"
+      },
+      {
+        "chunk": "y results drive clear va",
+        "type": "chunk"
+      },
+      {
+        "chunk": "lue across teams with fo",
+        "type": "chunk"
+      },
+      {
+        "chunk": "cused\"},{\"content\":\"Cont",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ent 2 market growth cust",
+        "type": "chunk"
+      },
+      {
+        "chunk": "omers strategy quarterly",
+        "type": "chunk"
+      },
+      {
+        "chunk": " results drive clear val",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ue across teams with foc",
+        "type": "chunk"
+      },
+      {
+        "chunk": "used\"},{\"content\":\"Conte",
+        "type": "chunk"
+      },
+      {
+        "chunk": "nt 3 market growth custo",
+        "type": "chunk"
+      },
+      {
+        "chunk": "mers strategy quarterly ",
+        "type": "chunk"
+      },
+      {
+        "chunk": "results drive clear valu",
+        "type": "chunk"
+      },
+      {
+        "chunk": "e across teams with focu",
+        "type": "chunk"
+      },
+      {
+        "chunk": "sed\"},{\"content\":\"Conten",
+        "type": "chunk"
+      },
+      {
+        "chunk": "t 4 market growth custom",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ers strategy quarterly r",
+        "type": "chunk"
+      },
+      {
+        "chunk": "esults drive clear value",
+        "type": "chunk"
+      },
+      {
+        "chunk": " across teams with focus",
+        "type": "chunk"
+      },
+      {
+        "chunk": "ed\"}]}",
+        "type": "chunk"
+      },
+      {
+        "presentation": {
+          "community_design_ids": null,
+          "content": "Quarterly results for a coffee chain",
+          "created_at": "<ts>",
+          "file_paths": null,
+          "fonts": null,
+          "generation_mode": "standard",
+          "id": "<uuid>",
+          "include_table_of_contents": false,
+          "include_title_slide": true,
+          "instructions": null,
+          "language": "English",
+          "layout": null,
+          "n_slides": 4,
+          "outlines": {
+            "slides": [
+              {
+                "content": "Content market growth customers strategy quarterly results drive clear value across teams with focused"
+              },
+              {
+                "content": "Content 2 market growth customers strategy quarterly results drive clear value across teams with focused"
+              },
+              {
+                "content": "Content 3 market growth customers strategy quarterly results drive clear value across teams with focused"
+              },
+              {
+                "content": "Content 4 market growth customers strategy quarterly results drive clear value across teams with focused"
+              }
+            ]
+          },
+          "structure": null,
+          "theme": null,
+          "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+          "tone": "default",
+          "updated_at": "<ts>",
+          "verbosity": "standard",
+          "version": "v2-standard",
+          "web_search": false
+        },
+        "type": "complete"
+      }
+    ]
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/outlines/${pid}",
+    "status": 200,
+    "body": {
+      "slides": [
+        {
+          "content": "Content market growth customers strategy quarterly results drive clear value across teams with focused"
+        },
+        {
+          "content": "Content 2 market growth customers strategy quarterly results drive clear value across teams with focused"
+        },
+        {
+          "content": "Content 3 market growth customers strategy quarterly results drive clear value across teams with focused"
+        },
+        {
+          "content": "Content 4 market growth customers strategy quarterly results drive clear value across teams with focused"
+        }
+      ]
+    }
+  }
+]

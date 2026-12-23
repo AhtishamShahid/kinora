@@ -125,6 +125,7 @@ old = "template preview PNGs rendered by export-core in Chromium; byte-exact gol
 new = "native rasteriser; compared by dimensions plus perceptual similarity, base64 image parts masked as <png WxH> in request diffs"
 goldens = ["goldens/contract/57-template-create.json", "goldens/contract/58-mcp.json"]
 status = "approved"
+evidence = "parity-harness preview.rs: SSIM over 8x-downsampled grey levels, ink windows only, best of +-16 px translations, threshold 0.85. Native previews of the recorded slides score 0.89-1.00; blank page <= 0.17, other slides <= 0.72, same slide in another font 0.77-0.83. 57 and 58 pass under it."
 
 [[deviation]]
 id = "export-geometry-tolerance"

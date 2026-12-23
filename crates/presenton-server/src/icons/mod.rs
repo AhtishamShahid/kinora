@@ -17,7 +17,7 @@
 //! `tokenizer_config.json`), either given directly or as a fastembed /
 //! Hugging Face cache (see [`resolve_model_dir`]).
 
-mod embedder;
+pub(crate) mod embedder;
 mod onnx;
 pub mod store;
 mod tokenizer;
