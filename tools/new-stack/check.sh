@@ -90,6 +90,8 @@ cleanup() {
   if [ "${KEEP:-0}" != 1 ]; then
     [ -n "${DOCKER_IMAGE:-}" ] && docker stop -t 5 "presenton-check-$$" >/dev/null 2>&1
     kill "$SERVER_PID" "$MOCK_PID" 2>/dev/null || true
+    # The container's files belong to its own user: let a container delete them.
+    [ -n "${DOCKER_IMAGE:-}" ] && docker run --rm --user 0 --entrypoint find -v "$WD:$WD" "$DOCKER_IMAGE" "$WD" -mindepth 1 -delete
     rm -rf "$WD"
   else
     echo "kept: $WD (server pid $SERVER_PID, mock pid $MOCK_PID)"

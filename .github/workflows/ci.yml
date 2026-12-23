@@ -77,3 +77,7 @@ jobs:
           git clone -q --filter=blob:none https://github.com/presenton/presenton.git "$RUNNER_TEMP/upstream"
           git -C "$RUNNER_TEMP/upstream" checkout -q "$commit"
           DOCKER_IMAGE=presenton-rs:ci TEMPLATES_DIR="$RUNNER_TEMP/upstream/templates" bash tools/new-stack/check.sh
+      - name: Memory use of the container, per phase
+        run: |
+          sudo --preserve-env=PATH python3 tools/docker/measure.py --image presenton-rs:ci --settle 60 --out "$RUNNER_TEMP/measure.json"
+          cat "$RUNNER_TEMP/measure.json"
