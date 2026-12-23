@@ -1,0 +1,34 @@
+name: Test inputs
+description: Pinned upstream checkout, fonts, tesseract and chrome-headless-shell, as in the container image
+
+runs:
+  using: composite
+  steps:
+    - name: Upstream sources at the commit pinned in UPSTREAM
+      shell: bash
+      run: |
+        up="$RUNNER_TEMP/upstream"
+        git init -q "$up"
+        git -C "$up" fetch -q --depth 1 https://github.com/presenton/presenton.git "$(sed -n 's/^commit=//p' UPSTREAM)"
+        git -C "$up" checkout -q FETCH_HEAD
+        echo "TEMPLATES_DIR=$up/templates" >> "$GITHUB_ENV"
+        echo "PRESENTON_ICON_MODEL_DIR=$up/servers/fastapi/fastembed_cache" >> "$GITHUB_ENV"
+    - name: Fonts and tesseract
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu fonts-inter \
+          fonts-crosextra-carlito fonts-crosextra-caladea fonts-wqy-zenhei fonts-unifont \
+          tesseract-ocr tesseract-ocr-eng
+    - name: chrome-headless-shell (version pinned in the Dockerfile)
+      shell: bash
+      run: |
+        version=$(sed -n 's/^ARG CHROME_VERSION=//p' Dockerfile)
+        sha=$(sed -n 's/^ARG CHROME_SHA256=//p' Dockerfile)
+        curl -fsSL -o "$RUNNER_TEMP/chs.zip" \
+          "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip"
+        echo "$sha  $RUNNER_TEMP/chs.zip" | sha256sum -c -
+        unzip -q "$RUNNER_TEMP/chs.zip" -d "$RUNNER_TEMP"
+        echo "PUPPETEER_EXECUTABLE_PATH=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
+        # Ubuntu 24.04 blocks the user namespaces Chromium's sandbox needs.
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0

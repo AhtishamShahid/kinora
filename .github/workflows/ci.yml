@@ -27,14 +27,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
           key: test-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - uses: ./.github/actions/setup
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
 
@@ -42,48 +43,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - name: Read the pinned upstream commit
-        id: pin
-        run: grep '^commit=' UPSTREAM >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        with:
-          repository: presenton/presenton
-          ref: ${{ steps.pin.outputs.commit }}
-          path: .upstream
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
           key: parity-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
-      - name: Fonts and tesseract (the packages of the container image)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu fonts-inter \
-            fonts-crosextra-carlito fonts-crosextra-caladea fonts-wqy-zenhei fonts-unifont \
-            tesseract-ocr tesseract-ocr-eng
-      - name: chrome-headless-shell (version pinned in the Dockerfile)
-        run: |
-          version=$(sed -n 's/^ARG CHROME_VERSION=//p' Dockerfile)
-          sha=$(sed -n 's/^ARG CHROME_SHA256=//p' Dockerfile)
-          curl -fsSL -o "$RUNNER_TEMP/chs.zip" \
-            "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip"
-          echo "$sha  $RUNNER_TEMP/chs.zip" | sha256sum -c -
-          unzip -q "$RUNNER_TEMP/chs.zip" -d "$RUNNER_TEMP"
-          echo "PUPPETEER_EXECUTABLE_PATH=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup
       - name: Multi-user suite
         run: bash tools/new-stack/check.sh
-        env:
-          TEMPLATES_DIR: ${{ github.workspace }}/.upstream/templates
-          PRESENTON_CHROMIUM_NO_SANDBOX: "true"
       - name: Single-user suite
-        run: bash tools/new-stack/check.sh
-        env:
-          TEMPLATES_DIR: ${{ github.workspace }}/.upstream/templates
-          PRESENTON_CHROMIUM_NO_SANDBOX: "true"
-          SINGLE_USER: "1"
+        run: SINGLE_USER=1 bash tools/new-stack/check.sh
 
   # Slow (builds the server and the web UI from source), so only on request.
   docker:
@@ -91,7 +63,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t presenton-rs:ci .
       - name: Image size
         run: |
