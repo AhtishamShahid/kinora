@@ -82,7 +82,7 @@ area = "desktop"
 old = "Electron desktop: a per-launch PRESENTON_DESKTOP_TOKEN cookie/header plus PRESENTON_DESKTOP_ORIGINS host checks guard the local servers (503 'Desktop session unavailable', 403 'Forbidden desktop origin')"
 new = "the Tauri app talks to the server in-process or over a private loopback channel it owns; the Electron token/origin checks are not reproduced (single-user mode itself, DISABLE_AUTH, is identical: goldens/single-user)"
 goldens = []
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "static-404-body"
@@ -90,7 +90,7 @@ area = "static"
 old = "a missing /static or /app_data file gets nginx's HTML error page ('404 Not Found ... nginx/1.24.0 (Ubuntu)')"
 new = "same status (404, or 401/403 for protected app_data), empty body; there is no nginx any more"
 goldens = ["goldens/contract/70-icons-fonts.json#step4"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "documents-ocr-engine"
@@ -98,7 +98,7 @@ area = "documents"
 old = "LiteParse OCR: pdfium renders the whole page (text, vector art, images) at the LiteParse DPI and tesseract.js 5 (WASM, LSTM) reads it"
 new = "the page's top-level images are composited onto white (bilinear) and the system tesseract CLI (--oem 1 --psm 6) reads it; vector art and text are not drawn"
 goldens = ["goldens/contract/41-files-documents.json"]
-status = "proposed"
+status = "approved"
 evidence = "41-files-documents steps 4-5 (scanned.pdf), 31-32 (memo.png), 34-35 (photo.jpg) are byte-identical. Measured against upstream LiteParse (tools/documents/gen_image_cases.py, gen_ocr_cases.py): 59/64 images in every Pillow mode identical; 11/15 extra PDFs/images identical (upright scans, text page with a captioned figure, vector-only lettering, threshold pages). Differences only on rotated content: 3 EXIF-rotated photos of noise (text similarity 0.61-0.89, both outputs garbage) and 90/180/270-degree rotated scans, where neither side recovers the text (tesseract.js does not auto-rotate either; similarity 0.26-0.46, both garbage). Words OCR finds on pages with drawn text are dropped anyway when they overlap pdf.js items."
 
 [[deviation]]
@@ -107,7 +107,7 @@ area = "documents"
 old = "pdfplumber/pdfminer: len(page.extract_text().strip()) summed over the first 5 pages; < 50 means OCR at 300 dpi"
 new = "the same count computed from the pdf.js text items laid out like pdfplumber's extract_text (lines by top within 3 pt, words split at whitespace or gaps > 3 pt, single spaces and newlines counted)"
 goldens = []
-status = "proposed"
+status = "approved"
 evidence = "count identical to pdfplumber on 17 of 33 test PDFs: the fixtures, threshold pages at 10/45/49/50/55 characters incl. spaced text, scans, a figure page. It differs where pdfminer and pdf.js decode text differently: pdfminer prints '(cid:N)' (7+ characters) for glyphs it cannot map, which affects 15 of the 19 synthetic font edge-case PDFs and flips the decision on 8 of them. A clipped text run counts 28 vs 20. A flip only changes the OCR dpi (300 vs the default)."
 
 [[deviation]]
@@ -116,7 +116,7 @@ area = "export"
 old = "export-core: no complex-script (cs) typeface; table cell insets only in bodyPr (ignored by PowerPoint); raw newlines inside run text; default bullet colour black; hidden chart axes keep line and labels; minimal data-label XML"
 new = "presenton-pptx also writes cs typeface (Arabic/Devanagari render with the chosen font), cell margins in tcPr, a:br line breaks and one paragraph per note line, bullets coloured like their run, hidden axes without line/labels, schema-complete data labels. Normalised probe output (pptx-inspect) is identical on all 99 probes."
 goldens = ["goldens/pptx/probes"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "export-preview-raster"
@@ -157,7 +157,7 @@ area = "next-api"
 old = "/api/github-stars prerendered at Next build time (revalidate 3600): first requests serve the build-time star count, no request at runtime"
 new = "fetched from the GitHub API on first request, then cached for an hour"
 goldens = ["goldens/contract/59-next-static.json"]
-status = "proposed"
+status = "approved"
 
 [[deviation]]
 id = "documents-svg-no-ghostscript"
@@ -165,7 +165,7 @@ area = "documents"
 old = "an uploaded .svg (only accepted under an image MIME type, image/svg+xml is rejected) goes to LiteParse's ImageMagick conversion, which needs Ghostscript: on a host with ImageMagick and gs it is rasterised and OCRed; the upstream Docker image has no Ghostscript and answers 500 'Failed to parse document <name>: Conversion failed: Ghostscript is required to convert SVG files but is not installed. ...'"
 new = "always that 500 answer, word for word (ImageMagick and Ghostscript are no longer used); behaviour of the upstream image is unchanged"
 goldens = []
-status = "proposed"
+status = "approved"
 evidence = "Rendering natively was rejected: presenton-render's usvg is built without text support, so the text an OCR pass is for would not be drawn; adding usvg text means fontdb + rustybuzz + system fonts for a path that only a mislabeled upload reaches."
 
 [[deviation]]
@@ -174,5 +174,13 @@ area = "documents"
 old = "an extensionless upload that LiteParse sniffs as an image goes to ImageMagick unnormalised (convert <file> -density 150 -units PixelsPerInch <pdf>): no EXIF orientation, alpha as a soft mask, one page per GIF frame / TIFF page / animated WebP frame, JPEG data re-encoded, then OCR at the LiteParse DPI"
 new = "decoded natively the way ImageMagick reads it (image::decode_like_imagemagick: no orientation, alpha and PNG tRNS as soft mask, 16-bit samples and TIFF colour maps via ScaleQuantumToChar, every GIF frame uncomposited at its offset, every TIFF page) and the same pages built without a PDF. Not reproduced: JPEG re-encoding (the decoded original is used), animated WebP frames after the first, ImageMagick's BMP 16/32-bit and associated-alpha TIFF rounding, its resource limits, and the stderr text of a failed decode"
 goldens = []
-status = "proposed"
+status = "approved"
 evidence = "64 gen_image_cases.py images + 4 gen_ocr_cases.py images + parity memo.png/photo.jpg, uploaded without extension, against the previous path with ImageMagick 6.9.12: extracted text identical for 69/70 (the animated WebP loses its second frame's text), rasters handed to tesseract byte-identical for 58/70 first pages (the rest: 9 JPEG-coded sources off by re-encoding noise, 3 BMP/TIFF off by 1 or by BMP alpha). Images with an extension do not take this path and stay byte-identical."
+
+[[deviation]]
+id = "template-layout-pptx-details"
+area = "export"
+old = "PPTX of 12 of the 383 golden template layouts, as export-core writes them"
+new = "small differences by cause, listed in docs/html-pptx-map.md (end)"
+goldens = []
+status = "approved"
