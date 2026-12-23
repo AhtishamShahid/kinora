@@ -1,0 +1,394 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 192
+       },
+       {
+        "x": 96,
+        "y": 192
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#FF0000"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 3",
+      "position": {
+       "x": 96,
+       "y": 211.21
+      },
+      "size": {
+       "width": 288.01,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Grouped text"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 480.01,
+        "y": 144
+       },
+       {
+        "x": 465.95,
+        "y": 177.94
+       },
+       {
+        "x": 432.01,
+        "y": 192
+       },
+       {
+        "x": 398.07,
+        "y": 177.94
+       },
+       {
+        "x": 384.01,
+        "y": 144
+       },
+       {
+        "x": 398.07,
+        "y": 110.06
+       },
+       {
+        "x": 432.01,
+        "y": 96
+       },
+       {
+        "x": 465.95,
+        "y": 110.06
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#0000FF"
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 192
+       },
+       {
+        "x": 96,
+        "y": 192
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#00AAFF"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 480.01,
+        "y": 240.01
+       },
+       {
+        "x": 451.89,
+        "y": 273.95
+       },
+       {
+        "x": 384.01,
+        "y": 288.01
+       },
+       {
+        "x": 316.13,
+        "y": 273.95
+       },
+       {
+        "x": 288.01,
+        "y": 240.01
+       },
+       {
+        "x": 316.13,
+        "y": 206.07
+       },
+       {
+        "x": 384.01,
+        "y": 192
+       },
+       {
+        "x": 451.89,
+        "y": 206.07
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#FFAA00"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Scaled Child 2",
+      "position": {
+       "x": 288.01,
+       "y": 192
+      },
+      "size": {
+       "width": 192,
+       "height": 96
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "in group",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 4,
+      "max_length": 8
+     },
+     {
+      "type": "container",
+      "position": {
+       "x": 564.87,
+       "y": 54.43
+      },
+      "size": {
+       "width": 310.29,
+       "height": 275.15
+      },
+      "rotation": 90,
+      "child": {
+       "type": "group",
+       "position": {
+        "x": 11.14,
+        "y": 41.57
+       },
+       "size": {
+        "width": 288.01,
+        "height": 192
+       },
+       "children": [
+        {
+         "type": "vector",
+         "shape": "polygon",
+         "points": [
+          {
+           "x": 0,
+           "y": 0
+          },
+          {
+           "x": 192,
+           "y": 0
+          },
+          {
+           "x": 192,
+           "y": 96
+          },
+          {
+           "x": 0,
+           "y": 96
+          }
+         ],
+         "closed": true,
+         "rotation": 30,
+         "fill": {
+          "color": "#AA00FF"
+         }
+        },
+        {
+         "type": "vector",
+         "shape": "polygon",
+         "points": [
+          {
+           "x": 192,
+           "y": 96
+          },
+          {
+           "x": 288.01,
+           "y": 96
+          },
+          {
+           "x": 288.01,
+           "y": 192
+          },
+          {
+           "x": 192,
+           "y": 192
+          }
+         ],
+         "closed": true,
+         "fill": {
+          "color": "#00FFAA"
+         }
+        }
+       ],
+       "name": "Rotated Group"
+      }
+     },
+     {
+      "type": "container",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 192,
+       "height": 96
+      },
+      "flip_h": true,
+      "child": {
+       "type": "group",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 192,
+        "height": 96
+       },
+       "children": [
+        {
+         "type": "vector",
+         "shape": "polygon",
+         "points": [
+          {
+           "x": 0,
+           "y": 0
+          },
+          {
+           "x": 192,
+           "y": 0
+          },
+          {
+           "x": 192,
+           "y": 96
+          },
+          {
+           "x": 0,
+           "y": 96
+          }
+         ],
+         "closed": true,
+         "fill": {
+          "color": "#336699"
+         }
+        }
+       ],
+       "name": "Flipped Group"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 480.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 480.01
+       },
+       {
+        "x": 480.01,
+        "y": 480.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#00FF00"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

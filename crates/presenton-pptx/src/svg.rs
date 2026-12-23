@@ -4,9 +4,11 @@
 //! fill, thin, light): `path`, `line`, `polyline`, `polygon`, `rect`,
 //! `circle` and `ellipse`, filled and/or stroked in one colour, inside `g`
 //! groups without transforms. `currentColor` becomes the picture's
-//! `svg_color` (black when unset). Anything else (opacity, transforms,
-//! gradients, several colours, text, images) is reported as unsupported and
-//! the caller embeds the SVG as an image instead.
+//! `svg_color` (black when unset). One element opacity for every element and
+//! `fill-opacity` / `stroke-opacity` become alpha; an explicit
+//! `stroke-linecap` becomes `a:ln cap`. Anything else (mixed opacity, dashes, markers,
+//! transforms, gradients, several colours, text, images) is reported as
+//! unsupported and the caller embeds the SVG as an image instead.
 
 use std::f64::consts::{FRAC_PI_2, PI};
 use std::fmt::Write as _;
@@ -40,6 +42,14 @@ pub struct Icon {
     /// Stroke colour and width in viewBox units when any element is stroked.
     pub stroke: Option<(String, f64)>,
     pub round_cap: bool,
+    /// `a:ln cap` for an explicit `stroke-linecap` (`flat`, `rnd`, `sq`).
+    pub cap: Option<&'static str>,
+    /// Fill and stroke alpha (`opacity` of the element and its groups times
+    /// `fill-opacity` / `stroke-opacity`).
+    pub fill_alpha: f64,
+    pub stroke_alpha: f64,
+    /// `preserveAspectRatio="none"`: the viewBox is stretched to the box.
+    pub stretch: bool,
 }
 
 #[derive(Clone)]
@@ -48,6 +58,10 @@ struct Style {
     stroke: Option<String>,
     stroke_width: f64,
     round_cap: bool,
+    cap: Option<&'static str>,
+    opacity: f64,
+    fill_opacity: f64,
+    stroke_opacity: f64,
 }
 
 /// Replace `currentColor` in the SVG text (used for the image fallback too).
@@ -70,6 +84,13 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
     let mut fill_color: Option<String> = None;
     let mut stroke: Option<(String, f64)> = None;
     let mut round_cap = false;
+    let mut cap: Option<&'static str> = None;
+    let mut fill_alpha: Option<f64> = None;
+    let mut stroke_alpha: Option<f64> = None;
+    let mut stretch = false;
+    // Every drawn element is both filled and stroked: one path carries both.
+    let mut all_both = true;
+    let mut element_opacity: Option<f64> = None;
     let mut defs_depth = 0usize;
     loop {
         let ev = reader.read_event().ok()?;
@@ -121,14 +142,17 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
                 }
             }
         }
-        for k in ["opacity", "fill-opacity", "stroke-opacity"] {
-            if attrs
-                .get(k)
-                .and_then(|v| v.trim().parse::<f64>().ok())
-                .is_some_and(|v| v < 1.0)
-            {
-                return None;
-            }
+        if attrs
+            .get("stroke-dasharray")
+            .is_some_and(|v| !matches!(v.trim(), "" | "none"))
+        {
+            return None;
+        }
+        if ["marker-start", "marker-mid", "marker-end"]
+            .iter()
+            .any(|k| attrs.get(*k).is_some_and(|v| !matches!(v.trim(), "" | "none")))
+        {
+            return None;
         }
         if attrs.contains_key("transform")
             || attrs.contains_key("clip-path")
@@ -142,6 +166,10 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
             stroke: None,
             stroke_width: 1.0,
             round_cap: false,
+            cap: None,
+            opacity: 1.0,
+            fill_opacity: 1.0,
+            stroke_opacity: 1.0,
         });
         let mut style = parent;
         if let Some(f) = attrs.get("fill") {
@@ -155,10 +183,31 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
         }
         if let Some(c) = attrs.get("stroke-linecap") {
             style.round_cap = c == "round";
+            style.cap = match c.trim() {
+                "round" => Some("rnd"),
+                "square" => Some("sq"),
+                "butt" => Some("flat"),
+                _ => style.cap,
+            };
+        }
+        let fraction = |k: &str| attrs.get(k).and_then(|v| num(v.trim_end_matches('%')).map(|n| if v.ends_with('%') { n / 100.0 } else { n }));
+        if let Some(o) = fraction("opacity") {
+            style.opacity *= o.clamp(0.0, 1.0);
+        }
+        if let Some(o) = fraction("fill-opacity") {
+            style.fill_opacity = o.clamp(0.0, 1.0);
+        }
+        if let Some(o) = fraction("stroke-opacity") {
+            style.stroke_opacity = o.clamp(0.0, 1.0);
+        }
+        // Fully transparent paint on both channels: embedded as an SVG image.
+        if style.fill_opacity == 0.0 && style.stroke_opacity == 0.0 {
+            return None;
         }
 
         if name == "svg" {
             if stack.is_empty() {
+                stretch = attrs.get("preserveAspectRatio").is_some_and(|v| v.trim() == "none");
                 view = attrs.get("viewBox").and_then(|v| {
                     let n: Vec<f64> = v
                         .split([' ', ','])
@@ -230,11 +279,21 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
                     Some(s) => Some(resolve(s, &current)?),
                     None => None,
                 };
+                all_both &= fill_res.is_some() && stroke_res.is_some();
+                // Element (group) opacity must be the same for every drawn element.
+                if element_opacity.is_some_and(|o: f64| (o - style.opacity).abs() > 1e-9) {
+                    return None;
+                }
+                element_opacity = Some(style.opacity);
                 if let Some(f) = fill_res {
-                    if fill_color.as_ref().is_some_and(|c| *c != f) {
+                    let alpha = style.opacity * style.fill_opacity;
+                    if fill_color.as_ref().is_some_and(|c| *c != f)
+                        || fill_alpha.is_some_and(|a| (a - alpha).abs() > 1e-9)
+                    {
                         return None;
                     }
                     fill_color = Some(f);
+                    fill_alpha = Some(alpha);
                     fills.extend_from_slice(&cmds);
                 }
                 if let Some(s) = stroke_res {
@@ -243,8 +302,14 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
                     }) {
                         return None;
                     }
+                    let alpha = style.opacity * style.stroke_opacity;
+                    if stroke_alpha.is_some_and(|a| (a - alpha).abs() > 1e-9) {
+                        return None;
+                    }
                     stroke = Some((s, style.stroke_width));
+                    stroke_alpha = Some(alpha);
                     round_cap |= style.round_cap;
+                    cap = cap.or(style.cap);
                     strokes.extend_from_slice(&cmds);
                 }
             }
@@ -257,12 +322,14 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
     if fills.is_empty() && strokes.is_empty() {
         return None;
     }
+    let groups: Vec<(&Vec<Cmd>, &str)> = if all_both {
+        vec![(&fills, "")]
+    } else {
+        vec![(&fills, r#" stroke="false""#), (&strokes, r#" fill="none" stroke="true""#)]
+    };
     let mut paths_xml = String::new();
     let map = |x: f64, y: f64| (int((x - vx) / vw * GRID), int((y - vy) / vh * GRID));
-    for (cmds, attrs) in [
-        (&fills, r#" stroke="false""#),
-        (&strokes, r#" fill="none" stroke="true""#),
-    ] {
+    for (cmds, attrs) in groups {
         if cmds.is_empty() {
             continue;
         }
@@ -300,6 +367,7 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
         }
         paths_xml.push_str("</a:path>");
     }
+    let has_stroke = stroke.is_some();
     Some(Icon {
         view_w: vw,
         view_h: vh,
@@ -307,12 +375,22 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
         fill: fill_color,
         stroke,
         round_cap,
+        // A stroke without `stroke-linecap` gets the SVG default, butt (`flat`).
+        cap: if has_stroke { cap.or(Some("flat")) } else { cap },
+        fill_alpha: fill_alpha.unwrap_or(1.0),
+        stroke_alpha: stroke_alpha.unwrap_or(1.0),
+        stretch,
     })
 }
 
 fn resolve(c: &str, current: &str) -> Option<String> {
     if c == "currentColor" {
         return Some(current.to_owned());
+    }
+    // pptx-from-json does not read percentage `rgb()` channels; such icons
+    // are embedded as SVG images.
+    if c.contains('%') {
+        return None;
     }
     let parsed = crate::dml::try_parse_color(c)?;
     (parsed.alpha >= 1.0).then_some(parsed.hex)
@@ -732,8 +810,15 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_opacity() {
+    fn uniform_opacity_is_alpha() {
         let s = r#"<svg viewBox="0 0 10 10"><rect width="10" height="10" opacity="0.2"/></svg>"#;
+        let icon = convert(s, None).expect("converts");
+        assert!((icon.fill_alpha - 0.2).abs() < 1e-9);
+    }
+
+    #[test]
+    fn mixed_element_opacity_is_unsupported() {
+        let s = r#"<svg viewBox="0 0 10 10"><rect width="10" height="10" opacity="0.2"/><rect width="5" height="5"/></svg>"#;
         assert!(convert(s, None).is_none());
     }
 }

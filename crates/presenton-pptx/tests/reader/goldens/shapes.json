@@ -1,0 +1,1453 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/FlipV-0fa316492778.svg": {
+   "sha256": "9d0ab2b8650c47baf34f516f394e6f43a6ff720879d3d0f9a163b2f220dd25a6",
+   "bytes": 213,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"192\" height=\"96\" viewBox=\"0 0 192 96\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 96 0 L 192 96 L 0 96 Z\" fill=\"#9900CC\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/GradLin-c16f540005b8.svg": {
+   "sha256": "add1113ffc59d50adfb16492ca80f711035dba448d6603fd9e23cb5e22ae0e36",
+   "bytes": 465,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"144\" viewBox=\"0 0 240 144\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"gradient-1035\" x1=\"14.64%\" y1=\"14.64%\" x2=\"85.36%\" y2=\"85.36%\"><stop offset=\"0%\" stop-color=\"#FF0000\"/><stop offset=\"50%\" stop-color=\"#00FF00\" stop-opacity=\"0.4\"/><stop offset=\"100%\" stop-color=\"#0000FF\"/></linearGradient></defs><rect width=\"240\" height=\"144\" fill=\"url(#gradient-1035)\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/GradRad-8b48e1fe99a6.svg": {
+   "sha256": "8d490fae7eb527bce47bec00e64c1c89ac019f4fc0ae90b619f75b1a03c08f9e",
+   "bytes": 435,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"144\" viewBox=\"0 0 240 144\" preserveAspectRatio=\"none\"><defs><radialGradient id=\"gradient-1036\" gradientUnits=\"objectBoundingBox\" cx=\"50%\" cy=\"50%\" r=\"50%\" fx=\"50%\" fy=\"50%\"><stop offset=\"0%\" stop-color=\"#4F81BD\"/><stop offset=\"100%\" stop-color=\"#C0504D\"/></radialGradient></defs><rect width=\"240\" height=\"144\" fill=\"url(#gradient-1036)\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/GradRect-d5c4025e34d4.svg": {
+   "sha256": "a73507328c841dcc550744aed46e9eb16f6546c7eed319a4723e0a3b480b9bdd",
+   "bytes": 393,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"144\" viewBox=\"0 0 240 144\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"gradient-1037\" x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"50%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"100%\" stop-color=\"#000000\"/></linearGradient></defs><rect width=\"240\" height=\"144\" fill=\"url(#gradient-1037)\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Shape_chevron-8bdaabc995de.svg": {
+   "sha256": "b2d41b7daf792050ae9f452e7b81b61e2fe5667841900ef18382b88855348caa",
+   "bytes": 262,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"146\" height=\"117.2\" viewBox=\"-1 -1 146 117.2\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 0 L 86.4 0 L 144 57.6 L 86.4 115.2 L 0 115.2 L 57.6 57.6 Z\" fill=\"#28D8C0\" stroke=\"#222222\" stroke-width=\"2\"/></svg>"
+  },
+  "images/Shape_triangle-30078adbd3ad.svg": {
+   "sha256": "857a64510566c42d2d1747af26c1dab13c5aab6bf427b872c7a38e25401e4be7",
+   "bytes": 230,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"146\" height=\"117.2\" viewBox=\"-1 -1 146 117.2\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 72 0 L 144 115.2 L 0 115.2 Z\" fill=\"#6F11C0\" stroke=\"#222222\" stroke-width=\"2\"/></svg>"
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 48
+       },
+       {
+        "x": 192,
+        "y": 48
+       },
+       {
+        "x": 192,
+        "y": 163.2
+       },
+       {
+        "x": 48,
+        "y": 163.2
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#0000C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 240.01,
+        "y": 48
+       },
+       {
+        "x": 384.01,
+        "y": 48
+       },
+       {
+        "x": 384.01,
+        "y": 163.2
+       },
+       {
+        "x": 240.01,
+        "y": 163.2
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#255BC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 576.01,
+        "y": 105.6
+       },
+       {
+        "x": 554.92,
+        "y": 146.33
+       },
+       {
+        "x": 504.01,
+        "y": 163.2
+       },
+       {
+        "x": 453.1,
+        "y": 146.33
+       },
+       {
+        "x": 432.01,
+        "y": 105.6
+       },
+       {
+        "x": 453.1,
+        "y": 64.87
+       },
+       {
+        "x": 504.01,
+        "y": 48
+       },
+       {
+        "x": 554.92,
+        "y": 64.87
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#4AB6C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Shape triangle",
+      "position": {
+       "x": 623.02,
+       "y": 47
+      },
+      "size": {
+       "width": 146,
+       "height": 117.2
+      },
+      "data": "images/Shape_triangle-30078adbd3ad.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 816.02,
+        "y": 48
+       },
+       {
+        "x": 960.02,
+        "y": 48
+       },
+       {
+        "x": 960.02,
+        "y": 163.2
+       },
+       {
+        "x": 816.02,
+        "y": 163.2
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#946CC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 1008.03,
+        "y": 48
+       },
+       {
+        "x": 1152.03,
+        "y": 48
+       },
+       {
+        "x": 1152.03,
+        "y": 163.2
+       },
+       {
+        "x": 1008.03,
+        "y": 163.2
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#B9C7C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 240.01
+       },
+       {
+        "x": 192,
+        "y": 240.01
+       },
+       {
+        "x": 192,
+        "y": 355.21
+       },
+       {
+        "x": 48,
+        "y": 355.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#DE22C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 240.01,
+        "y": 240.01
+       },
+       {
+        "x": 384.01,
+        "y": 240.01
+       },
+       {
+        "x": 384.01,
+        "y": 355.21
+       },
+       {
+        "x": 240.01,
+        "y": 355.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#037DC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Shape chevron",
+      "position": {
+       "x": 431.01,
+       "y": 239.01
+      },
+      "size": {
+       "width": 146,
+       "height": 117.2
+      },
+      "data": "images/Shape_chevron-8bdaabc995de.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 240.01
+       },
+       {
+        "x": 768.02,
+        "y": 240.01
+       },
+       {
+        "x": 768.02,
+        "y": 355.21
+       },
+       {
+        "x": 624.02,
+        "y": 355.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#4D33C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 816.02,
+        "y": 240.01
+       },
+       {
+        "x": 960.02,
+        "y": 240.01
+       },
+       {
+        "x": 960.02,
+        "y": 355.21
+       },
+       {
+        "x": 816.02,
+        "y": 355.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#728EC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 1008.03,
+        "y": 240.01
+       },
+       {
+        "x": 1152.03,
+        "y": 240.01
+       },
+       {
+        "x": 1152.03,
+        "y": 355.21
+       },
+       {
+        "x": 1008.03,
+        "y": 355.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#97E9C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 432.01
+       },
+       {
+        "x": 192,
+        "y": 432.01
+       },
+       {
+        "x": 192,
+        "y": 547.21
+       },
+       {
+        "x": 48,
+        "y": 547.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#BC44C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 240.01,
+        "y": 432.01
+       },
+       {
+        "x": 384.01,
+        "y": 432.01
+       },
+       {
+        "x": 384.01,
+        "y": 547.21
+       },
+       {
+        "x": 240.01,
+        "y": 547.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#E19FC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 432.01,
+        "y": 432.01
+       },
+       {
+        "x": 576.01,
+        "y": 432.01
+       },
+       {
+        "x": 576.01,
+        "y": 547.21
+       },
+       {
+        "x": 432.01,
+        "y": 547.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#06FAC0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 432.01
+       },
+       {
+        "x": 768.02,
+        "y": 432.01
+       },
+       {
+        "x": 768.02,
+        "y": 547.21
+       },
+       {
+        "x": 624.02,
+        "y": 547.21
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#2B55C0"
+      },
+      "stroke": {
+       "color": "#222222",
+       "width": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 48
+       },
+       {
+        "x": 288.01,
+        "y": 48
+       },
+       {
+        "x": 288.01,
+        "y": 192
+       },
+       {
+        "x": 48,
+        "y": 192
+       }
+      ],
+      "closed": true,
+      "stroke": {
+       "color": "#FF0000",
+       "width": 2.67
+      }
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "GradLin",
+      "position": {
+       "x": 336.01,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "data": "images/GradLin-c16f540005b8.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "GradRad",
+      "position": {
+       "x": 624.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "data": "images/GradRad-8b48e1fe99a6.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "GradRect",
+      "position": {
+       "x": 912.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "data": "images/GradRect-d5c4025e34d4.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 336.01,
+        "y": 240.01
+       },
+       {
+        "x": 576.01,
+        "y": 240.01
+       },
+       {
+        "x": 576.01,
+        "y": 384.01
+       },
+       {
+        "x": 336.01,
+        "y": 384.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#00AA00",
+       "opacity": 0.3
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 240.01
+       },
+       {
+        "x": 864.02,
+        "y": 240.01
+       },
+       {
+        "x": 864.02,
+        "y": 384.01
+       },
+       {
+        "x": 624.02,
+        "y": 384.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#93CDDD"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 912.02,
+        "y": 240.01
+       },
+       {
+        "x": 1152.03,
+        "y": 240.01
+       },
+       {
+        "x": 1152.03,
+        "y": 384.01
+       },
+       {
+        "x": 912.02,
+        "y": 384.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#EEEEEE"
+      },
+      "stroke": {
+       "color": "#0000FF",
+       "width": 4,
+       "dash": [
+        24,
+        16
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 432.01
+       },
+       {
+        "x": 288.01,
+        "y": 432.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 48,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#EEEEEE"
+      },
+      "stroke": {
+       "color": "#0000FF",
+       "width": 1.33,
+       "dash": [
+        0,
+        2.67
+       ],
+       "line_join": "round"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 336.01,
+        "y": 432.01
+       },
+       {
+        "x": 576.01,
+        "y": 432.01
+       },
+       {
+        "x": 576.01,
+        "y": 576.01
+       },
+       {
+        "x": 336.01,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#EEEEEE"
+      },
+      "stroke": {
+       "color": "#0000FF",
+       "width": 5.33,
+       "dash": [
+        53.33,
+        21.33,
+        5.33,
+        21.33
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 432.01
+       },
+       {
+        "x": 864.02,
+        "y": 432.01
+       },
+       {
+        "x": 864.02,
+        "y": 576.01
+       },
+       {
+        "x": 624.02,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#CCCCCC"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 912.02,
+        "y": 432.01
+       },
+       {
+        "x": 1152.03,
+        "y": 432.01
+       },
+       {
+        "x": 1152.03,
+        "y": 576.01
+       },
+       {
+        "x": 912.02,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "stroke": {
+       "color": "#000000",
+       "width": 6.67,
+       "opacity": 0.5
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 384.01,
+        "y": 96
+       },
+       {
+        "x": 384.01,
+        "y": 288.01
+       },
+       {
+        "x": 96,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#4F81BD"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Rounded Rectangle 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Styled autoshape"
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 672.02,
+        "y": 192
+       },
+       {
+        "x": 643.9,
+        "y": 259.89
+       },
+       {
+        "x": 576.01,
+        "y": 288.01
+       },
+       {
+        "x": 508.13,
+        "y": 259.89
+       },
+       {
+        "x": 480.01,
+        "y": 192
+       },
+       {
+        "x": 508.13,
+        "y": 124.12
+       },
+       {
+        "x": 576.01,
+        "y": 96
+       },
+       {
+        "x": 643.9,
+        "y": 124.12
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#F79646"
+      },
+      "stroke": {
+       "color": "#112233",
+       "width": 5.33
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Rectangle 3",
+      "position": {
+       "x": 768.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Text in no-fill rect",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 10,
+      "max_length": 20
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 288.01
+       },
+       {
+        "x": 96,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#3366FF"
+      },
+      "shadow": {
+       "offset_x": 2.83,
+       "offset_y": 2.83,
+       "blur": 5.33,
+       "color": "#000000",
+       "opacity": 0.4
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 384.01,
+        "y": 96
+       },
+       {
+        "x": 672.02,
+        "y": 96
+       },
+       {
+        "x": 672.02,
+        "y": 288.01
+       },
+       {
+        "x": 384.01,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "corner_radii": [
+       96,
+       96,
+       96,
+       96
+      ],
+      "fill": {
+       "color": "#FF9900"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 768.02,
+        "y": 96
+       },
+       {
+        "x": 960.02,
+        "y": 96
+       },
+       {
+        "x": 960.02,
+        "y": 192
+       },
+       {
+        "x": 768.02,
+        "y": 192
+       }
+      ],
+      "closed": true,
+      "rotation": 30,
+      "fill": {
+       "color": "#00CC99"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 384.01
+       },
+       {
+        "x": 288.01,
+        "y": 384.01
+       },
+       {
+        "x": 288.01,
+        "y": 480.01
+       },
+       {
+        "x": 96,
+        "y": 480.01
+       }
+      ],
+      "closed": true,
+      "flip_h": true,
+      "fill": {
+       "color": "#CC0099"
+      }
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "FlipV",
+      "position": {
+       "x": 384.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 192,
+       "height": 96
+      },
+      "flip_v": true,
+      "data": "images/FlipV-0fa316492778.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 768.02,
+        "y": 384.01
+       },
+       {
+        "x": 960.02,
+        "y": 384.01
+       },
+       {
+        "x": 960.02,
+        "y": 480.01
+       },
+       {
+        "x": 768.02,
+        "y": 480.01
+       }
+      ],
+      "closed": true,
+      "rotation": 315,
+      "flip_h": true,
+      "flip_v": true,
+      "fill": {
+       "color": "#0099CC"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 1152.03,
+        "y": 432.01
+       },
+       {
+        "x": 1123.91,
+        "y": 465.95
+       },
+       {
+        "x": 1056.03,
+        "y": 480.01
+       },
+       {
+        "x": 988.14,
+        "y": 465.95
+       },
+       {
+        "x": 960.02,
+        "y": 432.01
+       },
+       {
+        "x": 988.14,
+        "y": 398.07
+       },
+       {
+        "x": 1056.03,
+        "y": 384.01
+       },
+       {
+        "x": 1123.91,
+        "y": 398.07
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "rotation": 15,
+      "fill": {
+       "color": "#99CC00"
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 480.01,
+        "y": 96
+       },
+       {
+        "x": 480.01,
+        "y": 288.01
+       },
+       {
+        "x": 96,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#1F2937"
+      },
+      "stroke": {
+       "color": "#FFFFFF",
+       "width": 1.33
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Card",
+      "position": {
+       "x": 115.2,
+       "y": 105.6
+      },
+      "size": {
+       "width": 364.81,
+       "height": 182.4
+      },
+      "font": {
+       "size": 32,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": true
+      },
+      "alignment": {
+       "horizontal": "center",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Card title\n",
+        "font": {
+         "size": 32,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": true
+        }
+       },
+       {
+        "text": "card body",
+        "font": {
+         "size": 18.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 10,
+      "max_length": 20
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 768.02,
+        "y": 192
+       },
+       {
+        "x": 739.9,
+        "y": 259.89
+       },
+       {
+        "x": 672.02,
+        "y": 288.01
+       },
+       {
+        "x": 604.14,
+        "y": 259.89
+       },
+       {
+        "x": 576.01,
+        "y": 192
+       },
+       {
+        "x": 604.14,
+        "y": 124.12
+       },
+       {
+        "x": 672.02,
+        "y": 96
+       },
+       {
+        "x": 739.9,
+        "y": 124.12
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#10B981"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Circle Label",
+      "position": {
+       "x": 576.01,
+       "y": 96
+      },
+      "size": {
+       "width": 192,
+       "height": 192
+      },
+      "font": {
+       "size": 53.33,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "center",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "42",
+        "font": {
+         "size": 53.33,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 1,
+      "max_length": 2
+     },
+     {
+      "type": "vector",
+      "name": "Line Shape",
+      "points": [
+       {
+        "x": 96,
+        "y": 384.01
+       },
+       {
+        "x": 672.02,
+        "y": 384.01
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#FF0000",
+       "width": 3
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_6",
+    "description": "Full slide layout converted from PPTX slide 6.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 96,
+        "y": 96
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#FF0000"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": -192,
+        "y": -96
+       },
+       {
+        "x": 96,
+        "y": -96
+       },
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": -192,
+        "y": 96
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#00FF00"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 768.02,
+        "y": 288.01
+       },
+       {
+        "x": 960.02,
+        "y": 288.01
+       },
+       {
+        "x": 960.02,
+        "y": 480.01
+       },
+       {
+        "x": 768.02,
+        "y": 480.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#ABCDEF"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

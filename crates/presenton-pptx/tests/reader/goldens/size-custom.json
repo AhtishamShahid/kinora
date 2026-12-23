@@ -1,0 +1,83 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 64,
+       "y": 64
+      },
+      "size": {
+       "width": 640,
+       "height": 128
+      },
+      "font": {
+       "size": 42.67,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "size-custom text",
+        "font": {
+         "size": 42.67,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 128,
+        "y": 256
+       },
+       {
+        "x": 512,
+        "y": 256
+       },
+       {
+        "x": 512,
+        "y": 384
+       },
+       {
+        "x": 128,
+        "y": 384
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#EE5522"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

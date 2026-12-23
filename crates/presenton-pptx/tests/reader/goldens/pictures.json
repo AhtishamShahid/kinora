@@ -1,0 +1,364 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/Picture_1-df2679594a0a.png": {
+   "sha256": "d9a28664ca991efdac70daeed9a19fdb1fc3a1615427244e1e89b496c623081c",
+   "bytes": 135
+  },
+  "images/Picture_2-f7704099a862.jpg": {
+   "sha256": "ea1343cf1cfb537b4bcef263d8fd7306ef7a1eb5ca5525a4cd3dd41194f68fd3",
+   "bytes": 689
+  },
+  "images/Picture_3-a8e81cd86758.gif": {
+   "sha256": "7fc56616f58f40b9d26d6be4c7087248a312103e5a7919172dc0888795f285af",
+   "bytes": 67
+  },
+  "images/Picture_3-c3c67ef775b0.png": {
+   "sha256": "25c5db7cae6d703d54c984fab6eb64bb21a998f911b12a5c5571764472edd2d3",
+   "bytes": 122
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 216.01
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 1",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 480.01,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "data": "images/Picture_2-f7704099a862.jpg",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 2",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 960.02,
+       "y": 96
+      },
+      "size": {
+       "width": 192,
+       "height": 144
+      },
+      "data": "images/Picture_3-c3c67ef775b0.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 3",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 216.01
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 4",
+      "is_icon": false
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "cover",
+      "crop_rect": {
+       "left": 10,
+       "top": 0,
+       "right": 20,
+       "bottom": 0
+      },
+      "focus_x": 45,
+      "focus_y": 50,
+      "decorative": true,
+      "name": "Picture 1",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 480.01,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "cover",
+      "crop_rect": {
+       "left": 0,
+       "top": 25,
+       "right": 0,
+       "bottom": 5
+      },
+      "focus_x": 50,
+      "focus_y": 60,
+      "decorative": true,
+      "name": "Picture 2",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 864.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_2-f7704099a862.jpg",
+      "fit": "cover",
+      "crop_rect": {
+       "left": -10,
+       "top": -10,
+       "right": -10,
+       "bottom": -10
+      },
+      "focus_x": 55,
+      "focus_y": 55,
+      "decorative": true,
+      "name": "Picture 3",
+      "is_icon": false
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "rotation": 20,
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 1",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 480.01,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "flip_h": true,
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 2",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 864.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 3",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "clip_path": "path('M 288.01 96 A 144 96 0 1 1 0 96 A 144 96 0 1 1 288.01 96 Z')",
+      "decorative": true,
+      "name": "Picture 4",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 480.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "opacity": 0.5,
+      "decorative": true,
+      "name": "Picture 5",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 864.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "clip_path": "path('M 32 0 H 256.01 A 32 32 0 0 1 288.01 32 V 160 A 32 32 0 0 1 256.01 192 H 32 A 32 32 0 0 1 0 160 V 32 A 32 32 0 0 1 32 0 Z')",
+      "decorative": true,
+      "name": "Picture 6",
+      "is_icon": false
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Rounded Rectangle 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_2-f7704099a862.jpg",
+      "fit": "fill",
+      "border_radius": {
+       "tl": 32,
+       "tr": 32,
+       "bl": 32,
+       "br": 32
+      },
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Rectangle 2",
+      "position": {
+       "x": 480.01,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "data": "images/Picture_2-f7704099a862.jpg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 864.02,
+       "y": 96
+      },
+      "size": {
+       "width": 96,
+       "height": 96
+      },
+      "data": "images/Picture_3-a8e81cd86758.gif",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Picture 3",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 192,
+       "height": 144
+      },
+      "data": "images/Picture_1-df2679594a0a.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Logo",
+      "is_icon": false
+     }
+    ]
+   }
+  ]
+ }
+}

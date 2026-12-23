@@ -1,0 +1,246 @@
+{
+ "fastapi": [
+  {
+   "title": "Coffee 2026",
+   "basename": "Coffee 2026"
+  },
+  {
+   "title": "  lead  trail  ",
+   "basename": "lead  trail"
+  },
+  {
+   "title": "a/b\\c:d*e?f\"g<h>i|j",
+   "basename": "abcdefghij"
+  },
+  {
+   "title": "Ünïcödé façade — dash",
+   "basename": "Ünïcödé façade — dash"
+  },
+  {
+   "title": "日本語 タイトル",
+   "basename": "日本語 タイトル"
+  },
+  {
+   "title": "dots.in.name",
+   "basename": "dots.in.name"
+  },
+  {
+   "title": "under_score-dash",
+   "basename": "under_score-dash"
+  },
+  {
+   "title": "Hello, World! (v2) #1 & more",
+   "basename": "Hello, World! (v2) #1 & more"
+  },
+  {
+   "title": "tab\tnew\nline",
+   "basename": "tabnewline"
+  },
+  {
+   "title": "a  b   c",
+   "basename": "a  b   c"
+  },
+  {
+   "title": "-leading-dash",
+   "basename": "-leading-dash"
+  },
+  {
+   "title": "trailing.",
+   "basename": "trailing"
+  },
+  {
+   "title": "trailing . ",
+   "basename": "trailing"
+  },
+  {
+   "title": "émoji 🎉 party",
+   "basename": "émoji 🎉 party"
+  },
+  {
+   "title": "CON",
+   "basename": "CON_"
+  },
+  {
+   "title": "con",
+   "basename": "con_"
+  },
+  {
+   "title": "CON.txt",
+   "basename": "CON_.txt"
+  },
+  {
+   "title": "LPT1",
+   "basename": "LPT1_"
+  },
+  {
+   "title": "nul ",
+   "basename": "nul_"
+  },
+  {
+   "title": "100% sure; yes",
+   "basename": "100% sure; yes"
+  },
+  {
+   "title": "a+b=c",
+   "basename": "a+b=c"
+  },
+  {
+   "title": "quote's",
+   "basename": "quote's"
+  },
+  {
+   "title": ".",
+   "basename": "."
+  },
+  {
+   "title": "..",
+   "basename": ".."
+  },
+  {
+   "title": "...",
+   "basename": "presentation"
+  },
+  {
+   "title": "???",
+   "basename": "presentation"
+  },
+  {
+   "title": "del",
+   "basename": "del"
+  },
+  {
+   "title": "x\u0000y",
+   "basename": "xy"
+  },
+  {
+   "title": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+   "basename": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL_c140fcd9"
+  },
+  {
+   "title": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+   "basename": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word w_763e9db4"
+  },
+  {
+   "title": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "basename": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé_10548f66"
+  },
+  {
+   "title": "日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本",
+   "basename": "日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日本日_62037877"
+  },
+  {
+   "title": "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab é",
+   "basename": "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab_8142269e"
+  },
+  {
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé",
+   "basename": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_9a5cb669"
+  },
+  {
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa日",
+   "basename": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_dafe9ab2"
+  },
+  {
+   "title": "Content market growth customers strategy quarterly results drive clear value across teams with",
+   "basename": "Content market growth customers strategy quarterly results drive clear value across teams with"
+  },
+  {
+   "title": "Title",
+   "basename": "Title"
+  },
+  {
+   "title": "Table of Contents",
+   "basename": "Table of Contents"
+  },
+  {
+   "title": "Coffee Market Overview",
+   "basename": "Coffee Market Overview"
+  }
+ ],
+ "runtime": [
+  {
+   "title": "Coffee 2026",
+   "stem": "Coffee-2026"
+  },
+  {
+   "title": "  lead  trail  ",
+   "stem": "lead-trail"
+  },
+  {
+   "title": "a/b\\c:d*e?f\"g<h>i|j",
+   "stem": "abcdefghij"
+  },
+  {
+   "title": "Ünïcödé façade — dash",
+   "stem": "ncd-faade--dash"
+  },
+  {
+   "title": "日本語 タイトル",
+   "stem": "-"
+  },
+  {
+   "title": "dots.in.name",
+   "stem": "dotsinname"
+  },
+  {
+   "title": "under_score-dash",
+   "stem": "underscore-dash"
+  },
+  {
+   "title": "Hello, World! (v2) #1 & more",
+   "stem": "Hello-World-v2-1--more"
+  },
+  {
+   "title": "tab\tnew\nline",
+   "stem": "tab-new-line"
+  },
+  {
+   "title": "a  b   c",
+   "stem": "a-b-c"
+  },
+  {
+   "title": "-leading-dash",
+   "stem": "-leading-dash"
+  },
+  {
+   "title": "trailing.",
+   "stem": "trailing"
+  },
+  {
+   "title": "émoji 🎉 party",
+   "stem": "moji--party"
+  },
+  {
+   "title": "CON",
+   "stem": "CON"
+  },
+  {
+   "title": "100% sure; yes",
+   "stem": "100-sure-yes"
+  },
+  {
+   "title": "a+b=c",
+   "stem": "abc"
+  },
+  {
+   "title": "quote's",
+   "stem": "quotes"
+  },
+  {
+   "title": "",
+   "stem": "presentation"
+  },
+  {
+   "title": "---",
+   "stem": "---"
+  },
+  {
+   "title": "...",
+   "stem": "presentation"
+  },
+  {
+   "title": "A--B__C",
+   "stem": "A--BC"
+  }
+ ]
+}

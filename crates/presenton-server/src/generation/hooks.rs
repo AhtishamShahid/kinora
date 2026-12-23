@@ -7,7 +7,6 @@ use serde_json::Value;
 
 use super::{GenError, GenResult};
 use crate::auth::principal::Owner;
-use crate::error::ApiError;
 use crate::state::AppState;
 
 // ------------------------------------------------------------------ export
@@ -19,19 +18,19 @@ pub struct ExportedFile {
     pub path: String,
 }
 
-/// HOOK(export, phase 3): `utils/export_utils.export_presentation`.
-///
-/// Not ported yet: PPTX/PDF export is phase 3. Until then every caller gets
-/// the error the old stack answered when its export runtime was missing.
+/// `utils/export_utils.export_presentation`: render and store the export
+/// (`crate::export`). The cookie the old stack handed its export runtime is
+/// not needed: the deck is read in-process with the caller's owner scope.
 pub async fn export_presentation(
-    _state: &AppState,
-    _owner: Owner,
-    _presentation_id: uuid::Uuid,
-    _title: &str,
-    _export_as: &str,
+    state: &AppState,
+    owner: Owner,
+    presentation_id: uuid::Uuid,
+    title: &str,
+    export_as: &str,
     _cookie_header: Option<&str>,
 ) -> GenResult<ExportedFile> {
-    Err(GenError::Http(ApiError::http(500, "Presentation export is not available")))
+    let path = crate::export::export_presentation(state, owner, presentation_id, title, export_as).await.map_err(GenError::Http)?;
+    Ok(ExportedFile { presentation_id, path: path.display().to_string() })
 }
 
 // ------------------------------------------------------------------ mem0

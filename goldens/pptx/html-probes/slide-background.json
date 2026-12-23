@@ -1,0 +1,182 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "123456"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 2",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FF0000"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        }
+      ],
+      "notes": "note"
+    },
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1280.0,
+            "h": 720.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 3",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FF0000"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        }
+      ],
+      "notes": "note 2"
+    },
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 4",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FF0000"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        }
+      ],
+      "notes": "note 3"
+    },
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "ABCDEF"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [],
+      "notes": "note 4"
+    },
+    {
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 5",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 302.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Transparent slide",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "note 5"
+    }
+  ],
+  "embedded_fonts": []
+}

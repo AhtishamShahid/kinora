@@ -1,0 +1,493 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/Chevron_1037-bd5d3bcde0de.svg": {
+   "sha256": "13a35a0320cead0779e53f362e0bb0f278dc8d608c071a57fe1b4aa3ceb80aa5",
+   "bytes": 287,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"163.2\" height=\"86.4\" viewBox=\"0 0 163.2 86.4\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 0 L 119.99999999999999 0 L 163.2 43.2 L 119.99999999999999 86.4 L 0 86.4 L 43.2 43.2 Z\" fill=\"#882244\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Grad-8191118e77e4.svg": {
+   "sha256": "4e5a0b902e7779bcecee45850b521c42b27eff71b1051e662b68688db57570d6",
+   "bytes": 414,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214.2\" height=\"127.8\" viewBox=\"-1.5 -1.5 214.2 127.8\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"gradient-1029\" x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FF0000\"/><stop offset=\"100%\" stop-color=\"#0000FF\"/></linearGradient></defs><rect width=\"211.2\" height=\"124.8\" fill=\"url(#gradient-1029)\" stroke=\"#000000\" stroke-width=\"3\"/></svg>"
+  },
+  "images/Picture_1033-215dc0fb6199.png": {
+   "sha256": "c71db59a7afa32ea4dc5fa1ad506f9fa65630363b37fe0a079439e7508442c06",
+   "bytes": 116
+  },
+  "images/Star-7717312dc818.svg": {
+   "sha256": "3201c135a232379aa84e49553349d1f825e6f5dbcf912ff612a16a59c779565c",
+   "bytes": 645,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"164.2\" height=\"125.8\" viewBox=\"-0.5 -0.5 164.2 125.8\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 81.6 0 L 93.54 16.5 L 112.83 4.75 L 115.6 23.49 L 139.3 18.28 L 132.49 36.4 L 156.99 38.52 L 141.62 53.27 L 163.2 62.4 L 141.62 71.53 L 156.99 86.28 L 132.49 88.4 L 139.3 106.52 L 115.6 101.31 L 112.83 120.05 L 93.54 108.3 L 81.6 124.8 L 69.66 108.3 L 50.37 120.05 L 47.6 101.31 L 23.9 106.52 L 30.71 88.4 L 6.21 86.28 L 21.58 71.53 L 0 62.4 L 21.58 53.27 L 6.21 38.52 L 30.71 36.4 L 23.9 18.28 L 47.6 23.49 L 50.37 4.75 L 69.66 16.5 Z\" fill=\"#FFCC00\" stroke=\"#333333\" stroke-width=\"1\"/></svg>"
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Grad",
+      "position": {
+       "x": 40.67,
+       "y": 40.67
+      },
+      "size": {
+       "width": 285.6,
+       "height": 170.4
+      },
+      "data": "images/Grad-8191118e77e4.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Star",
+      "position": {
+       "x": 383.33,
+       "y": 42
+      },
+      "size": {
+       "width": 218.93,
+       "height": 167.73
+      },
+      "data": "images/Star-7717312dc818.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 857.6,
+        "y": 113.07
+       },
+       {
+        "x": 825.73,
+        "y": 162.85
+       },
+       {
+        "x": 748.8,
+        "y": 183.47
+       },
+       {
+        "x": 671.87,
+        "y": 162.85
+       },
+       {
+        "x": 640,
+        "y": 113.07
+       },
+       {
+        "x": 671.87,
+        "y": 63.28
+       },
+       {
+        "x": 748.8,
+        "y": 42.67
+       },
+       {
+        "x": 825.73,
+        "y": 63.28
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#00CCFF"
+      },
+      "stroke": {
+       "color": "#003344",
+       "width": 2.67,
+       "dash": [
+        16,
+        10.67
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 896,
+        "y": 42.67
+       },
+       {
+        "x": 1113.6,
+        "y": 42.67
+       },
+       {
+        "x": 1113.6,
+        "y": 183.47
+       },
+       {
+        "x": 896,
+        "y": 183.47
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#3366FF"
+      },
+      "shadow": {
+       "offset_x": 0,
+       "offset_y": 3.56,
+       "blur": 8.89,
+       "color": "#000000",
+       "opacity": 0.5
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 42.67,
+        "y": 256
+       },
+       {
+        "x": 337.07,
+        "y": 256
+       },
+       {
+        "x": 337.07,
+        "y": 422.4
+       },
+       {
+        "x": 42.67,
+        "y": 422.4
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#AA3366"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Round",
+      "position": {
+       "x": 49.07,
+       "y": 262.4
+      },
+      "size": {
+       "width": 281.6,
+       "height": 153.6
+      },
+      "font": {
+       "size": 30.22,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false,
+       "letter_spacing": 2.67
+      },
+      "alignment": {
+       "horizontal": "right",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Rounded text",
+        "font": {
+         "size": 30.22,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "letter_spacing": 2.67
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 384,
+       "y": 256
+      },
+      "size": {
+       "width": 217.6,
+       "height": 140.8
+      },
+      "data": "images/Picture_1033-215dc0fb6199.png",
+      "fit": "cover",
+      "crop_rect": {
+       "left": 10,
+       "top": 0,
+       "right": 0,
+       "bottom": 20
+      },
+      "focus_x": 55,
+      "focus_y": 40,
+      "decorative": true,
+      "name": "Picture 1033",
+      "is_icon": false
+     },
+     {
+      "type": "table",
+      "position": {
+       "x": 640,
+       "y": 256
+      },
+      "size": {
+       "width": 550.4,
+       "height": 140.8
+      },
+      "columns": [
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "00"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "01"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "02"
+         }
+        ]
+       }
+      ],
+      "rows": [
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "10"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "11"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "12"
+          }
+         ]
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Table 1034",
+      "min_columns": 3,
+      "max_columns": 3,
+      "min_rows": 2,
+      "max_rows": 2
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 38.4,
+       "y": 486.4
+      },
+      "size": {
+       "width": 550.4,
+       "height": 422.4
+      },
+      "chart_type": "bar",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "a",
+       "b"
+      ],
+      "series": [
+       {
+        "name": "s",
+        "values": [
+         1,
+         2
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 1035"
+     },
+     {
+      "type": "vector",
+      "shape": "ellipse",
+      "points": [
+       {
+        "x": 819.2,
+        "y": 595.2
+       },
+       {
+        "x": 794.83,
+        "y": 654.03
+       },
+       {
+        "x": 736,
+        "y": 678.4
+       },
+       {
+        "x": 677.17,
+        "y": 654.03
+       },
+       {
+        "x": 652.8,
+        "y": 595.2
+       },
+       {
+        "x": 677.17,
+        "y": 536.37
+       },
+       {
+        "x": 736,
+        "y": 512
+       },
+       {
+        "x": 794.83,
+        "y": 536.37
+       }
+      ],
+      "closed": true,
+      "curve": {
+       "type": "smooth",
+       "tension": 1,
+       "segments": 8
+      },
+      "fill": {
+       "color": "#228844"
+      }
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Chevron 1037",
+      "position": {
+       "x": 857.6,
+       "y": 550.4
+      },
+      "size": {
+       "width": 217.6,
+       "height": 115.2
+      },
+      "data": "images/Chevron_1037-bd5d3bcde0de.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "name": "Connector 1038",
+      "points": [
+       {
+        "x": 640,
+        "y": 768
+       },
+       {
+        "x": 896,
+        "y": 768
+       },
+       {
+        "x": 896,
+        "y": 896
+       },
+       {
+        "x": 1152,
+        "y": 896
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#000000",
+       "width": 1.33
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1039",
+      "position": {
+       "x": 640,
+       "y": 691.2
+      },
+      "size": {
+       "width": 512,
+       "height": 64
+      },
+      "font": {
+       "size": 23.11,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Scaled caption",
+        "font": {
+         "size": 23.11,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 7,
+      "max_length": 14
+     }
+    ]
+   }
+  ]
+ }
+}

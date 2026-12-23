@@ -1,0 +1,259 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Liberation Serif",
+   "Parity Display"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Coffee Market 2026"
+       }
+      ],
+      "min_length": 9,
+      "max_length": 18
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 57.6,
+       "y": 172.8
+      },
+      "size": {
+       "width": 844.82,
+       "height": 465.58
+      },
+      "font": {
+       "size": 32,
+       "family": "Liberation Serif",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 24.8,
+      "items": [
+       [
+        {
+         "text": "Overview for the leadership team",
+         "font": {
+          "size": 32,
+          "family": "Liberation Serif",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 1,
+      "max_items": 1,
+      "min_item_length": 32,
+      "max_item_length": 32
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 3",
+      "position": {
+       "x": 96,
+       "y": 480.01
+      },
+      "size": {
+       "width": 576.01,
+       "height": 96
+      },
+      "font": {
+       "family": "Parity Display",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Custom font sample",
+        "font": {
+         "family": "Parity Display",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 9,
+      "max_length": 18
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Key findings"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 57.6,
+       "y": 172.8
+      },
+      "size": {
+       "width": 844.82,
+       "height": 465.58
+      },
+      "font": {
+       "size": 32,
+       "family": "Liberation Serif",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "• Specialty is 41% of value\n– Subscriptions doubled in APAC\n• Arabica up 18%",
+        "font": {
+         "size": 32,
+         "family": "Liberation Serif",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 38,
+      "max_length": 76
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Next steps"
+       }
+      ],
+      "min_length": 5,
+      "max_length": 10
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 57.6,
+       "y": 172.8
+      },
+      "size": {
+       "width": 844.82,
+       "height": 465.58
+      },
+      "font": {
+       "size": 32,
+       "family": "Liberation Serif",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "• Expand cold brew\n– Pilot capsule subscriptions",
+        "font": {
+         "size": 32,
+         "family": "Liberation Serif",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 24,
+      "max_length": 48
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,919 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/background-cb18843bff7f.svg": {
+   "sha256": "e58df73a44291aa06086187ea22155c17ff9bbbc2b0a2d2baf55d56df56051ab",
+   "bytes": 440,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1279.9679790026246\" height=\"720\" viewBox=\"0 0 1279.9679790026246 720\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"gradient-shape\" x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#7C3AED\"/><stop offset=\"100%\" stop-color=\"#7C4B23\"/></linearGradient></defs><rect width=\"1279.9679790026246\" height=\"720\" fill=\"url(#gradient-shape)\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/background-f7704099a862.jpg": {
+   "sha256": "ea1343cf1cfb537b4bcef263d8fd7306ef7a1eb5ca5525a4cd3dd41194f68fd3",
+   "bytes": 689
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 37.33,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Slide on decorated layout",
+        "font": {
+         "size": 37.33,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 12,
+      "max_length": 25
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 720.02
+       },
+       {
+        "x": 0,
+        "y": 720.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#102030"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Solid background"
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "background",
+      "position": {
+       "x": 0,
+       "y": 0
+      },
+      "size": {
+       "width": 1280,
+       "height": 720.02
+      },
+      "data": "images/background-cb18843bff7f.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Gradient background"
+       }
+      ],
+      "min_length": 9,
+      "max_length": 19
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "background",
+      "position": {
+       "x": 0,
+       "y": 0
+      },
+      "size": {
+       "width": 1280,
+       "height": 720.02
+      },
+      "data": "images/background-f7704099a862.jpg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Image background"
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "bgRef background"
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     }
+    ]
+   },
+   {
+    "id": "slide_6",
+    "description": "Full slide layout converted from PPTX slide 6.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 672.02,
+        "y": 96
+       },
+       {
+        "x": 672.02,
+        "y": 192
+       },
+       {
+        "x": 96,
+        "y": 192
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#FFFFFF"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Mapped",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 576.01,
+       "height": 96
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "tx1 mapped",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 10
+     }
+    ]
+   },
+   {
+    "id": "slide_7",
+    "description": "Full slide layout converted from PPTX slide 7.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 0
+       },
+       {
+        "x": 1280,
+        "y": 24
+       },
+       {
+        "x": 0,
+        "y": 24
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#7C3AED"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 624.02
+       },
+       {
+        "x": 96,
+        "y": 624.02
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#C0504D"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Layout Box",
+      "position": {
+       "x": 96,
+       "y": 576.01
+      },
+      "size": {
+       "width": 192,
+       "height": 48
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "layout text",
+        "font": {
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Hidden slide"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     }
+    ]
+   }
+  ]
+ }
+}

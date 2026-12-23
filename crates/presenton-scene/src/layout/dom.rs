@@ -1,0 +1,417 @@
+//! A small HTML tree builder for the documents `presenton_scene::html` emits.
+//!
+//! The renderer's output is generated, well-formed markup (plus SVG from template assets), so
+//! this is not a general HTML5 parser: it handles start/end tags, quoted and unquoted
+//! attributes, void elements, raw-text elements (`script`, `style`), comments, character
+//! references and self-closing tags in SVG. Mis-nested end tags close up to the nearest open
+//! element with the same name, as the HTML tree builder does for the common cases.
+
+/// A parsed document: a flat arena, `nodes[0]` is the synthetic document root.
+#[derive(Debug, Default)]
+pub struct Dom {
+    pub nodes: Vec<DomNode>,
+}
+
+#[derive(Debug)]
+pub struct DomNode {
+    pub parent: Option<usize>,
+    pub children: Vec<usize>,
+    pub data: NodeData,
+}
+
+#[derive(Debug)]
+pub enum NodeData {
+    Document,
+    Element(Element),
+    Text(String),
+}
+
+#[derive(Debug, Clone)]
+pub struct Element {
+    /// Lower-case for HTML elements; SVG element names keep their case (`linearGradient`).
+    pub tag: String,
+    pub attrs: Vec<(String, String)>,
+    /// Inside `<svg>` (foreign content).
+    pub svg: bool,
+}
+
+impl Element {
+    #[must_use]
+    pub fn attr(&self, name: &str) -> Option<&str> {
+        self.attrs
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
+    }
+
+    pub fn set_attr(&mut self, name: &str, value: String) {
+        if let Some(slot) = self.attrs.iter_mut().find(|(k, _)| k == name) {
+            slot.1 = value;
+        } else {
+            self.attrs.push((name.to_owned(), value));
+        }
+    }
+
+    pub fn has_class(&self, class: &str) -> bool {
+        self.attr("class")
+            .is_some_and(|c| c.split_ascii_whitespace().any(|x| x == class))
+    }
+}
+
+const VOID: &[&str] = &[
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
+    "wbr",
+];
+
+impl Dom {
+    #[must_use]
+    pub fn element(&self, i: usize) -> Option<&Element> {
+        match &self.nodes[i].data {
+            NodeData::Element(e) => Some(e),
+            _ => None,
+        }
+    }
+
+    pub fn element_mut(&mut self, i: usize) -> Option<&mut Element> {
+        match &mut self.nodes[i].data {
+            NodeData::Element(e) => Some(e),
+            _ => None,
+        }
+    }
+
+    /// Element children of `i`.
+    pub fn element_children(&self, i: usize) -> impl Iterator<Item = usize> + '_ {
+        self.nodes[i]
+            .children
+            .iter()
+            .copied()
+            .filter(|&c| matches!(self.nodes[c].data, NodeData::Element(_)))
+    }
+
+    /// Pre-order descendants of `i` (excluding `i`).
+    #[must_use]
+    pub fn descendants(&self, i: usize) -> Vec<usize> {
+        let mut out = Vec::new();
+        let mut stack: Vec<usize> = self.nodes[i].children.iter().rev().copied().collect();
+        while let Some(n) = stack.pop() {
+            out.push(n);
+            stack.extend(self.nodes[n].children.iter().rev().copied());
+        }
+        out
+    }
+
+    /// First element (pre-order) matching `pred`.
+    pub fn find(&self, mut pred: impl FnMut(&Element) -> bool) -> Option<usize> {
+        self.descendants(0)
+            .into_iter()
+            .find(|&i| self.element(i).is_some_and(&mut pred))
+    }
+
+    /// Concatenated text of `i`'s text children (not descendants).
+    #[must_use]
+    pub fn own_text(&self, i: usize) -> String {
+        let mut s = String::new();
+        for &c in &self.nodes[i].children {
+            if let NodeData::Text(t) = &self.nodes[c].data {
+                s.push_str(t);
+            }
+        }
+        s
+    }
+
+    fn push(&mut self, parent: usize, data: NodeData) -> usize {
+        let id = self.nodes.len();
+        self.nodes.push(DomNode {
+            parent: Some(parent),
+            children: Vec::new(),
+            data,
+        });
+        self.nodes[parent].children.push(id);
+        id
+    }
+}
+
+/// Parse a document (or fragment).
+#[must_use]
+pub fn parse(html: &str) -> Dom {
+    let mut dom = Dom {
+        nodes: vec![DomNode {
+            parent: None,
+            children: Vec::new(),
+            data: NodeData::Document,
+        }],
+    };
+    let mut stack: Vec<usize> = vec![0];
+    let bytes = html.as_bytes();
+    let mut i = 0;
+    let mut text_start = 0;
+    let flush_text = |dom: &mut Dom, stack: &[usize], from: usize, to: usize| {
+        if to > from {
+            let parent = *stack.last().expect("root");
+            let text = decode_entities(&html[from..to]);
+            if let Some(&last) = dom.nodes[parent].children.last()
+                && let NodeData::Text(t) = &mut dom.nodes[last].data
+            {
+                t.push_str(&text);
+                return;
+            }
+            dom.push(parent, NodeData::Text(text));
+        }
+    };
+    while i < bytes.len() {
+        if bytes[i] != b'<' {
+            i += 1;
+            continue;
+        }
+        let rest = &html[i..];
+        if rest.starts_with("<!--") {
+            flush_text(&mut dom, &stack, text_start, i);
+            let end = rest.find("-->").map_or(html.len(), |e| i + e + 3);
+            i = end;
+            text_start = i;
+            continue;
+        }
+        if rest.starts_with("<!") || rest.starts_with("<?") {
+            flush_text(&mut dom, &stack, text_start, i);
+            let end = rest.find('>').map_or(html.len(), |e| i + e + 1);
+            i = end;
+            text_start = i;
+            continue;
+        }
+        if let Some(stripped) = rest.strip_prefix("</") {
+            let name_len = stripped
+                .find(|c: char| c == '>' || c.is_ascii_whitespace())
+                .unwrap_or(stripped.len());
+            if name_len == 0 {
+                i += 1;
+                continue;
+            }
+            flush_text(&mut dom, &stack, text_start, i);
+            let name = &stripped[..name_len];
+            let end = rest.find('>').map_or(html.len(), |e| i + e + 1);
+            if let Some(pos) = stack.iter().rposition(|&n| {
+                dom.element(n)
+                    .is_some_and(|e| e.tag.eq_ignore_ascii_case(name))
+            }) {
+                stack.truncate(pos);
+            }
+            i = end;
+            text_start = i;
+            continue;
+        }
+        let Some(first) = rest[1..].chars().next() else {
+            break;
+        };
+        if !first.is_ascii_alphabetic() {
+            i += 1;
+            continue;
+        }
+        flush_text(&mut dom, &stack, text_start, i);
+        let (el, self_closing, consumed) = parse_tag(&rest[1..], {
+            let top = *stack.last().expect("root");
+            dom.element(top).is_some_and(|e| e.svg)
+        });
+        i += 1 + consumed;
+        let parent = *stack.last().expect("root");
+        let tag = el.tag.clone();
+        let raw = !el.svg && (tag == "script" || tag == "style" || tag == "textarea" || tag == "title");
+        let void = !el.svg && VOID.contains(&tag.as_str());
+        // Implied end tags for the few HTML elements whose end tag is optional.
+        if !el.svg && (tag == "li" || tag == "p")
+            && let Some(&top) = stack.last()
+            && dom.element(top).is_some_and(|e| e.tag == tag)
+        {
+            stack.pop();
+        }
+        let parent = if stack.last() == Some(&parent) {
+            parent
+        } else {
+            *stack.last().expect("root")
+        };
+        let id = dom.push(parent, NodeData::Element(el));
+        if raw {
+            let close = format!("</{tag}");
+            let lower = html[i..].to_ascii_lowercase();
+            let end = lower.find(&close).map_or(html.len(), |e| i + e);
+            if end > i {
+                let text = if tag == "script" || tag == "style" {
+                    html[i..end].to_owned()
+                } else {
+                    decode_entities(&html[i..end])
+                };
+                dom.push(id, NodeData::Text(text));
+            }
+            i = html[end..].find('>').map_or(html.len(), |e| end + e + 1);
+        } else if !void && !self_closing {
+            stack.push(id);
+        }
+        text_start = i;
+    }
+    flush_text(&mut dom, &stack, text_start, html.len());
+    dom
+}
+
+/// Parse a start tag after `<`; returns the element, whether it was self-closing (`/>`), and
+/// the bytes consumed (through `>`).
+fn parse_tag(s: &str, in_svg: bool) -> (Element, bool, usize) {
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() && !b[i].is_ascii_whitespace() && b[i] != b'>' && b[i] != b'/' {
+        i += 1;
+    }
+    let raw_name = &s[..i];
+    let svg = in_svg || raw_name.eq_ignore_ascii_case("svg");
+    let tag = if svg {
+        raw_name.to_owned()
+    } else {
+        raw_name.to_ascii_lowercase()
+    };
+    let mut attrs: Vec<(String, String)> = Vec::new();
+    let mut self_closing = false;
+    loop {
+        while i < b.len() && b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= b.len() {
+            break;
+        }
+        if b[i] == b'>' {
+            i += 1;
+            break;
+        }
+        if b[i] == b'/' {
+            self_closing = true;
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < b.len() && !b[i].is_ascii_whitespace() && b[i] != b'=' && b[i] != b'>' && !(b[i] == b'/' && b.get(i + 1) == Some(&b'>')) {
+            i += 1;
+        }
+        let name = if svg {
+            s[start..i].to_owned()
+        } else {
+            s[start..i].to_ascii_lowercase()
+        };
+        while i < b.len() && b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        let mut value = String::new();
+        if i < b.len() && b[i] == b'=' {
+            i += 1;
+            while i < b.len() && b[i].is_ascii_whitespace() {
+                i += 1;
+            }
+            if i < b.len() && (b[i] == b'"' || b[i] == b'\'') {
+                let q = b[i];
+                i += 1;
+                let vs = i;
+                while i < b.len() && b[i] != q {
+                    i += 1;
+                }
+                value = decode_entities(&s[vs..i]);
+                i = (i + 1).min(b.len());
+            } else {
+                let vs = i;
+                while i < b.len() && !b[i].is_ascii_whitespace() && b[i] != b'>' {
+                    i += 1;
+                }
+                value = decode_entities(&s[vs..i]);
+            }
+        }
+        self_closing = false;
+        if !name.is_empty() && !attrs.iter().any(|(k, _)| *k == name) {
+            attrs.push((name, value));
+        }
+    }
+    (Element { tag, attrs, svg }, self_closing && svg, i)
+}
+
+/// Decode character references (`&amp;`, `&#39;`, `&#x27;`, a few named ones).
+#[must_use]
+pub fn decode_entities(s: &str) -> String {
+    if !s.contains('&') {
+        return s.to_owned();
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(p) = rest.find('&') {
+        out.push_str(&rest[..p]);
+        rest = &rest[p..];
+        let end = rest[1..]
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '#'))
+            .map_or(rest.len(), |e| e + 1);
+        let name = &rest[1..end];
+        let has_semi = rest[end..].starts_with(';');
+        let decoded = if let Some(num) = name.strip_prefix('#') {
+            let code = if let Some(hex) = num.strip_prefix(['x', 'X']) {
+                u32::from_str_radix(hex, 16).ok()
+            } else {
+                num.parse::<u32>().ok()
+            };
+            code.map(|c| char::from_u32(c).unwrap_or('\u{fffd}').to_string())
+        } else {
+            match name {
+                "amp" => Some("&".to_owned()),
+                "lt" => Some("<".to_owned()),
+                "gt" => Some(">".to_owned()),
+                "quot" => Some("\"".to_owned()),
+                "apos" => Some("'".to_owned()),
+                "nbsp" => Some("\u{a0}".to_owned()),
+                "ndash" => Some("\u{2013}".to_owned()),
+                "mdash" => Some("\u{2014}".to_owned()),
+                "hellip" => Some("\u{2026}".to_owned()),
+                "copy" => Some("\u{a9}".to_owned()),
+                "reg" => Some("\u{ae}".to_owned()),
+                "trade" => Some("\u{2122}".to_owned()),
+                "bull" => Some("\u{2022}".to_owned()),
+                "middot" => Some("\u{b7}".to_owned()),
+                "times" => Some("\u{d7}".to_owned()),
+                _ => None,
+            }
+        };
+        match decoded {
+            Some(d) => {
+                out.push_str(&d);
+                rest = &rest[end + usize::from(has_semi)..];
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_nested_and_void() {
+        let d = parse(
+            "<div class=\"a b\" style='x:1'><img src=a.png><span>hi &amp; <b>yo</b></span><svg viewBox=\"0 0 1 1\"><path d=\"M0\"/><linearGradient id=g></linearGradient></svg></div>",
+        );
+        let div = d.find(|e| e.tag == "div").expect("div");
+        assert!(d.element(div).expect("el").has_class("b"));
+        let kids: Vec<_> = d.element_children(div).collect();
+        assert_eq!(kids.len(), 3);
+        let span = kids[1];
+        assert_eq!(d.own_text(span), "hi & ");
+        let svg = kids[2];
+        let svg_kids: Vec<_> = d.element_children(svg).collect();
+        assert_eq!(svg_kids.len(), 2);
+        assert_eq!(d.element(svg_kids[1]).expect("g").tag, "linearGradient");
+    }
+
+    #[test]
+    fn raw_text() {
+        let d = parse("<style>a<b{}</style><script>if (a<b) x()</script><p>t");
+        let style = d.find(|e| e.tag == "style").expect("style");
+        assert_eq!(d.own_text(style), "a<b{}");
+        let p = d.find(|e| e.tag == "p").expect("p");
+        assert_eq!(d.own_text(p), "t");
+    }
+}

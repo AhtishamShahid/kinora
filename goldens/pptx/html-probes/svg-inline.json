@@ -1,0 +1,312 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "FFFFFF"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 1",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 6
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FF8800"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 2",
+          "xfrm": {
+            "x": 150.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 4
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "0088FF"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 3",
+          "xfrm": {
+            "x": 300.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 4
+            }
+          },
+          "fill": "none",
+          "line": {
+            "w": 8.33,
+            "fill": {
+              "solid": {
+                "srgbClr": "000000"
+              }
+            },
+            "cap": "rnd"
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 4",
+          "xfrm": {
+            "x": 450.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 5
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "CC00CC"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 5",
+          "xfrm": {
+            "x": 650.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 6
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "00AA00"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native SVG Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 850.0,
+            "y": 10.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 6",
+          "xfrm": {
+            "x": 10.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 6
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "FF0000",
+              "alpha": 50000.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native SVG Image 2",
+          "descr": "",
+          "xfrm": {
+            "x": 150.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native SVG Image 3",
+          "descr": "",
+          "xfrm": {
+            "x": 300.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 7",
+          "xfrm": {
+            "x": 450.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 2
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "000000"
+            }
+          },
+          "line": {
+            "w": 4.0,
+            "fill": {
+              "solid": {
+                "srgbClr": "000000"
+              }
+            },
+            "cap": "flat"
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Presenton Native Icon 8",
+          "xfrm": {
+            "x": 600.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "custom": {
+              "paths": 1,
+              "commands": 4
+            }
+          },
+          "fill": {
+            "solid": {
+              "srgbClr": "0099CC"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 4",
+          "descr": "",
+          "xfrm": {
+            "x": 750.0,
+            "y": 200.0,
+            "w": 100.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        }
+      ],
+      "notes": "note"
+    }
+  ],
+  "embedded_fonts": []
+}

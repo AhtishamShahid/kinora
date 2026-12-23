@@ -1,0 +1,1551 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri",
+   "Georgia"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Gap 0",
+      "position": {
+       "x": 48,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 24,
+      "gap": 0,
+      "marker_gap": 15.6,
+      "items": [
+       [
+        {
+         "text": "item 0",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 6,
+      "max_item_length": 6
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "NumGap 0",
+      "position": {
+       "x": 48,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 24,
+      "gap": 0,
+      "marker_gap": 0,
+      "items": [
+       [
+        {
+         "text": "num 0",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "num 1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 5,
+      "max_item_length": 5
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Gap 1",
+      "position": {
+       "x": 336.01,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 32,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 36.8,
+      "items": [
+       [
+        {
+         "text": "item 0",
+         "font": {
+          "size": 32,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 32,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 6,
+      "max_item_length": 6
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "NumGap 1",
+      "position": {
+       "x": 336.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 32,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 12.8,
+      "items": [
+       [
+        {
+         "text": "num 0",
+         "font": {
+          "size": 32,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "num 1",
+         "font": {
+          "size": 32,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 5,
+      "max_item_length": 5
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Gap 2",
+      "position": {
+       "x": 624.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 16,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 36,
+      "gap": 0,
+      "marker_gap": 30.4,
+      "items": [
+       [
+        {
+         "text": "item 0",
+         "font": {
+          "size": 16,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 16,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 6,
+      "max_item_length": 6
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "NumGap 2",
+      "position": {
+       "x": 624.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 16,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 36,
+      "gap": 0,
+      "marker_gap": 18.4,
+      "items": [
+       [
+        {
+         "text": "num 0",
+         "font": {
+          "size": 16,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "num 1",
+         "font": {
+          "size": 16,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 5,
+      "max_item_length": 5
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Gap 3",
+      "position": {
+       "x": 912.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 0,
+      "items": [
+       [
+        {
+         "text": "item 0",
+         "font": {
+          "size": 26.67,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 26.67,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 6,
+      "max_item_length": 6
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "NumGap 3",
+      "position": {
+       "x": 912.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 0,
+      "items": [
+       [
+        {
+         "text": "num 0",
+         "font": {
+          "size": 26.67,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "num 1",
+         "font": {
+          "size": 26.67,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 5,
+      "max_item_length": 5
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Start arabicPeriod",
+      "position": {
+       "x": 48,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 21.6,
+      "items": [
+       [
+        {
+         "text": "arabicPeriod 0",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "arabicPeriod 1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "arabicPeriod 2",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 3,
+      "max_items": 3,
+      "min_item_length": 14,
+      "max_item_length": 14
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Start alphaLcPeriod",
+      "position": {
+       "x": 432.01,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "c. alphaLcPeriod 0\nd. alphaLcPeriod 1\ne. alphaLcPeriod 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 28,
+      "max_length": 56
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Start romanLcPeriod",
+      "position": {
+       "x": 816.02,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "iv. romanLcPeriod 0\nv. romanLcPeriod 1\nvi. romanLcPeriod 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 29,
+      "max_length": 58
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Start alphaUcParenBoth",
+      "position": {
+       "x": 48,
+       "y": 384.01
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "a. alphaUcParenBoth 0\nb. alphaUcParenBoth 1\nc. alphaUcParenBoth 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 32,
+      "max_length": 65
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "Start arabicParenBoth",
+      "position": {
+       "x": 432.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 0,
+      "gap": 0,
+      "marker_gap": 21.6,
+      "items": [
+       [
+        {
+         "text": "arabicParenBoth 0",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "arabicParenBoth 1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "arabicParenBoth 2",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 3,
+      "max_items": 3,
+      "min_item_length": 17,
+      "max_item_length": 17
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Start romanUcParenR",
+      "position": {
+       "x": 816.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "ix. romanUcParenR 0\nx. romanUcParenR 1\nxi. romanUcParenR 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 29,
+      "max_length": 58
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 96,
+        "y": 96
+       },
+       {
+        "x": 480.01,
+        "y": 96
+       },
+       {
+        "x": 480.01,
+        "y": 288.01
+       },
+       {
+        "x": 96,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#DDEEFF"
+      }
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Levels Shape",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "lvl0 a\nlvl1 b\nlvl2 c",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 10,
+      "max_length": 20
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Levels Box",
+      "position": {
+       "x": 576.01,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "lvl0 a\nlvl1 b\nlvl2 c",
+        "font": {
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 10,
+      "max_length": 20
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Rot Text",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 96
+      },
+      "rotation": 45,
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "rotated text",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Flip Text",
+      "position": {
+       "x": 480.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 96
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "flipped text",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Vert Text",
+      "position": {
+       "x": 864.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 96,
+       "height": 288.01
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "vertical",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 4,
+      "max_length": 8
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 96
+       },
+       {
+        "x": 288.01,
+        "y": 288.01
+       },
+       {
+        "x": 48,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 336.01,
+        "y": 96
+       },
+       {
+        "x": 576.01,
+        "y": 96
+       },
+       {
+        "x": 576.01,
+        "y": 288.01
+       },
+       {
+        "x": 336.01,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        10.67,
+        8
+       ],
+       "line_join": "miter"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 96
+       },
+       {
+        "x": 864.02,
+        "y": 96
+       },
+       {
+        "x": 864.02,
+        "y": 288.01
+       },
+       {
+        "x": 624.02,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        10.67,
+        8,
+        2.67,
+        8
+       ],
+       "line_join": "bevel"
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 912.02,
+        "y": 96
+       },
+       {
+        "x": 1152.03,
+        "y": 96
+       },
+       {
+        "x": 1152.03,
+        "y": 288.01
+       },
+       {
+        "x": 912.02,
+        "y": 288.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        10.67,
+        8,
+        2.67,
+        8,
+        2.67,
+        8
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 48,
+        "y": 384.01
+       },
+       {
+        "x": 288.01,
+        "y": 384.01
+       },
+       {
+        "x": 288.01,
+        "y": 576.01
+       },
+       {
+        "x": 48,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        16,
+        8,
+        2.67,
+        8
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 336.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 576.01
+       },
+       {
+        "x": 336.01,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        26.67,
+        10.67
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 624.02,
+        "y": 384.01
+       },
+       {
+        "x": 864.02,
+        "y": 384.01
+       },
+       {
+        "x": 864.02,
+        "y": 576.01
+       },
+       {
+        "x": 624.02,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        26.67,
+        10.67,
+        2.67,
+        10.67,
+        2.67,
+        10.67
+       ]
+      }
+     },
+     {
+      "type": "vector",
+      "shape": "polygon",
+      "points": [
+       {
+        "x": 912.02,
+        "y": 384.01
+       },
+       {
+        "x": 1152.03,
+        "y": 384.01
+       },
+       {
+        "x": 1152.03,
+        "y": 576.01
+       },
+       {
+        "x": 912.02,
+        "y": 576.01
+       }
+      ],
+      "closed": true,
+      "fill": {
+       "color": "#F5F5F5"
+      },
+      "stroke": {
+       "color": "#333333",
+       "width": 2.67,
+       "dash": [
+        2.67,
+        8
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "bar",
+      "colors": [
+       "#2563EB",
+       "#F97316",
+       "#0EA5E9",
+       "#10B981",
+       "#EC4899",
+       "#FACC15",
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "A",
+       "B"
+      ],
+      "series": [
+       {
+        "name": "P0",
+        "values": [
+         1,
+         2
+        ]
+       },
+       {
+        "name": "P1",
+        "values": [
+         2,
+         3
+        ]
+       },
+       {
+        "name": "P2",
+        "values": [
+         3,
+         4
+        ]
+       },
+       {
+        "name": "P3",
+        "values": [
+         4,
+         5
+        ]
+       },
+       {
+        "name": "P4",
+        "values": [
+         5,
+         6
+        ]
+       },
+       {
+        "name": "P5",
+        "values": [
+         6,
+         7
+        ]
+       },
+       {
+        "name": "P6",
+        "values": [
+         7,
+         8
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "bottom",
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "line",
+      "title": "Line title",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "series": [
+       {
+        "name": "One",
+        "values": [
+         3,
+         1,
+         2
+        ]
+       }
+      ],
+      "data_labels": "top",
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "horizontal_bar",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": true,
+      "y_axis_grid": true,
+      "categories": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "series": [
+       {
+        "name": "One",
+        "values": [
+         3,
+         1,
+         2
+        ]
+       }
+      ],
+      "data_labels": "top",
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 3"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "pie",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": false,
+      "y_axis": false,
+      "x_axis_grid": false,
+      "y_axis_grid": false,
+      "categories": [
+       "X",
+       "Y",
+       "Z"
+      ],
+      "series": [
+       {
+        "name": "One",
+        "values": [
+         3,
+         1,
+         2
+        ]
+       }
+      ],
+      "data_labels": "top",
+      "legend": true,
+      "legend_position": "top",
+      "decorative": true,
+      "name": "Chart 4"
+     }
+    ]
+   },
+   {
+    "id": "slide_6",
+    "description": "Full slide layout converted from PPTX slide 6.",
+    "elements": [
+     {
+      "type": "table",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 576.01,
+       "height": 192
+      },
+      "columns": [
+       {
+        "color": {
+         "color": "#C0504D"
+        },
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "r0c0"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "r0c1"
+         }
+        ]
+       }
+      ],
+      "rows": [
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r1c0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "family": "Georgia",
+          "bold": false,
+          "italic": true
+         },
+         "runs": [
+          {
+           "text": "r1c1",
+           "font": {
+            "family": "Georgia",
+            "bold": false,
+            "italic": true
+           }
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "r2c0",
+           "font": {
+            "bold": false
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": []
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Table 1",
+      "min_columns": 2,
+      "max_columns": 2,
+      "min_rows": 3,
+      "max_rows": 3
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Spacing",
+      "position": {
+       "x": 768.02,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false,
+       "line_height": 1.8,
+       "letter_spacing": 4
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Spaced\n",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "line_height": 1.8,
+         "letter_spacing": 4
+        }
+       },
+       {
+        "text": "Points",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "line_height": 1.5
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     }
+    ]
+   }
+  ]
+ }
+}

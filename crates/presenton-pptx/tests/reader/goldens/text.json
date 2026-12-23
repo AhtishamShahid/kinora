@@ -1,0 +1,789 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Arial",
+   "Calibri",
+   "Georgia",
+   "Verdana"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 48,
+       "y": 48
+      },
+      "size": {
+       "width": 768.02,
+       "height": 192
+      },
+      "font": {
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Plain ",
+        "font": {
+         "family": "Calibri",
+         "bold": false
+        }
+       },
+       {
+        "text": "bold ",
+        "font": {
+         "family": "Calibri",
+         "bold": true
+        }
+       },
+       {
+        "text": "italic ",
+        "font": {
+         "family": "Calibri",
+         "bold": false,
+         "italic": true
+        }
+       },
+       {
+        "text": "underline ",
+        "font": {
+         "family": "Calibri",
+         "bold": false,
+         "underline": true
+        }
+       },
+       {
+        "text": "red ",
+        "font": {
+         "family": "Calibri",
+         "color": "#FF0000",
+         "bold": false
+        }
+       },
+       {
+        "text": "big",
+        "font": {
+         "size": 53.33,
+         "family": "Calibri",
+         "bold": false
+        }
+       },
+       {
+        "text": " font\n",
+        "font": {
+         "family": "Georgia",
+         "bold": false
+        }
+       },
+       {
+        "text": "Second paragraph centred\nThird right\nJustified paragraph with enough words to wrap around the box at least once or twice.",
+        "font": {
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 81,
+      "max_length": 162
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 76.8,
+       "y": 115.2
+      },
+      "size": {
+       "width": 302.41,
+       "height": 268.81
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "Anchor 0 text"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 432.01,
+       "y": 96
+      },
+      "size": {
+       "width": 336.01,
+       "height": 288.01
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Anchor 1 text"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 3",
+      "position": {
+       "x": 844.82,
+       "y": 115.2
+      },
+      "size": {
+       "width": 302.41,
+       "height": 268.81
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Anchor 2 text"
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Raw Runs",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "strike dbl supsub caps small ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "spaced ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "letter_spacing": 4
+        }
+       },
+       {
+        "text": "hl ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "\n",
+        "font": {
+         "bold": false
+        }
+       },
+       {
+        "text": "after break3\ttabbed",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "u-dbl ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "underline": true
+        }
+       },
+       {
+        "text": "ital-b",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": true,
+         "italic": true
+        }
+       }
+      ],
+      "min_length": 35,
+      "max_length": 71
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Spacing",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 384.01
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false,
+       "line_height": 1.8
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "lnSpc 150%\n",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "line_height": 1.8
+        }
+       },
+       {
+        "text": "lnSpc 30pt\n",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "line_height": 1.67
+        }
+       },
+       {
+        "text": "spcBef 12pt spcAft 6pt\nspcBef 50%\nindent level 2\n\nafter empty",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 41,
+      "max_length": 83
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 96,
+       "y": 240.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 96
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "   "
+       }
+      ],
+      "min_length": 1,
+      "max_length": 3
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 3",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 26.67,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Ünïcødé — “quotes” & <tags> 日本語 עברית 😀",
+        "font": {
+         "size": 26.67,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 20,
+      "max_length": 40
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 4",
+      "position": {
+       "x": 480.01,
+       "y": 96
+      },
+      "size": {
+       "width": 672.02,
+       "height": 192
+      },
+      "font": {
+       "size": 16,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet.",
+        "font": {
+         "size": 16,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 167,
+      "max_length": 335
+     }
+    ]
+   },
+   {
+    "id": "slide_6",
+    "description": "Full slide layout converted from PPTX slide 6.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Vert",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 96,
+       "height": 384.01
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Vertical",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 4,
+      "max_length": 8
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Cols",
+      "position": {
+       "x": 288.01,
+       "y": 96
+      },
+      "size": {
+       "width": 576.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Two columns of text here",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 12,
+      "max_length": 24
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "RTL",
+      "position": {
+       "x": 288.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 576.01,
+       "height": 96
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "right"
+      },
+      "runs": [
+       {
+        "text": "مرحبا بالعالم",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Rotated Text",
+      "position": {
+       "x": 864.02,
+       "y": 384.01
+      },
+      "size": {
+       "width": 288.01,
+       "height": 96
+      },
+      "rotation": 90,
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Rotated 90",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 10
+     }
+    ]
+   },
+   {
+    "id": "slide_7",
+    "description": "Full slide layout converted from PPTX slide 7.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Theme Runs",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 960.02,
+       "height": 288.01
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "major minor ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "accent1 ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#4F81BD",
+         "bold": false
+        }
+       },
+       {
+        "text": "accent2 lum ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#D07C7A",
+         "bold": false
+        }
+       },
+       {
+        "text": "tx1 ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "bg1 ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#808080",
+         "bold": false
+        }
+       },
+       {
+        "text": "alpha ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#0000FF",
+         "opacity": 0.5,
+         "bold": false
+        }
+       },
+       {
+        "text": "sys ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "bold": false
+        }
+       },
+       {
+        "text": "prst ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#FF0000",
+         "bold": false
+        }
+       },
+       {
+        "text": "hsl scrgb ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "bold": false
+        }
+       },
+       {
+        "text": "tint ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#C3D69B",
+         "bold": false
+        }
+       },
+       {
+        "text": "shade ",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#403251",
+         "bold": false
+        }
+       },
+       {
+        "text": "ea",
+        "font": {
+         "size": 24,
+         "family": "Arial",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": " gradtext",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#FF0000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 43,
+      "max_length": 87
+     }
+    ]
+   },
+   {
+    "id": "slide_8",
+    "description": "Full slide layout converted from PPTX slide 8.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "LstStyle",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 192
+      },
+      "font": {
+       "size": 37.33,
+       "family": "Verdana",
+       "color": "#00AA00",
+       "bold": true
+      },
+      "alignment": {
+       "horizontal": "center"
+      },
+      "runs": [
+       {
+        "text": "from lstStyle",
+        "font": {
+         "size": 37.33,
+         "family": "Verdana",
+         "color": "#00AA00",
+         "bold": true
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 13
+     }
+    ]
+   }
+  ]
+ }
+}

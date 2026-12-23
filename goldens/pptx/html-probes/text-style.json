@@ -1,0 +1,729 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "FFFFFF"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 2",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Bold 700",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "1",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 3",
+          "xfrm": {
+            "x": 10.0,
+            "y": 50.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Semibold 600",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "1",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 4",
+          "xfrm": {
+            "x": 10.0,
+            "y": 90.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Medium 500",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 5",
+          "xfrm": {
+            "x": 10.0,
+            "y": 130.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Light 300",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 6",
+          "xfrm": {
+            "x": 10.0,
+            "y": 170.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Italic",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "1",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 7",
+          "xfrm": {
+            "x": 10.0,
+            "y": 210.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Underline",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "u": "sng",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 8",
+          "xfrm": {
+            "x": 10.0,
+            "y": 250.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Strike",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "strike": "sngStrike",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 9",
+          "xfrm": {
+            "x": 10.0,
+            "y": 290.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Red underline",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "u": "sng",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 10",
+          "xfrm": {
+            "x": 10.0,
+            "y": 330.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Half red",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "FF0000",
+                          "alpha": 50000.0
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 11",
+          "xfrm": {
+            "x": 10.0,
+            "y": 370.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Opacity half",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 12",
+          "xfrm": {
+            "x": 10.0,
+            "y": 410.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "UPPERCASE TRANSFORM",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 13",
+          "xfrm": {
+            "x": 10.0,
+            "y": 450.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Capitalize This Text",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 14",
+          "xfrm": {
+            "x": 10.0,
+            "y": 490.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Black 900",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "1",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 15",
+          "xfrm": {
+            "x": 10.0,
+            "y": 530.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Shadowed",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 16",
+          "xfrm": {
+            "x": 10.0,
+            "y": 570.0,
+            "w": 802.0,
+            "h": 23.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": "none",
+          "text": {
+            "body": {
+              "anchor": "t",
+              "wrap": "none",
+              "tIns": 0.0,
+              "bIns": 0.0,
+              "lIns": 0.0,
+              "rIns": 0.0,
+              "autofit": "normAutofit"
+            },
+            "paragraphs": [
+              {
+                "algn": "l",
+                "bullet": "none",
+                "runs": [
+                  {
+                    "t": "Small caps",
+                    "props": {
+                      "sz": 15.0,
+                      "b": "0",
+                      "i": "0",
+                      "latin": "Arial",
+                      "fill": {
+                        "solid": {
+                          "srgbClr": "000000"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "note"
+    }
+  ],
+  "embedded_fonts": []
+}

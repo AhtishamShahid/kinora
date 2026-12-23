@@ -1,0 +1,135 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 64,
+       "y": 128
+      },
+      "size": {
+       "width": 1152,
+       "height": 256
+      },
+      "font": {
+       "size": 49.78,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Osterveld Observatory annual summary",
+        "font": {
+         "size": 49.78,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 18,
+      "max_length": 36
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 64,
+       "y": 128
+      },
+      "size": {
+       "width": 1152,
+       "height": 256
+      },
+      "font": {
+       "size": 49.78,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Osterveld Observatory studies variable stars.",
+        "font": {
+         "size": 49.78,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 22,
+      "max_length": 45
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 64,
+       "y": 128
+      },
+      "size": {
+       "width": 1152,
+       "height": 256
+      },
+      "font": {
+       "size": 49.78,
+       "family": "Calibri",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "In 2026 the company logged 2290 observing hours.",
+        "font": {
+         "size": 49.78,
+         "family": "Calibri",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 24,
+      "max_length": 48
+     }
+    ]
+   }
+  ]
+ }
+}

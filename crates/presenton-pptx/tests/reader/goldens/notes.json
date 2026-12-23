@@ -1,0 +1,115 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Slide 1"
+       }
+      ],
+      "min_length": 3,
+      "max_length": 7
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Slide 2"
+       }
+      ],
+      "min_length": 3,
+      "max_length": 7
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 57.6,
+       "y": 33.63
+      },
+      "size": {
+       "width": 844.82,
+       "height": 110.4
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Slide 3"
+       }
+      ],
+      "min_length": 3,
+      "max_length": 7
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/Cust_Arc-b601a52f0426.svg": {
+   "sha256": "bf8af22d3af916035616c6130222ac1bd13f3c426bbd571bc7649587a22efb80",
+   "bytes": 201,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 192 96 Z\" fill=\"#AA00AA\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Cust_Curve-e17ba70f2cff.svg": {
+   "sha256": "6948e06be05b828605c7cb46f2f5775f0ad20136499d3359b65ebdfa0074504c",
+   "bytes": 327,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"290.6666666666667\" height=\"98.66666666666667\" viewBox=\"-1.3333333333333333 -1.3333333333333333 290.6666666666667 98.66666666666667\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 48 C 72 0 216 96 288 48\" fill=\"none\" stroke=\"#0000FF\" stroke-width=\"2.6666666666666665\"/></svg>"
+  },
+  "images/Cust_Multi-d48d8e247c27.svg": {
+   "sha256": "5b4d671b50ef6ab16de49a2a132b24dcdf17fb8a9bebba3b5d78893d3e3f05f8",
+   "bytes": 353,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 0 L 76.8 0 L 76.8 76.8 Z\" fill=\"#123456\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M 115.19999999999999 115.19999999999999 L 192 115.19999999999999 L 192 192 Z\" fill=\"#123456\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Cust_NoWH-089a95202dcd.svg": {
+   "sha256": "de195eb01c6eb54a2a6134bede417508b7e13a7f7c351826d465604df7cfb76e",
+   "bytes": 327,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"97.33333333333333\" height=\"49.333333333333336\" viewBox=\"-0.6666666666666666 -0.6666666666666666 97.33333333333333 49.333333333333336\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 0 L 87782400 21945600\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.3333333333333333\"/></svg>"
+  },
+  "images/Cust_Polyline-be82f5a66b63.svg": {
+   "sha256": "24709c386783740ade5576e79b5a7c6d15a9830760df3d28d33f1ff236e60a1b",
+   "bytes": 221,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"290\" height=\"98\" viewBox=\"-1 -1 290 98\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 96 L 96 0 L 192 96 L 288 0\" fill=\"none\" stroke=\"#FF6600\" stroke-width=\"2\"/></svg>"
+  },
+  "images/Cust_Quad-d5e4e46b12a3.svg": {
+   "sha256": "d8293bef194e8889c21c0f81fa93790c57b17c57824bbc9bc5c74b310eb11131",
+   "bytes": 215,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 0 192 Q 96 0 192 192 Z\" fill=\"#00AA00\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Cust_Tri-d8e7d7e77475.svg": {
+   "sha256": "13969b703a85ffe649e196aa50157bde41976070f71f94ffcab9b7572d7c2b42",
+   "bytes": 217,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 96 0 L 192 192 L 0 192 Z\" fill=\"#FF0000\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  },
+  "images/Freeform_1-95aab20460d9.svg": {
+   "sha256": "eb0991188b59bad3641ce8360bcf9b548b1ddf52914646d2b8ab10b5326a44a3",
+   "bytes": 255,
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"87782304\" height=\"87782400\" viewBox=\"0 0 87782304 87782400\" preserveAspectRatio=\"none\"><defs></defs><path d=\"M 87782304 87782400 L 96 0 L 96 96 L 0 192 Z\" fill=\"#3399FF\" stroke=\"none\" stroke-width=\"0\"/></svg>"
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Tri",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 192,
+       "height": 192
+      },
+      "data": "images/Cust_Tri-d8e7d7e77475.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Curve",
+      "position": {
+       "x": 382.68,
+       "y": 94.67
+      },
+      "size": {
+       "width": 290.68,
+       "height": 98.67
+      },
+      "data": "images/Cust_Curve-e17ba70f2cff.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Quad",
+      "position": {
+       "x": 768.02,
+       "y": 96
+      },
+      "size": {
+       "width": 192,
+       "height": 192
+      },
+      "data": "images/Cust_Quad-d5e4e46b12a3.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Arc",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 192,
+       "height": 192
+      },
+      "data": "images/Cust_Arc-b601a52f0426.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Multi",
+      "position": {
+       "x": 384.01,
+       "y": 384.01
+      },
+      "size": {
+       "width": 192,
+       "height": 192
+      },
+      "data": "images/Cust_Multi-d48d8e247c27.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust NoWH",
+      "position": {
+       "x": 767.35,
+       "y": 383.34
+      },
+      "size": {
+       "width": 97.33,
+       "height": 49.33
+      },
+      "data": "images/Cust_NoWH-089a95202dcd.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Cust Polyline",
+      "position": {
+       "x": 959.02,
+       "y": 383.01
+      },
+      "size": {
+       "width": 290.01,
+       "height": 98
+      },
+      "data": "images/Cust_Polyline-be82f5a66b63.svg",
+      "fit": "fill",
+      "is_icon": false
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "image",
+      "decorative": true,
+      "name": "Freeform 1",
+      "position": {
+       "x": 96,
+       "y": 0
+      },
+      "size": {
+       "width": 87784500.05,
+       "height": 87784596.05
+      },
+      "data": "images/Freeform_1-95aab20460d9.svg",
+      "fit": "fill",
+      "is_icon": false
+     },
+     {
+      "type": "vector",
+      "name": "Connector 2",
+      "points": [
+       {
+        "x": 384.01,
+        "y": 96
+       },
+       {
+        "x": 768.02,
+        "y": 96
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#112233",
+       "width": 1.33
+      }
+     },
+     {
+      "type": "vector",
+      "name": "Connector 3",
+      "points": [
+       {
+        "x": 768.02,
+        "y": 288.01
+       },
+       {
+        "x": 384.01,
+        "y": 192
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#222233",
+       "width": 2.67
+      }
+     },
+     {
+      "type": "vector",
+      "name": "Connector 4",
+      "points": [
+       {
+        "x": 384.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 384.01
+       },
+       {
+        "x": 576.01,
+        "y": 576.01
+       },
+       {
+        "x": 768.02,
+        "y": 576.01
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#332233",
+       "width": 4
+      }
+     },
+     {
+      "type": "vector",
+      "name": "Connector 5",
+      "points": [
+       {
+        "x": 864.02,
+        "y": 384.01
+       },
+       {
+        "x": 1152.03,
+        "y": 576.01
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#442233",
+       "width": 5.33
+      }
+     },
+     {
+      "type": "vector",
+      "name": "Arrow Connector",
+      "points": [
+       {
+        "x": 96,
+        "y": 576.01
+       },
+       {
+        "x": 288.01,
+        "y": 480.01
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#000000",
+       "width": 2.67,
+       "start_marker": {
+        "type": "oval"
+       },
+       "end_marker": {
+        "type": "triangle",
+        "length": "lg",
+        "width": "lg"
+       }
+      }
+     },
+     {
+      "type": "vector",
+      "name": "Styled Connector",
+      "points": [
+       {
+        "x": 96,
+        "y": 672.02
+       },
+       {
+        "x": 480.01,
+        "y": 672.02
+       }
+      ],
+      "closed": false,
+      "stroke": {
+       "color": "#000000",
+       "width": 1
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

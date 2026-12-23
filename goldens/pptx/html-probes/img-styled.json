@@ -1,0 +1,182 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "FFFFFF"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 2",
+          "descr": "",
+          "xfrm": {
+            "x": 350.0,
+            "y": 10.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 3",
+          "descr": "",
+          "xfrm": {
+            "x": 700.0,
+            "y": 10.0,
+            "w": 308.0,
+            "h": 208.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 4",
+          "descr": "",
+          "xfrm": {
+            "x": 0.0,
+            "y": 264.58,
+            "w": 330.77,
+            "h": 270.83
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 5",
+          "descr": "",
+          "xfrm": {
+            "x": 350.0,
+            "y": 300.0,
+            "w": 300.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Raster Image 6",
+          "descr": "",
+          "xfrm": {
+            "x": 700.0,
+            "y": 300.0,
+            "w": 200.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 7",
+          "descr": "",
+          "xfrm": {
+            "x": 950.0,
+            "y": 300.0,
+            "w": 200.0,
+            "h": 200.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 8",
+          "descr": "",
+          "xfrm": {
+            "x": 926.0,
+            "y": 0.0,
+            "w": 248.0,
+            "h": 238.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 9",
+          "descr": "",
+          "xfrm": {
+            "x": 10.0,
+            "y": 550.0,
+            "w": 200.0,
+            "h": 150.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        }
+      ],
+      "notes": "note"
+    }
+  ],
+  "embedded_fonts": []
+}

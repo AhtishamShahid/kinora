@@ -1,0 +1,743 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "table",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 576.01,
+       "height": 192
+      },
+      "columns": [
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "r0c0"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "r0c1"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "r0c2"
+         }
+        ]
+       }
+      ],
+      "rows": [
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r1c0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r1c1"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r1c2"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r2c0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r2c1"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "r2c2"
+          }
+         ]
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Table 1",
+      "min_columns": 3,
+      "max_columns": 3,
+      "min_rows": 3,
+      "max_rows": 3
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "table",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 704.02,
+       "height": 312.01
+      },
+      "columns": [
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Merged header"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": []
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": []
+       }
+      ],
+      "rows": [
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "Tall"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "alignment": "right",
+         "runs": [
+          {
+           "text": "Right",
+           "font": {
+            "bold": false
+           }
+          }
+         ]
+        },
+        {
+         "color": {
+          "color": "#FFEE00"
+         },
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "Yellow"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": []
+        },
+        {
+         "font": {
+          "size": 26.67,
+          "color": "#FF0000",
+          "bold": true
+         },
+         "runs": [
+          {
+           "text": "Bold red",
+           "font": {
+            "size": 26.67,
+            "color": "#FF0000",
+            "bold": true
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": []
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "Two\nlines",
+           "font": {
+            "bold": false
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": []
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": []
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Table 1",
+      "min_columns": 3,
+      "max_columns": 3,
+      "min_rows": 3,
+      "max_rows": 4
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "table",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 384.01,
+       "height": 96
+      },
+      "columns": [
+       {
+        "color": {
+         "color": "#EEEEEE"
+        },
+        "font": {
+         "size": 16,
+         "bold": false
+        },
+        "borders": {
+         "left": {
+          "color": "#FF0000",
+          "width": 1.33
+         },
+         "right": {
+          "color": "#00FF00",
+          "width": 2.67
+         },
+         "top": {
+          "color": "#0000FF",
+          "width": 4
+         }
+        },
+        "runs": [
+         {
+          "text": "x0",
+          "font": {
+           "size": 16,
+           "bold": false
+          }
+         }
+        ]
+       },
+       {
+        "font": {
+         "size": 16,
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "y0",
+          "font": {
+           "size": 16,
+           "bold": false
+          }
+         }
+        ]
+       }
+      ],
+      "rows": [
+       [
+        {
+         "color": {
+          "color": "#EEEEEE"
+         },
+         "font": {
+          "size": 16,
+          "bold": false
+         },
+         "borders": {
+          "left": {
+           "color": "#FF0000",
+           "width": 1.33
+          },
+          "right": {
+           "color": "#00FF00",
+           "width": 2.67
+          },
+          "top": {
+           "color": "#0000FF",
+           "width": 4
+          }
+         },
+         "runs": [
+          {
+           "text": "x1",
+           "font": {
+            "size": 16,
+            "bold": false
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "size": 16,
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "y1",
+           "font": {
+            "size": 16,
+            "bold": false
+           }
+          }
+         ]
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Raw Table",
+      "min_columns": 2,
+      "max_columns": 2,
+      "min_rows": 2,
+      "max_rows": 2
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "table",
+      "position": {
+       "x": 48,
+       "y": 48
+      },
+      "size": {
+       "width": 1152.03,
+       "height": 480.01
+      },
+      "columns": [
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Header"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Header"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Header"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Header"
+         }
+        ]
+       },
+       {
+        "font": {
+         "bold": false
+        },
+        "runs": [
+         {
+          "text": "Header"
+         }
+        ]
+       }
+      ],
+      "rows": [
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "1"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "2"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "3"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "4"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "2"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "4"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "6"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "8"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "3"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "6"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "9"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "12"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "4"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "8"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "12"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "16"
+          }
+         ]
+        }
+       ],
+       [
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "0"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "5"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "10"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "15"
+          }
+         ]
+        },
+        {
+         "font": {
+          "bold": false
+         },
+         "runs": [
+          {
+           "text": "20"
+          }
+         ]
+        }
+       ]
+      ],
+      "decorative": true,
+      "name": "Table 1",
+      "min_columns": 3,
+      "max_columns": 5,
+      "min_rows": 3,
+      "max_rows": 6
+     }
+    ]
+   }
+  ]
+ }
+}

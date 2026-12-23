@@ -1,0 +1,234 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Chilanka"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 76.8,
+       "y": 96
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 53.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Quarterly Review",
+        "font": {
+         "size": 53.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 76.8,
+       "y": 249.61
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 29.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Team performance and highlights",
+        "font": {
+         "size": 29.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 15,
+      "max_length": 31
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 76.8,
+       "y": 96
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 53.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Key Metrics",
+        "font": {
+         "size": 53.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 76.8,
+       "y": 249.61
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 29.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Revenue, retention, satisfaction",
+        "font": {
+         "size": 29.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 16,
+      "max_length": 32
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 76.8,
+       "y": 96
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 53.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Next Steps",
+        "font": {
+         "size": 53.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 10
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 76.8,
+       "y": 249.61
+      },
+      "size": {
+       "width": 1104.03,
+       "height": 134.4
+      },
+      "font": {
+       "size": 29.33,
+       "family": "Chilanka",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Priorities for the coming quarter",
+        "font": {
+         "size": 29.33,
+         "family": "Chilanka",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 16,
+      "max_length": 33
+     }
+    ]
+   }
+  ]
+ }
+}

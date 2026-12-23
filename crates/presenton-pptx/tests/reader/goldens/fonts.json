@@ -1,0 +1,167 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "fonts/Parity_Display-regular-935039b7ef1a.ttf": {
+   "sha256": "3ac9268d00170c0faaaa366890ab488202cb173d65819bea58b429249d85ddc2",
+   "bytes": 20204
+  },
+  "fonts/Parity_EOT-regular-935039b7ef1a.ttf": {
+   "sha256": "3ac9268d00170c0faaaa366890ab488202cb173d65819bea58b429249d85ddc2",
+   "bytes": 20204
+  }
+ },
+ "presentation": {
+  "font_css": "@font-face{font-family:'Parity Display';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/Parity_Display-regular-935039b7ef1a.ttf') format('truetype');}@font-face{font-family:'Parity EOT';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/Parity_EOT-regular-935039b7ef1a.ttf') format('truetype');}",
+  "fonts": [
+   "Not Embedded Sans",
+   "Parity Display",
+   "Parity EOT"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 1",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 42.67,
+       "family": "Parity Display",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Embedded raw ttf",
+        "font": {
+         "size": 42.67,
+         "family": "Parity Display",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 8,
+      "max_length": 16
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 2",
+      "position": {
+       "x": 96,
+       "y": 240.01
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 42.67,
+       "family": "Parity EOT",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Embedded eot",
+        "font": {
+         "size": 42.67,
+         "family": "Parity EOT",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 3",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 42.67,
+       "family": "Not Embedded Sans",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Referenced only",
+        "font": {
+         "size": 42.67,
+         "family": "Not Embedded Sans",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 7,
+      "max_length": 15
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "TextBox 4",
+      "position": {
+       "x": 96,
+       "y": 528.01
+      },
+      "size": {
+       "width": 768.02,
+       "height": 96
+      },
+      "font": {
+       "size": 42.67,
+       "family": "Parity Display",
+       "bold": true
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Bold variant",
+        "font": {
+         "size": 42.67,
+         "family": "Parity Display",
+         "bold": true
+        }
+       }
+      ],
+      "min_length": 6,
+      "max_length": 12
+     }
+    ]
+   }
+  ]
+ }
+}

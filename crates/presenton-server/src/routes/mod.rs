@@ -6,6 +6,7 @@ pub mod chat;
 pub mod codex;
 pub mod community;
 pub mod documents;
+pub mod export;
 pub mod files;
 pub mod fonts;
 pub mod generation_v2;
@@ -53,6 +54,7 @@ pub fn app(state: AppState) -> Router {
         .merge(community::router())
         .merge(presenton_cloud::router())
         .merge(mcp::router())
+        .merge(export::router())
         .layer(middleware::from_fn_with_state(state.clone(), crate::auth::principal::gate))
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)

@@ -1,0 +1,938 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "bar",
+      "title": "Revenue vs cost",
+      "colors": [
+       "#123456",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": false,
+      "x_axis_title": "Quarter",
+      "y_axis_title": "USD",
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "data_labels": "top",
+      "legend": true,
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "stacked_bar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "stacked_bar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 3"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "horizontal_bar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 4"
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "horizontal_stacked_bar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "line",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "top",
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "line",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 3"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "area",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 4"
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "area",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "radar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": true,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "radar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": true,
+      "y_axis_grid": true,
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 3"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "pie",
+      "colors": [
+       "#AA0000"
+      ],
+      "x_axis": false,
+      "y_axis": false,
+      "x_axis_grid": false,
+      "y_axis_grid": false,
+      "categories": [
+       "A",
+       "B",
+       "C"
+      ],
+      "series": [
+       {
+        "name": "Share",
+        "values": [
+         50,
+         30,
+         20
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "left",
+      "decorative": true,
+      "name": "Chart 4"
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "donut",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": false,
+      "y_axis": false,
+      "x_axis_grid": false,
+      "y_axis_grid": false,
+      "categories": [
+       "A",
+       "B",
+       "C"
+      ],
+      "series": [
+       {
+        "name": "Share",
+        "values": [
+         50,
+         30,
+         20
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "pie",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": false,
+      "y_axis": false,
+      "x_axis_grid": false,
+      "y_axis_grid": false,
+      "categories": [
+       "A",
+       "B",
+       "C"
+      ],
+      "series": [
+       {
+        "name": "Share",
+        "values": [
+         50,
+         30,
+         20
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "bar",
+      "colors": [
+       "#2563EB",
+       "#F97316"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "grid_color": "#DDDDDD",
+      "axis_color": "#444444",
+      "categories": [
+       "Q1",
+       "Q2",
+       "Q3",
+       "Q4"
+      ],
+      "series": [
+       {
+        "name": "Revenue",
+        "values": [
+         10.5,
+         22,
+         15,
+         30
+        ]
+       },
+       {
+        "name": "Cost",
+        "values": [
+         8,
+         12,
+         11.25,
+         18
+        ]
+       }
+      ],
+      "legend": false,
+      "decorative": true,
+      "name": "Chart 3"
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "scatter",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "series": [
+       {
+        "name": "Points",
+        "values": [
+         2,
+         4.5,
+         3,
+         7
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 1"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 28.8
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "scatter",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "1",
+       "2",
+       "3"
+      ],
+      "series": [
+       {
+        "name": "Bubbles",
+        "values": [
+         2,
+         3,
+         1
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 2"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 28.8,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "scatter",
+      "colors": [
+       "#2563EB"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "0",
+       "1",
+       "2"
+      ],
+      "series": [
+       {
+        "name": "Line pts",
+        "values": [
+         0,
+         1,
+         4
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 3"
+     },
+     {
+      "type": "chart",
+      "position": {
+       "x": 652.82,
+       "y": 374.41
+      },
+      "size": {
+       "width": 576.01,
+       "height": 326.41
+      },
+      "chart_type": "line",
+      "colors": [
+       "#2563EB",
+       "#F97316",
+       "#0EA5E9",
+       "#10B981"
+      ],
+      "x_axis": true,
+      "y_axis": true,
+      "x_axis_grid": false,
+      "y_axis_grid": true,
+      "categories": [
+       "Jan",
+       "Feb",
+       "Mar"
+      ],
+      "series": [
+       {
+        "name": "S0",
+        "values": [
+         0,
+         1,
+         0
+        ]
+       },
+       {
+        "name": "S1",
+        "values": [
+         1,
+         2,
+         2
+        ]
+       },
+       {
+        "name": "S2",
+        "values": [
+         2,
+         3,
+         0
+        ]
+       },
+       {
+        "name": "S3",
+        "values": [
+         3,
+         4,
+         6
+        ]
+       }
+      ],
+      "legend": true,
+      "legend_position": "right",
+      "decorative": true,
+      "name": "Chart 4"
+     }
+    ]
+   }
+  ]
+ }
+}

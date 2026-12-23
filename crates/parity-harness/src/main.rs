@@ -37,6 +37,7 @@
 //!   `"pointer|query:<name>"` extracts a query parameter (raw, still percent-encoded).
 
 mod mask;
+mod pptx_deviations;
 mod reqs;
 
 use std::{
@@ -463,6 +464,7 @@ fn normalized_pair(left: String, right: String) -> (String, String) {
     };
     let changed_l = mask::normalize_mcp_text(&mut l);
     let changed_r = mask::normalize_mcp_text(&mut r);
+    let changed_l = pptx_deviations::accept(&mut l, &r) || changed_l;
     if !(changed_l || changed_r) {
         return (left, right);
     }

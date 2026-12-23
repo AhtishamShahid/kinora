@@ -10,6 +10,7 @@ pub mod config;
 pub mod db;
 pub mod documents;
 pub mod error;
+pub mod export;
 pub mod font_uploads;
 pub mod fonts;
 pub mod generation;

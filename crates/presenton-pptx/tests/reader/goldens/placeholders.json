@@ -1,0 +1,794 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 96,
+       "y": 298.22
+      },
+      "size": {
+       "width": 1088,
+       "height": 205.78
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Title Slide: ph 0 CENTER_TITLE (3)"
+       }
+      ],
+      "min_length": 17,
+      "max_length": 34
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Subtitle 2",
+      "position": {
+       "x": 204.8,
+       "y": 550.4
+      },
+      "size": {
+       "width": 870.4,
+       "height": 232.53
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Title Slide: ph 1 SUBTITLE (4)"
+       }
+      ],
+      "min_length": 15,
+      "max_length": 30
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 147.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Title and Content: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 16,
+      "max_length": 33
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 76.8,
+       "y": 230.4
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 620.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Title and Content: ph 1 OBJECT (7)"
+       }
+      ],
+      "min_length": 17,
+      "max_length": 34
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 113.91,
+       "y": 623.29
+      },
+      "size": {
+       "width": 1062.4,
+       "height": 177.87
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "Section Header: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 15,
+      "max_length": 30
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Text Placeholder 2",
+      "position": {
+       "x": 113.91,
+       "y": 413.29
+      },
+      "size": {
+       "width": 1062.4,
+       "height": 197.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Section Header: ph 1 BODY (2)"
+       }
+      ],
+      "min_length": 14,
+      "max_length": 29
+     }
+    ]
+   },
+   {
+    "id": "slide_4",
+    "description": "Full slide layout converted from PPTX slide 4.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 147.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Two Content: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 13,
+      "max_length": 27
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 76.8,
+       "y": 230.4
+      },
+      "size": {
+       "width": 539.73,
+       "height": 620.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Two Content: ph 1 OBJECT (7)"
+       }
+      ],
+      "min_length": 14,
+      "max_length": 28
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 3",
+      "position": {
+       "x": 663.47,
+       "y": 230.4
+      },
+      "size": {
+       "width": 539.73,
+       "height": 620.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Two Content: ph 2 OBJECT (7)"
+       }
+      ],
+      "min_length": 14,
+      "max_length": 28
+     }
+    ]
+   },
+   {
+    "id": "slide_5",
+    "description": "Full slide layout converted from PPTX slide 5.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 147.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Comparison: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 13,
+      "max_length": 26
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Text Placeholder 2",
+      "position": {
+       "x": 76.8,
+       "y": 221.29
+      },
+      "size": {
+       "width": 539.96,
+       "height": 76.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Comparison: ph 1 BODY (2)"
+       }
+      ],
+      "min_length": 12,
+      "max_length": 25
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 3",
+      "position": {
+       "x": 76.8,
+       "y": 310.84
+      },
+      "size": {
+       "width": 539.96,
+       "height": 540.31
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Comparison: ph 2 OBJECT (7)"
+       }
+      ],
+      "min_length": 13,
+      "max_length": 27
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Text Placeholder 4",
+      "position": {
+       "x": 663.03,
+       "y": 221.29
+      },
+      "size": {
+       "width": 540.17,
+       "height": 76.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Comparison: ph 3 BODY (2)"
+       }
+      ],
+      "min_length": 12,
+      "max_length": 25
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 5",
+      "position": {
+       "x": 663.03,
+       "y": 310.84
+      },
+      "size": {
+       "width": 540.17,
+       "height": 540.31
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Comparison: ph 4 OBJECT (7)"
+       }
+      ],
+      "min_length": 13,
+      "max_length": 27
+     }
+    ]
+   },
+   {
+    "id": "slide_6",
+    "description": "Full slide layout converted from PPTX slide 6.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 147.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Title Only: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 13,
+      "max_length": 26
+     }
+    ]
+   },
+   {
+    "id": "slide_7",
+    "description": "Full slide layout converted from PPTX slide 7.",
+    "elements": []
+   },
+   {
+    "id": "slide_8",
+    "description": "Full slide layout converted from PPTX slide 8.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.63
+      },
+      "size": {
+       "width": 395.51,
+       "height": 149.87
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Content with Caption: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 18,
+      "max_length": 36
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Content Placeholder 2",
+      "position": {
+       "x": 513.24,
+       "y": 44.63
+      },
+      "size": {
+       "width": 689.96,
+       "height": 806.53
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Content with Caption: ph 1 OBJECT (7)"
+       }
+      ],
+      "min_length": 18,
+      "max_length": 37
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Text Placeholder 3",
+      "position": {
+       "x": 76.8,
+       "y": 207.29
+      },
+      "size": {
+       "width": 395.51,
+       "height": 643.87
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Content with Caption: ph 2 BODY (2)"
+       }
+      ],
+      "min_length": 17,
+      "max_length": 35
+     }
+    ]
+   },
+   {
+    "id": "slide_9",
+    "description": "Full slide layout converted from PPTX slide 9.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 263.69,
+       "y": 678.4
+      },
+      "size": {
+       "width": 742.4,
+       "height": 66.53
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "Picture with Caption: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 18,
+      "max_length": 36
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Picture Placeholder 2",
+      "position": {
+       "x": 263.69,
+       "y": 92.17
+      },
+      "size": {
+       "width": 742.4,
+       "height": 563.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Picture with Caption: ph 1 PICTURE (18)"
+       }
+      ],
+      "min_length": 19,
+      "max_length": 39
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Text Placeholder 3",
+      "position": {
+       "x": 263.69,
+       "y": 757.73
+      },
+      "size": {
+       "width": 742.4,
+       "height": 99.87
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Picture with Caption: ph 2 BODY (2)"
+       }
+      ],
+      "min_length": 17,
+      "max_length": 35
+     }
+    ]
+   },
+   {
+    "id": "slide_10",
+    "description": "Full slide layout converted from PPTX slide 10.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 147.2
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Title and Vertical Text: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 19,
+      "max_length": 39
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Vertical Text Placeholder 2",
+      "position": {
+       "x": 76.8,
+       "y": 230.4
+      },
+      "size": {
+       "width": 1126.4,
+       "height": 620.76
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Title and Vertical Text: ph 1 BODY (2)"
+       }
+      ],
+      "min_length": 19,
+      "max_length": 38
+     }
+    ]
+   },
+   {
+    "id": "slide_11",
+    "description": "Full slide layout converted from PPTX slide 11.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Vertical Title 1",
+      "position": {
+       "x": 940.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 262.4,
+       "height": 806.31
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "Vertical Title and Text: ph 0 TITLE (1)"
+       }
+      ],
+      "min_length": 19,
+      "max_length": 39
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Vertical Text Placeholder 2",
+      "position": {
+       "x": 76.8,
+       "y": 44.84
+      },
+      "size": {
+       "width": 817.07,
+       "height": 806.31
+      },
+      "font": {
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "Vertical Title and Text: ph 1 BODY (2)"
+       }
+      ],
+      "min_length": 19,
+      "max_length": 38
+     }
+    ]
+   },
+   {
+    "id": "slide_12",
+    "description": "Full slide layout converted from PPTX slide 12.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Title 1",
+      "position": {
+       "x": 25.6,
+       "y": 25.6
+      },
+      "size": {
+       "width": 640,
+       "height": 128
+      },
+      "font": {
+       "size": 35.56,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "center"
+      },
+      "runs": [
+       {
+        "text": "Moved title",
+        "font": {
+         "size": 35.56,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     }
+    ]
+   },
+   {
+    "id": "slide_13",
+    "description": "Full slide layout converted from PPTX slide 13.",
+    "elements": []
+   }
+  ]
+ }
+}

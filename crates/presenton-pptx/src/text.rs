@@ -78,7 +78,8 @@ fn paragraph(out: &mut String, p: &Paragraph) {
         r#"<a:p><a:pPr algn="{}""#,
         alignment(p.alignment.as_ref())
     );
-    if level > 0 {
+    // pptx-from-json writes `lvl` whenever `level` is given, 0 included.
+    if p.level.is_some() {
         let _ = write!(out, r#" lvl="{level}""#);
     }
     if p.bullet.is_some() {
@@ -93,22 +94,23 @@ fn paragraph(out: &mut String, p: &Paragraph) {
         let _ = write!(
             out,
             r#"<a:lnSpc><a:spcPts val="{}"/></a:lnSpc>"#,
-            int(lh * 75.0)
+            int(lh * 0.75 * 100.0)
         );
     }
+    // Both spacings are written whenever `spacing` is given, zeros included.
     if let Some(s) = &p.spacing {
-        if s.top > 0.0 {
+        if s.top >= 0.0 {
             let _ = write!(
                 out,
                 r#"<a:spcBef><a:spcPts val="{}"/></a:spcBef>"#,
-                int(s.top * 75.0)
+                int(s.top * 0.75 * 100.0)
             );
         }
-        if s.bottom > 0.0 {
+        if s.bottom >= 0.0 {
             let _ = write!(
                 out,
                 r#"<a:spcAft><a:spcPts val="{}"/></a:spcAft>"#,
-                int(s.bottom * 75.0)
+                int(s.bottom * 0.75 * 100.0)
             );
         }
     }
@@ -194,6 +196,9 @@ fn paragraph(out: &mut String, p: &Paragraph) {
     out.push_str(r#"<a:endParaRPr lang="en-US"/></a:p>"#);
 }
 
+/// px → hundredths of a point is computed as `px * 0.75 * 100` (in that
+/// order, as pptx-from-json does; it decides how halves round).
+///
 /// `a:rPr` for a font: size in pt, weight, style, decorations, letter spacing,
 /// colour or gradient, and the typeface for Latin, East Asian and complex scripts.
 pub fn run_props(out: &mut String, f: &Font, letter_spacing: Option<f64>) {
@@ -201,7 +206,7 @@ pub fn run_props(out: &mut String, f: &Font, letter_spacing: Option<f64>) {
     let _ = write!(
         out,
         r#"<a:rPr sz="{}" b="{}" i="{}""#,
-        int(f.size.max(1.0) * 75.0).clamp(100, 400_000),
+        int(f.size.max(1.0) * 0.75 * 100.0).clamp(100, 400_000),
         u8::from(bold),
         u8::from(f.italic.unwrap_or(false))
     );
@@ -212,7 +217,7 @@ pub fn run_props(out: &mut String, f: &Font, letter_spacing: Option<f64>) {
         out.push_str(r#" strike="sngStrike""#);
     }
     if let Some(ls) = letter_spacing.filter(|v| *v != 0.0 && v.is_finite()) {
-        let _ = write!(out, r#" spc="{}""#, int(ls * 75.0).clamp(-400_000, 400_000));
+        let _ = write!(out, r#" spc="{}""#, int(ls * 0.75 * 100.0).clamp(-400_000, 400_000));
     }
     out.push('>');
     match &f.gradient {

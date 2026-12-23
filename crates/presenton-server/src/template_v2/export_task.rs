@@ -1,6 +1,7 @@
 //! `services/export_task_service.py`: runs the Node export runtime
 //! (`node <EXPORT_PACKAGE_ROOT>/runner.mjs <task.json>`) for the template
-//! pipeline's PPTX-to-JSON conversion and JSON-to-image slide rendering.
+//! pipeline's JSON-to-image slide rendering. The PPTX-to-JSON conversion is
+//! native (`presenton_pptx::reader`); its output handling is unchanged.
 //!
 //! The runtime itself (`presentation-export`, with `@presenton/export-core`
 //! and a Chromium for Puppeteer) is the same external program upstream runs;
@@ -400,9 +401,14 @@ pub async fn convert_pptx_to_json(state: &AppState, owner: Owner, pptx_path: &Pa
     if !pptx_path.is_file() {
         return Err(http(400, format!("PPTX not found: {}", pptx_path.display())));
     }
-    let payload = json!({"type": "pptx-to-json", "pptx_path": pptx_path.to_string_lossy()});
-    let response = run_task(state, owner, &payload, "PPTX-to-JSON export task did not produce a response file").await?;
-    let out = output_path(state, &response)?;
+    // Native reader (formerly the Node runtime's `pptx-to-json` task): writes
+    // `<app_data>/pptx-to-json/<uuid>/{presentation.json,fonts/,images/}`.
+    let out_dir = state.config.app_data_dir.join("pptx-to-json").join(uuid::Uuid::new_v4().to_string());
+    let source = pptx_path.to_path_buf();
+    let out = tokio::task::spawn_blocking(move || presenton_pptx::reader::convert_file(&source, &out_dir))
+        .await
+        .map_err(|e| http(500, format!("Failed to run export task: {e}")))?
+        .map_err(|e| http(500, format!("PPTX-to-JSON conversion failed: {e}")))?;
     let text = std::fs::read_to_string(&out).map_err(|e| http(500, format!("Failed to run export task: {e}")))?;
     let data: Value = serde_json::from_str(&text).map_err(|_| http(500, "PPTX-to-JSON export produced invalid JSON output"))?;
     let data = absolutize_conversion_asset_urls(state, &out, data, "pptx-to-json")?;

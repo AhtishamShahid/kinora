@@ -75,6 +75,14 @@ futures.workspace = true
 # matching, and charset decoding of backend answers. Both already in the build via reqwest/axum.
 idna = "1.1"
 encoding_rs = "0.8"
+# Export (src/export): on-demand headless Chromium, the BoxSnapshot schema and
+# PPTX mapper, the Template V2 deck document; md-5 for `safe_export_basename`.
+presenton-browser = { path = "../presenton-browser" }
+presenton-export = { path = "../presenton-export" }
+presenton-scene = { path = "../presenton-scene" }
+md-5 = "0.10"
+# Template V2 PPTX import (src/template_v2/export_task.rs): the native pptx-to-json reader.
+presenton-pptx = { path = "../presenton-pptx" }
 
 [dev-dependencies]
 flate2 = "1"

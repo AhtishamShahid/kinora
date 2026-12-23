@@ -324,9 +324,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             r.iter().any(|v| *v > 0.0) && r.iter().any(|v| (v - r[0]).abs() > f64::EPSILON)
         }) {
             Some(r) => corner_geometry(&mut ctx.xml, p.width, p.height, r),
-            None => ctx
-                .xml
-                .push_str(r#"<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"#),
+            None => preset_geometry(&mut ctx.xml, a),
         }
         dml::fill(&mut ctx.xml, a.fill.as_ref());
         if let Some(s) = &a.stroke {
@@ -621,9 +619,10 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         }
         let fit = match p.object_fit.as_ref().and_then(|f| f.fit.as_deref()) {
             Some("contain") => Fit::Contain,
-            Some("fill") => Fit::Fill,
+            Some("fill" | "none" | "scale-down") => Fit::Fill,
             _ => Fit::Cover,
         };
+        let (fx, fy) = object_position(p.object_fit.as_ref().and_then(|f| f.position.as_deref()));
         if needs_raster(p) && matches!(kind, imagesize::ImageType::Png | imagesize::ImageType::Jpeg)
         {
             reader.rewind()?;
@@ -653,26 +652,29 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             let (box_ar, img_ar) = (w / h, iw / ih);
             match fit {
                 Fit::Cover => {
+                    // The excess is cropped as `object-position` places the image.
                     if img_ar > box_ar {
-                        let crop = int((1.0 - box_ar / img_ar) / 2.0 * 100_000.0);
-                        if crop > 0 {
-                            let _ = write!(src_rect, r#"<a:srcRect l="{crop}" r="{crop}"/>"#);
+                        let excess = 1.0 - box_ar / img_ar;
+                        if int(excess / 2.0 * 100_000.0) > 0 {
+                            let (l, r) = (int(fx * excess * 100_000.0), int((1.0 - fx) * excess * 100_000.0));
+                            let _ = write!(src_rect, r#"<a:srcRect l="{l}" r="{r}"/>"#);
                         }
                     } else {
-                        let crop = int((1.0 - img_ar / box_ar) / 2.0 * 100_000.0);
-                        if crop > 0 {
-                            let _ = write!(src_rect, r#"<a:srcRect t="{crop}" b="{crop}"/>"#);
+                        let excess = 1.0 - img_ar / box_ar;
+                        if int(excess / 2.0 * 100_000.0) > 0 {
+                            let (t, b) = (int(fy * excess * 100_000.0), int((1.0 - fy) * excess * 100_000.0));
+                            let _ = write!(src_rect, r#"<a:srcRect t="{t}" b="{b}"/>"#);
                         }
                     }
                 }
                 Fit::Contain => {
                     if img_ar > box_ar {
                         let nh = w / img_ar;
-                        y += (h - nh) / 2.0;
+                        y += (h - nh) * fy;
                         h = nh;
                     } else {
                         let nw = h * img_ar;
-                        x += (w - nw) / 2.0;
+                        x += (w - nw) * fx;
                         w = nw;
                     }
                 }
@@ -772,7 +774,9 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             // Contain the viewBox in the box, centred.
             let (bw, bh) = (pos.width.max(0.0), pos.height.max(0.0));
             let ar = icon.view_w / icon.view_h;
-            let (w, h) = if bw / bh.max(1e-9) > ar {
+            let (w, h) = if icon.stretch {
+                (bw, bh)
+            } else if bw / bh.max(1e-9) > ar {
                 (bh * ar, bh)
             } else {
                 (bw, bw / ar)
@@ -789,18 +793,19 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
                 icon.paths_xml
             );
             match &icon.fill {
-                Some(f) => dml::solid_fill(&mut ctx.xml, &format!("#{f}"), None),
+                Some(f) => dml::solid_fill(&mut ctx.xml, &format!("#{f}"), Some(icon.fill_alpha)),
                 None => ctx.xml.push_str("<a:noFill/>"),
             }
             if let Some((c, sw)) = &icon.stroke {
                 let width = sw / icon.view_w * w;
+                let cap = icon.cap.or(icon.round_cap.then_some("rnd"));
                 let _ = write!(
                     ctx.xml,
                     r#"<a:ln w="{}"{}>"#,
                     emu(width),
-                    if icon.round_cap { r#" cap="rnd""# } else { "" }
+                    cap.map(|c| format!(r#" cap="{c}""#)).unwrap_or_default()
                 );
-                dml::solid_fill(&mut ctx.xml, &format!("#{c}"), None);
+                dml::solid_fill(&mut ctx.xml, &format!("#{c}"), Some(icon.stroke_alpha));
                 ctx.xml.push_str("<a:round/></a:ln>");
             }
             ctx.xml
@@ -853,6 +858,30 @@ fn needs_raster(p: &PictureBox) -> bool {
         || p.rotation.is_some_and(|r| r.rem_euclid(360.0) != 0.0)
 }
 
+/// `object-position` as fractions of the free space (keywords and
+/// percentages; anything else is centred).
+fn object_position(v: Option<&str>) -> (f64, f64) {
+    let Some(v) = v else { return (0.5, 0.5) };
+    let frac = |t: &str| match t {
+        "left" | "top" => Some(0.0),
+        "center" => Some(0.5),
+        "right" | "bottom" => Some(1.0),
+        _ => t.strip_suffix('%').and_then(|n| n.trim().parse::<f64>().ok()).map(|p| p / 100.0),
+    };
+    let parts: Vec<&str> = v.split_whitespace().collect();
+    match parts.as_slice() {
+        [a] => match *a {
+            "top" | "bottom" => (0.5, frac(a).unwrap_or(0.5)),
+            _ => (frac(a).unwrap_or(0.5), 0.5),
+        },
+        [a, b, ..] => {
+            let (a, b) = if matches!(*a, "top" | "bottom") || matches!(*b, "left" | "right") { (b, a) } else { (a, b) };
+            (frac(a).unwrap_or(0.5), frac(b).unwrap_or(0.5))
+        }
+        [] => (0.5, 0.5),
+    }
+}
+
 fn looks_like_svg(head: &[u8]) -> bool {
     let s = String::from_utf8_lossy(head);
     let s = s.trim_start_matches('\u{feff}').trim_start();
@@ -874,6 +903,31 @@ fn read_limited<R: Read>(r: &mut R) -> std::io::Result<Option<Vec<u8>>> {
     let mut buf = Vec::new();
     r.take(MAX_DECODE_BYTES + 1).read_to_end(&mut buf)?;
     Ok((buf.len() as u64 <= MAX_DECODE_BYTES).then_some(buf))
+}
+
+/// `a:prstGeom` for an auto shape's numeric `type` (the MSO shape enum):
+/// 5 is a rounded rectangle whose `adj` comes from `border_radius`, 9 an
+/// ellipse; every other value is a rectangle.
+fn preset_geometry(out: &mut String, a: &AutoShape) {
+    let kind = a.kind.as_ref().and_then(serde_json::Value::as_f64).map(int);
+    match kind {
+        Some(5) => {
+            let p = a.position;
+            match a.border_radius {
+                Some(r) => {
+                    let min = p.width.min(p.height);
+                    let adj = if min > 0.0 { int(r / min * 100_000.0).clamp(0, 50_000) } else { 0 };
+                    let _ = write!(
+                        out,
+                        r#"<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val {adj}"/></a:avLst></a:prstGeom>"#
+                    );
+                }
+                None => out.push_str(r#"<a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom>"#),
+            }
+        }
+        Some(9) => out.push_str(r#"<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>"#),
+        _ => out.push_str(r#"<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"#),
+    }
 }
 
 /// `a:custGeom` for a rectangle with per-corner radii (top-left, top-right,

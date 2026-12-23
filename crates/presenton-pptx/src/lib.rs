@@ -20,6 +20,7 @@ mod dml;
 pub mod model;
 mod package;
 mod raster;
+pub mod reader;
 mod slide;
 mod svg;
 mod text;

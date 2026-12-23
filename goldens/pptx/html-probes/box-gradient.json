@@ -1,0 +1,268 @@
+{
+  "slide_size": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "slides": [
+    {
+      "background": {
+        "solid": {
+          "srgbClr": "FFFFFF"
+        }
+      },
+      "layout": "ppt/slideLayouts/slideLayout1.xml",
+      "shapes": [
+        {
+          "kind": "sp",
+          "name": "Shape 2",
+          "xfrm": {
+            "x": 10.0,
+            "y": 10.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "gradient": {
+              "stops": [
+                {
+                  "pos": 0.0,
+                  "color": {
+                    "srgbClr": "FF0000"
+                  }
+                },
+                {
+                  "pos": 100000.0,
+                  "color": {
+                    "srgbClr": "0000FF"
+                  }
+                }
+              ],
+              "lin_ang": 0.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 3",
+          "xfrm": {
+            "x": 250.0,
+            "y": 10.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "gradient": {
+              "stops": [
+                {
+                  "pos": 0.0,
+                  "color": {
+                    "srgbClr": "FF0000"
+                  }
+                },
+                {
+                  "pos": 50000.0,
+                  "color": {
+                    "srgbClr": "00FF00"
+                  }
+                },
+                {
+                  "pos": 100000.0,
+                  "color": {
+                    "srgbClr": "0000FF"
+                  }
+                }
+              ],
+              "lin_ang": 5400000.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 1",
+          "descr": "",
+          "xfrm": {
+            "x": 490.0,
+            "y": 10.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 4",
+          "xfrm": {
+            "x": 730.0,
+            "y": 10.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "gradient": {
+              "stops": [
+                {
+                  "pos": 0.0,
+                  "color": {
+                    "srgbClr": "111111"
+                  }
+                },
+                {
+                  "pos": 100000.0,
+                  "color": {
+                    "srgbClr": "EEEEEE"
+                  }
+                }
+              ],
+              "lin_ang": 0.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 5",
+          "xfrm": {
+            "x": 10.0,
+            "y": 200.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "fill": {
+            "gradient": {
+              "stops": [
+                {
+                  "pos": 0.0,
+                  "color": {
+                    "srgbClr": "FFFF00"
+                  }
+                },
+                {
+                  "pos": 100000.0,
+                  "color": {
+                    "srgbClr": "FF00FF"
+                  }
+                }
+              ],
+              "path": "circle"
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 2",
+          "descr": "",
+          "xfrm": {
+            "x": 250.0,
+            "y": 200.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        },
+        {
+          "kind": "sp",
+          "name": "Shape 6",
+          "xfrm": {
+            "x": 490.0,
+            "y": 200.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "roundRect",
+            "adj": {
+              "adj": "val 12000"
+            }
+          },
+          "fill": {
+            "gradient": {
+              "stops": [
+                {
+                  "pos": 0.0,
+                  "color": {
+                    "srgbClr": "667EEA"
+                  }
+                },
+                {
+                  "pos": 100000.0,
+                  "color": {
+                    "srgbClr": "764BA2"
+                  }
+                }
+              ],
+              "lin_ang": 2700000.0
+            }
+          },
+          "text": {
+            "paragraphs": [
+              {}
+            ]
+          }
+        },
+        {
+          "kind": "pic",
+          "name": "Presenton Native Image 3",
+          "descr": "",
+          "xfrm": {
+            "x": 730.0,
+            "y": 200.0,
+            "w": 200.0,
+            "h": 100.0
+          },
+          "geom": {
+            "preset": "rect"
+          },
+          "picture": {
+            "media_ext": "png",
+            "stretch": true
+          }
+        }
+      ],
+      "notes": "note"
+    }
+  ],
+  "embedded_fonts": []
+}

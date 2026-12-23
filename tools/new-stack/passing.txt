@@ -13,6 +13,9 @@
 47-community
 48-auth-admin-extras
 50-outline-stream
+52-generate-api-sync
+53-generate-api-async-webhooks
+56-chat
 90-logout
 # 60-templates and 80-tasks-webhooks match except their first step, which lists
 # templates/tasks created by the generation scenarios (phase 2).
@@ -21,3 +24,5 @@
 # lists include fonts uploaded by 57 (phase 2); step 4 is deviation
 # static-404-body (proposed). 43-images: step 7 is deviation
 # image-delete-missing-500 (override golden goldens/new-stack/43-images.json).
+# 51 and 54 differ only in PPTX content the mapper decides (group rasters,
+# list gap -> spcAft); 58 needs 57's template preview; its export steps match.

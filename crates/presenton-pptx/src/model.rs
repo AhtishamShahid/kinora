@@ -228,7 +228,7 @@ pub struct TextBox {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct AutoShape {
-    /// Shape kind (`rectangle`, `ellipse`, ...). Every value is drawn as a rectangle.
+    /// Shape kind: `5` → `roundRect` (adj from `border_radius`), `9` → `ellipse`, anything else → `rect`.
     #[serde(rename = "type")]
     pub kind: Option<Value>,
     pub margin: Option<Spacing>,

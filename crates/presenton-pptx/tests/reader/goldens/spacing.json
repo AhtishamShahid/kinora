@@ -1,0 +1,1490 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {},
+ "presentation": {
+  "font_css": "",
+  "fonts": [
+   "Calibri"
+  ],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "flex",
+      "name": "A",
+      "position": {
+       "x": 48,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "A paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "a1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "A paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "a2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "flex",
+      "name": "B",
+      "position": {
+       "x": 336.01,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 8,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "B paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "b1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "B paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "b2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "flex",
+      "name": "C",
+      "position": {
+       "x": 624.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "C paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "c1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "C paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "c2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "C paragraph 3",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "c3",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 3,
+      "max_children": 3
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "D",
+      "position": {
+       "x": 912.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "d1\nd2\nd3",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 4,
+      "max_length": 8
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "E",
+      "position": {
+       "x": 48,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "e1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 1,
+      "max_length": 2
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "F",
+      "position": {
+       "x": 336.01,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "f1\nf2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 2,
+      "max_length": 5
+     },
+     {
+      "type": "flex",
+      "name": "G",
+      "position": {
+       "x": 624.02,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 8,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "G paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "g1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "G paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "g2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "H",
+      "position": {
+       "x": 912.02,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 0,
+      "gap": 12,
+      "marker_gap": 21.6,
+      "items": [
+       [
+        {
+         "text": "h1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "h2",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 2,
+      "max_item_length": 2
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "I",
+      "position": {
+       "x": 48,
+       "y": 432.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "top"
+      },
+      "runs": [
+       {
+        "text": "i1\n\ni3",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 3,
+      "max_length": 6
+     },
+     {
+      "type": "flex",
+      "name": "J",
+      "position": {
+       "x": 336.01,
+       "y": 432.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "J paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false,
+         "line_height": 1.8
+        },
+        "alignment": {
+         "horizontal": "center",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "j1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.8
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "J paragraph 2",
+        "font": {
+         "size": 32,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": true
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "BIG",
+          "font": {
+           "size": 32,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": true
+          }
+         },
+         {
+          "text": "j2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 2,
+        "max_length": 5
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "flex",
+      "name": "K",
+      "position": {
+       "x": 624.02,
+       "y": 432.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "K paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "k1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "K paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "k2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Ctr",
+      "position": {
+       "x": 912.02,
+       "y": 432.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "x1\nx2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 2,
+      "max_length": 5
+     }
+    ]
+   },
+   {
+    "id": "slide_2",
+    "description": "Full slide layout converted from PPTX slide 2.",
+    "elements": [
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Bottom",
+      "position": {
+       "x": 48,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "bottom"
+      },
+      "runs": [
+       {
+        "text": "o1\no2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 2,
+      "max_length": 5
+     },
+     {
+      "type": "flex",
+      "name": "NoAnchor",
+      "position": {
+       "x": 336.01,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "NoAnchor paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left"
+        },
+        "runs": [
+         {
+          "text": "n1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "NoAnchor paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left"
+        },
+        "runs": [
+         {
+          "text": "n2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "NumList",
+      "position": {
+       "x": 624.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "number",
+      "marker_offset": 0,
+      "gap": 12,
+      "marker_gap": 3.6,
+      "items": [
+       [
+        {
+         "text": "r1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "r2",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 2,
+      "max_items": 2,
+      "min_item_length": 2,
+      "max_item_length": 2
+     },
+     {
+      "type": "text-list",
+      "decorative": true,
+      "name": "ListUneq",
+      "position": {
+       "x": 912.02,
+       "y": 48
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "marker": "bullet",
+      "marker_offset": 0,
+      "gap": 12,
+      "marker_gap": 21.6,
+      "items": [
+       [
+        {
+         "text": "l1",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "l2",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ],
+       [
+        {
+         "text": "l3",
+         "font": {
+          "size": 24,
+          "family": "Calibri",
+          "color": "#000000",
+          "bold": false
+         }
+        }
+       ]
+      ],
+      "min_items": 3,
+      "max_items": 3,
+      "min_item_length": 2,
+      "max_item_length": 2
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "ListCtr",
+      "position": {
+       "x": 48,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left",
+       "vertical": "middle"
+      },
+      "runs": [
+       {
+        "text": "• lc1\n• lc2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 5,
+      "max_length": 11
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "FlexEmpty",
+      "position": {
+       "x": 336.01,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "f1\n\nf3",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 3,
+      "max_length": 6
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "MixedBullets",
+      "position": {
+       "x": 624.02,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "• m1\nm2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 3,
+      "max_length": 7
+     },
+     {
+      "type": "flex",
+      "name": "Styled",
+      "position": {
+       "x": 912.02,
+       "y": 240.01
+      },
+      "size": {
+       "width": 240.01,
+       "height": 144
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Styled paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#FF0000",
+         "bold": true
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "s1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#FF0000",
+           "bold": true
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Styled paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "right",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "s2 ",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         },
+         {
+          "text": "italic",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false,
+           "italic": true
+          }
+         },
+         {
+          "text": "\n",
+          "font": {
+           "size": 24,
+           "bold": false
+          }
+         },
+         {
+          "text": "after br",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 9,
+        "max_length": 18
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     }
+    ]
+   },
+   {
+    "id": "slide_3",
+    "description": "Full slide layout converted from PPTX slide 3.",
+    "elements": [
+     {
+      "type": "flex",
+      "name": "Inherit",
+      "position": {
+       "x": 96,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Inherit paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left"
+        },
+        "runs": [
+         {
+          "text": "i1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Inherit paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left"
+        },
+        "runs": [
+         {
+          "text": "i2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "flex",
+      "name": "Insets",
+      "position": {
+       "x": 489.61,
+       "y": 100.8
+      },
+      "size": {
+       "width": 278.41,
+       "height": 187.2
+      },
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Insets paragraph 1",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "p1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Insets paragraph 2",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "p2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "flex",
+      "name": "Rotated",
+      "position": {
+       "x": 864.02,
+       "y": 96
+      },
+      "size": {
+       "width": 288.01,
+       "height": 192
+      },
+      "rotation": 30,
+      "direction": "column",
+      "align_items": "stretch",
+      "justify_content": "flex-start",
+      "gap": 12,
+      "children": [
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Rotated paragraph 1",
+        "rotation": 30,
+        "padding": {
+         "left": 0,
+         "right": 0,
+         "top": 0,
+         "bottom": 0
+        },
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "q1",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       },
+       {
+        "type": "text",
+        "decorative": true,
+        "name": "Rotated paragraph 2",
+        "rotation": 30,
+        "padding": {
+         "left": 0,
+         "right": 0,
+         "top": 0,
+         "bottom": 0
+        },
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        },
+        "alignment": {
+         "horizontal": "left",
+         "vertical": "top"
+        },
+        "runs": [
+         {
+          "text": "q2",
+          "font": {
+           "size": 24,
+           "family": "Calibri",
+           "color": "#000000",
+           "bold": false
+          }
+         }
+        ],
+        "min_length": 1,
+        "max_length": 2
+       }
+      ],
+      "min_children": 2,
+      "max_children": 2
+     },
+     {
+      "type": "text",
+      "decorative": true,
+      "name": "Break",
+      "position": {
+       "x": 96,
+       "y": 384.01
+      },
+      "size": {
+       "width": 384.01,
+       "height": 192
+      },
+      "font": {
+       "size": 24,
+       "family": "Calibri",
+       "color": "#000000",
+       "bold": false
+      },
+      "alignment": {
+       "horizontal": "left"
+      },
+      "runs": [
+       {
+        "text": "one",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       },
+       {
+        "text": "\n",
+        "font": {
+         "size": 26.67,
+         "family": "Georgia",
+         "color": "#FF0000",
+         "bold": true,
+         "italic": true,
+         "underline": true,
+         "letter_spacing": 1.33
+        }
+       },
+       {
+        "text": "two",
+        "font": {
+         "size": 24,
+         "family": "Calibri",
+         "color": "#000000",
+         "bold": false
+        }
+       }
+      ],
+      "min_length": 3,
+      "max_length": 7
+     }
+    ]
+   }
+  ]
+ }
+}

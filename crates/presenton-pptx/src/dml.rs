@@ -22,7 +22,8 @@ pub fn emu(px: f64) -> i64 {
 #[must_use]
 #[allow(clippy::cast_possible_truncation)]
 pub fn int(v: f64) -> i64 {
-    if v.is_finite() { v.round() as i64 } else { 0 }
+    // JavaScript `Math.round`: halves round up (towards +infinity), as pptx-from-json does.
+    if v.is_finite() { (v + 0.5).floor() as i64 } else { 0 }
 }
 
 /// Degrees to DrawingML angle units (60 000ths of a degree), normalised to [0, 360).
@@ -279,7 +280,16 @@ pub fn shadow(out: &mut String, s: &Shadow) {
         emu(s.offset.max(0.0)),
         angle(s.angle)
     );
-    srgb(out, &s.color, s.opacity);
+    // pptx-from-json always writes the shadow alpha, 100000 included.
+    let c = parse_color(&s.color);
+    let alpha = c.alpha * s.opacity.unwrap_or(1.0);
+    let alpha = if alpha.is_finite() { alpha.clamp(0.0, 1.0) } else { 1.0 };
+    let _ = write!(
+        out,
+        r#"<a:srgbClr val="{}"><a:alpha val="{}"/></a:srgbClr>"#,
+        c.hex,
+        int(alpha * 100_000.0)
+    );
     out.push_str("</a:outerShdw></a:effectLst>");
 }
 

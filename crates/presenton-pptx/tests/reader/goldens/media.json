@@ -1,0 +1,303 @@
+{
+ "pretty": true,
+ "dirs": [
+  "fonts",
+  "images"
+ ],
+ "files": {
+  "images/Pic_0-efc037fb1be6.jpg": {
+   "sha256": "b1c20861c194fd711c9c427d076f061e2c6ab29716c70b93e5beae12f7b23b42",
+   "bytes": 637
+  },
+  "images/Pic_1-e30d9e6fde72.png": {
+   "sha256": "6010e2bd2ea6d61f886c3aa16a64b825141966a9c34585224b6dfcc1570a64e3",
+   "bytes": 80
+  },
+  "images/Pic_10-f3942f7aec51.jpg": {
+   "sha256": "b382fc7db55f794849c04b75629ff6e0d40313739e7fb63da31b3365ff7de827",
+   "bytes": 83
+  },
+  "images/Pic_11-2ffd4e8dd6dd.gif": {
+   "sha256": "e0b49a9006d0f582bd20c51131b946551329b18bd9ee0720948cb81b8d4ec7d3",
+   "bytes": 66
+  },
+  "images/Pic_12-bb4cc785cb44.png": {
+   "sha256": "a674fa179e02203a2edbe69d0b4fca4bf1b41eafa72e486c62299f616ddbc500",
+   "bytes": 87
+  },
+  "images/Pic_13-51e8ee0a1dd8.png": {
+   "sha256": "6f2bc0ba9e29b65874c1161e3a31028fd7841e1a1fd801d7283b232b3527b79d",
+   "bytes": 84
+  },
+  "images/Pic_2-23cde3a6ad04.bmp": {
+   "sha256": "2fdd8b061a80db2f46f5698cedb9cb7a6b2ed50f8d5770b728fabbcdbb801e39",
+   "bytes": 694
+  },
+  "images/Pic_3-7240e3805777.png": {
+   "sha256": "8b28f4a68f8b099d07dc1691812a0bb61b97389f03b01053c01193b3729c18f8",
+   "bytes": 800
+  },
+  "images/Pic_4-72d3d9ecb96a.emf": {
+   "sha256": "8f362a497a8b07f92b19a1c8740efa87f3cb9271b90966542c8d2ce5084fecc8",
+   "bytes": 12
+  },
+  "images/Pic_5-be5fd8b8a9ab.wmf": {
+   "sha256": "c6ae97914a088dc18cec170a46f00f401e0511ad5dd68b4e0eb80bb2777c1eee",
+   "bytes": 12
+  },
+  "images/Pic_6-8ffa485a002c.png": {
+   "sha256": "69ca932ee88f9e8053243486dc250cff4ac659ff7562ca76efd3e69a3fdf4b67",
+   "bytes": 83
+  },
+  "images/Pic_7-1ccfa34b5741.png": {
+   "sha256": "5453db8626ac4eb46df53c0be7de089d8487e601d15d1b3840795aae19b8837d",
+   "bytes": 56
+  },
+  "images/Pic_8-7226f8e2a063.png": {
+   "sha256": "674018f214cf4a6c12c9be8a73d273d4ecf21103ee9e8f524f035ffd0f5d36e5",
+   "bytes": 110
+  },
+  "images/Pic_9-82e3a6cffe2d.png": {
+   "sha256": "6292d4cfae07c88a6673e9e8503a645fe6714aa792cc44baf7ecdab46e26932b",
+   "bytes": 83
+  }
+ },
+ "presentation": {
+  "font_css": "",
+  "fonts": [],
+  "fonts_dir": "fonts",
+  "images_dir": "images",
+  "layouts": [
+   {
+    "id": "slide_1",
+    "description": "Full slide layout converted from PPTX slide 1.",
+    "elements": [
+     {
+      "type": "image",
+      "position": {
+       "x": 19.2,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_0-efc037fb1be6.jpg",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 0",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 192,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_1-e30d9e6fde72.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 1",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 364.81,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_2-23cde3a6ad04.bmp",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 2",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 537.61,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_3-7240e3805777.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 3",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 710.42,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_4-72d3d9ecb96a.emf",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 4",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 883.22,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_5-be5fd8b8a9ab.wmf",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 5",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 1056.03,
+       "y": 96
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_6-8ffa485a002c.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 6",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 19.2,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_7-1ccfa34b5741.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 7",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 192,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_8-7226f8e2a063.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 8",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 364.81,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_9-82e3a6cffe2d.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 9",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 537.61,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_10-f3942f7aec51.jpg",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 10",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 710.42,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_11-2ffd4e8dd6dd.gif",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 11",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 883.22,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_12-bb4cc785cb44.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 12",
+      "is_icon": false
+     },
+     {
+      "type": "image",
+      "position": {
+       "x": 1056.03,
+       "y": 288.01
+      },
+      "size": {
+       "width": 144,
+       "height": 96
+      },
+      "data": "images/Pic_13-51e8ee0a1dd8.png",
+      "fit": "fill",
+      "decorative": true,
+      "name": "Pic 13",
+      "is_icon": false
+     }
+    ]
+   }
+  ]
+ }
+}
