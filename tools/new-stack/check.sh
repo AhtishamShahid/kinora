@@ -32,7 +32,9 @@ cd "$ROOT"
 PORT=${PORT:-5001}
 [ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
 if [ "${PRESENTON_CHECK_NETNS:-0}" != 1 ]; then
-  cargo build -q -p presenton-server -p parity-harness -p parity-mock-llm
+  build=(-p parity-harness -p parity-mock-llm)
+  [ -n "${DOCKER_IMAGE:-}" ] || build+=(-p presenton-server)
+  cargo build -q "${build[@]}"
   if [ "${NO_NETNS:-0}" != 1 ] && [ -z "${DOCKER_IMAGE:-}" ] && unshare -n true 2>/dev/null; then
     exec unshare -n env PRESENTON_CHECK_NETNS=1 bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
   fi

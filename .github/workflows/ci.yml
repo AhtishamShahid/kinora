@@ -67,8 +67,10 @@ jobs:
       - run: docker build -t presenton-rs:ci .
       - name: Image size
         run: |
-          echo "unpacked: $(docker image inspect -f '{{.Size}}' presenton-rs:ci) bytes" >> "$GITHUB_STEP_SUMMARY"
-          echo "gzip: $(docker save presenton-rs:ci | gzip -1 | wc -c) bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "unpacked: $(docker image inspect -f '{{.Size}}' presenton-rs:ci) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "gzip: $(docker save presenton-rs:ci | gzip -1 | wc -c) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Free the build cache (the runner's disk is small)
+        run: docker builder prune -af | tail -1; df -h /
       - name: Parity suite against the container
         run: |
           commit=$(sed -n 's/^commit=//p' UPSTREAM)
