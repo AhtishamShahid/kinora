@@ -101,3 +101,10 @@ Chromium's snapshots for the ceiling.
 | flattened, held out | 32 | 76.3 | 68.0 | 98.6 | 71.6 | 79.2 | 10 | 0.935 |
 | painter ceiling, development | 64 | 100 | 100 | 100 | 100 | 100 | 64 | 0.974 |
 | painter ceiling, held out | 32 | 100 | 100 | 100 | 100 | 100 | 32 | 0.977 |
+
+## After commit 0c14f47 (CSS engine reads the generated sheet; no layout features added yet)
+
+|  | slides | boxes <=0.5px | exact | same wraps | text lines | styles | perfect | SSIM |
+|---|---|---|---|---|---|---|---|---|
+| CSS as generated, development | 64 | 80.8 | 71.9 | 98.2 | 71.4 | 81.5 | 30 | 0.946 |
+| CSS as generated, held out | 32 | 82.3 | 72.2 | 98.6 | 76.5 | 87.0 | 14 | 0.956 |

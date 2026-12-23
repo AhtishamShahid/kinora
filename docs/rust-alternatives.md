@@ -50,6 +50,19 @@ box on all slides gives 77.8%: autofit is JavaScript, transforms are not in Blit
 (72% horizontally; E5 already noted inline height is defined differently). The own engine scores 99.95% on these decks.
 Blitz is therefore no replacement for the template path.
 
+On the larger `parity/smart-corpus` (96 slides, boxes within 0.5 px), `@scope` unwrapped for Blitz only:
+
+| | development (64) | held out (32) |
+|---|---|---|
+| Blitz 0.3.0-beta.8 | 89.2% | 82.2% |
+| Own engine, 50709a8, CSS flattened | 72.9% | 76.3% |
+| Own engine, 0c14f47, CSS as generated | 80.8% | 82.3% |
+
+**Decision: extend the own engine for Smart slides.** It draws level on held-out slides before any
+layout feature was added, and text geometry, painting, PDF and PPTX already work on its output;
+for Blitz they would have to be built. If layout work does not take it clearly past 82.2% on
+held-out slides, this is to be reconsidered.
+
 ### 1c. Others
 - Servo 0.9.0 (MPL-2.0): untested. Too large for the 8 GB free-disk limit; GitHub releases were blocked. No published
   size or memory figure found. It would bring a full JS engine (SpiderMonkey, C++).
