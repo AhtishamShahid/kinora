@@ -18,6 +18,12 @@
 #   in absolute URLs such as template preview links).
 #   Each run gets a private network namespace (its own 127.0.0.1), so runs in
 #   parallel can all use the recorded ports; NO_NETNS=1 disables this.
+#   DOCKER_IMAGE=<image> runs the server from that container image instead of
+#   target/debug (host network, so no private namespace: ports must be free;
+#   the work dir is mounted at the same path). The image's own templates,
+#   static assets, icon model, fonts and chrome-headless-shell are used;
+#   TEMPLATES_DIR is still needed for the static-asset redaction paths.
+#   As in the recordings (no start.js), userConfig.json is not seeded from the env.
 #   Besides the snapshots, the LLM and third-party requests each scenario made
 #   are diffed against the golden recordings (see tools/new-stack/README.md).
 set -euo pipefail
@@ -27,7 +33,7 @@ PORT=${PORT:-5001}
 [ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
 if [ "${PRESENTON_CHECK_NETNS:-0}" != 1 ]; then
   cargo build -q -p presenton-server -p parity-harness -p parity-mock-llm
-  if [ "${NO_NETNS:-0}" != 1 ] && unshare -n true 2>/dev/null; then
+  if [ "${NO_NETNS:-0}" != 1 ] && [ -z "${DOCKER_IMAGE:-}" ] && unshare -n true 2>/dev/null; then
     exec unshare -n env PRESENTON_CHECK_NETNS=1 bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
   fi
 fi
@@ -54,20 +60,33 @@ for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mk
   --script parity/mock/llm-script.json --ext parity/mock/ext-routes.json >"$WD/mock.log" 2>&1 &
 MOCK_PID=$!
 # Same environment as tools/old-stack/start-full.sh.
-APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT" \
-  USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true MEM0_ENABLED="${MEM0_ENABLED:-false}" \
-  PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community" \
-  NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" \
-  PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
-  PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
-  PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
-  EXPORT_PACKAGE_ROOT="$UPSTREAM/presentation-export" PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
-  PARITY_EXT_BASE="http://127.0.0.1:11999/_ext" \
-  PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com" \
-  ./target/debug/presenton >"$WD/server.log" 2>&1 &
+SERVER_ENV=(APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT"
+  USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true MEM0_ENABLED="${MEM0_ENABLED:-false}"
+  PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community"
+  NEXT_PUBLIC_URL="http://127.0.0.1:$PORT"
+  PARITY_EXT_BASE="http://127.0.0.1:11999/_ext"
+  PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com")
+[ -n "${DISABLE_AUTH:-}" ] && SERVER_ENV+=(DISABLE_AUTH="$DISABLE_AUTH")
+for v in MEM0_FASTEMBED_CACHE MEM0_SPACY_SITE_PACKAGES FASTEMBED_CACHE_PATH PRESENTON_SPACY_MODEL_DIR MEM0_SPACY_MODEL; do
+  [ -n "${!v:-}" ] && SERVER_ENV+=("$v=${!v}")
+done
+if [ -n "${DOCKER_IMAGE:-}" ]; then
+  denv=(); for e in "${SERVER_ENV[@]}"; do denv+=(-e "$e"); done
+  chmod 755 "$WD"  # the image's unprivileged user must reach the mounted app data
+  docker run --rm --name "presenton-check-$$" --network host -v "$WD:$WD" -v "$ROOT/parity/fixtures:$ROOT/parity/fixtures:ro" \
+    -e PRESENTON_USER_CONFIG_FROM_ENV=false "${denv[@]}" "$DOCKER_IMAGE" >"$WD/server.log" 2>&1 &
+else
+  env "${SERVER_ENV[@]}" \
+    PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
+    PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
+    PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
+    EXPORT_PACKAGE_ROOT="$UPSTREAM/presentation-export" PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
+    ./target/debug/presenton >"$WD/server.log" 2>&1 &
+fi
 SERVER_PID=$!
 cleanup() {
   if [ "${KEEP:-0}" != 1 ]; then
+    [ -n "${DOCKER_IMAGE:-}" ] && docker stop -t 5 "presenton-check-$$" >/dev/null 2>&1
     kill "$SERVER_PID" "$MOCK_PID" 2>/dev/null || true
     rm -rf "$WD"
   else
@@ -75,7 +94,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-for _ in $(seq 100); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/api/v1/auth/status" && break; sleep 0.1; done
+for _ in $(seq 300); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/api/v1/auth/status" && break; sleep 0.1; done
 
 files=()
 for n in "${names[@]}"; do

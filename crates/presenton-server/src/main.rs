@@ -10,14 +10,37 @@ async fn main() -> Result<()> {
         .init();
     let config = Config::parse();
     let listen = config.listen.clone();
+    let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
+    presenton_server::bootstrap::run(&config.app_data_dir, &user_config_path, &|k| std::env::var(k).ok())?;
     let state = presenton_server::build_state(config).await?;
     let app = presenton_server::routes::app(state);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
+    presenton_server::ui_proxy::init_from_env(listener.local_addr()?);
     tracing::info!(%listen, "presenton listening");
-    axum::serve(listener, app).with_graceful_shutdown(shutdown()).await?;
+    axum::serve(listener, app.into_make_service_with_connect_info::<std::net::SocketAddr>())
+        .with_graceful_shutdown(shutdown())
+        .await?;
+    presenton_server::ui_proxy::shutdown().await;
     Ok(())
 }
 
+/// Ctrl-C, or SIGTERM (`docker stop`; as PID 1 nothing else would end the process).
 async fn shutdown() {
+    #[cfg(unix)]
+    {
+        let term = async {
+            match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+                Ok(mut s) => {
+                    s.recv().await;
+                }
+                Err(_) => std::future::pending::<()>().await,
+            }
+        };
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            () = term => {}
+        }
+    }
+    #[cfg(not(unix))]
     let _ = tokio::signal::ctrl_c().await;
 }

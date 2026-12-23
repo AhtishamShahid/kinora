@@ -1,0 +1,10 @@
+# Build context: the Cargo workspace (all members must be present for `cargo build`)
+# plus docker/. Everything else stays out.
+target
+.git
+goldens
+tools
+docs
+baseline
+**/*.md
+!docker/README.md

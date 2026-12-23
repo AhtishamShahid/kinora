@@ -3,6 +3,7 @@
 pub mod app_data;
 pub mod async_tasks;
 pub mod auth;
+pub mod bootstrap;
 pub mod chat;
 pub mod codex;
 pub mod community;
@@ -35,6 +36,7 @@ pub mod template_schema;
 pub mod template_v2;
 pub mod templates;
 pub mod time;
+pub mod ui_proxy;
 pub mod user_config;
 pub mod users;
 pub mod validate;

@@ -33,6 +33,8 @@ pub fn shared(state: &AppState) -> &'static Browser {
             idle_timeout: Duration::from_secs(env_u64("PRESENTON_CHROMIUM_IDLE_SECONDS").unwrap_or(60)),
             max_pages: usize::try_from(env_u64("PRESENTON_EXPORT_CONCURRENCY").unwrap_or(2)).unwrap_or(2).max(1),
             command_timeout: Duration::from_secs(env_u64("PRESENTON_EXPORT_TIMEOUT_SECONDS").unwrap_or(300)),
+            // Containers block the user namespaces Chromium's sandbox needs (the Docker image sets it).
+            no_sandbox: std::env::var("PRESENTON_CHROMIUM_NO_SANDBOX").ok().map(|v| crate::config::is_truthy(&v)),
             ..BrowserConfig::default()
         };
         Browser::new(config)

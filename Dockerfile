@@ -1,0 +1,161 @@
+# syntax=docker/dockerfile:1.7
+#
+# Presenton (Rust server) container image. See docker/README.md.
+#
+# Stages, each replaceable with `--build-context <stage>=<dir>` (no network, no rebuild):
+#   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, Next.js UI
+#   presenton-bin  /presenton, the release binary
+#   ui             Next.js standalone build (interim web UI, until the native UI lands)
+#   icon-model     all-MiniLM-L6-v2 ONNX (icon search)
+#   chrome         /chrome-headless-shell-linux64 (Smart-slide export only)
+# Behind a TLS-intercepting proxy: --secret id=ca,src=<proxy CA bundle> (cargo and npm trust it).
+
+ARG UBUNTU_IMAGE=ubuntu:24.04
+ARG RUST_IMAGE=rust:1.97-slim-bookworm
+ARG NODE_IMAGE=node:22-bookworm-slim
+ARG BUSYBOX_IMAGE=busybox:1.37
+
+# ---- upstream sources ------------------------------------------------------------------
+FROM scratch AS upstream
+ARG UPSTREAM_COMMIT=0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83
+ADD --keep-git-dir=false https://github.com/presenton/presenton.git#${UPSTREAM_COMMIT} /
+
+# ---- Rust binary -------------------------------------------------------------------------
+FROM ${RUST_IMAGE} AS rust-build
+WORKDIR /src
+# rust-toolchain.toml also asks for clippy/rustfmt; the release build needs neither.
+ENV RUSTUP_TOOLCHAIN=1.97 CARGO_TERM_COLOR=never
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    --mount=type=secret,id=ca \
+    if [ -f /run/secrets/ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/ca; fi; \
+    cargo build --release --locked -p presenton-server \
+    && cp target/release/presenton /presenton
+
+FROM scratch AS presenton-bin
+COPY --from=rust-build /presenton /presenton
+
+# ---- interim web UI (upstream Next.js, standalone output) --------------------------------
+FROM ${NODE_IMAGE} AS ui-build
+WORKDIR /ui
+ENV NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 PUPPETEER_SKIP_DOWNLOAD=true
+RUN --mount=type=secret,id=ca \
+    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
+    npm install --global npm@11.16.0
+COPY --from=upstream /servers/nextjs/package.json /servers/nextjs/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm --mount=type=secret,id=ca \
+    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
+    npm ci
+COPY --from=upstream /servers/nextjs/ ./
+RUN --mount=type=secret,id=ca \
+    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
+    npm run build \
+    && cp -a .next-build/static .next-build/standalone/.next-build/static \
+    && rm -rf .next-build/standalone/.next-build/cache .next-build/standalone/public \
+       .next-build/standalone/cypress .next-build/standalone/tests \
+       .next-build/standalone/tsconfig.tsbuildinfo .next-build/standalone/package-lock.json
+
+FROM scratch AS ui
+COPY --from=ui-build /ui/.next-build/standalone/ /
+
+FROM ${NODE_IMAGE} AS node-runtime
+
+# ---- icon search model (pinned revision, verified) ---------------------------------------
+FROM scratch AS icon-model
+ARG ICON_MODEL_URL=https://huggingface.co/Qdrant/all-MiniLM-L6-v2-onnx/resolve/5f1b8cd78bc4fb444dd171e59b18f3a3af89a079
+ADD --checksum=sha256:bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5 ${ICON_MODEL_URL}/model.onnx /model.onnx
+ADD --checksum=sha256:da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0 ${ICON_MODEL_URL}/tokenizer.json /tokenizer.json
+ADD --checksum=sha256:1b4d8e2a3988377ed8b519a31d8d31025a25f1c5f8606998e8014111438efcd7 ${ICON_MODEL_URL}/config.json /config.json
+ADD --checksum=sha256:bd2e06a5b20fd1b13ca988bedc8763d332d242381b4fbc98f8fead4524158f79 ${ICON_MODEL_URL}/tokenizer_config.json /tokenizer_config.json
+ADD --checksum=sha256:5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a ${ICON_MODEL_URL}/special_tokens_map.json /special_tokens_map.json
+
+# ---- chrome-headless-shell (Chrome for Testing, pinned) ----------------------------------
+FROM ${BUSYBOX_IMAGE} AS chrome-fetch
+ARG CHROME_VERSION=158.0.8127.88
+ARG CHROME_SHA256=63401333cc587645bfaeea7f0c90958b327d249251e23954a47f30112ca23d5b
+ADD https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-headless-shell-linux64.zip /tmp/chs.zip
+RUN echo "${CHROME_SHA256}  /tmp/chs.zip" | sha256sum -c - \
+    && mkdir /out && unzip -q /tmp/chs.zip -d /out \
+    # UI strings for 50 locales; exports only ever use en-US.
+    && find /out/chrome-headless-shell-linux64/locales -type f ! -name 'en-US.pak' -delete
+
+FROM scratch AS chrome
+COPY --from=chrome-fetch /out/ /
+
+# ---- runtime -----------------------------------------------------------------------------
+FROM ${UBUNTU_IMAGE} AS runtime
+ARG INSTALL_TESSERACT=true
+
+# One layer: packages, then everything not needed at runtime. Fonts are the
+# fixed fallback chain of the native renderer (crates/presenton-scene/src/layout/font.rs:
+# Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei for CJK, Unifont) plus
+# colour emoji for Chromium-rendered Smart slides. Chromium's shared libraries come next;
+# libgbm.so.1 is unpacked alone, because the libgbm1 package drags in Mesa and LLVM
+# (~160 MB) that a --disable-gpu headless shell never loads.
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    pkgs="ca-certificates tini \
+      fontconfig-config fonts-liberation fonts-dejavu-core fonts-inter fonts-crosextra-carlito \
+      fonts-crosextra-caladea fonts-wqy-zenhei fonts-unifont fonts-noto-color-emoji \
+      libnss3 libnspr4 libglib2.0-0t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \
+      libdbus-1-3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 \
+      libxkbcommon0 libexpat1 libasound2t64 libdrm2 libwayland-server0"; \
+    if [ "$INSTALL_TESSERACT" = "true" ]; then pkgs="$pkgs tesseract-ocr tesseract-ocr-eng"; fi; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends $pkgs; \
+    cd /tmp; apt-get download libgbm1; \
+    dpkg-deb -x libgbm1_*.deb /tmp/gbm; \
+    cp -a /tmp/gbm/usr/lib/x86_64-linux-gnu/libgbm.so.1* /usr/lib/x86_64-linux-gnu/; \
+    rm -rf /tmp/gbm /tmp/*.deb; \
+    find /usr/share/fonts/opentype/inter -name 'InterDisplay*' -delete; \
+    find /usr/share/fonts/opentype/unifont -type f ! -name 'unifont.otf' -delete; \
+    # Orientation/script detection data: OCR runs with --psm 6, which never loads it.
+    rm -f /usr/share/tesseract-ocr/5/tessdata/osd.traineddata; \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/* \
+      /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/lintian /usr/share/locale/*; \
+    fc-cache -f 2>/dev/null || true; \
+    userdel -r ubuntu 2>/dev/null || true; \
+    useradd --create-home --home-dir /home/presenton --uid 1000 --user-group --shell /usr/sbin/nologin presenton; \
+    mkdir -p /app_data /tmp/presenton; chown presenton:presenton /app_data /tmp/presenton
+
+ENV APP_DATA_DIRECTORY=/app_data \
+    TEMP_DIRECTORY=/tmp/presenton \
+    PRESENTON_LISTEN=0.0.0.0:80 \
+    PRESENTON_APP_ROOT=/app \
+    PRESENTON_TEMPLATES_DIR=/app/templates \
+    PRESENTON_STATIC_DIR=/app/servers/fastapi/static \
+    PRESENTON_NEXTJS_PUBLIC_DIR=/app/servers/nextjs/public \
+    PRESENTON_ICON_STORE=/app/data/icons/icons-vectorstore.bin \
+    PRESENTON_FASTEMBED_ICON_CACHE_DIR=/app/models/all-MiniLM-L6-v2 \
+    PRESENTON_UI_DIR=/app/servers/nextjs \
+    PRESENTON_UI_NODE=/usr/local/bin/node \
+    PRESENTON_USER_CONFIG_FROM_ENV=true \
+    PRESENTON_CHROMIUM_NO_SANDBOX=true \
+    TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
+    MEM0_ENABLED=false \
+    FASTEMBED_CACHE_PATH=/app_data/fastembed_cache \
+    START_OLLAMA=false
+# glibc malloc: one arena and fixed trim/mmap thresholds hand freed memory back to the
+# OS (tools/docker/measure.py, docs/resources.md: after the suite 772 -> 225 MB RSS).
+ENV MALLOC_ARENA_MAX=1 \
+    MALLOC_TRIM_THRESHOLD_=131072 \
+    MALLOC_MMAP_THRESHOLD_=131072
+
+# Most stable first. Assets used by the Rust server itself:
+COPY --link --from=icon-model / /app/models/all-MiniLM-L6-v2/
+COPY --link --from=upstream /templates /app/templates
+COPY --link --from=upstream /servers/fastapi/static /app/servers/fastapi/static
+COPY --link --from=upstream /servers/nextjs/public /app/servers/nextjs/public
+COPY --link --from=chrome /chrome-headless-shell-linux64 /opt/chrome-headless-shell
+# Interim web UI (Node.js + Next.js standalone); started on the first page request.
+COPY --link --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --link --from=ui / /app/servers/nextjs/
+COPY --link crates/presenton-server/data/icons/icons-vectorstore.bin /app/data/icons/icons-vectorstore.bin
+COPY --link docker/entrypoint.sh /app/entrypoint.sh
+COPY --link --from=presenton-bin /presenton /app/presenton
+
+WORKDIR /app
+EXPOSE 80
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
+CMD ["/app/presenton"]
