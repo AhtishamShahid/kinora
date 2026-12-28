@@ -7,7 +7,8 @@
 //! ```
 //!
 //! Resources are served from the same directories the browser oracle routes
-//! `http://presenton.export/...` to; system fonts come from `/usr/share/fonts`.
+//! `http://presenton.export/...` to; system fonts come from `/usr/share/fonts`
+//! (`--fonts` names another directory).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -81,7 +82,7 @@ fn main() {
     let only: Option<Vec<String>> = get("--only").map(|s| s.split(',').map(str::to_owned).collect());
     std::fs::create_dir_all(&out).expect("out dir");
     let mut fonts = HashMap::new();
-    index_fonts(Path::new("/usr/share/fonts"), &mut fonts);
+    index_fonts(Path::new(&get("--fonts").unwrap_or_else(|| "/usr/share/fonts".into())), &mut fonts);
     let fs = Fs {
         routes: vec![
             ("/app_data/templates/".into(), templates),

@@ -624,6 +624,7 @@ pub fn layout(e: &mut Engine<'_>, i: usize, w: Lu, h: Option<Lu>, cb: Cb) -> Lai
     // Without a baseline in the first row, the bottom of its cells' contents.
     let edge = g.cells.iter().filter(|c| c.row == 0).map(|c| e.bs[c.el].frame(w).bottom).min().unwrap_or(0);
     let first = tops.first().map(|t| t + baselines[0].unwrap_or(heights[0] - edge));
+    let first = super::math::table_baseline(e, i, y).or(first);
     Laid { w, h: y, first, last: first, ..Laid::default() }
 }
 

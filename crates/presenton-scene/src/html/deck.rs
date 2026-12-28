@@ -37,7 +37,7 @@ fn gunzip(bytes: &[u8]) -> String {
 static HOST_CSS: LazyLock<String> =
     LazyLock::new(|| gunzip(include_bytes!("assets/pdf-maker-host.css.gz")));
 static KATEX_JS: LazyLock<String> =
-    LazyLock::new(|| gunzip(include_bytes!("assets/katex.min.js.gz")));
+    LazyLock::new(|| gunzip(presenton_smart::KATEX));
 
 /// The global CSS upstream's `/pdf-maker` page links (Tailwind preflight, app globals,
 /// fonts, utilities, KaTeX), in the page's order; inlined by [`super::deck_document`].

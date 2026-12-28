@@ -9,6 +9,8 @@ pub const TAILWIND: &[u8] = include_bytes!("../js/vendor/tailwindcss-browser-4.3
 pub const CHART: &[u8] = include_bytes!("../js/vendor/chart-4.5.1.umd.min.js.gz");
 pub const DATALABELS: &[u8] = include_bytes!("../js/vendor/chartjs-plugin-datalabels-2.2.0.min.js.gz");
 
+pub const KATEX: &[u8] = include_bytes!("../js/vendor/katex-0.18.10.min.js.gz");
+
 pub const TAILWIND_HOST: &str = include_str!("../js/tailwind-host.js");
 pub const INTL: &str = include_str!("../js/intl.js");
 pub const DOM: &str = include_str!("../js/dom.js");

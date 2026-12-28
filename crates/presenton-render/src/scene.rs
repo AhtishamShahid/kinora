@@ -8,15 +8,16 @@ use std::sync::Arc;
 
 use presenton_export::mapper::css;
 use presenton_export::snapshot::{
-    Child, Content, Node, Pseudo, Size, SlideSnapshot, TextLine, TextNode,
+    Child, Content, MathMarks, Node, Pseudo, Size, SlideSnapshot, TextLine, TextNode,
 };
 
+use crate::budget::{self, Budget, cost};
 use crate::effects::{self, Op};
 use crate::fonts::FontLibrary;
 use crate::gradient::{Fill, Gradient};
 use crate::image::{Decoded, decode};
 use crate::paint::{
-    Canvas, Color, FillRule, Image, LineCap, Paint, Path, PathBuilder, Radii, Rect, StrokeStyle,
+    Canvas, Color, FillRule, Image, LineCap, Paint, Path, PathBuilder, PositionedGlyph, Radii, Rect, StrokeStyle,
     Transform, concat_paths, ellipse_path, rect_path, rrect_path,
 };
 use crate::raster::{GlyphCache, MAX_SIDE, RasterCanvas, blur};
@@ -40,6 +41,8 @@ pub struct Ctx<'r> {
     pub chart_web_fonts: bool,
     assets: HashMap<String, Option<Asset>>,
     svgs: HashMap<(u64, u32, u32), Option<Arc<usvg::Tree>>>,
+    /// The work left for the current picture.
+    pub budget: Budget,
 }
 
 impl<'r> Ctx<'r> {
@@ -50,6 +53,7 @@ impl<'r> Ctx<'r> {
             chart_web_fonts: false,
             assets: HashMap::new(),
             svgs: HashMap::new(),
+            budget: Budget::new(budget::PICTURE),
         }
     }
 
@@ -86,6 +90,9 @@ impl<'r> Ctx<'r> {
 
     /// Shape one line of text.
     pub fn shape(&mut self, text: &str, style: &TextStyle<'_>) -> ShapedLine {
+        if !self.budget.spend((10 + text.len() as u64) * cost::ITEM) {
+            return ShapedLine::default();
+        }
         shape_line(&mut self.fonts, self.res, text, style)
     }
 }
@@ -354,6 +361,14 @@ fn node_transform(n: &Node) -> Transform {
     }
 }
 
+fn font_weight(n: &Node) -> f32 {
+    match n.style("font-weight") {
+        "bold" => 700.0,
+        "normal" => 400.0,
+        w => w.parse().unwrap_or(400.0),
+    }
+}
+
 fn positioned(n: &Node) -> bool {
     n.style("position") != "static"
 }
@@ -455,6 +470,13 @@ impl<'a> Painter<'a, '_> {
         if n.style("display") == "none" {
             return;
         }
+        if self.ctx.budget.enter() {
+            self.paint_open_context(canvas, i, n);
+        }
+        self.ctx.budget.leave();
+    }
+
+    fn paint_open_context(&mut self, canvas: &mut dyn Canvas, i: usize, n: &Node) {
         let mut pushes = 0;
         let opacity = if self.unfaded == Some(i) {
             1.0
@@ -510,11 +532,16 @@ impl<'a> Painter<'a, '_> {
         let (pw, ph) = ((w * res).ceil() as u32, (h * res).ceil() as u32);
         let base = Transform::from_scale(res, res).pre_translate(-x, -y);
         let mut glyphs = GlyphCache::default();
-        let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut glyphs) else {
+        let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut glyphs, &self.ctx.budget) else {
             return;
         };
         self.paint_contents(&mut rc, i);
         let mut pm = rc.finish();
+        let blur = if soft > 0.0 { cost::BLUR } else { 0 };
+        let work = u64::from(pw) * u64::from(ph) * (cost::FILTER * (1 + ops.len() as u64) + blur);
+        if !self.ctx.budget.spend(work) {
+            return;
+        }
         // One shadow under contents that can stay as they are.
         let shadow = match ops {
             [op] if mask.is_none() => effects::shadow(&pm, op, res),
@@ -530,7 +557,7 @@ impl<'a> Painter<'a, '_> {
             let n = self.node(i);
             let g = Geom::of(n);
             let mut glyphs = GlyphCache::default();
-            let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut glyphs) else {
+            let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut glyphs, &self.ctx.budget) else {
                 return;
             };
             rc.push_transform(node_transform(n));
@@ -563,6 +590,9 @@ impl<'a> Painter<'a, '_> {
         let mut nodes = vec![i];
         let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
         while let Some(k) = nodes.pop() {
+            if !self.ctx.budget.spend(cost::ITEM) {
+                return None;
+            }
             let n = self.node(k);
             nodes.extend(n.element_children());
             let out = css::shadows(n.style("box-shadow"))
@@ -608,6 +638,9 @@ impl<'a> Painter<'a, '_> {
         self.collect(i, &mut items);
         items.sort_by_key(|&(bucket, z, _, _)| (bucket, z));
         for (_, _, c, is_ctx) in items {
+            if !self.ctx.budget.spend(cost::ITEM) {
+                break;
+            }
             let clips = self.push_ancestor_clips(canvas, i, c);
             if is_ctx {
                 self.paint_context(canvas, c);
@@ -660,11 +693,70 @@ impl<'a> Painter<'a, '_> {
             if !texts.is_empty() {
                 self.clipped_background(canvas, i, &texts);
             }
-            for t in texts {
+            for t in texts.iter().filter(|_| n.math.as_ref().is_none_or(|m| m.glyphs.is_empty())) {
                 self.text(canvas, n, t, None);
+            }
+            if let Some(marks) = &n.math {
+                self.math(canvas, n, marks);
             }
         }
         canvas.pop();
+    }
+
+    /// The stretched glyphs, fraction bar or root of an element of a formula.
+    fn math(&mut self, canvas: &mut dyn Canvas, n: &Node, marks: &MathMarks) {
+        let paint = Paint::Solid(color(n.style("color")).unwrap_or(Color::BLACK));
+        if let Some(bar) = &marks.bar {
+            let (x, y) = if n.matrix.is_some() { (0.0, 0.0) } else { (n.rect.x, n.rect.y) };
+            let snap = |v: f64| (v + 0.5).floor();
+            // Nothing thicker than 1/16 px vanishes.
+            let size = |at: f64, v: f64| {
+                (snap(at + v) - snap(at)).max(if v > 0.0625 { 1.0 } else { 0.0 })
+            };
+            let (left, top) = (snap(x + bar.x), snap(y + bar.y));
+            let (w, h) = (size(x + bar.x, bar.w), size(y + bar.y, bar.h));
+            let top = top - (h / 2.0).floor();
+            if let Some(path) = rect_path(f(left - x), f(top - y), f(w), f(h)) {
+                canvas.fill_path(&path, &paint, FillRule::Winding);
+            }
+        }
+        if marks.symbol.is_empty() {
+            return;
+        }
+        let style = TextStyle {
+            family: n.style("font-family"),
+            size: px(n.style("font-size")),
+            weight: font_weight(n),
+            italic: n.style("font-style") != "normal",
+            letter_spacing: 0.0,
+            word_spacing: 0.0,
+            rtl: false,
+            tabular: false,
+        };
+        let runs = self.ctx.shape(&marks.symbol, &style).runs;
+        if let Some((x, y)) = marks.accent {
+            canvas.push_transform(Transform::from_translate(f(x), f(y)));
+            for run in &runs {
+                canvas.draw_glyphs(run, &paint);
+            }
+            canvas.pop();
+            return;
+        }
+        let Some(mut run) = runs.into_iter().next() else {
+            return;
+        };
+        // The first glyph stands for the character, the others for nothing.
+        let mut text = 0..run.text.len();
+        run.glyphs = marks
+            .glyphs
+            .iter()
+            .filter_map(|&(id, x, y)| {
+                let (x, y) = (f(x), f(y));
+                let text = std::mem::replace(&mut text, 0..0);
+                Some(PositionedGlyph { id: u16::try_from(id).ok()?, x, y, advance: 0.0, text })
+            })
+            .collect();
+        canvas.draw_glyphs(&run, &paint);
     }
 
     // ---------------------------------------------------------------- box decorations
@@ -857,6 +949,9 @@ impl<'a> Painter<'a, '_> {
         let (xs, ys) = tiles(clip.bounds(), (ax + ox, ay + oy, tw, th), rep);
         for &y in &ys {
             for &x in &xs {
+                if !canvas.budget().spend(cost::ITEM) {
+                    return;
+                }
                 canvas.push_transform(Transform::from_translate(x, y));
                 self.draw_asset(canvas, &asset, tw, th, None);
                 canvas.pop();
@@ -1177,11 +1272,7 @@ impl<'a> Painter<'a, '_> {
         if size <= 0.0 {
             return;
         }
-        let weight = match n.style("font-weight") {
-            "bold" => 700.0,
-            "normal" => 400.0,
-            w => w.parse().unwrap_or(400.0),
-        };
+        let weight = font_weight(n);
         let ls = match n.style("letter-spacing") {
             "normal" => 0.0,
             v => px(v),
@@ -1664,11 +1755,14 @@ pub(crate) fn draw_blurred(
     }
     let base = Transform::from_scale(res, res).pre_translate(-bx, -by);
     let mut gc = GlyphCache::default();
-    let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut gc) else {
+    let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut gc, canvas.budget()) else {
         return;
     };
     draw(&mut rc);
     let mut pm = rc.finish();
+    if !canvas.budget().spend(u64::from(pw) * u64::from(ph) * cost::BLUR) {
+        return;
+    }
     blur(&mut pm, sigma * res);
     if let Some(k) = knockout {
         let paint = tiny_skia::Paint {
@@ -2060,7 +2154,12 @@ fn fill_gradient(
         Some(Fill::Conic(c)) => {
             let b = path.bounds();
             let area = (b.x(), b.y(), b.width(), b.height());
-            if let Some(img) = c.image(area, canvas.resolution().clamp(0.25, 4.0)) {
+            let res = canvas.resolution().clamp(0.25, 4.0);
+            let [pw, ph] = [area.2, area.3].map(|v| (v * res).min(4096.0) as u64);
+            if !canvas.budget().spend(pw * ph * cost::CONIC) {
+                return;
+            }
+            if let Some(img) = c.image(area, res) {
                 canvas.push_clip(path, FillRule::Winding);
                 canvas.push_transform(Transform::from_translate(area.0, area.1));
                 canvas.draw_image(&img, area.2, area.3);

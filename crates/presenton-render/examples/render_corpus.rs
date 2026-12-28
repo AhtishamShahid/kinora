@@ -4,7 +4,7 @@
 //! ```text
 //! cargo run --release -p presenton-render --example render_corpus -- \
 //!     --ref <reference dir> --decks <dir of NAME.html> --upstream <upstream src> \
-//!     --templates <templates dir> --out <out dir> [--only a,b] [--no-pdf] [--no-png] [--scale 1]
+//!     --templates <templates dir> --out <out dir> [--only a,b] [--no-pdf] [--no-png] [--scale 1] [--fonts <dir>]
 //! ```
 //!
 //! Per deck NAME it writes `<out>/NAME/slide-N.png`, `<out>/NAME/chart-N-M.png` and
@@ -161,6 +161,7 @@ fn main() {
     let scale: f32 = arg(&args, "--scale")
         .and_then(|s| s.parse().ok())
         .unwrap_or(1.0);
+    let font_dirs: Vec<PathBuf> = arg(&args, "--fonts").map(PathBuf::from).into_iter().collect();
     let no_pdf = args.iter().any(|a| a == "--no-pdf");
     let no_png = args.iter().any(|a| a == "--no-png");
     let res = DirResources::new()
@@ -188,7 +189,7 @@ fn main() {
             &std::fs::read_to_string(refdir.join(format!("{name}.json"))).expect("snapshot"),
         )
         .expect("parse");
-        let mut fonts = FontLibrary::with_default_chain(&[]);
+        let mut fonts = FontLibrary::with_default_chain(&font_dirs);
         if let Some(d) = &decks
             && let Ok(html) = std::fs::read_to_string(d.join(format!("{name}.html")))
         {
@@ -232,7 +233,7 @@ fn main() {
                 }
                 println!(
                     "{}",
-                    serde_json::json!({"deck": name, "slide": i, "ssim": s, "ms": ms, "charts": charts})
+                    serde_json::json!({"deck": name, "slide": i, "ssim": s, "ms": ms, "work": r.last_work(), "charts": charts})
                 );
             }
         }

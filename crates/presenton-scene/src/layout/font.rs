@@ -138,7 +138,10 @@ const CHAR_FALLBACK: &[&str] = &[
     "wqy-zenhei.ttc",
     "FreeSans.ttf",
     "Loma.otf",
+    "DejaVuSans-Bold.ttf",
     "FreeSerif.ttf",
+    "DejaVuSerif.ttf",
+    "DejaVuSerif-Bold.ttf",
     "DejaVuSansMono.ttf",
     "unifont.otf",
 ];
@@ -180,9 +183,15 @@ pub struct Face {
     desc: f32,
     gap: f32,
     x_height: f32,
+    underline: f32,
     pub has_opsz: bool,
     coverage: Option<HashMap<u32, bool>>,
     data: Arc<Vec<u8>>,
+}
+
+/// Invisible operators (function application and the like): no font is asked for them.
+pub fn is_invisible(c: char) -> bool {
+    matches!(c, '\u{2060}'..='\u{2064}')
 }
 
 impl Face {
@@ -202,24 +211,52 @@ impl Face {
         Metrics { ascent, descent, line_gap, x_height: self.x_height * s }
     }
 
+    /// The tables of the font.
+    pub fn font(&self) -> Option<FontRef<'_>> {
+        FontRef::from_index(&self.data, 0).ok()
+    }
+
+    pub fn data(&self) -> &[u8] {
+        &self.data
+    }
+
+    pub fn upem(&self) -> f32 {
+        self.upem
+    }
+
+    /// Thickness the font suggests for an underline.
+    pub fn underline(&self, size: f32) -> f32 {
+        self.underline * size / self.upem
+    }
+
+    /// The glyph of a character.
+    pub fn glyph(&self, c: char) -> Option<u32> {
+        self.font()?.cmap().ok()?.map_codepoint(u32::from(c)).map(read_fonts::types::GlyphId::to_u32).filter(|&g| g != 0)
+    }
+
     /// Whether the face has a glyph for `c`.
     pub fn covers(&mut self, c: char) -> bool {
         let cp = u32::from(c);
-        let cache = self.coverage.get_or_insert_with(HashMap::new);
-        if let Some(&v) = cache.get(&cp) {
+        if let Some(&v) = self.coverage.as_ref().and_then(|known| known.get(&cp)) {
             return v;
         }
-        let v = FontRef::from_index(&self.data, 0)
-            .ok()
-            .and_then(|f| f.cmap().ok())
-            .and_then(|cmap| cmap.map_codepoint(cp))
-            .is_some_and(|g| g.to_u32() != 0);
-        cache.insert(cp, v);
+        let v = self.glyph(c).is_some();
+        self.coverage.get_or_insert_default().insert(cp, v);
         v
     }
 }
 
-fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, f32, bool)> {
+/// Top of the letter x, for fonts that do not declare their x-height.
+fn height_of_x(font: &read_fonts::FontRef<'_>) -> Option<f32> {
+    let glyph = font.cmap().ok()?.map_codepoint('x')?;
+    let head = font.head().ok()?;
+    let loca = font.loca(head.index_to_loc_format() == 1).ok()?;
+    let outline = loca.get_glyf(glyph, &font.glyf().ok()?).ok()??;
+    Some(f32::from(outline.y_max())).filter(|&h| h > 0.0)
+}
+
+/// Units per em, ascent, descent, line gap, x-height, underline thickness, optical sizes.
+fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, f32, f32, bool)> {
     let font = read_fonts::FontRef::from_index(data, index).ok()?;
     let upem = f32::from(font.head().ok()?.units_per_em());
     let hhea = font.hhea().ok();
@@ -248,8 +285,9 @@ fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, f32, boo
         .and_then(|f| f.axes().ok().map(|a| a.iter().map(|x| x.axis_tag().to_string()).collect()))
         .unwrap_or_default();
     let x_height = os2.and_then(|t| t.sx_height()).map_or(0.0, f32::from);
-    let x_height = if x_height > 0.0 { x_height } else { asc * 0.56 };
-    Some((upem, asc, -desc, gap, x_height, axes.iter().any(|a| a == "opsz")))
+    let x_height = if x_height > 0.0 { x_height } else { height_of_x(&font).unwrap_or(asc * 0.56) };
+    let underline = font.post().map_or(0.0, |p| f32::from(p.underline_thickness().to_i16()));
+    Some((upem, asc, -desc, gap, x_height, underline, axes.iter().any(|a| a == "opsz")))
 }
 
 /// The font database of one layout run.
@@ -287,7 +325,7 @@ impl<'r> FontDb<'r> {
     }
 
     fn register(&mut self, data: Arc<Vec<u8>>, weight: (f32, f32), italic: bool, web: bool) -> Option<usize> {
-        let (upem, asc, desc, gap, x_height, has_opsz) = read_metrics(&data, 0)?;
+        let (upem, asc, desc, gap, x_height, underline, has_opsz) = read_metrics(&data, 0)?;
         self.counter += 1;
         let alias = format!("presenton-face-{}", self.counter);
         let ov = FontInfoOverride {
@@ -305,6 +343,7 @@ impl<'r> FontDb<'r> {
             desc,
             gap,
             x_height,
+            underline,
             has_opsz,
             coverage: None,
             data,
@@ -400,7 +439,7 @@ impl<'r> FontDb<'r> {
     /// Faces the characters of `text` need beyond `stack`, in the order of the system's
     /// fallback chain. Files are only read when a character asks for them.
     pub fn fallback(&mut self, stack: &[usize], text: &str, weight: f32, italic: bool) -> Vec<usize> {
-        let mut missing: Vec<char> = text.chars().filter(|c| !c.is_whitespace() && !c.is_control()).collect();
+        let mut missing: Vec<char> = text.chars().filter(|&c| !c.is_whitespace() && !c.is_control() && !is_invisible(c)).collect();
         missing.sort_unstable();
         missing.dedup();
         for &f in stack {

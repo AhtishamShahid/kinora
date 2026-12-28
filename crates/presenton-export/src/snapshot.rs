@@ -112,6 +112,26 @@ pub struct Size {
     pub h: f64,
 }
 
+/// Lines and glyphs of an element of a formula, from the corner of its untransformed box.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MathMarks {
+    /// Fraction bar or line over a root. Its place is the middle of the line, and Chromium snaps
+    /// it to whole pixels.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bar: Option<Rect>,
+    /// Text without a width, a combining accent for example, which has no line in the snapshot:
+    /// the start of its baseline.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub accent: Option<(f64, f64)>,
+    /// The accent, or the character the glyphs stand for. They replace the element's text.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub symbol: String,
+    /// Glyphs of the element's first font: id, and place of the start of the baseline.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub glyphs: Vec<(u32, f64, f64)>,
+}
+
 /// One rendered element.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -138,6 +158,9 @@ pub struct Node {
     /// the native layout knows them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub fragments: Vec<Rect>,
+    /// What an element of a formula shows besides text; only the native layout knows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub math: Option<MathMarks>,
     /// Computed styles that differ from [`STYLE_PROPERTIES`] defaults.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub style: BTreeMap<String, String>,

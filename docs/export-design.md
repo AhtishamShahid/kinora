@@ -294,7 +294,7 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
 | Icons (SVG via `/api/update-svg` recolouring) | no: `usvg` paths become custGeom, raster via resvg | high |
 | Charts (Chart.js 4.5.1 + datalabels on `<canvas>`) | only the canvas rect matters for the PPTX golden. The chart becomes a PNG picture whose pixels are not compared | rect: high. Pixels: medium (a native Chart.js look-alike, or render the chart in the lazy browser) |
 | Infographics (27 kinds) | renderer arithmetic + SVG | high, large surface |
-| LaTeX runs (KaTeX HTML) | yes (math layout) | medium. Fallback: render the run in the lazy browser |
+| LaTeX runs (KaTeX MathML) | yes (MathML layout) | medium. Done, see §13 |
 | Smart slides (LLM HTML + Tailwind runtime + `<script>` charts) | **yes**: arbitrary CSS and JS | browser now. Blitz + native Tailwind + QuickJS later |
 
 ## 5. Recommended architecture
@@ -443,7 +443,7 @@ scenarios added to `tools/new-stack/passing.txt` once they are identical.
 |---|---|---|
 | Rust crates: `parley` (harfrust, skrifa, ICU4X segmenter), `krilla`, `vello_cpu` or `tiny-skia`, `resvg`/`usvg`, `lopdf` (merge), `chromiumoxide` (feature `browser`) | everything | compiled in. Estimated +6–10 MB binary without Blitz. Blitz would add about 17 MB (E5) |
 | Font files: template fonts (app data), vendored Google Fonts, a **deterministic fallback set** (Liberation Sans/Serif or Noto Sans/Serif; Noto CJK/Arabic fetched lazily) | text layout, PDF, previews | required: small base set, CJK lazy |
-| Chromium (`chrome-headless-shell` pinned, system Chromium, or `PUPPETEER_EXECUTABLE_PATH`) | Smart-slide export (PPTX/PDF). Optional native-path fallback for unsupported features (LaTeX, exotic charts) | **optional, lazy**, idle-killed. In `presenton:latest`, fetched on first use in `slim` |
+| Chromium (`chrome-headless-shell` pinned, system Chromium, or `PUPPETEER_EXECUTABLE_PATH`) | Smart-slide export (PPTX/PDF). Optional native-path fallback for unsupported features (exotic charts, §12) | **optional, lazy**, idle-killed. In `presenton:latest`, fetched on first use in `slim` |
 | Node, export-core, Puppeteer | — | removed after S8/S9 (S1 interim only) |
 
 ## 8. Decisions (2026-12-22)
@@ -622,7 +622,7 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   size and sums cannot overflow. Selector matching prunes failures as Blink does, so chains of
   combinators cannot multiply the work.
 - **Gaps.** `SlideCoverage::native` accepts only `Chart` and `ImageSize`; all others send a template
-  slide to the browser: `Math`, `GridPlacement` (`subgrid`, `masonry`), `AtomicInline` (blocks in
+  slide to the browser: `Math` (what of it, see §13), `GridPlacement` (`subgrid`, `masonry`), `AtomicInline` (blocks in
   inline boxes that have edges or text beside them), `WritingMode` (upright characters or horizontal boxes in vertical
   text), `GeneratedContent` (counters, pictures), `Columns`, `FormControl`, `Display` (ruby, MathML,
   `zoom`, `shape-outside`, container queries, `lh` units, ...), `TextFeature` (`text-wrap: pretty`,
@@ -644,4 +644,34 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   geometry (`tools/scene-layout/css-layout.py` records them) and has 23 that must raise a gap, `tests/smart.rs` has the hostile
   markup, `presenton-render/tests/effects.rs` the painting.
 
-Not started: LaTeX (KaTeX output) layout.
+## 13. Formulas without a browser, and a work budget for the painter (2026-12)
+
+- **What Chromium shows.** `deck-runtime.js` fills each `span[data-presenton-math]` of a Template V2
+  slide with KaTeX's MathML. The generic family `math` gives Liberation Serif on the reference
+  machine and in the Docker image. It has no MATH table, so brackets, roots and arrows are not
+  stretched, sizes come from the fallbacks of MathML Core, and characters it lacks (Greek italics,
+  letters of other alphabets) come from the fallback chain. `\boxed` and `\cancel` show no box and
+  no stroke. The native path reproduces that, not better typesetting.
+- **Markup.** The same KaTeX as in the page runs in the child process of §11 (`presenton-smart`,
+  `formulas.rs`): 500 ms and 32 MB per formula, 3 s per deck. katex-rs was measured too, and
+  dropped: a recursive macro takes all memory (the release profile aborts), titles of error messages
+  differ, and it adds 1.3 MB while KaTeX and QuickJS are in the binary anyway.
+- **Layout** (`presenton-scene/src/layout/math`). MathML Core as Blink does it: one file per
+  algorithm, `operators.rs` with the operator dictionary, `rules.rs` with the user agent style sheet.
+  Boxes are as high as their ink, in whole pixels per glyph. Fonts are now used at sizes cut to
+  1/100 px on every slide, as Blink does (`Style::used_size`).
+- **Snapshot.** `Node.math` holds what is drawn but is not text: fraction and root bars, glyphs of
+  operators, accents without a width. The mapper ignores it: as with the browser, each token is a
+  text box in PPTX, and bars and root signs are missing there.
+- **Gaps.** `Gap::Math` remains for: formulas KaTeX did not finish or whose markup is nested deeper
+  than 80 or has over 5,000 nodes; a first font with a MATH table (stretching is written, but still
+  up to 2.3 px off); emoji; characters Chromium composes or takes from fonts outside the chain
+  (`verified.rs`); right-to-left formulas; and `mmultiscripts`, `rowspan`, `columnspan`, margins and
+  `ch` lengths, none of which KaTeX writes.
+- **Painter budget** (`presenton-render/src/budget.rs`). Work is counted in units of about a
+  nanosecond: pixels of layers, clips, blurs and pictures, points of paths, characters. A picture or
+  page may take 6e9, a renderer ten times that, open layers 240 MB, stacking contexts 200 levels.
+  Beyond it the renderer returns `Error::TooMuchWork`; the export then uses the browser, or fails
+  where there is none.
+- **Tests.** `tests/fixtures/css-layout/math.json` (Chromium's geometry), `tests/formulas.rs` in
+  `presenton-scene` and `presenton-smart`, `presenton-render/tests/budget.rs`.

@@ -5,6 +5,7 @@
 //! krilla surface and [`crate::raster`] on a tiny-skia pixmap. Coordinates are CSS px; every
 //! `push_*` is matched by one [`Canvas::pop`].
 
+use crate::budget::Budget;
 use std::sync::Arc;
 
 pub use tiny_skia::{FillRule, Path, PathBuilder, Rect, Transform};
@@ -324,6 +325,8 @@ pub trait Canvas {
     /// Approximate device pixels per unit at the current transform (used to pick the
     /// resolution of rasterised effects such as blurred shadows).
     fn resolution(&self) -> f32;
+    /// The work left for the picture this canvas is part of.
+    fn budget(&self) -> &Budget;
 }
 
 /// Rectangle path; `None` for empty or non-finite rects.

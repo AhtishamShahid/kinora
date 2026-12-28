@@ -7,6 +7,7 @@
 
 use super::boxstyle::{Align, BoxStyle, Display, Edges, Length};
 use super::engine::{Engine, Lu, LU_MAX, is_replaced, lu, to_px};
+use super::math::Stretch;
 
 /// Layout constraints passed to a box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -27,6 +28,8 @@ pub struct Avail {
     pub auto_h: bool,
     /// Extra space above the contents (`vertical-align` of table cells).
     pub shift: Lu,
+    /// What a stretchy operator in a formula has to cover.
+    pub stretch: Stretch,
 }
 
 /// The content box a layout mode fills.
@@ -238,8 +241,7 @@ impl Engine<'_> {
             origin: (frame.left, frame.top + av.shift),
             open: (open_top, open_bottom),
         };
-        let c = self.contents(i, &inner);
-        let mut c = c;
+        let mut c = if display.is_math() { super::math::layout(self, i, &inner, av.stretch) } else { self.contents(i, &inner) };
         if bfc && let Some(b) = &self.bfc {
             c.h = c.h.max(b.bottom() - frame.top);
         }
@@ -400,6 +402,8 @@ impl Engine<'_> {
         let b = &self.bs[i];
         let avail = (cb.w - b.margin_px(cb.w).h()).max(0);
         let button = self.dom.element(i).is_some_and(|e| e.tag == "button");
+        // In a cell of a matrix.
+        let shrink = shrink || b.display == Display::BlockMath && self.up[i].is_some_and(|p| self.bs[p].display == Display::Cell);
         if shrink || button || b.display.is_table() || (b.display.is_inline_level() && b.display != Display::Inline) {
             return self.fit_content(i, avail, cb);
         }
@@ -615,6 +619,8 @@ impl Engine<'_> {
             super::flex::intrinsic(self, i)
         } else if display.is_grid() {
             super::grid::intrinsic(self, i)
+        } else if display.is_math() {
+            super::math::intrinsic(self, i)
         } else {
             let (mn, mx) = if self.has_inline_content(i) { super::text::ifc_intrinsic(self, i) } else { self.block_widths(i) };
             super::columns::intrinsic(self, i, mn, mx)

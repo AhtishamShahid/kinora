@@ -36,6 +36,7 @@ use std::sync::Arc;
 use presenton_export::mapper::{RasterMode, RasterRequest};
 use presenton_export::snapshot::SlideSnapshot;
 
+pub mod budget;
 pub mod chart;
 pub mod effects;
 pub mod fonts;
@@ -54,6 +55,7 @@ pub use fonts::FontLibrary;
 pub use resources::{DirResources, NoResources, Resources};
 pub use scene::PaintMode;
 
+use budget::Budget;
 use paint::{Canvas, Color, Transform};
 use raster::{GlyphCache, RasterCanvas};
 use scene::Ctx;
@@ -69,6 +71,8 @@ pub const PAGE_HEIGHT_PT: f32 = 540.0;
 pub enum Error {
     #[error("invalid raster size {0}x{1}")]
     Size(u32, u32),
+    #[error("the slide takes too much work to draw")]
+    TooMuchWork,
     #[error("PNG encoding failed")]
     Png,
     #[error(transparent)]
@@ -88,6 +92,11 @@ pub enum PdfPage<'a> {
 pub struct Renderer<'r> {
     ctx: Ctx<'r>,
     glyphs: GlyphCache,
+    /// Work left for all pictures.
+    work: u64,
+    last_work: u64,
+    /// Work one picture or page may take ([`budget::PICTURE`]).
+    pub picture_work: u64,
     /// Page background drawn below every slide (white, as Chromium's print and screenshot).
     pub background: Option<Color>,
 }
@@ -98,8 +107,30 @@ impl<'r> Renderer<'r> {
         Self {
             ctx: Ctx::new(fonts, res),
             glyphs: GlyphCache::default(),
+            work: budget::RENDERER,
+            last_work: 0,
+            picture_work: budget::PICTURE,
             background: Some(Color::WHITE),
         }
+    }
+
+    /// Give the next picture its share of the work.
+    fn begin(&mut self) {
+        self.ctx.budget.refill(self.work.min(self.picture_work));
+    }
+
+    /// Work the last picture took, in the units of [`budget::PICTURE`].
+    #[must_use]
+    pub fn last_work(&self) -> u64 {
+        self.last_work
+    }
+
+    /// Whether the picture was finished within its share.
+    fn end(&mut self) -> Result<(), Error> {
+        let share = self.work.min(self.picture_work);
+        self.last_work = share - self.ctx.budget.left();
+        self.work -= self.last_work;
+        if self.ctx.budget.exhausted() { Err(Error::TooMuchWork) } else { Ok(()) }
     }
 
     /// Render a slide to a premultiplied RGBA pixmap at `scale` device px per CSS px.
@@ -164,13 +195,16 @@ impl<'r> Renderer<'r> {
             (h * scale).round().max(1.0) as u32,
         );
         let base = Transform::from_scale(scale, scale).pre_translate(-x, -y);
-        let mut canvas =
-            RasterCanvas::new(pw, ph, base, &mut self.glyphs).ok_or(Error::Size(pw, ph))?;
+        self.begin();
+        let mut canvas = RasterCanvas::new(pw, ph, base, &mut self.glyphs, &self.ctx.budget)
+            .ok_or_else(|| no_canvas(&self.ctx.budget, pw, ph))?;
         if let Some(bg) = background {
             canvas.clear(bg);
         }
         scene::paint_slide(&mut self.ctx, &mut canvas, slide, mode);
-        Ok(canvas.finish())
+        let pixmap = canvas.finish();
+        self.end()?;
+        Ok(pixmap)
     }
 
     /// Render a chart configuration (Chart.js `{type, data, options}`) to PNG.
@@ -185,13 +219,15 @@ impl<'r> Renderer<'r> {
             (w * scale).round().max(1.0) as u32,
             (h * scale).round().max(1.0) as u32,
         );
+        self.begin();
         let mut canvas = RasterCanvas::new(
             pw,
             ph,
             Transform::from_scale(scale, scale),
             &mut self.glyphs,
+            &self.ctx.budget,
         )
-        .ok_or(Error::Size(pw, ph))?;
+        .ok_or_else(|| no_canvas(&self.ctx.budget, pw, ph))?;
         chart::paint(
             &mut self.ctx,
             &mut canvas,
@@ -199,7 +235,9 @@ impl<'r> Renderer<'r> {
             w,
             h,
         );
-        raster::encode_png(&canvas.finish()).ok_or(Error::Png)
+        let pixmap = canvas.finish();
+        self.end()?;
+        raster::encode_png(&pixmap).ok_or(Error::Png)
     }
 
     /// Build a PDF from native slides and/or browser-printed pages, in order. Every page is
@@ -222,7 +260,8 @@ impl<'r> Renderer<'r> {
                     let mut p = doc.start_page_with(settings);
                     let mut surface = p.surface();
                     let base = Transform::from_scale(PAGE_WIDTH_PT / w, PAGE_HEIGHT_PT / h);
-                    let mut canvas = pdf::PdfCanvas::new(&mut surface, &mut res, base);
+                    self.begin();
+                    let mut canvas = pdf::PdfCanvas::new(&mut surface, &mut res, base, &self.ctx.budget);
                     if let Some(bg) = self.background
                         && let Some(r) = paint::rect_path(0.0, 0.0, w, h)
                     {
@@ -232,6 +271,7 @@ impl<'r> Renderer<'r> {
                     canvas.finish();
                     surface.finish();
                     p.finish();
+                    self.end()?;
                 }
                 PdfPage::Pdf { bytes, page } => {
                     let idx = match loaded.iter().position(|(b, _, _)| Arc::ptr_eq(b, bytes)) {
@@ -253,6 +293,10 @@ impl<'r> Renderer<'r> {
         doc.finish()
             .map_err(|e| pdf::PdfError::Serialize(format!("{e:?}")).into())
     }
+}
+
+fn no_canvas(budget: &Budget, w: u32, h: u32) -> Error {
+    if budget.exhausted() { Error::TooMuchWork } else { Error::Size(w, h) }
 }
 
 fn slide_size(slide: &SlideSnapshot) -> (f32, f32) {

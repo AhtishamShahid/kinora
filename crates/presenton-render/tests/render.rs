@@ -247,3 +247,32 @@ fn recorded_drawing() {
     assert_eq!(pixel(&img, 1050, 450), [0, 0, 0, 255]);
     assert_eq!(pixel(&img, 1050, 400), [255, 255, 255, 255]);
 }
+
+/// What a formula draws besides text: a bar on whole pixels, glyphs in place of the operator's
+/// text, and an accent that has no line.
+#[test]
+fn formula_marks() {
+    let style = serde_json::json!({"font-family": "Arial", "font-size": "40px", "color": "rgb(255, 0, 0)"});
+    let node = |y: f64, math: serde_json::Value| {
+        serde_json::json!({ "tag": "mo", "parent": 0, "rect": {"x": 100, "y": y, "w": 60, "h": 40}, "size": {"w": 60, "h": 40},
+            "style": style, "math": math })
+    };
+    let json = serde_json::json!({ "version": 1, "slides": [{ "width": 1280, "height": 720, "nodes": [
+        { "tag": "div", "rect": {"x": 0, "y": 0, "w": 1280, "h": 720}, "size": {"w": 1280, "h": 720}, "style": {}, "children": [1, 2] },
+        node(100.0, serde_json::json!({"bar": {"x": 0, "y": 10.3, "w": 60, "h": 0.4}})),
+        node(200.0, serde_json::json!({"accent": [0, 40], "symbol": "H"})),
+    ] }] });
+    let deck: DeckSnapshot = serde_json::from_value(json).unwrap();
+    let mut r = Renderer::new(FontLibrary::with_default_chain(&[]), &NoResources);
+    let img = decode(&r.render_png(&deck.slides[0], 1.0).unwrap());
+    let rows: Vec<u32> = (100..140).filter(|&y| pixel(&img, 130, y) != [255; 4]).collect();
+    assert_eq!(rows.len(), 1, "a thin bar is one pixel high: {rows:?}");
+    assert_eq!(pixel(&img, 130, rows[0]), [255, 0, 0, 255]);
+    if !r.render_pdf(&[PdfPage::Slide(&deck.slides[0])]).unwrap().windows(5).any(|w| w == b"/Font") {
+        eprintln!("skipped: no fonts installed");
+        return;
+    }
+    let inked = |y: std::ops::Range<u32>| y.flat_map(|y| (100..160).map(move |x| (x, y))).filter(|&(x, y)| pixel(&img, x, y) != [255; 4]).count();
+    assert!(inked(205..240) > 100, "the accent stands on its baseline");
+    assert_eq!(inked(242..260), 0);
+}

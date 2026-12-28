@@ -17,7 +17,7 @@
 //! | `monospace` | DejaVu Sans Mono | `DejaVuSansMono*.ttf` |
 //! | `Calibri`, `Cambria` | Carlito, Caladea | `Carlito-*.ttf`, `Caladea-*.ttf` |
 //! | emoji (by default or with a variation selector) | Noto Color Emoji | `NotoColorEmoji.ttf` |
-//! | characters missing from the list | the first with them of Liberation Serif, Inter, DejaVu Sans, WenQuanYi Zen Hei, `FreeSans`, Loma, `FreeSerif`, DejaVu Sans Mono, Unifont, all but the first in the regular weight | [`CHAR_FALLBACK`] |
+//! | characters missing from the list | the first with them of Liberation Serif, Inter, DejaVu Sans, WenQuanYi Zen Hei, `FreeSans`, Loma, DejaVu Sans Bold, `FreeSerif`, DejaVu Serif, DejaVu Serif Bold, DejaVu Sans Mono, Unifont, all but the first in the weight of the file | [`CHAR_FALLBACK`] |
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -126,7 +126,10 @@ pub const CHAR_FALLBACK: &[&str] = &[
     "wqy-zenhei.ttc",
     "FreeSans.ttf",
     "Loma.otf",
+    "DejaVuSans-Bold.ttf",
     "FreeSerif.ttf",
+    "DejaVuSerif.ttf",
+    "DejaVuSerif-Bold.ttf",
     "DejaVuSansMono.ttf",
     "unifont.otf",
 ];

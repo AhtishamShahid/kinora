@@ -62,7 +62,7 @@ fn with_built<T>(e: &mut Engine<'_>, root: usize, f: impl FnOnce(&mut Engine<'_>
 
 /// The size glyphs are scaled at: Skia hands FreeType the text size in 26.6 fixed point
 /// (`FT_Set_Char_Size`), truncating it to 1/64 px, and unhinted advances scale with it.
-fn shaping_size(size: f32) -> f32 {
+pub(super) fn shaping_size(size: f32) -> f32 {
     (size * 64.0).floor() / 64.0
 }
 
@@ -110,10 +110,48 @@ fn features(s: &Style) -> Vec<FontFeature> {
     out
 }
 
-/// Advance of `0` and the x-height of a font, in em.
-pub fn font_units(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey) -> (f32, f32) {
-    let x_height = first_face(fonts, key).map_or(0.5, |f| fonts.faces[f].metrics(UNITS_SIZE).x_height / UNITS_SIZE);
-    (advance(fonts, lcx, key, "0"), x_height)
+/// The font-relative units of a font.
+pub fn font_units(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey) -> super::style::Units {
+    let face = first_face(fonts, key);
+    super::style::Units {
+        ch: advance(fonts, lcx, key, "0"),
+        ex: face.map_or(0.5, |f| fonts.faces[f].metrics(UNITS_SIZE).x_height / UNITS_SIZE),
+        scripts: face.and_then(|f| super::math::script_sizes(&fonts.faces[f])),
+    }
+}
+
+/// The fonts `text` takes in the style of `el`: those asked for, then the fallback chain.
+fn font_stack(e: &mut Engine<'_>, s: &Style, text: &str) -> Vec<usize> {
+    let mut stack = e.fonts.stack(&s.families(), s.font_weight(), s.italic());
+    stack.extend(e.fonts.fallback(&stack, text, s.font_weight(), s.italic()));
+    stack
+}
+
+/// Shape a short text by itself and give each glyph to `f`: font file, glyph, size, and how far
+/// it is raised.
+pub fn each_glyph(e: &mut Engine<'_>, el: usize, text: &str, mut f: impl FnMut(&[u8], u32, f32, f32)) {
+    let Some(s) = e.styles[el].clone() else { return };
+    let stack = font_stack(e, &s, text);
+    let names: Vec<FontFamilyName<'_>> = stack.iter().map(|&f| FontFamilyName::Named(Cow::Owned(e.fonts.faces[f].alias.clone()))).collect();
+    let mut b = e.lcx.ranged_builder(&mut e.fonts.fcx, text, 1.0, false);
+    b.push_default(StyleProperty::FontFamily(FontFamily::List(Cow::Owned(names))));
+    b.push_default(StyleProperty::FontSize(shaping_size(s.used_size())));
+    b.push_default(StyleProperty::FontWeight(FontWeight::new(s.font_weight())));
+    if s.italic() {
+        b.push_default(StyleProperty::FontStyle(FontStyle::Italic));
+    }
+    let mut layout: Layout<u32> = b.build(text);
+    layout.break_all_lines(None);
+    for line in layout.lines() {
+        for item in line.items() {
+            let PositionedLayoutItem::GlyphRun(run) = item else { continue };
+            let baseline = run.baseline();
+            let font = run.run().font().clone();
+            for g in run.positioned_glyphs() {
+                f(font.data.as_ref(), g.id, s.used_size(), baseline - g.y);
+            }
+        }
+    }
 }
 
 /// Font size to measure font-relative units at.
@@ -169,9 +207,8 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
     let mut tall: Vec<Tall> = Vec::new();
     let emoji_face = if emoji_runs.is_empty() { None } else { e.fonts.emoji_face() };
     let families = |e: &mut Engine<'_>, s: &Style, text: &str| -> (Vec<usize>, bool) {
-        let mut stack = e.fonts.stack(&s.families(), s.font_weight(), s.italic());
+        let stack = font_stack(e, s, text);
         let opsz = stack.first().is_some_and(|&f| e.fonts.faces[f].has_opsz) && s.get("font-optical-sizing") == "auto";
-        stack.extend(e.fonts.fallback(&stack, text, s.font_weight(), s.italic()));
         (stack, opsz)
     };
     let names = |e: &Engine<'_>, stack: &[usize]| -> Vec<String> { stack.iter().map(|&f| e.fonts.faces[f].alias.clone()).collect() };
@@ -179,12 +216,12 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
         let Some(style) = e.styles[r.el].clone() else { continue };
         let (stack, opsz) = families(e, &style, &text[r.start..r.end]);
         if style.get("line-height") == "normal" && (stack.len() > 1 || emoji_face.is_some()) {
-            for (at, c) in text[r.start..r.end].char_indices().filter(|(_, c)| !c.is_whitespace() && !c.is_control()) {
+            for (at, c) in text[r.start..r.end].char_indices().filter(|&(_, c)| !c.is_whitespace() && !c.is_control() && !super::font::is_invisible(c)) {
                 let at = r.start + at;
                 let run = emoji_runs.partition_point(|run| run.end <= at);
                 let face = emoji_face.filter(|_| emoji_runs.get(run).is_some_and(|run| run.contains(&at))).or_else(|| stack.iter().copied().find(|&f| e.fonts.faces[f].covers(c)));
                 let Some(face) = face.filter(|&f| Some(&f) != stack.first()) else { continue };
-                let (_, _, a, d) = leaded(&e.fonts.faces[face].metrics(style.font_size), None);
+                let (_, _, a, d) = leaded(&e.fonts.faces[face].metrics(style.used_size()), None);
                 match tall.last_mut() {
                     Some(t) if t.range == k && t.end == at && (t.a, t.d) == (a, d) => t.end = at + c.len_utf8(),
                     _ => tall.push(Tall { range: k, start: at, end: at + c.len_utf8(), a, d }),
@@ -208,7 +245,7 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
     });
     let fam = |a: &[String]| FontFamily::List(Cow::Owned(a.iter().map(|x| FontFamilyName::Named(Cow::Owned(x.clone()))).collect()));
     b.push_default(StyleProperty::FontFamily(fam(&root_aliases)));
-    b.push_default(StyleProperty::FontSize(shaping_size(root_style.font_size)));
+    b.push_default(StyleProperty::FontSize(shaping_size(root_style.used_size())));
     b.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(1.0)));
     if e.bs[root].nowrap {
         b.push_default(StyleProperty::TextWrapMode(TextWrapMode::NoWrap));
@@ -217,7 +254,7 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
         let s = &r.style;
         let range = r.start..r.end;
         b.push(StyleProperty::FontFamily(fam(&r.aliases)), range.clone());
-        b.push(StyleProperty::FontSize(shaping_size(s.font_size)), range.clone());
+        b.push(StyleProperty::FontSize(shaping_size(s.used_size())), range.clone());
         b.push(StyleProperty::FontWeight(FontWeight::new(s.font_weight())), range.clone());
         if s.italic() {
             b.push(StyleProperty::FontStyle(FontStyle::Italic), range.clone());
@@ -304,7 +341,7 @@ struct Metrics {
 
 fn metrics(e: &mut Engine<'_>, el: usize) -> Metrics {
     let Some(s) = e.styles[el].clone() else { return Metrics::default() };
-    let m = e.fonts.stack(&s.families(), s.font_weight(), s.italic()).first().copied().map(|f| e.fonts.faces[f].metrics(s.font_size)).unwrap_or_default();
+    let m = e.fonts.stack(&s.families(), s.font_weight(), s.italic()).first().copied().map(|f| e.fonts.faces[f].metrics(s.used_size())).unwrap_or_default();
     let (asc, desc, a, d) = leaded(&m, line_height_lu(&s));
     Metrics { asc, desc, a, d, x_height: m.x_height }
 }
@@ -358,6 +395,8 @@ struct LineItems {
     /// Width without hanging spaces, and how much hangs at the left.
     width: Lu,
     hang_left: Lu,
+    /// Hanging spaces that are part of the last text.
+    hang_right: Lu,
     start: usize,
     end: usize,
 }
@@ -417,7 +456,11 @@ fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool
             pieces[k].class = 2;
         }
     }
+    let first_box = boxes.iter().map(|b| para.objects[b.0]).filter(|o| matches!(o.kind, Object::Atomic)).map(|o| o.at).min();
     for &k in &order {
+        if first_box.is_some_and(|b| b < pieces[k].start) {
+            break;
+        }
         let wraps = pieces[k].range.is_some_and(|r| !e.bs[para.ranges[r].el].nowrap);
         if pieces[k].class != 1 || !wraps || !preserved(&pieces[k]) || !is_space(&pieces[k], false) {
             break;
@@ -433,6 +476,7 @@ fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool
         justify_line(para, pieces, &mut boxes, avail, built.layout.get(li).map_or(0.0, |l| l.metrics().advance - l.metrics().hanging_advance));
     }
     let context = built.context_adv.as_ref();
+    let box_next = soft_wrap && para.objects.iter().any(|o| o.kind == Object::Atomic && o.at == out.end);
     let mut boxes = boxes.into_iter().peekable();
     let add_box = |items: &mut Vec<Item>, id: usize, x: f32| {
         let o = &para.objects[id];
@@ -453,6 +497,11 @@ fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool
         let Some(r) = p.range else { continue };
         let r = &para.ranges[r];
         match out.items.last_mut() {
+            // Before an inline block on the next line, the text and its last space stay one fragment.
+            Some(it) if it.node == Some(r.node) && (it.class, p.class) == (1, 2) && !it.rtl && !p.rtl && box_next => {
+                out.hang_right += lu_ceil(p.x + p.adv - it.x0) - lu_ceil(it.x1 - it.x0);
+                it.x1 = p.x + p.adv;
+            }
             Some(it) if it.node == Some(r.node) && it.class == p.class && it.rtl == p.rtl => {
                 it.start = it.start.min(p.start);
                 it.x0 = it.x0.min(p.x);
@@ -495,7 +544,7 @@ fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool
     if !out.items.first().is_some_and(|it| it.class == 2 && it.rtl) {
         out.hang_left = 0;
     }
-    out.width = pos - hanging;
+    out.width = pos - hanging - out.hang_right;
     Some(out)
 }
 

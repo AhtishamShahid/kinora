@@ -12,15 +12,15 @@ use rquickjs::{CatchResultExt as _, CaughtError, Context, Ctx, Function, Object,
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::{Canvas, Change, Error, Limits, Request, Response, Slide, SlideResult, Tailwind, assets};
+use crate::{Canvas, Change, Error, Limits, Request, Response, Slide, SlideResult, Tailwind, assets, formulas};
 
 /// The vendored compiler recurses deeper than chart scripts need to.
 const TAILWIND_STACK: usize = 4 << 20;
 /// Native stack of the thread the engine runs on; well above every [`Runtime`] stack limit.
 const THREAD_STACK: usize = 16 << 20;
 
-/// Resolve a deck's Smart slides. An error means nothing could be resolved; problems of single
-/// slides are in their [`SlideResult::gaps`].
+/// Resolve a deck's Smart slides and formulas. An error means nothing could be resolved; problems of single
+/// slides are in their [`SlideResult::gaps`], and formulas may be missing.
 pub fn resolve(request: &Request, limits: &Limits) -> Result<Response, Error> {
     check_size(request, limits)?;
     std::thread::scope(|scope| {
@@ -30,7 +30,8 @@ pub fn resolve(request: &Request, limits: &Limits) -> Result<Response, Error> {
             .spawn_scoped(scope, || {
                 let css = tailwind(&request.tailwind, limits)?;
                 let slides = charts(&request.slides, limits)?;
-                Ok(Response { css, slides })
+                let formulas = formulas::render_all(&request.formulas, limits);
+                Ok(Response { css, slides, formulas })
             })
             .map_err(|e| Error::Engine(e.to_string()))?
             .join()
@@ -49,13 +50,13 @@ fn check_size(request: &Request, limits: &Limits) -> Result<(), Error> {
     if scripts > limits.script_bytes {
         return Err(Error::TooLarge("scripts"));
     }
-    Ok(())
+    formulas::check(&request.formulas, limits)
 }
 
 /// A runtime with limits whose deadline can be moved.
-struct Engine {
+pub struct Engine {
     runtime: Runtime,
-    context: Context,
+    pub context: Context,
     deadline: Rc<Cell<Instant>>,
 }
 
@@ -64,7 +65,7 @@ fn engine_error(e: impl std::fmt::Display) -> Error {
 }
 
 impl Engine {
-    fn new(memory: usize, stack: usize) -> Result<Self, Error> {
+    pub fn new(memory: usize, stack: usize) -> Result<Self, Error> {
         let runtime = Runtime::new().map_err(engine_error)?;
         runtime.set_memory_limit(memory);
         runtime.set_max_stack_size(stack);
@@ -75,11 +76,11 @@ impl Engine {
         Ok(Self { runtime, context, deadline })
     }
 
-    fn allow(&self, time: Duration) {
+    pub fn allow(&self, time: Duration) {
         self.deadline.set(Instant::now() + time);
     }
 
-    fn expired(&self) -> bool {
+    pub fn expired(&self) -> bool {
         Instant::now() >= self.deadline.get()
     }
 
@@ -91,14 +92,14 @@ impl Engine {
 }
 
 /// Evaluate a classic script (sloppy mode, as `<script>` runs it).
-fn run<'js, T: rquickjs::FromJs<'js>>(ctx: &Ctx<'js>, source: impl Into<Vec<u8>>, name: &str) -> Result<T, String> {
+pub fn run<'js, T: rquickjs::FromJs<'js>>(ctx: &Ctx<'js>, source: impl Into<Vec<u8>>, name: &str) -> Result<T, String> {
     let mut options = EvalOptions::default();
     options.strict = false;
     options.filename = Some(name.to_owned());
     ctx.eval_with_options(source, options).catch(ctx).map_err(|e| message(&e))
 }
 
-fn message(e: &CaughtError<'_>) -> String {
+pub fn message(e: &CaughtError<'_>) -> String {
     let text = match e {
         CaughtError::Exception(e) => e.message().unwrap_or_default(),
         CaughtError::Value(v) => v.as_string().and_then(|s| s.to_string().ok()).unwrap_or_else(|| "exception".into()),

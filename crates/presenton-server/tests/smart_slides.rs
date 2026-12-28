@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use presenton_server::export::smart::{Error, resolve_with};
-use presenton_smart::{Node, Request, Slide};
+use presenton_smart::{Formula, Node, Request, Slide};
 
 const BINARY: &str = env!("CARGO_BIN_EXE_presenton");
 const CHART: &str = "new Chart(document.getElementById('c'), {type:'bar', data:{labels:['a','b'], datasets:[{data:[1,2]}]}, options:{responsive:false, animation:false}})";
@@ -59,4 +59,12 @@ async fn failures_are_errors() {
     assert!(matches!(resolve_with(Path::new("/nonexistent"), &request(&[CHART])).await, Err(Error::Start(_))));
     // A process that ends without an answer, as a crashed child does.
     assert!(matches!(resolve_with(Path::new("/bin/false"), &request(&[CHART])).await, Err(Error::Died(_))));
+}
+
+#[tokio::test]
+async fn formulas_are_rendered_in_the_child() {
+    let formulas = ["x^2", "\\gdef\\a#1{\\a{#1#1}}\\a{x}", "y"].map(|latex| Formula { latex: latex.into(), display: false });
+    let out = resolve_with(Path::new(BINARY), &Request { formulas: formulas.into(), ..Request::default() }).await.expect("resolved");
+    assert_eq!(out.formulas.iter().map(Option::is_some).collect::<Vec<_>>(), [true, false, true]);
+    assert!(out.formulas[0].as_deref().is_some_and(|m| m.contains("<msup><mi>x</mi><mn>2</mn></msup>")));
 }

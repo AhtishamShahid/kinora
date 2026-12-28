@@ -32,8 +32,35 @@ pub struct Element {
     /// Lower-case for HTML elements; SVG element names keep their case (`linearGradient`).
     pub tag: String,
     pub attrs: Vec<(String, String)>,
-    /// Inside `<svg>` (foreign content).
-    pub svg: bool,
+    pub ns: Namespace,
+}
+
+/// Namespace the HTML parser puts an element in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Namespace {
+    #[default]
+    Html,
+    Svg,
+    MathMl,
+}
+
+impl Namespace {
+    /// Of an element called `tag` in `parent`.
+    fn of(tag: &str, parent: Option<&Element>) -> Self {
+        let inside = match parent {
+            // Text integration points: what is in a token is HTML again.
+            Some(p) if p.ns == Self::MathMl && matches!(p.tag.as_str(), "mi" | "mo" | "mn" | "ms" | "mtext") => Self::Html,
+            Some(p) => p.ns,
+            None => Self::Html,
+        };
+        if inside != Self::Svg && tag.eq_ignore_ascii_case("svg") {
+            Self::Svg
+        } else if inside == Self::Html && tag.eq_ignore_ascii_case("math") {
+            Self::MathMl
+        } else {
+            inside
+        }
+    }
 }
 
 impl Element {
@@ -131,7 +158,7 @@ impl Dom {
 
     /// Append a `<style>` element holding `css` to `parent`.
     pub fn append_style(&mut self, parent: usize, css: &str) {
-        let style = self.push(parent, NodeData::Element(Element { tag: "style".into(), attrs: Vec::new(), svg: false }));
+        let style = self.push(parent, NodeData::Element(Element { tag: "style".into(), attrs: Vec::new(), ns: Namespace::Html }));
         self.push(style, NodeData::Text(css.to_owned()));
     }
 
@@ -152,7 +179,7 @@ impl Dom {
 #[must_use]
 pub fn parse_fragment(html: &str) -> Dom {
     let mut dom = parse(html);
-    while let Some(i) = dom.find(|e| !e.svg && matches!(e.tag.as_str(), "html" | "head" | "body")) {
+    while let Some(i) = dom.find(|e| e.ns == Namespace::Html && matches!(e.tag.as_str(), "html" | "head" | "body")) {
         let Some(parent) = dom.nodes[i].parent else { break };
         let kids = std::mem::take(&mut dom.nodes[i].children);
         for &k in &kids {
@@ -242,15 +269,13 @@ pub fn parse(html: &str) -> Dom {
             continue;
         }
         flush_text(&mut dom, &stack, text_start, i);
-        let (el, self_closing, consumed) = parse_tag(&rest[1..], {
-            let top = *stack.last().expect("root");
-            dom.element(top).is_some_and(|e| e.svg)
-        });
+        let (el, self_closing, consumed) = parse_tag(&rest[1..], dom.element(*stack.last().expect("root")));
         i += 1 + consumed;
         let tag = el.tag.clone();
-        let raw = !el.svg && (tag == "script" || tag == "style" || tag == "textarea" || tag == "title");
-        let void = !el.svg && VOID.contains(&tag.as_str());
-        if !el.svg {
+        let html_element = el.ns == Namespace::Html;
+        let raw = html_element && (tag == "script" || tag == "style" || tag == "textarea" || tag == "title");
+        let void = html_element && VOID.contains(&tag.as_str());
+        if html_element {
             close_implied(&dom, &mut stack, &tag);
             // Rows directly in a table get a `<tbody>`, cells outside a row a `<tr>`.
             for (child, wrapper) in [("tr", "tbody"), ("td", "tr"), ("th", "tr")] {
@@ -260,7 +285,7 @@ pub fn parse(html: &str) -> Dom {
                     _ => matches!(e.tag.as_str(), "tbody" | "thead" | "tfoot"),
                 };
                 if tag == child && dom.element(top).is_some_and(outside) {
-                    let made = Element { tag: wrapper.to_owned(), attrs: Vec::new(), svg: false };
+                    let made = Element { tag: wrapper.to_owned(), attrs: Vec::new(), ns: Namespace::Html };
                     stack.push(dom.push(top, NodeData::Element(made)));
                 }
             }
@@ -307,7 +332,7 @@ fn close_implied(dom: &Dom, stack: &mut Vec<usize>, tag: &str) {
     // Bounded, as model-written markup can nest without end.
     for (at, &n) in stack.iter().enumerate().rev().take(256) {
         let Some(e) = dom.element(n) else { return };
-        if e.svg || within.contains(&e.tag.as_str()) {
+        if e.ns != Namespace::Html || within.contains(&e.tag.as_str()) {
             return;
         }
         if closes.contains(&e.tag.as_str()) {
@@ -323,14 +348,15 @@ fn close_implied(dom: &Dom, stack: &mut Vec<usize>, tag: &str) {
 
 /// Parse a start tag after `<`; returns the element, whether it was self-closing (`/>`), and
 /// the bytes consumed (through `>`).
-fn parse_tag(s: &str, in_svg: bool) -> (Element, bool, usize) {
+fn parse_tag(s: &str, parent: Option<&Element>) -> (Element, bool, usize) {
     let b = s.as_bytes();
     let mut i = 0;
     while i < b.len() && !b[i].is_ascii_whitespace() && b[i] != b'>' && b[i] != b'/' {
         i += 1;
     }
     let raw_name = &s[..i];
-    let svg = in_svg || raw_name.eq_ignore_ascii_case("svg");
+    let ns = Namespace::of(raw_name, parent);
+    let svg = ns == Namespace::Svg;
     let tag = if svg {
         raw_name.to_owned()
     } else {
@@ -394,7 +420,7 @@ fn parse_tag(s: &str, in_svg: bool) -> (Element, bool, usize) {
             attrs.push((name, value));
         }
     }
-    (Element { tag, attrs, svg }, self_closing && svg, i)
+    (Element { tag, attrs, ns }, self_closing && ns != Namespace::Html, i)
 }
 
 /// The HTML named character reference `&name;`.

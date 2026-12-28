@@ -960,7 +960,7 @@ fn compound_matches(dom: &Dom, el_idx: usize, c: &Compound, scope: Option<usize>
         return false;
     };
     if let Some(tag) = &c.tag
-        && !(if el.svg { el.tag == *tag } else { el.tag.eq_ignore_ascii_case(tag) })
+        && !(if el.ns == super::dom::Namespace::Svg { el.tag == *tag } else { el.tag.eq_ignore_ascii_case(tag) })
     {
         return false;
     }

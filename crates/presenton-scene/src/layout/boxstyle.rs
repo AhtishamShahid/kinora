@@ -101,6 +101,10 @@ pub enum Display {
     RowGroup,
     Row,
     Cell,
+    /// `inline math`.
+    Math,
+    /// `block math`.
+    BlockMath,
 }
 
 impl Display {
@@ -124,12 +128,18 @@ impl Display {
             "table-row-group" | "table-header-group" | "table-footer-group" => Self::RowGroup,
             "table-row" => Self::Row,
             "table-cell" => Self::Cell,
+            "math" | "inline math" => Self::Math,
+            "block math" => Self::BlockMath,
             _ => Self::Block,
         }
     }
 
     pub fn is_inline_level(self) -> bool {
-        matches!(self, Self::Inline | Self::InlineBlock | Self::InlineFlex | Self::InlineGrid | Self::InlineTable)
+        matches!(self, Self::Inline | Self::InlineBlock | Self::InlineFlex | Self::InlineGrid | Self::InlineTable | Self::Math)
+    }
+
+    pub fn is_math(self) -> bool {
+        matches!(self, Self::Math | Self::BlockMath)
     }
 
     pub fn is_flex(self) -> bool {
@@ -162,6 +172,7 @@ impl Display {
             "inline-flex" => "flex",
             "inline-grid" => "grid",
             "inline-table" => "table",
+            "math" | "inline math" => "block math",
             other => other,
         }
     }
