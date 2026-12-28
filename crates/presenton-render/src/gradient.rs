@@ -312,7 +312,8 @@ impl Gradient {
                 }))
             }
             Shape::Conic(from, place) => {
-                let (cx, cy) = position(place, w, h);
+                let (cx, cy) = crate::shapes::position(&css::split_ws(place), w, h)
+                    .unwrap_or((w / 2.0, h / 2.0));
                 Some(Fill::Conic(Conic {
                     cx: x + cx,
                     cy: y + cy,
@@ -407,41 +408,27 @@ fn between(a: &Stop, b: &Stop, offset: f32) -> Color {
     }
 }
 
-/// A `<position>` in a `w`×`h` box.
-fn position(v: &str, w: f32, h: f32) -> (f32, f32) {
-    let toks: Vec<&str> = v.split_whitespace().collect();
-    let (mut x, mut y) = (toks.first().copied(), toks.get(1).copied());
-    if matches!(x, Some("top" | "bottom")) || matches!(y, Some("left" | "right")) {
-        std::mem::swap(&mut x, &mut y);
-    }
-    let comp = |p: Option<&str>, len: f32| match p {
-        None | Some("center") => len / 2.0,
-        Some("left" | "top") => 0.0,
-        Some("right" | "bottom") => len,
-        Some(p) => css::length(p, f64::from(len)) as f32,
-    };
-    (comp(x, w), comp(y, h))
-}
-
 /// Centre and radii of a radial gradient.
 fn radial(prelude: &str, w: f32, h: f32) -> ((f32, f32), (f32, f32)) {
-    let toks: Vec<&str> = prelude.split_whitespace().collect();
+    let toks = css::split_ws(prelude);
     let cut = toks.iter().position(|t| *t == "at").unwrap_or(toks.len());
     let shape = &toks[..cut];
-    let (cx, cy) = position(&toks.get(cut + 1..).unwrap_or_default().join(" "), w, h);
+    let (cx, cy) = crate::shapes::position(toks.get(cut + 1..).unwrap_or_default(), w, h)
+        .unwrap_or((w / 2.0, h / 2.0));
     let sizes: Vec<&&str> = shape
         .iter()
-        .filter(|t| t.ends_with("px") || t.ends_with('%'))
+        .filter(|t| t.ends_with("px") || t.ends_with('%') || t.ends_with(')'))
         .collect();
     let circle = shape.contains(&"circle") || sizes.len() == 1 && !shape.contains(&"ellipse");
+    let length = |v: &str, basis| crate::shapes::length(v, basis).unwrap_or(0.0).max(0.0);
     let radii = match sizes.as_slice() {
         [r] => {
-            let r = css::length(r, f64::from(w)) as f32;
+            let r = length(r, w);
             (r, r)
         }
         [rx, ry, ..] => (
-            css::length(rx, f64::from(w)) as f32,
-            css::length(ry, f64::from(h)) as f32,
+            length(rx, w),
+            length(ry, h),
         ),
         [] => {
             let near = (cx.abs().min((w - cx).abs()), cy.abs().min((h - cy).abs()));

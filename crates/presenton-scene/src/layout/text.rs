@@ -26,6 +26,8 @@ pub struct Built {
     para: Para,
     /// Characters in fallback fonts that count for the height of their line.
     tall: Vec<Tall>,
+    /// Advances of the hyphens of soft hyphens, by offset.
+    hyphens: HashMap<usize, f32>,
     /// Advances of white space in the unbroken paragraph, by offset.
     context_adv: Option<HashMap<usize, f32>>,
     /// (min-content, max-content) widths, without `text-indent`.
@@ -110,6 +112,17 @@ fn features(s: &Style) -> Vec<FontFeature> {
     out
 }
 
+/// What [`font_units`] and [`advance`] need to know of a style.
+pub fn font_key(s: &Style) -> super::style::FontKey {
+    super::style::font_key(s.get("font-family").to_owned(), s.font_weight(), s.italic(), s.get("font-variation-settings"), (s.get("font-optical-sizing") == "auto").then_some(s.font_size))
+}
+
+/// Axes of variable fonts for parley.
+fn variations(settings: &str, auto_size: Option<f32>) -> StyleProperty<'static, u32> {
+    let list: Vec<FontVariation> = presenton_export::variations::axes(settings, auto_size).iter().map(|(tag, value)| FontVariation { tag: Tag::new(tag), value: *value }).collect();
+    StyleProperty::FontVariations(parley::FontVariations::List(Cow::Owned(list)))
+}
+
 /// Advance of `0` and the x-height of a font, in em.
 pub fn font_units(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey) -> (f32, f32) {
     let x_height = first_face(fonts, key).map_or(0.5, |f| fonts.faces[f].metrics(UNITS_SIZE).x_height / UNITS_SIZE);
@@ -125,7 +138,7 @@ fn first_face(fonts: &mut super::font::FontDb<'_>, key: &super::style::FontKey) 
 }
 
 /// Advance of a short text in the first available font, in em.
-fn advance(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey, text: &str) -> f32 {
+pub fn advance(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<u32>, key: &super::style::FontKey, text: &str) -> f32 {
     const SIZE: f32 = UNITS_SIZE;
     let Some(face) = first_face(fonts, key) else { return 0.5 };
     let names: Vec<FontFamilyName<'_>> = vec![FontFamilyName::Named(Cow::Owned(fonts.faces[face].alias.clone()))];
@@ -135,6 +148,9 @@ fn advance(fonts: &mut super::font::FontDb<'_>, lcx: &mut parley::LayoutContext<
     b.push_default(StyleProperty::FontWeight(FontWeight::new(key.1 as f32)));
     if key.2 {
         b.push_default(StyleProperty::FontStyle(FontStyle::Italic));
+    }
+    if key.3 != "normal" {
+        b.push_default(variations(&key.3, None));
     }
     let mut layout: Layout<u32> = b.build(text);
     layout.break_all_lines(None);
@@ -191,6 +207,16 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
                 }
             }
         }
+        // Fonts without small capitals get smaller capitals, which is not done here.
+        let needs: &[[u8; 4]] = match style.get("font-variant-caps") {
+            "" | "normal" => &[],
+            "small-caps" => &[*b"smcp"],
+            "all-small-caps" => &[*b"smcp", *b"c2sc"],
+            _ => &[[0; 4]],
+        };
+        if text[r.start..r.end].contains(char::is_alphabetic) && stack.iter().any(|&f| needs.iter().any(|t| !e.fonts.faces[f].substitutes(*t))) {
+            e.note_gap(r.el, Gap::TextFeature);
+        }
         let aliases = names(e, &stack);
         ranges.push(RangeStyle { start: r.start, end: r.end, aliases, opsz, style });
     }
@@ -229,9 +255,8 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
         if word != 0.0 {
             b.push(StyleProperty::WordSpacing(word), range.clone());
         }
-        if r.opsz {
-            let v = [FontVariation { tag: Tag::new(b"opsz"), value: s.font_size }];
-            b.push(StyleProperty::FontVariations(parley::FontVariations::List(Cow::Owned(v.to_vec()))), range.clone());
+        if r.opsz || s.get("font-variation-settings") != "normal" {
+            b.push(variations(s.get("font-variation-settings"), r.opsz.then_some(s.font_size)), range.clone());
         }
         let features = features(s);
         if !features.is_empty() {
@@ -274,7 +299,12 @@ fn build(e: &mut Engine<'_>, root: usize) -> Built {
         b.push_floated_box(FloatedBox { id: k as u64, index: f.at });
     }
     let layout = b.build(&text);
-    Built { layout, para, tall, context_adv: None, intrinsic: None }
+    let hyphens = text.match_indices(super::hyphen::SOFT_HYPHEN).filter_map(|(at, _)| {
+        let r = ranges.iter().find(|r| (r.start..r.end).contains(&at))?;
+        Some((at, super::hyphen::advance(e, &r.style)))
+    });
+    let hyphens = hyphens.collect();
+    Built { layout, para, tall, hyphens, context_adv: None, intrinsic: None }
 }
 
 /// Used line height (`ComputedLineHeightAsFixed`): a number multiplies the font size
@@ -321,38 +351,38 @@ fn leaded(m: &super::font::Metrics, height: Option<Lu>) -> (Lu, Lu, Lu, Lu) {
 
 /// A cluster on a line.
 #[derive(Debug, Clone, Copy)]
-struct Piece {
-    start: usize,
-    end: usize,
-    x: f32,
-    adv: f32,
-    rtl: bool,
+pub struct Piece {
+    pub start: usize,
+    pub end: usize,
+    pub x: f32,
+    pub adv: f32,
+    pub rtl: bool,
     /// Index into `para.ranges`, if any.
-    range: Option<usize>,
+    pub range: Option<usize>,
     /// 0: preserved spaces that start a line, 1: text, 2: spaces that hang at its end.
-    class: u8,
+    pub class: u8,
 }
 
 /// A piece of a line that Chromium positions as one fragment.
 #[derive(Debug, Clone, Copy)]
-struct Item {
+pub struct Item {
     /// Text node, or none for objects.
-    node: Option<usize>,
-    object: Option<usize>,
-    class: u8,
-    rtl: bool,
-    start: usize,
-    x0: f32,
-    x1: f32,
+    pub node: Option<usize>,
+    pub object: Option<usize>,
+    pub class: u8,
+    pub rtl: bool,
+    pub start: usize,
+    pub x0: f32,
+    pub x1: f32,
     /// Position from the line's start edge, and width.
-    rel: Lu,
-    w: Lu,
+    pub rel: Lu,
+    pub w: Lu,
 }
 
 #[derive(Default)]
-struct LineItems {
-    pieces: Vec<Piece>,
-    items: Vec<Item>,
+pub struct LineItems {
+    pub pieces: Vec<Piece>,
+    pub items: Vec<Item>,
     /// Offsets of spaces a soft wrap swallowed.
     collapsed: Vec<usize>,
     /// Width without hanging spaces, and how much hangs at the left.
@@ -474,6 +504,11 @@ fn line_items(e: &Engine<'_>, built: &Built, li: usize, avail: Lu, justify: bool
     for (id, x, _) in boxes {
         add_box(&mut out.items, id, x);
     }
+    // The hyphen a soft hyphen shows at the end of its line is a fragment of its own.
+    let hyphen = built.hyphens.iter().find(|(at, _)| soft_wrap && **at + super::hyphen::SOFT_HYPHEN.len_utf8() == range.end);
+    if let (Some((&at, &adv)), Some(last)) = (hyphen, out.items.iter().rfind(|it| it.node.is_some()).copied()) {
+        out.items.push(Item { start: at, x0: last.x1, x1: last.x1 + adv, ..last });
+    }
     let mut pos: Lu = 0;
     let mut hanging = 0;
     for it in &mut out.items {
@@ -560,6 +595,12 @@ struct Band {
 fn break_lines(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inner, width: Lu, indent: Lu, strut: Lu) -> Vec<Band> {
     let cb = Cb { w: inner.w, h: inner.h };
     let floating = e.bfc.is_some() && (!built.para.floats.is_empty() || e.bfc.as_ref().is_some_and(|b| !b.is_empty()));
+    if !floating && !built.hyphens.is_empty() {
+        if !super::hyphen::break_lines(&mut built.layout, &built.para.text, self::room(width), to_px(indent) as f32, &built.hyphens) {
+            e.note_gap(root, Gap::TextFeature);
+        }
+        return vec![Band { x: 0, w: width, skip: 0 }; built.layout.len()];
+    }
     if !floating && indent == 0 {
         built.layout.break_all_lines(Some(self::room(width)));
         return vec![Band { x: 0, w: width, skip: 0 }; built.layout.len()];
@@ -626,6 +667,13 @@ fn break_lines(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inner
         }
     }
     lines.finish();
+    let over = super::hyphen::broken_at(&built.layout, &built.para.text).into_iter().any(|(k, at)| {
+        let used = built.layout.get(k).map_or(0.0, |l| l.metrics().advance) + built.hyphens.get(&at).copied().unwrap_or(0.0);
+        bands.get(k).is_some_and(|b: &Band| used > self::room(b.w - if k == 0 { indent } else { 0 }))
+    });
+    if over {
+        e.note_gap(root, Gap::TextFeature);
+    }
     for c in below {
         e.layout_float(c, inner.origin.0, inner.origin.1 + y, cb);
     }
@@ -686,6 +734,22 @@ fn vertical_shift(s: &Style, parent: &Style, m: &Metrics, a: Lu, d: Lu) -> Optio
             None => 0,
         },
     })
+}
+
+/// The language of a paragraph whose words `hyphens: auto` may divide.
+fn auto_hyphens(e: &Engine<'_>, root: usize, para: &Para) -> Option<String> {
+    let asked = |el: usize| e.styles[el].as_ref().is_some_and(|s| s.get("hyphens") == "auto" && !e.bs[el].nowrap);
+    if !asked(root) && !para.ranges.iter().any(|r| asked(r.el)) {
+        return None;
+    }
+    let mut at = Some(root);
+    while let Some(i) = at {
+        if let Some(lang) = e.dom.element(i).and_then(|el| el.attr("lang").or_else(|| el.attr("xml:lang"))) {
+            return Some(lang.to_owned()).filter(|l| !l.is_empty());
+        }
+        at = e.dom.nodes[i].parent;
+    }
+    None
 }
 
 /// Lay out the IFC rooted at `root` in a content box.
@@ -765,10 +829,10 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
     }
     let indent = root_style.len_pct("text-indent").map_or(0, |(px, pct)| super::boxstyle::LenPct { px, pct }.of(cw));
     let strut = metrics(e, root);
+    let auto_hyphens = auto_hyphens(e, root, &built.para);
     if root_style.get("text-wrap-style") == "pretty" { e.note_gap(root, Gap::TextFeature) }
     let ellipsis = if e.bs[root].scrolls && root_style.get("text-overflow").contains("ellipsis") {
-        let key = (root_style.get("font-family").to_owned(), root_style.font_weight() as u32, root_style.italic());
-        Some(advance(&mut e.fonts, &mut e.lcx, &key, "\u{2026}") * root_style.font_size)
+        Some(advance(&mut e.fonts, &mut e.lcx, &font_key(&root_style), "\u{2026}") * root_style.font_size)
     } else {
         None
     };
@@ -798,6 +862,8 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
     let mut swallowed: Vec<usize> = Vec::new();
     let clamp = e.bs[root].line_clamp;
     let n_lines = bands.len().min(built.layout.len());
+    let clamp_ellipsis = if clamp.is_some() { advance(&mut e.fonts, &mut e.lcx, &font_key(&root_style), "\u{2026}") * root_style.font_size } else { 0.0 };
+    super::clamp::start(e, root, para, clamp.is_some_and(|n| n_lines > n as usize), rtl);
     for (li, band) in bands.iter().enumerate().take(n_lines) {
         let band = Band { w: if width < cw { cw } else { band.w }, ..*band };
         let first_indent = if li == 0 { indent } else { 0 };
@@ -807,11 +873,12 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
         let free = avail - line.width;
         let ends = li + 1 == n_lines || built.layout.get(li).is_some_and(|l| matches!(l.break_reason(), BreakReason::Explicit));
         let off = match if ends && align_last != "auto" { align_last.as_str() } else { align.as_str() } {
-            "center" | "-webkit-center" => free / 2,
-            "right" | "-webkit-right" => free,
-            "left" | "-webkit-left" => 0,
-            "end" if !rtl => free,
-            "end" => 0,
+            // A line wider than its box starts at the start edge.
+            "center" | "-webkit-center" if free > 0 => free / 2,
+            "right" | "-webkit-right" if rtl || free > 0 => free,
+            "left" | "-webkit-left" if rtl => free.min(0),
+            "end" if !rtl && free > 0 => free,
+            "end" if rtl => free.min(0),
             _ if rtl => free,
             _ => 0,
         };
@@ -895,6 +962,15 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
             let m = r.inline.map_or(strut, |k| inline_metrics[k]);
             (base_of(shift_of(r.inline)) - m.asc, m.asc + m.desc)
         };
+        if let Some(lang) = &auto_hyphens
+            && (li + 1 < n_lines && line.end > 0 || free < 0)
+        {
+            let next = if free < 0 { &para.text[line.start..] } else { &para.text[line.end..] };
+            let room = if free < 0 { avail } else { free };
+            if super::hyphen::could_divide(next, room, root_style.font_size, lang) {
+                e.note_gap(root, Gap::TextFeature);
+            }
+        }
         let ox = origin.0 + off;
         // What `position: relative` adds, by inline box.
         let moved = |parent: Option<usize>| parent.map_or((0, 0), |p| offsets[p]);
@@ -928,6 +1004,10 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
                 e.frags.entry(node).or_default().push(Frag { x: to_px(fx), y: to_px(fy), w: to_px(it.w), h: to_px(fh) });
             }
         }
+        if clamp.is_some_and(|n| n_lines > n as usize && li < n as usize) {
+            let at_end = clamp == u32::try_from(li + 1).ok();
+            super::clamp::record(e, &line, at_end.then_some((avail, clamp_ellipsis)));
+        }
         // What an ellipsis leaves of the text is a fragment of its own beside the whole one.
         if let Some(room) = ellipsis.filter(|_| free < 0 && !rtl).map(|w| to_px(avail) as f32 - w) {
             let fits = line.pieces.iter().take_while(|p| p.x + p.adv <= room).last().map(|p| p.x + p.adv);
@@ -948,7 +1028,9 @@ fn layout_built(e: &mut Engine<'_>, root: usize, built: &mut Built, inner: &Inne
         for p in &line.pieces {
             let Some(range) = p.range else { continue };
             let node = para.ranges[range].node;
-            let Some(it) = line.items.iter().find(|it| it.node == Some(node) && p.x >= it.x0 - 0.001 && p.x <= it.x1 + 0.001) else { continue };
+            let hyphen = line.items.last().filter(|it| it.start == p.start && built.hyphens.contains_key(&p.start));
+            let p = &hyphen.map_or(*p, |it| Piece { x: it.x0, adv: it.x1 - it.x0, ..*p });
+            let Some(it) = hyphen.or_else(|| line.items.iter().find(|it| it.node == Some(node) && p.x >= it.x0 - 0.001 && p.x <= it.x1 + 0.001)) else { continue };
             let (fy, fh) = vert(range);
             let (dx, dy) = moved(para.ranges[range].inline);
             let fy = fy + dy;
@@ -1107,6 +1189,10 @@ fn measure_intrinsic(e: &mut Engine<'_>, built: &mut Built) -> (Lu, Lu) {
     }
     set(e, built, true);
     built.layout.break_all_lines(None);
-    let min = lu_ceil(built.layout.calculate_content_widths().min);
+    let mut min = lu_ceil(built.layout.calculate_content_widths().min);
+    let anywhere = |r: &super::para::Range| e.styles[r.el].as_ref().is_some_and(|s| s.get("overflow-wrap") == "anywhere" || s.get("word-break") != "normal");
+    if !built.hyphens.is_empty() && !built.para.ranges.iter().any(anywhere) {
+        min = min.max(super::hyphen::min_content(&mut built.layout, &built.para.text, &built.hyphens));
+    }
     (min.min(max).max(float_min), max + float_max)
 }

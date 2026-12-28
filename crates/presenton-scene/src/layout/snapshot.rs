@@ -15,6 +15,29 @@ use super::engine::{Engine, Origin, SKIP_TAGS, to_px};
 use super::font::is_generic;
 use super::style::{Style, color_value, fmt_num, fmt_px, is_modern, len_pct, parse_px};
 
+/// What Chromium's snapshot leaves out and the painter can use, with the defaults that are not
+/// written either.
+const EXTRA_PROPERTIES: &[(&str, &str)] = &[
+    ("outline-offset", "0px"),
+    ("-webkit-text-stroke-color", ""),
+    ("font-optical-sizing", "auto"),
+    ("font-variation-settings", "normal"),
+    ("font-feature-settings", "normal"),
+    ("font-variant-caps", "normal"),
+    ("text-decoration-thickness", "auto"),
+    ("text-underline-offset", "auto"),
+    ("text-decoration-skip-ink", "auto"),
+    ("paint-order", "normal"),
+    ("isolation", "auto"),
+    ("border-image-source", "none"),
+    ("background-origin", "padding-box"),
+    ("will-change", "auto"),
+    ("contain", "none"),
+    ("column-rule-style", "none"),
+    ("column-rule-width", ""),
+    ("column-rule-color", ""),
+];
+
 /// 2D affine `[a, b, c, d, e, f]` (CSS `matrix()` order).
 pub type Affine = [f64; 6];
 
@@ -345,7 +368,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
 
     fn style_map(&self, i: usize, s: &Style, w: f64, h: f64) -> BTreeMap<String, String> {
         let mut out = BTreeMap::new();
-        for (name, def) in STYLE_PROPERTIES {
+        for (name, def) in STYLE_PROPERTIES.iter().chain(EXTRA_PROPERTIES) {
             let v = self.resolved(i, s, name, w, h);
             if v != *def {
                 out.insert((*name).to_owned(), v);
@@ -396,6 +419,14 @@ impl<'a, 'r> Emitter<'a, 'r> {
                     v => v.to_owned(),
                 }
             }
+            "display" if s.get("-webkit-line-clamp") != "none" && s.get("-webkit-box-orient") == "vertical" => match s.get(name) {
+                "-webkit-box" => "flow-root".to_owned(),
+                "-webkit-inline-box" => "inline-block".to_owned(),
+                v => v.to_owned(),
+            },
+            // Only written with what they colour.
+            "-webkit-text-stroke-color" if parse_px(s.get("-webkit-text-stroke-width")).is_none_or(|w| w <= 0.0) => String::new(),
+            "column-rule-color" if s.get("column-rule-style") == "none" => String::new(),
             _ => s.resolved(name),
         }
     }
@@ -419,7 +450,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
             tag: el.tag.clone(),
             parent,
             rect: Rect { x: x - o.0, y: y - o.1, w, h },
-            size: if identity { Size { w, h } } else { Size { w: bw, h: bh } },
+            size: if identity { Size { w, h } } else if el.tag == "br" { Size { w: 0.0, h: 0.0 } } else { Size { w: bw, h: bh } },
             matrix: (!identity).then_some(linear),
             ..Node::default()
         };
@@ -430,6 +461,10 @@ impl<'a, 'r> Emitter<'a, 'r> {
             }
         }
         node.style = self.style_map(i, &s, bw, bh);
+        if let Some(rules) = self.e.column_rules.get(&i).filter(|r| !r.is_empty()) {
+            let v: Vec<String> = rules.iter().map(|&(x, y, h)| format!("{} {} {}", to_px(x), to_px(y), to_px(h))).collect();
+            node.style.insert(presenton_export::snapshot::COLUMN_RULES.to_owned(), v.join(", "));
+        }
         let edges = ["border-left-width", "border-right-width", "border-top-width", "border-bottom-width"];
         if identity && self.inline_like(i) && ["background-color", "background-image"].iter().chain(&edges).any(|p| node.style.contains_key(*p)) {
             node.fragments = self.fragments_of(i, o);
@@ -517,6 +552,9 @@ impl<'a, 'r> Emitter<'a, 'r> {
             nodes[index].font = self.used_family(&s);
         }
         nodes[index].children = children;
+        if let Some(v) = super::clamp::style(self.e, i, &nodes[index].children) {
+            nodes[index].style.insert(presenton_export::snapshot::LINE_CLAMP.to_owned(), v);
+        }
         Some(index)
     }
 

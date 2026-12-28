@@ -217,6 +217,15 @@ impl Face {
         cache.insert(cp, v);
         v
     }
+
+    /// Whether the face has the substitutions of the OpenType feature `tag`.
+    pub fn substitutes(&self, tag: [u8; 4]) -> bool {
+        FontRef::from_index(&self.data, 0)
+            .ok()
+            .and_then(|f| f.gsub().ok())
+            .and_then(|gsub| gsub.feature_list().ok())
+            .is_some_and(|list| list.feature_records().iter().any(|r| r.feature_tag().to_be_bytes() == tag))
+    }
 }
 
 fn read_metrics(data: &[u8], index: u32) -> Option<(f32, f32, f32, f32, f32, bool)> {

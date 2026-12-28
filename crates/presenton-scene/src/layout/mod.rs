@@ -39,14 +39,17 @@ mod block;
 mod boxes;
 mod boxstyle;
 mod chart;
+mod clamp;
 mod columns;
 mod css;
 mod dom;
+mod effects;
 mod engine;
 mod flex;
 mod font;
 mod grid;
 mod hints;
+mod hyphen;
 mod image;
 mod para;
 mod shorthand;
@@ -414,6 +417,11 @@ mod tests {
             ("<div style=\"zoom:2\">a</div>", Gap::Display),
             ("<div style=\"text-wrap:pretty\">a</div>", Gap::TextFeature),
             ("<div style=\"backdrop-filter:blur(4px)\">a</div>", Gap::Backdrop),
+            ("<div style=\"font-variant:petite-caps\">a</div>", Gap::TextFeature),
+            ("<div style=\"clip-path:url(#c)\">a</div>", Gap::Effect),
+            ("<div style=\"filter:url(#f)\">a</div>", Gap::Effect),
+            ("<div style=\"border-image:url(a.png) 30 round\">a</div>", Gap::Effect),
+            ("<div style=\"mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)\">a</div>", Gap::Effect),
         ] {
             let c = &run(html).coverage[0];
             assert_eq!(c.gaps, vec![gap], "{html}");
