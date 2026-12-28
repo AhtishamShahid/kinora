@@ -55,6 +55,12 @@ fn in_bundle(dir: &Path) -> Option<PathBuf> {
     })
 }
 
+/// Whether there is a browser to launch.
+#[must_use]
+pub fn is_installed(config: &BrowserConfig) -> bool {
+    find_executable(config).is_some_and(|p| is_executable(&p))
+}
+
 /// Resolve the browser to launch: the configured path, then the environment
 /// ([`EXECUTABLE_ENV`]), the bundled headless shell ([`BUNDLED_DIR`] and
 /// `config.search_dirs`), `PATH`, and the platform's usual install locations.

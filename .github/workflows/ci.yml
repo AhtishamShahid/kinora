@@ -54,6 +54,8 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Multi-user suite
         run: bash tools/new-stack/check.sh
+      - name: Multi-user suite without Chromium, as in the container image
+        run: PUPPETEER_EXECUTABLE_PATH=/nonexistent bash tools/new-stack/check.sh
       - name: Single-user suite
         run: SINGLE_USER=1 bash tools/new-stack/check.sh
 

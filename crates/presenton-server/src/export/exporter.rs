@@ -11,11 +11,11 @@
 //! 1. **native** (no browser) for every slide the native layout covers:
 //!    PPTX through the snapshot mapper, with pictures rendered by
 //!    `presenton-render`; PDF pages drawn by `presenton-render`.
-//!    LaTeX is first turned into MathML by [`smart`].
-//!    With `PRESENTON_EXPORT_BACKEND=native` that includes Smart slides, after
-//!    [`smart`] has resolved their classes and chart scripts;
-//! 2. **browser** for the others (Smart slides with the Tailwind runtime and
-//!    the `useSmartChartInjection` port, …): the same document is
+//!    [`smart`] first turns LaTeX into MathML and resolves the classes and
+//!    chart scripts of Smart slides;
+//! 2. **browser**, if one is installed, for the others (features the native
+//!    layout does not have, scripts that need a page; without a browser they
+//!    are approximated): the same document is
 //!    loaded into the shared headless Chromium (started only then), then
 //!    printed (`printToPDF`, its pages merged with the native ones) or
 //!    snapshotted (`presenton_export::snapshot::SNAPSHOT_JS`); its slides
@@ -32,7 +32,7 @@ use presenton_export::snapshot::{DeckSnapshot, SNAPSHOT_JS};
 use presenton_export::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};
 use presenton_render::{PdfPage, Renderer};
 use presenton_scene::html::{DeckDocument, DeckSlideKind};
-use presenton_scene::layout::{formula_request, smart_request};
+use presenton_scene::layout::{Gap, formula_request, smart_request};
 use serde_json::Value;
 
 use super::browser::{self, Assets, PAGE_ORIGIN};
@@ -111,19 +111,21 @@ pub struct Exporter<'a> {
 }
 
 /// The deck's formulas and, if `smart_slides`, its Smart slides without a browser
-/// ([`smart`]); `None` when it has none or that failed.
-async fn resolve_scripts(html: &str, smart_slides: bool, res: &Arc<native::NativeResources>) -> Option<presenton_smart::Response> {
-    let request = if smart_slides { smart_request(html) } else { formula_request(html) }?;
+/// ([`smart`]); `None` when it has none.
+async fn resolve_scripts(html: &str, smart_slides: bool, res: &Arc<native::NativeResources>) -> Result<Option<presenton_smart::Response>, smart::Error> {
+    let Some(request) = (if smart_slides { smart_request(html) } else { formula_request(html) }) else {
+        return Ok(None);
+    };
     match smart::resolve(&request, native::text_widths(html, res)).await {
         Ok(response) => {
             for (i, slide) in response.slides.iter().enumerate().filter(|(_, s)| !s.gaps.is_empty()) {
                 tracing::info!(smart_slide = i, gaps = ?slide.gaps, "export: the slide's scripts need the browser");
             }
-            Some(response)
+            Ok(Some(response))
         }
         Err(e) => {
             tracing::warn!(error = %e, "Smart slides and formulas could not be resolved natively");
-            None
+            Err(e)
         }
     }
 }
@@ -144,9 +146,9 @@ impl<'a> Exporter<'a> {
     /// `/api/export-presentation-data/{id}` returns it).
     ///
     /// Slides the native layout covers are laid out and rendered in
-    /// process; the others (Smart slides, …) go through the shared
-    /// headless Chromium, which is only started when at least one slide
-    /// needs it ([`native::Backend`]).
+    /// process; the others go through the shared headless Chromium, if it is
+    /// installed, which is only started when at least one slide needs it
+    /// ([`native::Backend`]).
     pub async fn render(&self, presentation: &Value, format: Format) -> Result<Vec<u8>, ExportError> {
         let deck = deck_document(presentation)?;
         let debug_dir = std::env::var_os("PRESENTON_EXPORT_DEBUG_DIR").map(PathBuf::from);
@@ -174,7 +176,7 @@ impl<'a> Exporter<'a> {
             page.0.close().await;
         }
         match out {
-            Err(ExportError::TooMuchWork(e)) if backend == native::Backend::Auto => {
+            Err(ExportError::TooMuchWork(e)) if backend == native::Backend::Auto && browser::installed(self.state) => {
                 tracing::warn!(error = %e, "native export stopped; exporting through the browser");
                 self.render_browser(&deck.html, format, debug_dir.as_deref()).await
             }
@@ -190,17 +192,18 @@ impl<'a> Exporter<'a> {
     /// `None`: every slide needs the browser.
     async fn plan(&self, deck: &DeckDocument, res: &Arc<native::NativeResources>, format: Format, backend: native::Backend) -> Result<Option<Planned>, ExportError> {
         let kinds: Vec<DeckSlideKind> = deck.slides.iter().map(|s| s.kind).collect();
-        let native_smart = backend == native::Backend::Native && kinds.contains(&DeckSlideKind::Smart);
-        if !native_smart && kinds.iter().all(|k| *k == DeckSlideKind::Smart) && !kinds.is_empty() {
-            tracing::info!(slides = kinds.len(), "export plan: Smart deck, every slide goes through the browser");
-            return Ok(None);
-        }
+        let has_browser = browser::installed(self.state);
         let (html, res2) = (deck.html.clone(), Arc::clone(res));
         let (w, h) = viewport(format);
         #[allow(clippy::cast_precision_loss)]
         let vp = (w as f32, h as f32);
         let k2 = kinds.clone();
-        let resolved = resolve_scripts(&deck.html, native_smart, res).await;
+        let resolved = match resolve_scripts(&deck.html, kinds.contains(&DeckSlideKind::Smart), res).await {
+            Ok(resolved) => resolved,
+            Err(_) if has_browser => None,
+            // The slides would be empty.
+            Err(e) => return Err(ExportError::Render(format!("Failed to render the presentation: {e}"))),
+        };
         let started = std::time::Instant::now();
         let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, resolved.as_ref(), &res2, vp, &page_url()))
             .await
@@ -209,12 +212,15 @@ impl<'a> Exporter<'a> {
             tracing::warn!(native = snapshot.slides.len(), deck = kinds.len(), "native layout slide count differs; exporting through the browser");
             return Ok(None);
         }
-        let browser: Vec<bool> = kinds.iter().enumerate().map(|(i, k)| backend.needs_browser(*k, coverage.get(i))).collect();
+        if !has_browser && let Some(i) = coverage.iter().position(|c| c.gaps.contains(&Gap::TooLarge)) {
+            return Err(ExportError::Render(format!("Failed to render the presentation: slide {} is too complex", i + 1)));
+        }
+        let browser: Vec<bool> = kinds.iter().enumerate().map(|(i, k)| has_browser && backend.needs_browser(*k, coverage.get(i))).collect();
         for (i, c) in coverage.iter().enumerate() {
             if browser.get(i).copied().unwrap_or(true) {
                 tracing::info!(slide = i, gaps = ?c.gaps, kind = ?kinds.get(i), "export: slide goes through the browser");
-            } else if !c.gaps.is_empty() {
-                tracing::info!(slide = i, gaps = ?c.gaps, "export: slide exported natively with approximated features");
+            } else if !c.native() {
+                tracing::warn!(slide = i, gaps = ?c.gaps, "export: slide exported natively with approximated features");
             }
         }
         tracing::info!(slides = kinds.len(), browser = browser.iter().filter(|b| **b).count(), layout_ms = started.elapsed().as_millis(), ?backend, "export plan");

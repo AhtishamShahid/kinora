@@ -36,7 +36,7 @@ fn lay_out(slides: &[&str]) -> LayoutResult {
 }
 
 fn gaps(r: &LayoutResult) -> Vec<bool> {
-    r.coverage.iter().map(|c| c.gaps.contains(&Gap::SmartScript)).collect()
+    r.coverage.iter().map(|c| c.gaps.iter().any(|g| matches!(g, Gap::SmartScript | Gap::TooLarge))).collect()
 }
 
 #[test]

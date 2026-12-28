@@ -8,7 +8,10 @@
 #   presenton-bin  /presenton, the release binary
 #   ui             Next.js standalone build (interim web UI, until the native UI lands)
 #   icon-model     all-MiniLM-L6-v2 ONNX, int16 weights (icon search)
-#   chrome         /chrome-headless-shell-linux64 (Smart-slide export only)
+#   chrome         /chrome-headless-shell-linux64 (only for `--target with-chromium`)
+#
+# The default image exports everything without a browser. `--target with-chromium` adds one
+# for the few CSS and script features the native renderer does not have.
 # Behind a TLS-intercepting proxy: --secret id=ca,src=<proxy CA bundle> (cargo and npm trust it).
 
 ARG UBUNTU_IMAGE=ubuntu:24.04
@@ -107,26 +110,20 @@ ARG INSTALL_TESSERACT=true
 # One layer: packages, then everything not needed at runtime. Fonts are the
 # fixed fallback chain of the native renderer (crates/presenton-scene/src/layout/font.rs:
 # Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei for CJK, Unifont) plus
-# colour emoji for Chromium-rendered Smart slides. Chromium's shared libraries come next;
-# libgbm.so.1 is unpacked alone, because the libgbm1 package drags in Mesa and LLVM
-# (~160 MB) that a --disable-gpu headless shell never loads.
+# FreeSans/FreeSerif (Devanagari and other scripts), Loma (Thai) and colour emoji.
 RUN set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
     pkgs="ca-certificates tini \
       fontconfig-config fonts-liberation fonts-dejavu-core fonts-inter fonts-crosextra-carlito \
       fonts-crosextra-caladea fonts-wqy-zenhei fonts-unifont fonts-noto-color-emoji \
-      libnss3 libnspr4 libglib2.0-0t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \
-      libdbus-1-3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 \
-      libxkbcommon0 libexpat1 libasound2t64 libdrm2 libwayland-server0"; \
+      fonts-freefont-ttf fonts-tlwg-loma-otf"; \
     if [ "$INSTALL_TESSERACT" = "true" ]; then pkgs="$pkgs tesseract-ocr tesseract-ocr-eng"; fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends $pkgs; \
-    cd /tmp; apt-get download libgbm1; \
-    dpkg-deb -x libgbm1_*.deb /tmp/gbm; \
-    cp -a /tmp/gbm/usr/lib/x86_64-linux-gnu/libgbm.so.1* /usr/lib/x86_64-linux-gnu/; \
-    rm -rf /tmp/gbm /tmp/*.deb; \
     find /usr/share/fonts/opentype/inter -name 'InterDisplay*' -delete; \
     find /usr/share/fonts/opentype/unifont -type f ! -name 'unifont.otf' -delete; \
+    find /usr/share/fonts/truetype/freefont -type f ! -name 'FreeSans.ttf' ! -name 'FreeSerif.ttf' -delete; \
+    find /usr/share/fonts/opentype/tlwg -type f ! -name 'Loma.otf' -delete; \
     # Orientation/script detection data: OCR runs with --psm 6, which never loads it.
     rm -f /usr/share/tesseract-ocr/5/tessdata/osd.traineddata; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/* \
@@ -153,7 +150,7 @@ ENV APP_DATA_DIRECTORY=/app_data \
     MEM0_ENABLED=false \
     FASTEMBED_CACHE_PATH=/app_data/fastembed_cache \
     START_OLLAMA=false
-# glibc malloc options for the child processes (Node, tesseract, Chromium) and SQLite. The
+# glibc malloc options for the child processes (Node, tesseract) and SQLite. The
 # server itself does not need them: it uses jemalloc, tuned at build time (docs/resources.md).
 ENV MALLOC_ARENA_MAX=1 \
     MALLOC_TRIM_THRESHOLD_=131072 \
@@ -164,7 +161,6 @@ COPY --link --from=icon-model / /app/models/all-MiniLM-L6-v2/
 COPY --link --from=upstream /templates /app/templates
 COPY --link --from=upstream /servers/fastapi/static /app/servers/fastapi/static
 COPY --link --from=upstream /servers/nextjs/public /app/servers/nextjs/public
-COPY --link --from=chrome /chrome-headless-shell-linux64 /opt/chrome-headless-shell
 # Interim web UI (Node.js + Next.js standalone); started on the first page request.
 COPY --link --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 COPY --link --from=ui / /app/servers/nextjs/
@@ -176,3 +172,24 @@ WORKDIR /app
 EXPOSE 80
 ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
 CMD ["/app/presenton"]
+
+# ---- optional: with Chromium (docker build --target with-chromium) -------------------------
+# libgbm.so.1 is unpacked alone, because the libgbm1 package drags in Mesa and LLVM (~160 MB)
+# that a --disable-gpu headless shell never loads.
+FROM runtime AS with-chromium
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      libnss3 libnspr4 libglib2.0-0t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \
+      libdbus-1-3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 \
+      libxkbcommon0 libexpat1 libasound2t64 libdrm2 libwayland-server0; \
+    cd /tmp; apt-get download libgbm1; \
+    dpkg-deb -x libgbm1_*.deb /tmp/gbm; \
+    cp -a /tmp/gbm/usr/lib/x86_64-linux-gnu/libgbm.so.1* /usr/lib/x86_64-linux-gnu/; \
+    rm -rf /tmp/gbm /tmp/*.deb /var/lib/apt/lists/* /var/cache/apt/* /var/log/* \
+      /usr/share/doc/* /usr/share/man/* /usr/share/lintian
+COPY --link --from=chrome /chrome-headless-shell-linux64 /opt/chrome-headless-shell
+
+# The default target.
+FROM runtime

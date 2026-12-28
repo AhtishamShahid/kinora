@@ -23,22 +23,29 @@ fn env_u64(name: &str) -> Option<u64> {
     std::env::var(name).ok().and_then(|v| v.trim().parse().ok())
 }
 
+/// Whether there is a browser to fall back to. The standard container image has none.
+#[must_use]
+pub fn installed(state: &AppState) -> bool {
+    presenton_browser::is_installed(&config(state))
+}
+
 /// The process-wide browser (`EXPORT_TASK_SERVICE`'s counterpart).
 pub fn shared(state: &AppState) -> &'static Browser {
     static B: OnceLock<Browser> = OnceLock::new();
-    B.get_or_init(|| {
-        let config = BrowserConfig {
-            search_dirs: vec![state.config.app_data_dir.join("cache").join("chromium")],
-            temp_dir: crate::temp_files::abspath(&state.config.temp_dir),
-            idle_timeout: Duration::from_secs(env_u64("PRESENTON_CHROMIUM_IDLE_SECONDS").unwrap_or(60)),
-            max_pages: usize::try_from(env_u64("PRESENTON_EXPORT_CONCURRENCY").unwrap_or(2)).unwrap_or(2).max(1),
-            command_timeout: Duration::from_secs(env_u64("PRESENTON_EXPORT_TIMEOUT_SECONDS").unwrap_or(300)),
-            // Containers block the user namespaces Chromium's sandbox needs (the Docker image sets it).
-            no_sandbox: std::env::var("PRESENTON_CHROMIUM_NO_SANDBOX").ok().map(|v| crate::config::is_truthy(&v)),
-            ..BrowserConfig::default()
-        };
-        Browser::new(config)
-    })
+    B.get_or_init(|| Browser::new(config(state)))
+}
+
+fn config(state: &AppState) -> BrowserConfig {
+    BrowserConfig {
+        search_dirs: vec![state.config.app_data_dir.join("cache").join("chromium")],
+        temp_dir: crate::temp_files::abspath(&state.config.temp_dir),
+        idle_timeout: Duration::from_secs(env_u64("PRESENTON_CHROMIUM_IDLE_SECONDS").unwrap_or(60)),
+        max_pages: usize::try_from(env_u64("PRESENTON_EXPORT_CONCURRENCY").unwrap_or(2)).unwrap_or(2).max(1),
+        command_timeout: Duration::from_secs(env_u64("PRESENTON_EXPORT_TIMEOUT_SECONDS").unwrap_or(300)),
+        // Containers block the user namespaces Chromium's sandbox needs (the Docker image sets it).
+        no_sandbox: std::env::var("PRESENTON_CHROMIUM_NO_SANDBOX").ok().map(|v| crate::config::is_truthy(&v)),
+        ..BrowserConfig::default()
+    }
 }
 
 /// Answers an export page's requests.

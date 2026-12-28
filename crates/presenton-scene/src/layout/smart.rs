@@ -9,6 +9,7 @@ use presenton_export::snapshot::ChartSnapshot;
 use presenton_smart::{Node, Request, Response, Slide, Tailwind};
 use serde_json::Value;
 
+use super::Gap;
 use super::dom::{self, Dom, NodeData};
 
 /// The deck document with its Smart slides' HTML in place.
@@ -87,12 +88,12 @@ impl SmartDeck {
 
     /// Put `response` into the tree. Returns the document, the charts by canvas element, and
     /// the mount elements of slides that could not be resolved completely.
-    pub fn apply(mut self, response: &Response) -> (Dom, HashMap<usize, ChartSnapshot>, Vec<usize>) {
+    pub fn apply(mut self, response: &Response) -> (Dom, HashMap<usize, ChartSnapshot>, Vec<(usize, Gap)>) {
         let mut charts = HashMap::new();
-        let mut unresolved = std::mem::take(&mut self.oversized);
+        let mut unresolved: Vec<_> = self.oversized.drain(..).map(|n| (n, Gap::TooLarge)).collect();
         for (k, nodes) in self.slides.iter().enumerate() {
             let Some(result) = response.slides.get(k).filter(|r| r.gaps.is_empty()) else {
-                unresolved.push(nodes[0]);
+                unresolved.push((nodes[0], Gap::SmartScript));
                 continue;
             };
             for change in &result.changes {

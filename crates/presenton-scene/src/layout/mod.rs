@@ -104,11 +104,11 @@ pub struct SlideCoverage {
 }
 
 impl SlideCoverage {
-    /// Whether the slide can be exported from the native snapshot. Charts are covered for
-    /// layout (the canvas box); their Chart.js-resolved details are approximated.
+    /// Whether the slide can be exported from the native snapshot. Charts of template slides are
+    /// covered for layout (the canvas box); their Chart.js-resolved details are approximated.
     #[must_use]
     pub fn native(&self) -> bool {
-        self.gaps.iter().all(|g| matches!(g, Gap::Chart | Gap::ImageSize))
+        self.gaps.iter().all(|g| matches!(g, Gap::Chart | Gap::ImageSize | Gap::Smart))
     }
 }
 
@@ -168,8 +168,9 @@ pub fn formula_request(html: &str) -> Option<presenton_smart::Request> {
 }
 
 /// [`layout_deck_document`] with the document's formulas and Smart slides laid out too, from the
-/// answer to its [`smart_request`] or [`formula_request`]. Smart slides keep [`Gap::Smart`]; [`Gap::SmartScript`] marks the ones whose
-/// scripts were not reproduced.
+/// answer to its [`smart_request`] or [`formula_request`]. Smart slides keep [`Gap::Smart`];
+/// [`Gap::SmartScript`] marks the ones whose scripts were not reproduced, [`Gap::TooLarge`] the
+/// ones left empty.
 #[must_use]
 pub fn layout_smart_deck_document(
     html: &str,
@@ -189,10 +190,10 @@ pub fn layout_smart_deck_document(
     let (mut dom, charts, unresolved) = deck.apply(resolved);
     formulas::fill(&mut dom, &resolved.formulas);
     layout_dom(dom, charts, &unresolved, SMART_BUDGET, res, opts).unwrap_or_else(|| {
-        // Too much work: the other slides without the Smart ones, which are the browser's then.
+        // Too much work: the other slides, and the Smart ones empty.
         let mut result = without_smart(&resolved.formulas);
         for c in result.coverage.iter_mut().filter(|c| c.gaps.contains(&Gap::Smart)) {
-            c.gaps.push(Gap::SmartScript);
+            c.gaps.push(Gap::TooLarge);
         }
         result
     })
@@ -215,7 +216,7 @@ pub fn layout_deck_document(html: &str, res: &dyn Resources, opts: &LayoutOption
 fn layout_dom(
     dom: dom::Dom,
     charts: HashMap<usize, ChartSnapshot>,
-    unresolved: &[usize],
+    unresolved: &[(usize, Gap)],
     budget: u32,
     res: &dyn Resources,
     opts: &LayoutOptions,
@@ -225,8 +226,8 @@ fn layout_dom(
     let mut e = Engine::new(dom, res, vp, host, &opts.base_url);
     e.charts = charts;
     e.budget = budget;
-    for &mount in unresolved {
-        e.note_gap(mount, Gap::SmartScript);
+    for &(mount, gap) in unresolved {
+        e.note_gap(mount, gap);
     }
     // `useFontLoader`'s explicit loads (400 and 700 of every presentation font).
     for family in deck_font_families(&e) {
@@ -290,8 +291,13 @@ fn layout_dom(
                 gaps.extend(g.iter().copied());
             }
         }
-        if e.dom.descendants(*root).iter().any(|&d| e.dom.element(d).is_some_and(|el| el.attr("data-smart-slide-instance").is_some())) {
+        let is_mount = |&d: &usize| e.dom.element(d).is_some_and(|el| el.attr("data-smart-slide-instance").is_some());
+        if let Some(mount) = e.dom.descendants(*root).into_iter().find(is_mount) {
             gaps.push(Gap::Smart);
+            // Without what its scripts compute the slide has not been filled.
+            if e.dom.nodes[mount].children.is_empty() {
+                gaps.push(Gap::SmartScript);
+            }
         }
         gaps.sort_unstable();
         gaps.dedup();
@@ -460,7 +466,7 @@ mod tests {
             assert!(!c.native());
         }
         let r = run("<div data-smart-slide-instance=\"1\"></div>");
-        assert_eq!(r.coverage[0].gaps, vec![Gap::Smart]);
+        assert_eq!(r.coverage[0].gaps, vec![Gap::Smart, Gap::SmartScript]);
         assert!(!r.coverage[0].native());
     }
 

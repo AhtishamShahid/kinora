@@ -39,7 +39,7 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-pub use launch::{BUNDLED_DIR, EXECUTABLE_ENV, LEAN_FLAGS, find_executable};
+pub use launch::{BUNDLED_DIR, EXECUTABLE_ENV, LEAN_FLAGS, find_executable, is_installed};
 pub use page::{Clip, Page, SettleOptions};
 
 #[derive(Debug, thiserror::Error)]

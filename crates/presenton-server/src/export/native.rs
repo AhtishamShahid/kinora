@@ -8,12 +8,12 @@
 //! directory, `data:` URLs, and remote URLs through `outbound::url`.
 //!
 //! `PRESENTON_EXPORT_BACKEND` picks the path (debugging aid):
-//! * `auto` (default): slides the native layout covers go native, the
-//!   others (Smart slides, …) through the on-demand browser;
-//! * `native`: every slide the native layout can lay out at all goes native,
-//!   approximating uncovered features. Smart slides too, once `presenton-smart`
-//!   has resolved their Tailwind classes and chart scripts ([`super::smart`]);
-//!   the ones whose scripts need a browser still go there;
+//! * `auto` (default): slides the native layout covers go native, Smart slides
+//!   too, once `presenton-smart` has resolved their Tailwind classes and chart
+//!   scripts ([`super::smart`]). The others go through the on-demand browser if
+//!   one is installed ([`super::browser::installed`]), and are approximated if not;
+//! * `native`: like `auto`, but uncovered features are always approximated; only
+//!   Smart slides whose scripts need a browser go there;
 //! * `browser`: every slide through the browser.
 
 use std::collections::HashMap;
@@ -58,13 +58,13 @@ impl Backend {
         }
     }
 
-    /// Whether a slide goes through the browser.
+    /// Whether a slide goes through the browser, if there is one.
     #[must_use]
     pub fn needs_browser(self, kind: DeckSlideKind, coverage: Option<&SlideCoverage>) -> bool {
         match self {
             Self::Browser => true,
-            Self::Native => coverage.is_none_or(|c| kind == DeckSlideKind::Smart && c.gaps.contains(&Gap::SmartScript)),
-            Self::Auto => kind == DeckSlideKind::Smart || !coverage.is_some_and(SlideCoverage::native),
+            Self::Native => coverage.is_none_or(|c| kind == DeckSlideKind::Smart && c.gaps.iter().any(|g| matches!(g, Gap::SmartScript | Gap::TooLarge))),
+            Self::Auto => !coverage.is_some_and(SlideCoverage::native),
         }
     }
 }
@@ -381,11 +381,12 @@ mod tests {
         let math = SlideCoverage { position: 0, gaps: vec![Gap::Math] };
         assert!(!Backend::Auto.needs_browser(DeckSlideKind::TemplateV2, Some(&covered)));
         assert!(Backend::Auto.needs_browser(DeckSlideKind::TemplateV2, Some(&math)));
-        assert!(Backend::Auto.needs_browser(DeckSlideKind::Smart, Some(&covered)));
+        assert!(!Backend::Auto.needs_browser(DeckSlideKind::Smart, Some(&covered)));
         assert!(!Backend::Native.needs_browser(DeckSlideKind::TemplateV2, Some(&math)));
         let smart = SlideCoverage { position: 0, gaps: vec![Gap::Smart] };
         let scripts = SlideCoverage { position: 0, gaps: vec![Gap::Smart, Gap::SmartScript] };
-        assert!(Backend::Auto.needs_browser(DeckSlideKind::Smart, Some(&smart)));
+        assert!(!Backend::Auto.needs_browser(DeckSlideKind::Smart, Some(&smart)));
+        assert!(Backend::Auto.needs_browser(DeckSlideKind::Smart, Some(&scripts)));
         assert!(!Backend::Native.needs_browser(DeckSlideKind::Smart, Some(&smart)));
         assert!(Backend::Native.needs_browser(DeckSlideKind::Smart, Some(&scripts)));
         assert!(Backend::Native.needs_browser(DeckSlideKind::Smart, None));

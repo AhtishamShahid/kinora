@@ -685,3 +685,14 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   where there is none.
 - **Tests.** `tests/fixtures/css-layout/math.json` (Chromium's geometry), `tests/formulas.rs` in
   `presenton-scene` and `presenton-smart`, `presenton-render/tests/budget.rs`.
+
+## 14. Chromium becomes optional (2026-12)
+
+`auto` now takes the native path for Smart slides too. The browser gets only slides with a gap
+(§12, §13) and only if one is installed; without one those features are approximated and logged as
+a warning. An export fails instead of losing content in two cases: the scripts of a deck could not
+be run at all, or a Smart slide is too large to lay out (`Gap::TooLarge`). The default container image has no
+Chromium; `--target with-chromium` builds the one that does (docker/README.md).
+
+In `parity/smart-corpus` 12 of 207 slides have a gap. The causes in the development sets: vertical
+Japanese (3 slides), `hyphens: auto`, `shape-outside` and `backdrop-filter` (1 each).

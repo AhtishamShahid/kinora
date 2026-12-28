@@ -1,14 +1,13 @@
 # Presenton container image
 
 One process tree: `tini` → the `presenton` binary (API, MCP, static files, exports), plus
-two helpers it starts only when needed:
+a helper it starts only when needed:
 
 | Helper | Started | Stopped | Used for |
 |---|---|---|---|
 | Node.js + upstream's Next.js standalone server | first page request (≈0.2–0.6 s) | after `PRESENTON_UI_IDLE_SECONDS` (900) without page requests | the web UI pages (interim, until the native UI replaces it) |
-| `chrome-headless-shell` (Chrome for Testing, pinned) | first Smart-slide export | after `PRESENTON_CHROMIUM_IDLE_SECONDS` (60) | PPTX/PDF export of Smart (free-form HTML) slides only |
 
-Template decks export natively (no browser). API-only use (REST, MCP) never starts Node.
+Exports need no browser. API-only use (REST, MCP) never starts Node.
 Measured sizes and memory: [docs/resources.md](../docs/resources.md).
 
 ## Run
@@ -38,6 +37,19 @@ working — then drops to that user, keeping only `CAP_NET_BIND_SERVICE` for por
   `PRESENTON_LISTEN=0.0.0.0:8080` and publish that port.
 - `PRESENTON_RUN_AS_ROOT=true`: keep root.
 
+### Chromium (optional)
+
+The default image has no browser. Slides that use something the native renderer lacks (automatic
+hyphenation, `backdrop-filter`, form controls, chart scripts that need a page; the full list is
+in docs/export-design.md §12) are exported without it, with a warning in the log. The
+`with-chromium` target adds the pinned `chrome-headless-shell` (Chrome for Testing), which then
+takes such slides, and only those. It starts with the first one and stops after
+`PRESENTON_CHROMIUM_IDLE_SECONDS` (60).
+
+```sh
+docker build --target with-chromium -t presenton-rs:chromium .
+```
+
 Chromium runs with `--no-sandbox` (`PRESENTON_CHROMIUM_NO_SANDBOX=true`): Docker's default
 seccomp profile blocks the user namespaces its sandbox needs, and the container is the
 isolation boundary (the old image ran Chromium as root without a sandbox too). Pages are
@@ -59,8 +71,8 @@ trade memory for latency.
 | Old image | Here |
 |---|---|
 | nginx, `start.js`, Python/FastAPI, MCP server process | the `presenton` binary |
-| Node + export-core + Puppeteer + full Chromium + GTK for every export | native export; `chrome-headless-shell` for Smart slides only |
-| ~770 MB of Noto fonts | the renderer's fixed fallback chain (~45 MB): Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei (CJK), Unifont, Noto Color Emoji |
+| Node + export-core + Puppeteer + full Chromium + GTK for every export | native export; `chrome-headless-shell` only in the `with-chromium` image |
+| ~770 MB of Noto fonts | the renderer's fixed fallback chain (~50 MB): Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei (CJK), FreeSans/FreeSerif, Loma (Thai), Unifont, Noto Color Emoji |
 | ImageMagick | native image decoding |
 | LiteParse (Node, tesseract.js) | native PDF parsing + system `tesseract` (eng) |
 | mem0 models (spaCy, bge-small, onnxruntime) | not shipped; memory is off (see below) |
@@ -99,8 +111,8 @@ docker build -t presenton-rs:latest .
 ```
 
 The build fetches the upstream checkout pinned in `/UPSTREAM` (templates, static assets,
-the Next.js UI, the icon-search model) from GitHub and `chrome-headless-shell` from `storage.googleapis.com` (pinned version,
-sha256-checked); crates come from crates.io, npm packages from the npm registry.
+the Next.js UI, the icon-search model) from GitHub (and, for `with-chromium`, `chrome-headless-shell`
+from `storage.googleapis.com`, pinned and sha256-checked); crates come from crates.io, npm packages from the npm registry.
 
 Every one of these stages can be replaced by a local directory, e.g. to build offline or
 reuse a binary built outside Docker:
@@ -111,7 +123,7 @@ docker build -t presenton-rs:latest \
   --build-context presenton-bin=./dist \              # dir with the release binary `presenton`
   --build-context ui=./next-standalone \              # Next.js .next-build/standalone + .next-build/static, no public/
   --build-context icon-model=./all-MiniLM-L6-v2 \     # model.onnx (fp32 or int16), tokenizer.json, config.json, ...
-  --build-context chrome=./chs \                      # dir containing chrome-headless-shell-linux64/
+  --build-context chrome=./chs \                      # with-chromium only: dir containing chrome-headless-shell-linux64/
   .
 ```
 

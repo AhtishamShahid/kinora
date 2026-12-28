@@ -107,10 +107,12 @@ pub enum Gap {
     GridPlacement,
     /// Block-level boxes inside inline ones, next to text.
     AtomicInline,
-    /// Smart (HTML) slide: needs the browser.
+    /// Smart (free-form HTML) slide: marks the kind, nothing is missing.
     Smart,
     /// Smart slide whose scripts could not be reproduced outside a browser.
     SmartScript,
+    /// Smart slide left empty because it takes far more work than a slide should.
+    TooLarge,
     /// Images whose natural size could not be read.
     ImageSize,
     /// Charts: resolved Chart.js scales/element styles are not reproduced.
