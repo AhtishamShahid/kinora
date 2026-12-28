@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A Smart slide's script cannot send its frame to another site. The policy for the slide itself is in smart-frame/document.ts. -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
+    <title>Presenton - Open Source AI presentation generator</title>
+    <meta name="description" content="Open-source AI presentation generator with custom layouts, multi-model support (OpenAI, Gemini, Ollama), and PDF/PPTX export. A free Gamma alternative." />
+    <link rel="icon" href="/app/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/app/icon1.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/app/apple-icon.png" />
+    <script src="/ui-env.js"></script>
+  </head>
+  <body class="antialiased">
+    <div id="root">
+      <div class="fixed inset-0 flex items-center justify-center bg-white"><div class="configuration-loader"></div></div>
+    </div>
+    <script type="module" src="/web/main.tsx"></script>
+  </body>
+</html>

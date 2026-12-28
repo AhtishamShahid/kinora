@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths: &paths
       - "crates/**"
+      - "ui/**"
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".github/workflows/desktop.yml"
@@ -26,14 +27,19 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # The files that are the same on every system: templates, fonts, icon model. Without a web UI,
-  # until that is static files.
+  # The files that are the same on every system: web UI, templates, fonts, icon model.
   resources:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Web UI
+        working-directory: ui
+        run: npm ci --no-audit --no-fund && npm run build
       - name: Collect
         run: |
           upstream=$(dirname "$TEMPLATES_DIR")
@@ -42,7 +48,7 @@ jobs:
           cp -L "$snapshot"/{tokenizer,config,tokenizer_config,special_tokens_map}.json "$RUNNER_TEMP/model/"
           rustc -O --edition 2024 tools/icons/shrink-model.rs -o "$RUNNER_TEMP/shrink-model"
           "$RUNNER_TEMP/shrink-model" "$snapshot/model.onnx" "$RUNNER_TEMP/model/model.onnx"
-          crates/presenton-desktop/stage.sh "$upstream" "$RUNNER_TEMP/model" /usr/share/fonts
+          crates/presenton-desktop/stage.sh "$upstream" "$RUNNER_TEMP/model" /usr/share/fonts ui/dist
       - uses: actions/upload-artifact@v4
         with:
           name: resources

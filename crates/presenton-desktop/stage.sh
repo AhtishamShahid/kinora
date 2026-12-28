@@ -18,8 +18,13 @@ cp -R "$upstream/servers/fastapi/static" "$out/static"
 cp "$root/crates/presenton-server/data/icons/icons-vectorstore.bin" "$out/"
 cp "$model"/* "$out/icon-model/"
 cp "$root/LICENSE" "$root/NOTICE" "$out/"
-[ -z "$ui" ] || cp -R "$ui/." "$out/ui/"
+if [ -n "$ui" ]; then
+  cp -R "$ui/." "$out/ui/"
+  # Compressed copies save nothing on the way to a window on the same computer.
+  find "$out/ui" -type f \( -name '*.br' -o -name '*.gz' \) -delete
+fi
 cp -R "$upstream/servers/nextjs/public" "$out/public"
+while read -r file; do rm "$out/public/$file"; done < "$root/ui/public-unused.txt"
 
 # The renderer's fallback chain (crates/presenton-scene/src/layout/font.rs), as in the Dockerfile.
 find "$fonts" -type f \( \

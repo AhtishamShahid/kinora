@@ -1,0 +1,17 @@
+loading.gif
+chat-panel-background.svg
+create_presentation.png
+logo-white.png
+dashboard-header/provider-presenton.png
+dashboard-header/provider-openai.png
+right-confetti.png
+left-confetti.png
+providers/OpenAI-black.png
+Presenton_Splash.png
+upload_icon.png
+image_mode.png
+figma/presentation-actions/elements.svg
+discord.png
+figma-assets/configuration-status-icon.svg
+dashboard-body/sort.svg
+figma/presentation-actions/image-placeholder.png

@@ -9,8 +9,9 @@ Presenton (https://github.com/presenton/presenton)
   Copyright 2025 presenton. Apache License 2.0.
   The server's API, prompts, schemas, templates handling, HTML renderer and
   startup logic follow the FastAPI and Next.js sources at the commit in
-  UPSTREAM. The container image also ships its templates, static assets and
-  web UI.
+  UPSTREAM. ui/ is its web UI, changed as ui/README.md says; ui/app/fonts has
+  Manrope and Syne (SIL Open Font License, beside them). The container image
+  and the desktop app also ship its templates, static assets and pictures.
 
 llmai 0.3.17 (https://pypi.org/project/llmai/)
   Apache License 2.0. Ported in crates/presenton-llm (see its NOTICE).

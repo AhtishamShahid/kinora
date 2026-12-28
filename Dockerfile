@@ -3,10 +3,9 @@
 # Presenton (Rust server) container image. See docker/README.md.
 #
 # Stages, each replaceable with `--build-context <stage>=<dir>` (no network, no rebuild):
-#   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, Next.js UI,
-#                  icon model
+#   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, icon model
 #   presenton-bin  /presenton, the release binary
-#   ui             Next.js standalone build (interim web UI, until the native UI lands)
+#   ui             the web UI: /dist (ui/, built with Node) and /public (upstream's, trimmed)
 #   icon-model     all-MiniLM-L6-v2 ONNX, int16 weights (icon search)
 #   chrome         /chrome-headless-shell-linux64 (only for `--target with-chromium`)
 #
@@ -41,30 +40,24 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM scratch AS presenton-bin
 COPY --from=rust-build /presenton /presenton
 
-# ---- interim web UI (upstream Next.js, standalone output) --------------------------------
+# ---- web UI: static files; Node is needed only here ---------------------------------------
 FROM ${NODE_IMAGE} AS ui-build
 WORKDIR /ui
-ENV NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 PUPPETEER_SKIP_DOWNLOAD=true
-RUN --mount=type=secret,id=ca \
-    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
-    npm install --global npm@11.16.0
-COPY --from=upstream /servers/nextjs/package.json /servers/nextjs/package-lock.json ./
+COPY ui/package.json ui/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
-    npm ci
-COPY --from=upstream /servers/nextjs/ ./
-RUN --mount=type=secret,id=ca \
-    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
-    npm run build \
-    && cp -a .next-build/static .next-build/standalone/.next-build/static \
-    && rm -rf .next-build/standalone/.next-build/cache .next-build/standalone/public \
-       .next-build/standalone/cypress .next-build/standalone/tests \
-       .next-build/standalone/tsconfig.tsbuildinfo .next-build/standalone/package-lock.json
+    npm ci --no-audit --no-fund
+COPY ui/ ./
+COPY --from=upstream /servers/nextjs/public/ /public/
+# Every file that gets smaller by it has a .br and a .gz beside it, which the server sends.
+# The slide fonts (76 MB, read by the native export too) stay as they are.
+RUN npm run build \
+    && while read -r file; do rm "/public/$file"; done < public-unused.txt \
+    && find /public -name '*.svg' -o -path '/public/vendor/*.js' | xargs node tools/precompress.mjs
 
 FROM scratch AS ui
-COPY --from=ui-build /ui/.next-build/standalone/ /
-
-FROM ${NODE_IMAGE} AS node-runtime
+COPY --from=ui-build /ui/dist/ /dist/
+COPY --from=ui-build /public/ /public/
 
 # ---- icon search model (upstream's fp32 file, verified, weights converted to int16) ------
 FROM ${RUST_IMAGE} AS icon-model-build
@@ -142,15 +135,14 @@ ENV APP_DATA_DIRECTORY=/app_data \
     PRESENTON_NEXTJS_PUBLIC_DIR=/app/servers/nextjs/public \
     PRESENTON_ICON_STORE=/app/data/icons/icons-vectorstore.bin \
     PRESENTON_FASTEMBED_ICON_CACHE_DIR=/app/models/all-MiniLM-L6-v2 \
-    PRESENTON_UI_DIR=/app/servers/nextjs \
-    PRESENTON_UI_NODE=/usr/local/bin/node \
+    PRESENTON_UI_DIR=/app/ui \
     PRESENTON_USER_CONFIG_FROM_ENV=true \
     PRESENTON_CHROMIUM_NO_SANDBOX=true \
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
     MEM0_ENABLED=false \
     FASTEMBED_CACHE_PATH=/app_data/fastembed_cache \
     START_OLLAMA=false
-# glibc malloc options for the child processes (Node, tesseract) and SQLite. The
+# glibc malloc options for the child processes (tesseract) and SQLite. The
 # server itself does not need them: it uses jemalloc, tuned at build time (docs/resources.md).
 ENV MALLOC_ARENA_MAX=1 \
     MALLOC_TRIM_THRESHOLD_=131072 \
@@ -160,10 +152,8 @@ ENV MALLOC_ARENA_MAX=1 \
 COPY --link --from=icon-model / /app/models/all-MiniLM-L6-v2/
 COPY --link --from=upstream /templates /app/templates
 COPY --link --from=upstream /servers/fastapi/static /app/servers/fastapi/static
-COPY --link --from=upstream /servers/nextjs/public /app/servers/nextjs/public
-# Interim web UI (Node.js + Next.js standalone); started on the first page request.
-COPY --link --from=node-runtime /usr/local/bin/node /usr/local/bin/node
-COPY --link --from=ui / /app/servers/nextjs/
+COPY --link --from=ui /public /app/servers/nextjs/public
+COPY --link --from=ui /dist /app/ui
 COPY --link crates/presenton-server/data/icons/icons-vectorstore.bin /app/data/icons/icons-vectorstore.bin
 COPY --link docker/entrypoint.sh /app/entrypoint.sh
 COPY --link --from=presenton-bin /presenton /app/presenton

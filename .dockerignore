@@ -1,5 +1,5 @@
 # Build context: the Cargo workspace (all members must be present for `cargo build`)
-# plus docker/. Everything else stays out.
+# plus docker/ and the web UI's sources (ui/). Everything else stays out.
 target
 .git
 goldens
@@ -9,3 +9,6 @@ docs
 baseline
 **/*.md
 !docker/README.md
+ui/node_modules
+ui/dist
+ui/tests

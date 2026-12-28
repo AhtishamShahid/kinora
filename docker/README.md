@@ -1,13 +1,8 @@
 # Presenton container image
 
-One process tree: `tini` → the `presenton` binary (API, MCP, static files, exports), plus
-a helper it starts only when needed:
-
-| Helper | Started | Stopped | Used for |
-|---|---|---|---|
-| Node.js + upstream's Next.js standalone server | first page request (≈0.2–0.6 s) | after `PRESENTON_UI_IDLE_SECONDS` (900) without page requests | the web UI pages (interim, until the native UI replaces it) |
-
-Exports need no browser. API-only use (REST, MCP) never starts Node.
+One process, `presenton`, under `tini`: API, MCP, the web UI's static files and exports. It starts
+others only for their work: `tesseract` for OCR and, in the `with-chromium` image, the browser.
+There is no Node.js in the image, and exports need no browser.
 Measured sizes and memory: [docs/resources.md](../docs/resources.md).
 
 ## Run
@@ -62,14 +57,14 @@ set `PRESENTON_CHROMIUM_NO_SANDBOX=false`.
 The server uses jemalloc with options compiled in, so freed memory goes back to the OS
 (docs/resources.md). `MALLOC_ARENA_MAX=1`, `MALLOC_TRIM_THRESHOLD_` and `MALLOC_MMAP_THRESHOLD_`
 do the same for its child processes and SQLite, which use glibc's `malloc`.
-`PRESENTON_UI_IDLE_SECONDS` (900, `0` = keep running), `PRESENTON_UI_EAGER=true` (start Node
-at boot), `PRESENTON_CHROMIUM_IDLE_SECONDS` (60) and `PRESENTON_EXPORT_CONCURRENCY` (2 pages)
-trade memory for latency.
+`PRESENTON_CHROMIUM_IDLE_SECONDS` (60) and `PRESENTON_EXPORT_CONCURRENCY` (2 pages) trade memory
+for latency.
 
 ### Removed from the old image
 
 | Old image | Here |
 |---|---|
+| Node + Next.js server for the web UI | static files built from [`ui/`](../ui/README.md), compressed at build time |
 | nginx, `start.js`, Python/FastAPI, MCP server process | the `presenton` binary |
 | Node + export-core + Puppeteer + full Chromium + GTK for every export | native export; `chrome-headless-shell` only in the `with-chromium` image |
 | ~770 MB of Noto fonts | the renderer's fixed fallback chain (~50 MB): Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei (CJK), FreeSans/FreeSerif, Loma (Thai), Unifont, Noto Color Emoji |
@@ -111,7 +106,7 @@ docker build -t presenton-rs:latest .
 ```
 
 The build fetches the upstream checkout pinned in `/UPSTREAM` (templates, static assets,
-the Next.js UI, the icon-search model) from GitHub (and, for `with-chromium`, `chrome-headless-shell`
+the web UI's public files, the icon-search model) from GitHub (and, for `with-chromium`, `chrome-headless-shell`
 from `storage.googleapis.com`, pinned and sha256-checked); crates come from crates.io, npm packages from the npm registry.
 
 Every one of these stages can be replaced by a local directory, e.g. to build offline or
@@ -121,7 +116,7 @@ reuse a binary built outside Docker:
 docker build -t presenton-rs:latest \
   --build-context upstream=../presenton \            # upstream checkout at the pinned commit
   --build-context presenton-bin=./dist \              # dir with the release binary `presenton`
-  --build-context ui=./next-standalone \              # Next.js .next-build/standalone + .next-build/static, no public/
+  --build-context ui=./web-ui \                       # dist/ (`npm run build` in ui/) and public/ (upstream's servers/nextjs/public)
   --build-context icon-model=./all-MiniLM-L6-v2 \     # model.onnx (fp32 or int16), tokenizer.json, config.json, ...
   --build-context chrome=./chs \                      # with-chromium only: dir containing chrome-headless-shell-linux64/
   .
@@ -136,8 +131,7 @@ plain HTTP where `deb.debian.org` is not.
 
 Behind a TLS-intercepting proxy: `--network host --build-arg HTTPS_PROXY=... --secret
 id=ca,src=<proxy CA bundle>` (cargo and npm trust the secret's CA; it is not stored in any
-layer), or use the `--build-context` overrides above for the stages that download. Cypress and
-Puppeteer browser downloads are skipped in the UI build (`CYPRESS_INSTALL_BINARY=0`).
+layer), or use the `--build-context` overrides above for the stages that download.
 
 Layers are ordered so that a code change rebuilds only the last one (the 15 MB compressed
 binary); a UI change only the UI layer.

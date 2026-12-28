@@ -31,7 +31,8 @@ pub const HEADER: &str = "x-presenton-desktop-token";
 const ENTRY: &str = "/desktop-session/";
 
 /// What the app's pages may load: nothing but their own server, and pictures of the web (stock
-/// photos). The UI and Smart slides rely on inline scripts and `eval`. `ipc:` and
+/// photos). The UI and Smart slides rely on inline scripts and `eval`; Smart slides' frames are
+/// `srcdoc`, which `frame-src` does not concern. `ipc:` and
 /// `ipc.localhost` are Tauri's calls into the app.
 const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; \
     script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; \
@@ -41,7 +42,7 @@ const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; \
     media-src 'self' data: blob: https:; \
     connect-src 'self' data: blob: ipc: http://ipc.localhost; \
     worker-src 'self' blob:; \
-    frame-src 'self' blob:; \
+    frame-src 'none'; \
     object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
 /// One launch of the desktop app.
