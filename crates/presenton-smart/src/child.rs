@@ -16,6 +16,9 @@ pub const ARGUMENT: &str = "__resolve-smart-slides";
 pub const MAX_INPUT: usize = 32 << 20;
 /// Largest outcome the parent reads.
 pub const MAX_OUTPUT: usize = 64 << 20;
+/// Memory the system lets the child have where it can: address space on Linux, committed memory on
+/// Windows (a job object made by the parent). macOS enforces no such limit.
+pub const MEMORY: u64 = 1 << 30;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Outcome {
@@ -26,6 +29,7 @@ pub enum Outcome {
 }
 
 /// Memory, CPU and file limits enforced by the system, behind the engine's own.
+/// On Windows the parent sets the one there is.
 #[cfg(unix)]
 fn confine() {
     use rustix::process::{Resource, Rlimit, setrlimit};
@@ -37,7 +41,7 @@ fn confine() {
     set(Resource::Cpu, 20);
     set(Resource::Nofile, 16);
     #[cfg(target_os = "linux")]
-    set(Resource::As, 1 << 30);
+    set(Resource::As, MEMORY);
 }
 #[cfg(not(unix))]
 fn confine() {}

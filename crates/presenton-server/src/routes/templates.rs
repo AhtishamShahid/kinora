@@ -114,9 +114,9 @@ async fn clone(State(state): State<AppState>, owner: Owner, Path(id): Path<Strin
         return Err(ApiError::http(400, "Invalid built-in template ID"));
     }
     let app_data = state.config.app_data_dir.clone();
-    let source_root = std::fs::canonicalize(app_data.join("templates")).unwrap_or_else(|_| app_data.join("templates"));
+    let source_root = crate::temp_files::canonicalize(app_data.join("templates")).unwrap_or_else(|_| app_data.join("templates"));
     let source = source_root.join(&t.id).join("static");
-    if !std::fs::canonicalize(&source).unwrap_or_else(|_| source.clone()).starts_with(&source_root) {
+    if !crate::temp_files::canonicalize(&source).unwrap_or_else(|_| source.clone()).starts_with(&source_root) {
         return Err(ApiError::http(400, "Invalid built-in template asset path"));
     }
     let new_id = uuid::Uuid::new_v4().hyphenated().to_string();

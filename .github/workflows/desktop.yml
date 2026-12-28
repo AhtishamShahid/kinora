@@ -1,0 +1,115 @@
+name: Desktop
+
+# The server and the desktop app on Windows, macOS and Linux (docs/desktop.md). Nothing is signed.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - "crates/**"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # The files that are the same on every system: templates, fonts, icon model. Without a web UI,
+  # until that is static files.
+  resources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - name: Collect
+        run: |
+          upstream=$(dirname "$TEMPLATES_DIR")
+          snapshot=$(echo "$PRESENTON_ICON_MODEL_DIR"/models--qdrant--all-MiniLM-L6-v2-onnx/snapshots/*)
+          mkdir "$RUNNER_TEMP/model"
+          cp -L "$snapshot"/{tokenizer,config,tokenizer_config,special_tokens_map}.json "$RUNNER_TEMP/model/"
+          rustc -O --edition 2024 tools/icons/shrink-model.rs -o "$RUNNER_TEMP/shrink-model"
+          "$RUNNER_TEMP/shrink-model" "$snapshot/model.onnx" "$RUNNER_TEMP/model/model.onnx"
+          crates/presenton-desktop/stage.sh "$upstream" "$RUNNER_TEMP/model" /usr/share/fonts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resources
+          path: target/desktop-resources
+          retention-days: 3
+
+  desktop:
+    needs: resources
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, bundles: nsis }
+          - { os: macos-latest, bundles: dmg }
+          - { os: ubuntu-24.04, bundles: "deb,appimage" }
+          - { os: ubuntu-24.04-arm, bundles: "deb,appimage" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The fixtures are compared byte by byte.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: desktop-${{ matrix.os }}-${{ hashFiles('Cargo.lock', 'crates/presenton-desktop/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb dbus file
+      - uses: actions/download-artifact@v5
+        with:
+          name: resources
+          path: target/desktop-resources
+      # On Linux the CI workflow has the tests. Those that need Chromium, tesseract or the upstream
+      # checkout skip without them.
+      - name: Server tests
+        if: runner.os != 'Linux'
+        run: TEMPLATES_DIR="$PWD/target/desktop-resources/templates" cargo test --workspace --locked --no-fail-fast
+      - name: Check and test the app
+        working-directory: crates/presenton-desktop
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+      - name: Build the packages
+        working-directory: crates/presenton-desktop
+        run: npx --yes @tauri-apps/cli@2.13.1 build --config tauri.bundle.json --bundles "${{ matrix.bundles }}"
+      - name: Start the app
+        run: |
+          screen=(); [ "$RUNNER_OS" != Linux ] || screen=(xvfb-run -a dbus-run-session)
+          "${screen[@]}" bash crates/presenton-desktop/smoke.sh
+      - name: Sizes
+        run: |
+          { ls -l target/release/presenton-desktop*; find target/release/bundle -maxdepth 2 -type f -exec ls -l {} +; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: presenton-${{ matrix.os }}
+          path: |
+            target/release/bundle/*/*.exe
+            target/release/bundle/*/*.dmg
+            target/release/bundle/*/*.deb
+            target/release/bundle/*/*.AppImage
+          retention-days: 7

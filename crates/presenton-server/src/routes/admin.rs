@@ -227,7 +227,7 @@ async fn delete_user(State(state): State<AppState>, headers: HeaderMap, Path(id)
     ];
     for root in roots {
         let owned = root.join(id.hyphenated().to_string());
-        if let (Ok(r), Ok(o)) = (std::fs::canonicalize(&root), std::fs::canonicalize(&owned))
+        if let (Ok(r), Ok(o)) = (crate::temp_files::canonicalize(&root), crate::temp_files::canonicalize(&owned))
             && o.starts_with(&r)
             && o != r
             && o.is_dir()

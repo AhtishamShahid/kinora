@@ -25,17 +25,20 @@ pub async fn connect(url: &str) -> Result<Db> {
         bail!("unsupported DATABASE_URL scheme (only sqlite:// is supported so far): {url}");
     };
     let path = path.trim_start_matches('/');
-    let path = format!("/{path}");
-    if let Some(parent) = std::path::Path::new(&path).parent() {
+    // On Windows an absolute path starts with a drive instead of a slash.
+    let path = if std::path::Path::new(path).is_absolute() { path.to_owned() } else { format!("/{path}") };
+    let opts = SqliteConnectOptions::from_str(&format!("sqlite://{path}"))?;
+    let path = opts.get_filename().to_owned();
+    if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).with_context(|| format!("creating {}", parent.display()))?;
     }
-    let opts = SqliteConnectOptions::from_str(&format!("sqlite://{path}"))?
+    let opts = opts
         .create_if_missing(true)
         .foreign_keys(true)
         .journal_mode(SqliteJournalMode::Wal)
         .busy_timeout(Duration::from_secs(5));
     let pool = SqlitePoolOptions::new().max_connections(8).connect_with(opts).await?;
-    migrate(&pool, std::path::Path::new(&path)).await?;
+    migrate(&pool, &path).await?;
     Ok(pool)
 }
 

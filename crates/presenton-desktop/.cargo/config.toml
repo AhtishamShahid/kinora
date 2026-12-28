@@ -1,0 +1,3 @@
+# With the server's build in one place. The rest comes from the repository's .cargo/config.toml.
+[build]
+target-dir = "../../target"

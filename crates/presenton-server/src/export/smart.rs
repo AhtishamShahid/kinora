@@ -40,8 +40,9 @@ pub type Measure = Box<dyn FnMut(&Question) -> Option<f64> + Send>;
 /// Resolve `request` in a child process of this binary. `measure` runs on a blocking thread.
 pub async fn resolve(request: &Request, measure: Measure) -> Result<Response, Error> {
     // The running file, also after an upgrade has replaced it on disk.
+    // Elsewhere the path is an ordinary one, which on Windows any user could create.
     let running = Path::new("/proc/self/exe");
-    if running.exists() {
+    if cfg!(target_os = "linux") && running.exists() {
         return resolve_with(running, request, measure).await;
     }
     resolve_with(&std::env::current_exe().map_err(Error::Start)?, request, measure).await
@@ -56,16 +57,25 @@ pub async fn resolve_with(binary: &Path, request: &Request, mut measure: Measure
     }
     let _slot = SLOTS.acquire().await.map_err(|e| Error::Failed(e.to_string()))?;
     let started = Instant::now();
-    let mut process = tokio::process::Command::new(binary)
+    let mut command = tokio::process::Command::new(binary);
+    command
         .arg(child::ARGUMENT)
         .env_clear()
         .current_dir("/")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()
-        .map_err(Error::Start)?;
+        .kill_on_drop(true);
+    #[cfg(not(windows))]
+    let mut process = command.spawn().map_err(Error::Start)?;
+    #[cfg(windows)]
+    let (mut process, _job) = {
+        // Windows' own libraries are found through it.
+        command.envs(std::env::var_os("SystemRoot").map(|root| ("SystemRoot", root)));
+        crate::child_process::hide_window(command.as_std_mut());
+        // The child cannot limit itself as it does elsewhere (`child::confine`).
+        job_limits::Limits::new().process_memory(child::MEMORY).spawn_tokio(&mut command).map_err(Error::Start)?
+    };
     let (Some(mut stdin), Some(stdout)) = (process.stdin.take(), process.stdout.take()) else {
         return Err(Error::Died("no pipes".into()));
     };

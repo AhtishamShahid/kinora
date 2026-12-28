@@ -63,7 +63,7 @@ impl Assets {
         Self {
             app_data: crate::temp_files::abspath(&state.config.app_data_dir),
             static_dir: crate::temp_files::abspath(&state.config.static_dir),
-            public_dir: crate::template_v2::preview::nextjs_public_dir(state),
+            public_dir: state.config.public_dir(),
             owner,
             http: state.http.clone(),
         }
@@ -123,8 +123,8 @@ fn confined(root: &Path, rel: &str) -> Option<PathBuf> {
         return None;
     }
     let path = root.join(rel);
-    let resolved = std::fs::canonicalize(&path).ok()?;
-    let resolved_root = std::fs::canonicalize(root).ok()?;
+    let resolved = crate::temp_files::canonicalize(&path).ok()?;
+    let resolved_root = crate::temp_files::canonicalize(root).ok()?;
     resolved.starts_with(&resolved_root).then_some(resolved)
 }
 

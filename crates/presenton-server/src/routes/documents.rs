@@ -124,7 +124,7 @@ fn validate_files(files: &[Upload<'_>]) -> ApiResult<()> {
 /// `TempFileService.sanitize_upload_filename`.
 fn sanitize_upload_filename(name: Option<&str>) -> ApiResult<String> {
     let normalized = name.unwrap_or("").replace('\\', "/");
-    let base = normalized.rsplit('/').next().unwrap_or("");
+    let base = normalized.rsplit(temp_files::is_path_syntax).next().unwrap_or("");
     let safe = py_strip(base);
     if safe.is_empty() || safe == "." || safe == ".." {
         return Err(ApiError::http(400, "Invalid filename"));
@@ -336,7 +336,7 @@ async fn decompose(State(state): State<AppState>, owner: Owner, JsonBody(body): 
 }
 
 fn file_name(path: &str) -> String {
-    path.rsplit('/').next().unwrap_or("").to_owned()
+    path.rsplit(temp_files::is_path_syntax).next().unwrap_or("").to_owned()
 }
 
 async fn update(State(state): State<AppState>, owner: Owner, form: Form) -> ApiResult<Json<Value>> {
@@ -427,12 +427,12 @@ fn allowed_base_dirs(state: &AppState, user: Option<uuid::Uuid>, admin: bool) ->
 
 /// `resolveBaseDir`: realpath when it exists.
 fn resolve_base_dir(d: &Path) -> PathBuf {
-    std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf())
+    crate::temp_files::canonicalize(d).unwrap_or_else(|_| d.to_path_buf())
 }
 
 fn assert_not_another_users_file(p: &Path, user: Option<uuid::Uuid>) -> Result<(), AccessError> {
     let Some(id) = user else { return Ok(()) };
-    let parts: Vec<String> = p.to_string_lossy().split('/').map(str::to_owned).collect();
+    let parts: Vec<String> = p.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
     if let Some(i) = parts.iter().rposition(|s| s == "users")
         && let Some(next) = parts.get(i + 1)
         && !next.is_empty()
@@ -444,12 +444,8 @@ fn assert_not_another_users_file(p: &Path, user: Option<uuid::Uuid>) -> Result<(
 }
 
 fn assert_path_allowed(p: &Path, dirs: &[PathBuf]) -> Result<(), AccessError> {
-    let s = p.to_string_lossy();
-    for d in dirs {
-        let d = d.to_string_lossy();
-        if s == d || s.starts_with(&format!("{d}/")) {
-            return Ok(());
-        }
+    if dirs.iter().any(|d| p.starts_with(d)) {
+        return Ok(());
     }
     Err(AccessError(403, "Access denied: File path not allowed"))
 }
@@ -468,7 +464,7 @@ fn resolve_readable(state: &AppState, file_path: &Value, user: Option<uuid::Uuid
     let mut both = allowed.clone();
     both.extend(allowed.iter().map(|d| resolve_base_dir(d)));
     assert_path_allowed(&requested, &both)?;
-    let resolved = std::fs::canonicalize(&requested).map_err(|_| AccessError(404, "File not found"))?;
+    let resolved = crate::temp_files::canonicalize(&requested).map_err(|_| AccessError(404, "File not found"))?;
     assert_not_another_users_file(&resolved, user)?;
     let real: Vec<PathBuf> = allowed.iter().map(|d| resolve_base_dir(d)).collect();
     assert_path_allowed(&resolved, &real)?;

@@ -89,11 +89,16 @@ md-5 = "0.10"
 presenton-pptx = { path = "../presenton-pptx" }
 # mem0 memory (src/memory): the Snowball stemmer of fastembed's BM25 (py_rust_stemmers wraps this crate).
 rust-stemmers = "1.2"
+dunce = "1"
 
 # glibc keeps freed memory; jemalloc, tuned at build time in .cargo/config.toml, returns it
 # (docs/resources.md). Measured on Linux only: other systems keep their own allocator.
 [target.'cfg(target_os = "linux")'.dependencies]
 tikv-jemallocator = "0.7"
+
+[target.'cfg(windows)'.dependencies]
+# Its `unsafe` is the job object calls in src/windows.rs (146 lines, read for this version).
+job-limits = { version = "=0.1.0", features = ["tokio"] }
 
 [dev-dependencies]
 flate2 = "1"

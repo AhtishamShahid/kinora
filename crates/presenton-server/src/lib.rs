@@ -5,6 +5,7 @@ pub mod async_tasks;
 pub mod auth;
 pub mod bootstrap;
 pub mod chat;
+pub mod child_process;
 pub mod codex;
 pub mod community;
 pub mod config;
@@ -44,15 +45,35 @@ pub mod validate;
 /// Python semantics (strings, truthiness, `repr`) and `json.dumps` text.
 pub use presenton_llm::{py, pyjson};
 
+use std::net::SocketAddr;
+
 use anyhow::{Context, Result};
+use axum::Router;
+use tokio::net::TcpListener;
 
 use crate::config::Config;
 use crate::state::{AppState, Inner};
+
+/// Prepare the data directory and open it. `env` is where [`bootstrap`] reads the environment.
+pub async fn start(config: Config, env: impl Fn(&str) -> Option<String>) -> Result<AppState> {
+    let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
+    bootstrap::run(&config.app_data_dir, &user_config_path, &env)?;
+    build_state(config).await
+}
+
+/// Answer requests on `listener` until `shutdown` completes; then stop the web UI's process.
+pub async fn serve(listener: TcpListener, app: Router, shutdown: impl Future<Output = ()> + Send + 'static) -> std::io::Result<()> {
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown).await?;
+    ui_proxy::shutdown().await;
+    Ok(())
+}
 
 /// Open storage and build the application state.
 pub async fn build_state(config: Config) -> Result<AppState> {
     std::fs::create_dir_all(&config.app_data_dir)
         .with_context(|| format!("creating {}", config.app_data_dir.display()))?;
+    memory::init(&config.app_data_dir);
+    export::native::set_font_dirs(config.font_dirs.clone().unwrap_or_default().0);
     let db = db::connect(&config.database_url()).await?;
     let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
     let secret_path = user_config_path.clone();

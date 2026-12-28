@@ -56,7 +56,7 @@ impl Drop for TempDir {
 
 /// `executeCommand`: stdout on exit code 0, else Node's error message.
 fn execute(command: &Path, args: &[&std::ffi::OsStr], timeout_ms: u64) -> Result<String, String> {
-    let mut child = Command::new(command)
+    let mut child = crate::child_process::hide_window(&mut Command::new(command))
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -104,7 +104,8 @@ fn execute(command: &Path, args: &[&std::ffi::OsStr], timeout_ms: u64) -> Result
 
 /// `which <command>`: the first executable on `PATH`.
 fn which(command: &str) -> Option<PathBuf> {
-    std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(command)).find(|p| is_executable(p))
+    let file = format!("{command}{}", std::env::consts::EXE_SUFFIX);
+    std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(&file)).find(|p| is_executable(p))
 }
 
 fn is_executable(p: &Path) -> bool {

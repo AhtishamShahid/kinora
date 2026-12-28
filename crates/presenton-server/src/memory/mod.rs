@@ -111,9 +111,8 @@ pub struct Config {
 
 impl Config {
     #[must_use]
-    pub fn from_env() -> Self {
-        let app_data = env_str("APP_DATA_DIRECTORY", "/tmp/presenton");
-        let mem0_dir = PathBuf::from(env_str("MEM0_DIR", &Path::new(&app_data).join("mem0").display().to_string()));
+    pub fn from_env(app_data: &Path) -> Self {
+        let mem0_dir = PathBuf::from(env_str("MEM0_DIR", &app_data.join("mem0").display().to_string()));
         let qdrant = PathBuf::from(env_str("MEM0_QDRANT_PATH", &mem0_dir.join("qdrant").display().to_string()));
         let presentation_prefix = env_str("MEM0_PRESENTATION_NAMESPACE_PREFIX", "presentation");
         let chat_prefix = std::env::var("MEM0_CHAT_NAMESPACE_PREFIX")
@@ -143,7 +142,7 @@ impl Config {
             spacy_model: env_str("MEM0_SPACY_MODEL", "en_core_web_sm"),
             spacy_dir: PathBuf::from(env_str(
                 "PRESENTON_SPACY_MODEL_DIR",
-                &Path::new(&app_data).join("spacy").display().to_string(),
+                &app_data.join("spacy").display().to_string(),
             )),
         }
     }
@@ -246,9 +245,15 @@ pub struct Memory {
 
 static GLOBAL: OnceLock<Arc<Memory>> = OnceLock::new();
 
-/// The memory client configured from the environment (read once).
+/// Configure the memory client from the environment, once.
+pub fn init(app_data: &Path) -> &'static Arc<Memory> {
+    GLOBAL.get_or_init(|| Arc::new(Memory::new(Config::from_env(app_data))))
+}
+
+/// The memory client; [`init`] comes first when the server starts.
+#[must_use]
 pub fn global() -> &'static Arc<Memory> {
-    GLOBAL.get_or_init(|| Arc::new(Memory::new(Config::from_env())))
+    init(Path::new(crate::config::DEFAULT_DATA_DIR))
 }
 
 /// One retrieved memory (the fields upstream reads).
@@ -839,7 +844,7 @@ mod tests {
 
     #[tokio::test]
     async fn disabled_memory_is_inert() {
-        let mut cfg = Config::from_env();
+        let mut cfg = Config::from_env(Path::new(crate::config::DEFAULT_DATA_DIR));
         cfg.enabled = false;
         let m = Arc::new(Memory::new(cfg));
         let id = uuid::Uuid::nil();

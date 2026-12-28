@@ -79,7 +79,7 @@ fn attachment_display_name(a: &ChatAttachment) -> String {
     if !name.is_empty() {
         return name.to_owned();
     }
-    let base = py_strip(a.file_path.rsplit('/').next().unwrap_or(""));
+    let base = py_strip(a.file_path.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or(""));
     if base.is_empty() { "attachment".into() } else { base.to_owned() }
 }
 

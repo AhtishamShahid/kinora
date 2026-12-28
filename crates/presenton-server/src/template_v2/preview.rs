@@ -164,7 +164,7 @@ fn splitext_stem(name: &str) -> &str {
 }
 
 fn basename(p: &str) -> &str {
-    p.rsplit('/').next().unwrap_or(p)
+    p.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or(p)
 }
 
 /// `_actual_uploaded_font_name`.
@@ -650,7 +650,7 @@ fn prepare_embedded_fonts(state: &AppState, raw_fonts: &[String], details: &[Fon
         let base = non_empty(detail.full_name.as_ref()).or(non_empty(detail.family_name.as_ref())).unwrap_or(font_name);
         let dir = state.config.app_data_dir.join("fonts").join("embedded").join(&random_id);
         std::fs::create_dir_all(&dir).map_err(internal)?;
-        let dest = dir.join(format!("{}{ext}", base.replace('/', "_")));
+        let dest = dir.join(format!("{}{ext}", base.replace(crate::temp_files::is_path_syntax, "_")));
         std::fs::copy(&converted, &dest).map_err(internal)?;
         urls.set(font_name, &public_url(state, &dest));
         converted_paths.set(font_name, &converted.to_string_lossy());
@@ -760,11 +760,11 @@ fn http_url_for_app_data_file(state: &AppState, font_path: &str) -> Option<Strin
     }
     let app_data = crate::temp_files::abspath(&state.config.app_data_dir);
     let lexical_path = crate::temp_files::abspath(Path::new(font_path));
-    let resolved = std::fs::canonicalize(font_path).unwrap_or_else(|_| lexical_path.clone());
+    let resolved = crate::temp_files::canonicalize(font_path).unwrap_or_else(|_| lexical_path.clone());
     let lexical = pathdiff(&lexical_path, &app_data);
     let mut candidates: Vec<(&str, String)> = Vec::new();
     for root in ["fonts", "templates"] {
-        let root_path = std::fs::canonicalize(app_data.join(root)).unwrap_or_else(|_| app_data.join(root));
+        let root_path = crate::temp_files::canonicalize(app_data.join(root)).unwrap_or_else(|_| app_data.join(root));
         if !resolved.starts_with(&root_path) {
             continue;
         }
@@ -836,26 +836,12 @@ fn http_url_for_app_data_url(state: &AppState, url: &str) -> Option<String> {
 fn resolve_asset(state: &AppState, url: &str) -> Option<PathBuf> {
     let path = if url.starts_with("http") || url.starts_with("file:") { url_path(url) } else { py_strip(url).to_owned() };
     if let Some(rel) = path.strip_prefix("/vendor/fonts/") {
-        let root = nextjs_public_dir(state);
-        let real = std::fs::canonicalize(root.join("vendor/fonts").join(rel)).ok()?;
-        let root = std::fs::canonicalize(root).ok()?;
+        let root = state.config.public_dir();
+        let real = crate::temp_files::canonicalize(root.join("vendor/fonts").join(rel)).ok()?;
+        let root = crate::temp_files::canonicalize(root).ok()?;
         return (real.starts_with(&root) && real.is_file()).then_some(real);
     }
     super::llm::resolve_app_path_to_filesystem(state, url)
-}
-
-/// The Next.js `public/` directory upstream resolves `/vendor/fonts/` in:
-/// `PRESENTON_NEXTJS_PUBLIC_DIR`, else `servers/nextjs/public` next to the
-/// static directory (`servers/fastapi/static`).
-#[must_use]
-pub fn nextjs_public_dir(state: &AppState) -> PathBuf {
-    if let Ok(d) = std::env::var("PRESENTON_NEXTJS_PUBLIC_DIR")
-        && !d.trim().is_empty()
-    {
-        return PathBuf::from(d.trim());
-    }
-    let static_dir = crate::temp_files::abspath(&state.config.static_dir);
-    static_dir.parent().and_then(Path::parent).map_or_else(|| PathBuf::from("nextjs/public"), |servers| servers.join("nextjs").join("public"))
 }
 
 /// `_preview_url_font_details`.
@@ -993,7 +979,7 @@ fn preview_font_css_and_inline_fonts(state: &AppState, preview_fonts: &StrMap) -
 
 /// `Path(p).resolve().as_uri()`.
 fn file_uri(path: &Path) -> String {
-    let resolved = std::fs::canonicalize(path).unwrap_or_else(|_| crate::temp_files::abspath(path));
+    let resolved = crate::temp_files::canonicalize(path).unwrap_or_else(|_| crate::temp_files::abspath(path));
     format!("file://{}", percent_encoding::utf8_percent_encode(&resolved.to_string_lossy(), QUOTE_SAFE))
 }
 

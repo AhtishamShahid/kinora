@@ -1,6 +1,7 @@
 //! Accounts, sessions and API keys.
 
 pub mod api_keys;
+pub mod desktop;
 pub mod password;
 pub mod principal;
 

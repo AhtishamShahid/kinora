@@ -12,6 +12,8 @@ pub fn abspath(p: &Path) -> PathBuf {
     let mut out = PathBuf::from("/");
     for c in joined.components() {
         match c {
+            // Windows only: `C:`.
+            Component::Prefix(p) => out = [Path::new(p.as_os_str()), Path::new("/")].iter().collect(),
             Component::ParentDir => {
                 out.pop();
             }
@@ -22,10 +24,23 @@ pub fn abspath(p: &Path) -> PathBuf {
     out
 }
 
+/// `std::fs::canonicalize`, without the `\\?\` prefix Windows puts before the result: such paths
+/// do not compare equal to ordinary ones and do not accept `/`.
+pub fn canonicalize(p: impl AsRef<Path>) -> std::io::Result<PathBuf> {
+    dunce::canonicalize(p)
+}
+
+/// Characters that end a path component: `/`; on Windows also `\` and the `:` of a drive, which
+/// make [`Path::join`] leave the directory it starts from.
+#[must_use]
+pub fn is_path_syntax(c: char) -> bool {
+    std::path::is_separator(c) || (cfg!(windows) && c == ':')
+}
+
 /// `os.path.realpath`: resolve symlinks for the longest existing prefix.
 fn realpath(p: &Path) -> PathBuf {
     let p = abspath(p);
-    if let Ok(c) = std::fs::canonicalize(&p) {
+    if let Ok(c) = canonicalize(&p) {
         return c;
     }
     let mut tail = Vec::new();
@@ -34,7 +49,7 @@ fn realpath(p: &Path) -> PathBuf {
         if let Some(name) = cur.file_name() {
             tail.push(name.to_owned());
         }
-        if let Ok(c) = std::fs::canonicalize(parent) {
+        if let Ok(c) = canonicalize(parent) {
             let mut out = c;
             for n in tail.iter().rev() {
                 out.push(n);

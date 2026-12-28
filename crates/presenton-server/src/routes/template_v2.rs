@@ -379,9 +379,10 @@ fn task_identity(task: &AsyncTask) -> (Value, i64) {
 /// `resolve_app_path_to_filesystem` with the caller's `/app_data` access.
 fn resolve_owned_file(state: &AppState, owner: Owner, url: &str) -> Option<PathBuf> {
     let path = tllm::resolve_app_path_to_filesystem(state, url)?;
-    let app_data = std::fs::canonicalize(&state.config.app_data_dir).ok()?;
+    let app_data = crate::temp_files::canonicalize(&state.config.app_data_dir).ok()?;
     if let (Some(user), Ok(rel)) = (owner.0, path.strip_prefix(&app_data)) {
-        let uri = format!("/app_data/{}", rel.to_string_lossy());
+        let rel: Vec<_> = rel.components().map(|c| c.as_os_str().to_string_lossy()).collect();
+        let uri = format!("/app_data/{}", rel.join("/"));
         if !crate::app_data::is_authorized(&uri, &state.config.app_data_dir, user, false) {
             return None;
         }
@@ -639,7 +640,7 @@ async fn preview_async(State(state): State<AppState>, owner: Owner, form: Form) 
     preview::selected_google_font_maps(&req)?;
     // `_stage_template_preview_uploads`.
     if let Some(p) = req.pptx.as_mut() {
-        p.filename = p.filename.rsplit('/').next().unwrap_or("").to_owned();
+        p.filename = p.filename.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or("").to_owned();
         if !p.filename.to_lowercase().ends_with(".pptx") {
             return Err(http(400, "Invalid file type. Expected PPTX file"));
         }
@@ -654,7 +655,7 @@ async fn preview_async(State(state): State<AppState>, owner: Owner, form: Form) 
         if f.data.len() > MAX_FONT_UPLOAD_BYTES {
             return Err(http(413, "Font file exceeded max upload size of 10 MB"));
         }
-        let base = f.filename.rsplit('/').next().unwrap_or("").to_owned();
+        let base = f.filename.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or("").to_owned();
         f.filename = if base.is_empty() { "font".into() } else { base };
     }
     let task = AsyncTask::new(owner, TASK_TEMPLATE_PREVIEW, "pending", Some("Queued".into()));
@@ -811,7 +812,7 @@ async fn mcp_upload(State(state): State<AppState>, owner: Owner, JsonBody(body):
         req.font_files.push(Upload { filename: f.filename.clone(), data: data.into() });
         let explicit = f.original_font_name.as_deref().unwrap_or("").trim().to_owned();
         let name = if explicit.is_empty() {
-            let base = f.filename.rsplit('/').next().unwrap_or("");
+            let base = f.filename.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or("");
             crate::font_uploads::split_name(base).0.to_owned()
         } else {
             explicit

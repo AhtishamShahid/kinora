@@ -1,6 +1,7 @@
 //! The local OAuth redirect listener on port 1455 (`OAuthCallbackServer`):
 //! captures `?code=` from `GET /auth/callback`, then stops.
 
+use std::net::Ipv4Addr;
 use std::sync::{Arc, Mutex};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -21,12 +22,12 @@ pub struct CallbackServer {
 }
 
 impl CallbackServer {
-    /// Bind `0.0.0.0:1455` and serve until a code arrives or [`close`] is
+    /// Bind port 1455 of `address` and serve until a code arrives or [`close`] is
     /// called. `None` when the port cannot be bound.
     ///
     /// [`close`]: CallbackServer::close
-    pub async fn start(expected_state: String) -> Option<Self> {
-        let listener = TcpListener::bind(("0.0.0.0", CALLBACK_PORT)).await.ok()?;
+    pub async fn start(address: Ipv4Addr, expected_state: String) -> Option<Self> {
+        let listener = TcpListener::bind((address, CALLBACK_PORT)).await.ok()?;
         let code = Arc::new(Mutex::new(None));
         let (cancel, mut cancelled) = watch::channel(false);
         let server = Self { code: code.clone(), cancel };

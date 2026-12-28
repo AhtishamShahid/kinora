@@ -146,8 +146,8 @@ async fn export_file(State(state): State<AppState>, headers: HeaderMap, Query(q)
     };
     let exports = crate::temp_files::abspath(&state.config.app_data_dir).join("exports");
     let not_found = || reply(404, &json!({ "error": "Export file not found" }));
-    let Ok(real_exports) = std::fs::canonicalize(&exports) else { return not_found() };
-    let Ok(real_file) = std::fs::canonicalize(exports.join(&filename)) else { return not_found() };
+    let Ok(real_exports) = crate::temp_files::canonicalize(&exports) else { return not_found() };
+    let Ok(real_file) = crate::temp_files::canonicalize(exports.join(&filename)) else { return not_found() };
     if real_file != real_exports && !real_file.starts_with(&real_exports) {
         return reply(403, &json!({ "error": "Access denied" }));
     }

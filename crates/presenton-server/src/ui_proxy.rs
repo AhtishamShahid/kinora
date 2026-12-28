@@ -37,7 +37,7 @@ use tokio::process::{Child, Command};
 use tokio::sync::Mutex;
 
 const START_TIMEOUT: Duration = Duration::from_mins(1);
-const DEFAULT_IDLE: Duration = Duration::from_mins(15);
+pub const DEFAULT_IDLE: Duration = Duration::from_mins(15);
 
 static UI: OnceLock<Arc<UiProxy>> = OnceLock::new();
 
@@ -47,22 +47,47 @@ pub fn get() -> Option<&'static Arc<UiProxy>> {
     UI.get()
 }
 
-/// Configure the UI from the environment. `listen` is the address this server
-/// is bound to (Node's server components call back into it).
-pub fn init_from_env(listen: SocketAddr) {
-    let Some(dir) = std::env::var_os("PRESENTON_UI_DIR").filter(|v| !v.is_empty()).map(PathBuf::from) else {
-        return;
-    };
+/// Which UI to run and how.
+#[derive(Debug, Clone)]
+pub struct Settings {
+    /// The standalone build.
+    pub dir: PathBuf,
+    /// The Node.js executable.
+    pub node: PathBuf,
+    /// Stop Node after this long without a request.
+    pub idle: Option<Duration>,
+    /// Start Node at once.
+    pub eager: bool,
+    /// Node's environment, besides this process's.
+    pub env: Vec<(String, String)>,
+}
+
+impl Settings {
+    #[must_use]
+    pub fn from_env() -> Option<Self> {
+        let path = |name| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+        Some(Self {
+            dir: path("PRESENTON_UI_DIR")?,
+            node: path("PRESENTON_UI_NODE").unwrap_or_else(|| "node".into()),
+            idle: match std::env::var("PRESENTON_UI_IDLE_SECONDS").ok().and_then(|v| v.trim().parse::<u64>().ok()) {
+                Some(0) => None,
+                Some(s) => Some(Duration::from_secs(s)),
+                None => Some(DEFAULT_IDLE),
+            },
+            eager: crate::config::is_truthy(&std::env::var("PRESENTON_UI_EAGER").unwrap_or_default()),
+            env: Vec::new(),
+        })
+    }
+}
+
+/// Run the UI of `settings`. `listen` is the address this server is bound to (Node's server
+/// components call back into it).
+pub fn init(settings: Settings, listen: SocketAddr) {
+    let Settings { dir, node, idle, eager, env } = settings;
     if !dir.join("server.js").is_file() {
         tracing::warn!("PRESENTON_UI_DIR={} has no server.js; the web UI is disabled", dir.display());
         return;
     }
-    let node = std::env::var_os("PRESENTON_UI_NODE").filter(|v| !v.is_empty()).map_or_else(|| PathBuf::from("node"), PathBuf::from);
-    let idle = match std::env::var("PRESENTON_UI_IDLE_SECONDS").ok().and_then(|v| v.trim().parse::<u64>().ok()) {
-        Some(0) => None,
-        Some(s) => Some(Duration::from_secs(s)),
-        None => Some(DEFAULT_IDLE),
-    };
     let host = if listen.ip().is_unspecified() { Ipv4Addr::LOCALHOST.into() } else { listen.ip() };
     let backend = format!("http://{}", SocketAddr::new(host, listen.port()));
     let client = match reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build() {
@@ -75,6 +100,7 @@ pub fn init_from_env(listen: SocketAddr) {
     let ui = Arc::new(UiProxy {
         dir,
         node,
+        env,
         backend,
         client,
         child: Mutex::new(None),
@@ -87,7 +113,7 @@ pub fn init_from_env(listen: SocketAddr) {
     if let Some(idle) = idle {
         tokio::spawn(reap_idle(ui.clone(), idle));
     }
-    if crate::config::is_truthy(&std::env::var("PRESENTON_UI_EAGER").unwrap_or_default()) {
+    if eager {
         tokio::spawn(async move {
             if let Err(e) = ui.ensure_running().await {
                 tracing::warn!("web UI failed to start: {e}");
@@ -111,6 +137,7 @@ struct Running {
 pub struct UiProxy {
     dir: PathBuf,
     node: PathBuf,
+    env: Vec<(String, String)>,
     backend: String,
     client: reqwest::Client,
     child: Mutex<Option<Running>>,
@@ -250,8 +277,10 @@ impl UiProxy {
             .env("NEXT_TELEMETRY_DISABLED", "1")
             .env("HOSTNAME", "127.0.0.1")
             .env("PORT", port.to_string())
+            .envs(self.env.iter().map(|(k, v)| (k, v)))
             .stdin(Stdio::null())
             .kill_on_drop(true);
+        crate::child_process::hide_window(cmd.as_std_mut());
         if std::env::var_os("FAST_API_INTERNAL_URL").is_none_or(|v| v.is_empty()) {
             cmd.env("FAST_API_INTERNAL_URL", &self.backend);
         }

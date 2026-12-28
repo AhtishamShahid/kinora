@@ -234,8 +234,8 @@ pub fn resolve_app_path_to_filesystem(state: &AppState, path_or_url: &str) -> Op
 }
 
 fn existing_file_within(candidate: &Path, root: &Path) -> Option<PathBuf> {
-    let real = std::fs::canonicalize(candidate).ok()?;
-    let root = std::fs::canonicalize(root).ok()?;
+    let real = crate::temp_files::canonicalize(candidate).ok()?;
+    let root = crate::temp_files::canonicalize(root).ok()?;
     (real.starts_with(&root) && real.is_file()).then_some(real)
 }
 

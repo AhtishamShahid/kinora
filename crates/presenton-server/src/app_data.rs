@@ -36,7 +36,7 @@ pub fn normalized_parts(path_or_uri: &str) -> Option<Vec<String>> {
         return None;
     }
     let parts: Vec<String> = path.split('/').skip(2).map(str::to_owned).collect();
-    if parts.is_empty() || parts.iter().any(|p| p.is_empty() || p == "." || p == "..") {
+    if parts.is_empty() || parts.iter().any(|p| p.is_empty() || p == "." || p == ".." || p.contains(crate::temp_files::is_path_syntax)) {
         return None;
     }
     Some(parts)
@@ -59,7 +59,7 @@ fn namespace_authorized(parts: &[String], user_id: uuid::Uuid, is_admin: bool) -
 
 /// Lexically resolve `..`/symlinks where possible (like `os.path.realpath`).
 fn realpath(p: &Path) -> PathBuf {
-    if let Ok(c) = std::fs::canonicalize(p) {
+    if let Ok(c) = crate::temp_files::canonicalize(p) {
         return c;
     }
     // Missing target: canonicalise the longest existing ancestor.
@@ -74,7 +74,7 @@ fn realpath(p: &Path) -> PathBuf {
             _ => break,
         }
     }
-    let mut out = std::fs::canonicalize(&existing).unwrap_or(existing);
+    let mut out = crate::temp_files::canonicalize(&existing).unwrap_or(existing);
     for name in tail.into_iter().rev() {
         out.push(name);
     }

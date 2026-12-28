@@ -1,0 +1,169 @@
+# Desktop app
+
+`crates/presenton-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
+window of the system's web view on the Presenton server, which runs in the same process. It is a
+prototype on Linux; Windows and macOS builds have not been run on real systems yet.
+
+## Electron's features
+
+| Id | Electron app | Here |
+|---|---|---|
+| D01 | Window 1280x720, shown when drawn, opens `/upload` | Kept |
+| D02 | Default menu, no tray | No menu on Windows/Linux, Tauri's default on macOS. Zoom and reload keys: to do |
+| D03 | A second start focuses the window | Kept (on Linux through D-Bus; without a session bus the app starts twice) |
+| D04 | Random ports and a per-launch token | Kept, stricter: see Security |
+| D05 | `window.electron.exportPresentation`: writes to Downloads, then offers to open | Kept, with a save dialog. The UI has no "cancelled" state and shows an error: **UI to change** |
+| D06 | `window.electron.readFile` | Not needed: the UI falls back to `/api/read-file` |
+| D07 | `window.env` | Kept |
+| D08 | Links open in the browser (http/https only) | Kept |
+| D09 | Data in `<app data>/Presenton Open Source` | Kept: same directory, database and `userConfig.json`, opened in place |
+| D10 | Private directory, settings taken from the environment | Kept |
+| D11 | No login unless `DISABLE_AUTH=false` | Kept |
+| D12 | MCP off | Kept |
+| D13 | Notice of new versions (polls GitHub, links to presenton.ai) | Missing: **decision 4** |
+| D14 | Sentry, on by default, to upstream's project | Dropped: reports would go to upstream. **Decision 5** |
+| D15 | Mixpanel in the UI | Blocked by the content security policy. **Decision 5** |
+| D16 | Chromium 149, ImageMagick, Python, spaCy | Not needed: native renderer and server |
+| D17 | LiteParse (documents, with OCR) | Native, but OCR needs an installed `tesseract`; without it scanned pages give no text. **Decision 6** |
+| D18 | LibreOffice for office documents, if installed | Kept |
+| D19 | Ollama and LM Studio through the settings | Kept; neither app contains Ollama |
+| D20 | NSIS, Microsoft Store (appx), dmg, Mac App Store, deb, AppImage | NSIS, dmg, deb, AppImage. Stores: **decision 2** |
+| D21 | Data of the Store versions, which the system keeps elsewhere (`%LOCALAPPDATA%\Packages\PresentonAI.Presenton_*`, `~/Library/Containers/com.presenton.presenton`) | Not found by this app: **decision 3** |
+
+Do not run both apps at once: they share the database, and each marks the other's running tasks
+as failed when it starts.
+
+## Structure
+
+The crate is a workspace of its own, so building, checking and testing the server never needs
+WebKitGTK. (`default-members` would not do: `cargo clippy --workspace` ignores it.) The build
+directory is shared.
+
+```sh
+crates/presenton-desktop/stage.sh <upstream> <icon model> /usr/share/fonts [<Next.js build>]
+cd crates/presenton-desktop && cargo tauri build --config tauri.bundle.json
+```
+
+`stage.sh` collects the resources in `target/desktop-resources`; for `cargo run`, link that
+directory as `target/debug/resources`. The server gets its paths through `Config`, never through
+environment variables. The interim Next.js UI also needs `node` (`node.exe`) in there; with a
+static UI both go away and the shell stays as it is.
+
+Fonts have to be shipped: Windows and macOS have none of the renderer's fallback chain, and
+exports must look the same everywhere.
+
+| Fonts | MB | Licence |
+|---|---|---|
+| WenQuanYi Zen Hei | 16.8 | GPL-2 with font exception |
+| Inter (18 styles) | 10.8 | OFL |
+| Noto Color Emoji | 10.8 | OFL |
+| FreeSans, FreeSerif | 5.5 | GPL-3+ with font exception |
+| Unifont | 5.1 | GPL-2+ with font exception; newer versions also OFL (to check) |
+| Liberation (12) | 4.4 | OFL |
+| DejaVu (6) | 2.9 | Bitstream Vera |
+| Carlito, Caladea | 3.1 | OFL; Debian lists Apache-2.0 and OFL for Caladea |
+| Loma | 0.05 | GPL-2+ with font exception |
+
+Their copyright files are shipped in `resources/fonts/licenses`.
+
+## Security
+
+* The server listens on `127.0.0.1` only. `auth/desktop.rs` refuses every request without the
+  exact `Host`, with a foreign `Origin`, or without a secret made at each launch. The window gets
+  the secret as an `HttpOnly`, `SameSite=Strict` cookie through an address that works once.
+* Sandboxed frames send no such cookies. Pictures, fonts and static files are given to requests
+  with the app's own `Referer`. Another local program can forge that; it gets no decks, documents
+  or settings, and picture names are random.
+* The web content can call one command, `export_presentation`, from that address only, and it
+  writes only where the user says in the dialog.
+* A content security policy keeps pages from talking to other servers, except for https pictures.
+* **Open, in upstream's UI:** the Smart slide editor runs the scripts of a slide in the page
+  itself, not in a sandboxed frame (`SmartHtmlEditor`, `useSmartChartInjection`). A malicious slide
+  can use the API as the user, and send data out in picture addresses. The new UI should run them
+  only in sandboxed frames.
+* Smart slides' scripts during export run in a child process: an engine without any access to the
+  system, 64 MiB heap, time limits, empty environment, killed after 15 s. Behind that:
+
+| | Memory | CPU, files | Ends with the app |
+|---|---|---|---|
+| Linux | 1 GiB address space | `setrlimit` | pipe closes |
+| macOS | not enforced by the system | `setrlimit` | pipe closes |
+| Windows | 1 GiB, job object | none; 15 s in the parent | job object |
+
+  On Windows the `job-limits` crate makes the job object, so our code has no `unsafe`. The child
+  runs for a moment before it is in the job.
+* Ubuntu 24.04's restriction of user namespaces concerns Chromium's sandbox only. The app does
+  not ship or need Chromium. WebKitGTK as Tauri uses it has no such sandbox.
+
+## Web views
+
+Windows uses WebView2 (Chromium), macOS WKWebView, Linux WebKitGTK. The UI and Smart slides are
+therefore shown by WebKit on two of three systems: test the UI in WebKitGTK. The version is the
+system's (WKWebView's comes with macOS). Exports do not depend on it. jemalloc is used on Linux
+only; Windows and macOS keep the system's allocator.
+
+## Measurements
+
+Linux x86-64, 4 cores, Xvfb with software rendering, which makes WebKit's share larger than with
+a graphics card. "Interim" includes Node and Next.js; "static UI" is calculated without them.
+
+| | Interim | Static UI |
+|---|---|---|
+| Program | 41 MB | |
+| .deb | 274 MB | about 213 MB |
+| Installed | 506 MB | about 325 MB |
+| AppImage (contains WebKitGTK) | 341 MB | not measured |
+| Start to loaded window | 0.85 s (first ever 1.6 s) | |
+| Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | about 468 MB |
+| Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | about 758 MB |
+
+Electron's app has not been measured. Its configuration reserves 2300 MB for the dmg's contents,
+which suggests roughly 2 GB installed (estimate).
+
+Of the installed size, 92 MB are the UI's public files (76 MB fonts), 82 MB templates, 57 MB
+fonts, 46 MB icon model. The first start copies the templates' pictures into the data directory
+(71 MB).
+
+## Without certificates
+
+| | What users see | Better without buying anything |
+|---|---|---|
+| Windows | "Windows protected your PC"; *More info*, *Run anyway*. Every new version starts without reputation. Smart App Control can block it without a way round | Microsoft Store: Microsoft signs MSIX packages, registration is free for individuals. Tauri does not build MSIX |
+| macOS | A refusal to open an app Apple has not checked; then *System Settings, Privacy & Security, Open Anyway* with password | Ad-hoc signature (done: `signingIdentity: "-"`; Apple silicon runs nothing unsigned). Own Homebrew tap |
+| Linux | Nothing | deb, AppImage; Flathub requires building from source without network |
+
+* Homebrew's main cask repository requires Gatekeeper's approval and planned to disable other
+  casks from September 2026.
+* winget: no official statement found on unsigned installers.
+* Updates: Tauri's updater checks signatures with a key of its own, which costs nothing. It can
+  replace NSIS, AppImage and macOS versions; Linux packages belong to the package manager.
+
+What money buys:
+
+* Apple Developer Program, 99 USD a year: Developer ID and notarisation. The app opens after one
+  ordinary question.
+* Windows, Azure Artifact Signing, about 10 USD a month: individuals in the USA and Canada only,
+  organisations also in the EU, UK and others. Elsewhere an OV certificate. Neither ends the
+  SmartScreen warning at once: reputation still has to build, but then lasts across versions. EV
+  certificates have had no advantage there since 2024.
+
+Sources: [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation),
+[code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options),
+[Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart),
+[its price](https://azure.microsoft.com/en-us/pricing/details/artifact-signing/),
+[free Store registration](https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/),
+[Apple on opening apps](https://support.apple.com/en-us/102445),
+[Apple memberships](https://developer.apple.com/support/compare-memberships),
+[Homebrew](https://docs.brew.sh/Acceptable-Casks),
+[Flathub](https://docs.flathub.org/docs/for-app-authors/requirements). Read as search extracts in
+December 2026, not in full; check before acting on them.
+
+## Decisions
+
+1. Name and identifier. "Presenton" and its logo are upstream's; `rs.presenton.desktop` is a
+   placeholder and cannot change after a release without losing the web view's stored settings.
+2. Which stores, and whether to buy certificates (Apple's helps most).
+3. Whether to look for the data of the Store versions and offer to copy it.
+4. Updates: Tauri's updater, a notice only, or nothing.
+5. Crash reports and usage statistics: none now.
+6. OCR: ship tesseract with English data, or ask users to install it.

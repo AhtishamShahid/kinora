@@ -72,6 +72,7 @@ fn run_tesseract(img: &Rgb, dpi: u32, lang: &str) -> anyhow::Result<Vec<Word>> {
         f.flush()?;
     }
     let mut cmd = Command::new("tesseract");
+    crate::child_process::hide_window(&mut cmd);
     cmd.arg(&path).arg("stdout").args(["--oem", "1", "--psm", "6", "--dpi", &dpi.to_string(), "-l", lang]);
     if let Some(d) = tessdata_dir() {
         cmd.arg("--tessdata-dir").arg(d);

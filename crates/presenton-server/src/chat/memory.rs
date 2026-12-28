@@ -859,7 +859,7 @@ impl ChatMemory {
             if remaining <= 0 {
                 break;
             }
-            let base = raw.rsplit('/').next().unwrap_or("");
+            let base = raw.rsplit(crate::temp_files::is_path_syntax).next().unwrap_or("");
             let name = if base.is_empty() { format!("Document {}", i + 1) } else { base.to_owned() };
             let parsed = match crate::chat::attachments::load_document(&self.state, self.owner, raw, Some(&p.language)).await {
                 Ok(t) => t,

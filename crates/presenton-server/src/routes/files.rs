@@ -68,6 +68,8 @@ fn resolve(root: &Path, rel: &str, follow_symlinks: bool) -> Option<PathBuf> {
     let mut path = root.to_path_buf();
     for c in Path::new(rel).components() {
         match c {
+            // A drive in the middle of a path (Windows) would replace what comes before it.
+            Component::Normal(n) if n.to_string_lossy().contains(crate::temp_files::is_path_syntax) => return None,
             Component::Normal(n) => {
                 path.push(n);
                 if !follow_symlinks && std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {

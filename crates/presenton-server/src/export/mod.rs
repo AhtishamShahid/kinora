@@ -80,6 +80,25 @@ pub async fn export_presentation(state: &AppState, owner: Owner, id: uuid::Uuid,
 /// the caller's export directory. Errors are the route's `error` message.
 pub async fn export_for_next(state: &AppState, user: Option<uuid::Uuid>, id: &str, title: Option<&str>, format: Format) -> Result<PathBuf, String> {
     let owner = if state.config.disable_auth { Owner(None) } else { Owner(user) };
+    let (presentation, stem) = load_for_next(state, owner, id, title, format).await?;
+    export_to_file(state, owner, &presentation, format, &stem).await
+}
+
+/// The desktop app's export: the same document without a copy in the export directory, with its
+/// file name. Only without login, where every deck is the user's.
+pub async fn export_for_desktop(state: &AppState, id: &str, title: &str, format: Format) -> Result<(String, Vec<u8>), String> {
+    if !state.config.disable_auth {
+        return Err("Not available with login".to_owned());
+    }
+    let owner = Owner(None);
+    let (presentation, stem) = load_for_next(state, owner, id, Some(title), format).await?;
+    let bytes = Exporter::new(state, owner).render(&presentation, format).await.map_err(|e| e.to_string())?;
+    let stem = if stem.is_empty() { "presentation" } else { &stem };
+    Ok((format!("{stem}.{}", format.ext()), bytes))
+}
+
+/// The presentation and its file name without extension.
+async fn load_for_next(state: &AppState, owner: Owner, id: &str, title: Option<&str>, format: Format) -> Result<(Value, String), String> {
     let stem = filename::next_sanitize_filename(title.unwrap_or("presentation"));
     let presentation = match crate::validate::parse_uuid(id).ok() {
         Some(uuid) => presentation_json(state, owner, uuid).await.map_err(|_| "Failed to load presentation".to_owned())?,
@@ -92,5 +111,5 @@ pub async fn export_for_next(state: &AppState, user: Option<uuid::Uuid>, id: &st
     if runtime_name_len > 255 {
         return Err("ENAMETOOLONG: name too long".to_owned());
     }
-    export_to_file(state, owner, &presentation, format, &stem).await
+    Ok((presentation, stem))
 }

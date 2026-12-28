@@ -18,7 +18,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use presenton_browser::Intercept;
 use presenton_export::snapshot::DeckSnapshot;
@@ -69,12 +69,18 @@ impl Backend {
     }
 }
 
-/// System font directories searched for the fallback chain and the layout's
-/// system families (`PRESENTON_FONT_DIRS`, colon-separated, comes first).
+/// [`Config::font_dirs`](crate::config::Config::font_dirs), set when the server starts.
+static FONT_DIRS: OnceLock<Vec<PathBuf>> = OnceLock::new();
+
+/// Search `dirs` for the fallback fonts before the system's directories. Without effect once
+/// fonts have been looked up.
+pub fn set_font_dirs(dirs: Vec<PathBuf>) {
+    let _ = FONT_DIRS.set(dirs);
+}
+
+/// Directories searched for the fallback chain and the layout's system families.
 fn font_dirs() -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::env::var("PRESENTON_FONT_DIRS")
-        .map(|v| v.split(':').filter(|s| !s.trim().is_empty()).map(PathBuf::from).collect())
-        .unwrap_or_default();
+    let mut dirs = FONT_DIRS.get().cloned().unwrap_or_default();
     dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(PathBuf::from));
     dirs
 }
@@ -161,7 +167,7 @@ impl NativeResources {
     pub fn new(state: &AppState, owner: Owner) -> Self {
         let file_roots = [&state.config.app_data_dir, &state.config.temp_dir]
             .into_iter()
-            .filter_map(|r| std::fs::canonicalize(crate::temp_files::abspath(r)).ok())
+            .filter_map(|r| crate::temp_files::canonicalize(crate::temp_files::abspath(r)).ok())
             .collect();
         Self { assets: Assets::new(state, owner), handle: tokio::runtime::Handle::current(), file_roots, cache: Mutex::new(HashMap::new()) }
     }
@@ -169,7 +175,7 @@ impl NativeResources {
     fn file_url(&self, url: &str) -> Option<Vec<u8>> {
         let raw = url.strip_prefix("file://")?;
         let path = percent_encoding::percent_decode_str(raw.split(['?', '#']).next().unwrap_or("")).decode_utf8_lossy().into_owned();
-        let resolved = std::fs::canonicalize(path).ok()?;
+        let resolved = crate::temp_files::canonicalize(path).ok()?;
         if !self.file_roots.iter().any(|r| resolved.starts_with(r)) {
             return None;
         }

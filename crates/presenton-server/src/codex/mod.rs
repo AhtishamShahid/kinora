@@ -15,6 +15,7 @@ pub mod models;
 pub mod oauth;
 
 use std::collections::HashMap;
+use std::net::Ipv4Addr;
 use std::sync::{Arc, LazyLock, Mutex};
 
 use tokio::sync::watch;
@@ -59,11 +60,17 @@ fn sessions() -> std::sync::MutexGuard<'static, HashMap<String, Arc<Session>>> {
     SESSIONS.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// Containers need every address; on a desktop only its own browser calls back, and a firewall
+/// would ask about more.
+fn callback_address(state: &AppState) -> Ipv4Addr {
+    if state.config.desktop { Ipv4Addr::LOCALHOST } else { Ipv4Addr::UNSPECIFIED }
+}
+
 /// A started flow: `(session_id, url, callback listener running)`.
 pub async fn initiate(state: &AppState) -> ApiResult<(String, String, bool)> {
     let credentials = credentials::current_credentials(state).await?;
     let flow = oauth::create_authorization_flow("pi");
-    let server = CallbackServer::start(flow.state.clone()).await;
+    let server = CallbackServer::start(callback_address(state), flow.state.clone()).await;
     let started = server.is_some();
     let id = uuid::Uuid::new_v4().hyphenated().to_string();
     let session =

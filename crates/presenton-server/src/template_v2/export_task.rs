@@ -87,6 +87,7 @@ pub fn finalize_permissions(path: &Path, recursive: bool) {
     }
 }
 
+#[cfg(unix)]
 fn walk(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Ok(entries) = std::fs::read_dir(dir) {
@@ -231,9 +232,9 @@ fn rewrite_strings(v: Value, f: &dyn Fn(&str) -> Option<String>) -> Value {
 
 /// `_absolutize_conversion_asset_urls`.
 fn absolutize_conversion_asset_urls(state: &AppState, output: &Path, data: Value, root_name: &str) -> Res<Value> {
-    let artifact_dir = std::fs::canonicalize(output.parent().unwrap_or(output)).unwrap_or_default();
+    let artifact_dir = crate::temp_files::canonicalize(output.parent().unwrap_or(output)).unwrap_or_default();
     let session_id = artifact_dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let expected_root = std::fs::canonicalize(state.config.app_data_dir.join(root_name)).unwrap_or_default();
+    let expected_root = crate::temp_files::canonicalize(state.config.app_data_dir.join(root_name)).unwrap_or_default();
     if artifact_dir.parent() != Some(expected_root.as_path()) || session_id == "users" {
         return Ok(data);
     }
@@ -273,9 +274,9 @@ fn scope_conversion_artifacts(state: &AppState, owner: Owner, output: &Path, dat
         return Ok(data);
     };
     let owner_id = owner_id.hyphenated().to_string();
-    let source_dir = std::fs::canonicalize(output.parent().unwrap_or(output)).unwrap_or_default();
+    let source_dir = crate::temp_files::canonicalize(output.parent().unwrap_or(output)).unwrap_or_default();
     let session_id = source_dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let source_root = std::fs::canonicalize(state.config.app_data_dir.join(root_name)).unwrap_or_else(|_| state.config.app_data_dir.join(root_name));
+    let source_root = crate::temp_files::canonicalize(state.config.app_data_dir.join(root_name)).unwrap_or_else(|_| state.config.app_data_dir.join(root_name));
     let owner_root = source_root.join("users").join(&owner_id);
     let parent = source_dir.parent().map(Path::to_path_buf).unwrap_or_default();
     if (parent != source_root && parent != owner_root) || session_id == "users" {

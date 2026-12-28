@@ -52,12 +52,6 @@ const LOCAL_ALLOWED_ORIGINS: [&str; 6] = [
 ];
 const INVALID_TOKEN_DESCRIPTION: &str = "Authentication failed. The provided bearer token is invalid, expired, or no longer recognized by the server. To resolve: clear authentication tokens in your MCP client and reconnect. Your client should automatically re-register and obtain new tokens.";
 
-/// `is_mcp_server_enabled`: not in the Electron desktop app.
-#[must_use]
-pub fn enabled() -> bool {
-    !std::env::var("PRESENTON_ELECTRON").is_ok_and(|v| crate::config::is_truthy(&v))
-}
-
 // ------------------------------------------------------------------ sessions
 
 struct Session {
@@ -510,7 +504,8 @@ fn invalid_auth() -> Response {
 
 /// `/mcp`: every method.
 pub async fn handle(State(state): State<AppState>, req: Request) -> Response {
-    if !enabled() {
+    // `is_mcp_server_enabled`: not in the desktop app.
+    if state.config.desktop {
         return StatusCode::NOT_FOUND.into_response();
     }
     let (parts, body) = req.into_parts();
@@ -565,8 +560,8 @@ pub async fn handle(State(state): State<AppState>, req: Request) -> Response {
 }
 
 /// `/mcp/`: Starlette's slash redirect.
-pub async fn redirect(headers: HeaderMap) -> Response {
-    if !enabled() {
+pub async fn redirect(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    if state.config.desktop {
         return StatusCode::NOT_FOUND.into_response();
     }
     if let Some(origin) = header_str(&headers, "origin")
