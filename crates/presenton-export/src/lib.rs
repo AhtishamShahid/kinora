@@ -12,6 +12,8 @@ pub mod emoji;
 pub mod mapper;
 pub mod math;
 pub mod snapshot;
+pub mod variations;
+pub mod vertical;
 
 pub use mapper::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};
 pub use snapshot::{DeckSnapshot, SlideSnapshot};

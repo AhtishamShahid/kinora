@@ -126,6 +126,24 @@ pub fn font_library(css: &str) -> FontLibrary {
     fonts
 }
 
+/// Widths of canvas texts in the fonts of the deck document `html`, which are read when the
+/// first is asked for.
+pub fn text_widths(html: &str, res: &Arc<NativeResources>) -> super::smart::Measure {
+    let mut source = Some((html.to_owned(), Arc::clone(res)));
+    let mut ready: Option<(FontLibrary, Arc<NativeResources>)> = None;
+    Box::new(move |q| {
+        if let Some((html, res)) = source.take() {
+            ready = Some((font_library(&html), res));
+        }
+        let (fonts, res) = ready.take()?;
+        let mut renderer = Renderer::new(fonts, res.as_ref());
+        #[allow(clippy::cast_possible_truncation)]
+        let width = renderer.text_width(&q.text, &q.family, q.size as f32, q.weight as f32, q.italic);
+        ready = Some((renderer.into_fonts(), res));
+        Some(f64::from(width))
+    })
+}
+
 /// Bytes behind the URLs of an export page, for native layout and rendering.
 /// Must be used from a blocking thread (remote URLs are fetched with
 /// `Handle::block_on`).
@@ -271,7 +289,8 @@ pub fn render_ui_previews(res: &NativeResources, uis: &[Value], width: u32, heig
     let kinds: Vec<DeckSlideKind> = deck.slides.iter().map(|s| s.kind).collect();
     #[allow(clippy::cast_precision_loss)]
     let viewport = (width.max(1) as f32, (height.max(1) as f32).max(720.0));
-    let resolved = formula_request(&html).and_then(|request| match res.handle.block_on(super::smart::resolve(&request)) {
+    // Formulas have no canvas text to measure.
+    let resolved = formula_request(&html).and_then(|request| match res.handle.block_on(super::smart::resolve(&request, Box::new(|_| None))) {
         Ok(resolved) => Some(resolved),
         Err(e) => {
             tracing::warn!(error = %e, "preview: formulas are left out");

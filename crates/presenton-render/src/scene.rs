@@ -7,6 +7,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use presenton_export::mapper::css;
+use presenton_export::vertical::{Stance, stance};
+use crate::vertical::Piece;
 use presenton_export::snapshot::{
     Child, Content, MathMarks, Node, Pseudo, Size, SlideSnapshot, TextLine, TextNode,
 };
@@ -22,7 +24,8 @@ use crate::paint::{
 };
 use crate::raster::{GlyphCache, MAX_SIDE, RasterCanvas, blur};
 use crate::resources::{Resources, decode_data_url};
-use crate::text::{ShapedLine, TextStyle, collapse_white_space, shape_line, transform_text};
+use crate::strokes::Decoration;
+use crate::text::{LineClamp, ShapedLine, TextStyle, collapse_white_space, shape_line, transform_text};
 
 /// A decoded resource.
 #[derive(Clone)]
@@ -82,10 +85,42 @@ impl<'r> Ctx<'r> {
             size.map_or(0, |s| s.0.to_bits()),
             size.map_or(0, |s| s.1.to_bits()),
         );
-        self.svgs
-            .entry(key)
-            .or_insert_with(|| crate::svg::parse(markup, size).map(Arc::new))
-            .clone()
+        if let Some(tree) = self.svgs.get(&key) {
+            return tree.clone();
+        }
+        let markup = crate::svgtext::well_formed(markup);
+        let mut images = self.linked_images(&markup);
+        let shape = &mut |text: &str, style: &TextStyle<'_>| self.shape(text, style);
+        let shapes = crate::svgtext::outlined(&markup, size, &mut images, shape);
+        let tree = crate::svg::parse(shapes.as_ref().unwrap_or(&markup), size, &images).map(Arc::new);
+        self.svgs.insert(key, tree.clone());
+        tree
+    }
+
+    /// The pictures an SVG drawing links to.
+    fn linked_images(&mut self, markup: &str) -> HashMap<String, Vec<u8>> {
+        /// Pictures of one drawing.
+        const MOST: usize = 64;
+        let tags = markup.split("<image").skip(1).filter_map(|t| t.split('>').next());
+        let links = tags.filter_map(|tag| {
+            let v = tag.split_once("href=\"")?.1.split('"').next()?;
+            (!v.is_empty() && !v.starts_with("data:")).then(|| v.to_owned())
+        });
+        let links: Vec<String> = links.take(MOST).collect();
+        links
+            .into_iter()
+            .filter_map(|link| {
+                let bytes = self.res.fetch(&link.replace("&amp;", "&"))?;
+                Some((link, bytes))
+            })
+            .collect()
+    }
+
+    /// Whether the first font of `style` has the hyphen character.
+    fn has_hyphen(&mut self, style: &TextStyle<'_>) -> bool {
+        // The fonts behind it are only asked for what it lacks.
+        let one = self.fonts.stack(style.family, "", style.weight, style.italic, self.res);
+        self.fonts.stack(style.family, "\u{2010}", style.weight, style.italic, self.res) == one
     }
 
     /// Shape one line of text.
@@ -201,6 +236,7 @@ fn with_generated(slide: &SlideSnapshot) -> SlideSnapshot {
 
 /// Style of the texts of one element.
 #[derive(Clone, Copy)]
+#[allow(clippy::struct_excessive_bools)] // independent of each other
 struct Look<'a> {
     style: &'a TextStyle<'a>,
     paint: &'a Paint,
@@ -209,10 +245,14 @@ struct Look<'a> {
     justify: bool,
     shadows: &'a [css::ShadowLayer],
     /// `text-decoration` lines of the element and of those around it.
-    decoration: &'a [(String, Option<Color>)],
+    decoration: &'a [Decoration<'a>],
     inv: Transform,
     /// A background seen through the text, not the text itself.
     clipped: bool,
+    /// The fragment is the first thing on its line, so that a space in front takes no room.
+    starts_line: bool,
+    /// Ideographs stand upright in it.
+    mixed: bool,
 }
 
 struct Painter<'a, 'r> {
@@ -226,11 +266,11 @@ fn f(v: f64) -> f32 {
     v as f32
 }
 
-fn px(v: &str) -> f32 {
+pub(crate) fn px(v: &str) -> f32 {
     f(css::px(v))
 }
 
-fn color(v: &str) -> Option<Color> {
+pub(crate) fn color(v: &str) -> Option<Color> {
     let c = css::color(v)?;
     let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
     Some(Color {
@@ -243,13 +283,13 @@ fn color(v: &str) -> Option<Color> {
 
 /// Border-box geometry of a node in its local coordinates.
 #[derive(Debug, Clone, Copy)]
-struct Geom {
-    w: f32,
-    h: f32,
+pub(crate) struct Geom {
+    pub w: f32,
+    pub h: f32,
     /// top, right, bottom, left
-    border: [f32; 4],
-    padding: [f32; 4],
-    radii: Radii,
+    pub border: [f32; 4],
+    pub padding: [f32; 4],
+    pub radii: Radii,
 }
 
 impl Geom {
@@ -298,6 +338,21 @@ impl Geom {
 
     fn border_path(&self) -> Option<Path> {
         rrect_path(0.0, 0.0, self.w, self.h, &self.radii)
+    }
+
+    /// The radii after neighbours that overlap have shrunk (css-backgrounds-3 §5.5).
+    pub fn constrained_radii(&self) -> Radii {
+        let r = &self.radii;
+        let least = [
+            (r[0][0] + r[1][0], self.w),
+            (r[3][0] + r[2][0], self.w),
+            (r[0][1] + r[3][1], self.h),
+            (r[1][1] + r[2][1], self.h),
+        ]
+        .iter()
+        .filter(|(sum, len)| sum > len)
+        .fold(1.0f32, |f, (sum, len)| f.min(len / sum));
+        r.map(|c| c.map(|v| v * least))
     }
 
     /// Inner radii after removing `inset` (top, right, bottom, left).
@@ -377,8 +432,7 @@ fn z_index(n: &Node) -> Option<i64> {
     n.style("z-index").parse().ok()
 }
 
-/// Stacking level when the element starts a stacking context (or is a positioned element
-/// painted atomically).
+/// Stacking level when the element starts a stacking context.
 fn context_z(s: &SlideSnapshot, i: usize) -> Option<i64> {
     let n = &s.nodes[i];
     let flex_item = n.parent.is_some_and(|p| {
@@ -390,7 +444,12 @@ fn context_z(s: &SlideSnapshot, i: usize) -> Option<i64> {
     {
         return Some(z);
     }
-    let other = positioned(n)
+    let other = matches!(n.style("position"), "fixed" | "sticky")
+        || n.style("isolation") == "isolate"
+        || ["layout", "paint", "strict", "content"].iter().any(|c| n.style("contain").contains(c))
+        || ["transform", "opacity", "filter", "clip-path", "mask", "perspective"]
+            .iter()
+            .any(|p| n.style("will-change").contains(p))
         || n.style("opacity").parse::<f64>().is_ok_and(|o| o < 1.0)
         || n.style("transform") != "none"
         || n.style("rotate") != "none"
@@ -403,44 +462,87 @@ fn context_z(s: &SlideSnapshot, i: usize) -> Option<i64> {
     other.then_some(0)
 }
 
+/// Whether `position: fixed` boxes inside are placed in this one.
+fn holds_fixed(n: &Node) -> bool {
+    n.matrix.is_some() || ["transform", "filter"].iter().any(|p| !matches!(n.style(p), "" | "none"))
+}
+
 fn clips_overflow(n: &Node) -> bool {
     let c = |v: &str| matches!(v, "hidden" | "clip" | "auto" | "scroll");
     c(n.style("overflow-x")) || c(n.style("overflow-y"))
 }
+
+/// How a box takes part in the painting order of a stacking context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Context,
+    /// Painted in one go, except for the layers inside.
+    Positioned,
+    Box,
+}
+
+/// Painting phase, `z-index`, node and kind.
+type Item = (u8, i64, usize, Kind);
 
 impl<'a> Painter<'a, '_> {
     fn node(&self, i: usize) -> &'a Node {
         &self.slide.nodes[i]
     }
 
-    fn collect(&self, n: usize, items: &mut Vec<(u8, i64, usize, bool)>) {
+    /// What is painted in the stacking context of `n`, in document order. In a positioned box
+    /// that is none (`flat`), only what it does not leave to the context around it.
+    fn collect(&self, n: usize, flat: bool, items: &mut Vec<Item>) {
         for c in self.node(n).element_children() {
-            if let Some(z) = context_z(self.slide, c) {
-                let bucket = match z.cmp(&0) {
-                    std::cmp::Ordering::Less => 0,
-                    std::cmp::Ordering::Equal => 2,
-                    std::cmp::Ordering::Greater => 3,
-                };
-                items.push((bucket, z, c, true));
-            } else {
-                items.push((1, 0, c, false));
-                self.collect(c, items);
+            let context = context_z(self.slide, c);
+            let positioned = positioned(self.node(c));
+            if context.is_none() && !positioned {
+                items.push((1, 0, c, Kind::Box));
+                self.collect(c, flat, items);
+            } else if !flat {
+                self.collect_layers(c, items);
             }
+        }
+    }
+
+    /// The stacking contexts and positioned boxes from `n` on, itself included.
+    fn collect_layers(&self, n: usize, items: &mut Vec<Item>) {
+        if let Some(z) = context_z(self.slide, n) {
+            let bucket = match z.cmp(&0) {
+                std::cmp::Ordering::Less => 0,
+                std::cmp::Ordering::Equal => 2,
+                std::cmp::Ordering::Greater => 3,
+            };
+            items.push((bucket, z, n, Kind::Context));
+            return;
+        }
+        if positioned(self.node(n)) {
+            items.push((2, 0, n, Kind::Positioned));
+        }
+        for c in self.node(n).element_children() {
+            self.collect_layers(c, items);
         }
     }
 
     /// Push the overflow clips of the ancestors of `item` below `root`; returns the count.
     fn push_ancestor_clips(&self, canvas: &mut dyn Canvas, root: usize, item: usize) -> usize {
         let mut chain = Vec::new();
-        let mut cur = self.node(item).parent;
-        while let Some(p) = cur {
-            if p == root {
-                break;
+        let mut inner = self.node(item);
+        let mut cur = inner.parent;
+        while let Some(p) = cur.filter(|p| *p != root) {
+            let n = self.node(p);
+            cur = n.parent;
+            // What is positioned leaves the boxes that do not position it.
+            let holds = match inner.style("position") {
+                "absolute" => positioned(n) || holds_fixed(n),
+                "fixed" => holds_fixed(n),
+                _ => true,
+            };
+            if holds {
+                if clips_overflow(n) {
+                    chain.push(p);
+                }
+                inner = n;
             }
-            if clips_overflow(self.node(p)) {
-                chain.push(p);
-            }
-            cur = self.node(p).parent;
         }
         let mut pushed = 0;
         for &a in chain.iter().rev() {
@@ -490,9 +592,20 @@ impl<'a> Painter<'a, '_> {
             canvas.push_opacity(opacity);
             pushes += 1;
         }
-        if let Some(p) = clip_path(n).and_then(|p| p.transform(node_transform(n))) {
-            canvas.push_clip(&p, FillRule::Winding);
-            pushes += 1;
+        match crate::shapes::clip_path(n.style("clip-path"), f(n.size.w), f(n.size.h)) {
+            Some(crate::shapes::Clip::Path(p, rule)) => {
+                if let Some(p) = p.transform(node_transform(n)) {
+                    canvas.push_clip(&p, rule);
+                    pushes += 1;
+                }
+            }
+            Some(crate::shapes::Clip::Nothing) => {
+                for _ in 0..pushes {
+                    canvas.pop();
+                }
+                return;
+            }
+            None => {}
         }
         let blend = n.style("mix-blend-mode");
         if !matches!(blend, "" | "normal") {
@@ -502,7 +615,7 @@ impl<'a> Painter<'a, '_> {
         let ops = effects::parse(n.style("filter"));
         let mask = Gradient::parse(n.style("mask-image"));
         if ops.is_empty() && mask.is_none() {
-            self.paint_contents(canvas, i);
+            self.paint_contents(canvas, i, false);
         } else {
             self.paint_filtered(canvas, i, &ops, mask.as_ref());
         }
@@ -535,7 +648,7 @@ impl<'a> Painter<'a, '_> {
         let Some(mut rc) = RasterCanvas::new(pw, ph, base, &mut glyphs, &self.ctx.budget) else {
             return;
         };
-        self.paint_contents(&mut rc, i);
+        self.paint_contents(&mut rc, i, false);
         let mut pm = rc.finish();
         let blur = if soft > 0.0 { cost::BLUR } else { 0 };
         let work = u64::from(pw) * u64::from(ph) * (cost::FILTER * (1 + ops.len() as u64) + blur);
@@ -580,7 +693,7 @@ impl<'a> Painter<'a, '_> {
         canvas.draw_image(&img, pw as f32 / res, ph as f32 / res);
         canvas.pop();
         if keep {
-            self.paint_contents(canvas, i);
+            self.paint_contents(canvas, i, false);
         }
     }
 
@@ -626,8 +739,8 @@ impl<'a> Painter<'a, '_> {
         (x1 > x0 && y1 > y0).then_some((x0, y0, x1 - x0, y1 - y0))
     }
 
-    /// Paint box `i` and what is in its stacking context.
-    fn paint_contents(&mut self, canvas: &mut dyn Canvas, i: usize) {
+    /// Paint box `i` and what is in its stacking context (`flat`: see [`Self::collect`]).
+    fn paint_contents(&mut self, canvas: &mut dyn Canvas, i: usize, flat: bool) {
         let n = self.node(i);
         let mut pushes = 0;
         self.paint_box(canvas, i, true);
@@ -635,24 +748,72 @@ impl<'a> Painter<'a, '_> {
             pushes += 1;
         }
         let mut items = Vec::new();
-        self.collect(i, &mut items);
+        self.collect(i, flat, &mut items);
         items.sort_by_key(|&(bucket, z, _, _)| (bucket, z));
-        for (_, _, c, is_ctx) in items {
+        // Outlines go over the text and the boxes in flow, under what is positioned.
+        let above = items.partition_point(|it| it.0 < 2);
+        let outlined: Vec<usize> = std::iter::once(i)
+            .chain(items.iter().filter(|it| it.3 == Kind::Box).map(|it| it.2))
+            .filter(|&k| self.has_outline(k))
+            .collect();
+        if !outlined.is_empty() {
+            let rest = items.split_off(above);
+            self.paint_items(canvas, i, items);
+            for _ in 0..std::mem::take(&mut pushes) {
+                canvas.pop();
+            }
+            for k in outlined {
+                self.paint_outline(canvas, i, k);
+            }
+            if clips_overflow(n) && self.push_overflow_clip(canvas, i) {
+                pushes += 1;
+            }
+            items = rest;
+        }
+        self.paint_items(canvas, i, items);
+        for _ in 0..pushes {
+            canvas.pop();
+        }
+    }
+
+    fn has_outline(&self, i: usize) -> bool {
+        let n = self.node(i);
+        n.fragments.is_empty()
+            && n.style("outline-style") != "none"
+            && n.style("visibility") == "visible"
+            && n.style("display") != "none"
+    }
+
+    fn paint_outline(&self, canvas: &mut dyn Canvas, root: usize, i: usize) {
+        let n = self.node(i);
+        let clips = if i == root {
+            0
+        } else {
+            self.push_ancestor_clips(canvas, root, i) + usize::from(clips_overflow(self.node(root)) && self.push_overflow_clip(canvas, root))
+        };
+        let (snap, g) = snapped(n, &Geom::of(n));
+        canvas.push_transform(node_transform(n).pre_concat(snap));
+        crate::strokes::outline(canvas, n, &g);
+        canvas.pop();
+        for _ in 0..clips {
+            canvas.pop();
+        }
+    }
+
+    fn paint_items(&mut self, canvas: &mut dyn Canvas, i: usize, items: Vec<Item>) {
+        for (_, _, c, kind) in items {
             if !self.ctx.budget.spend(cost::ITEM) {
                 break;
             }
             let clips = self.push_ancestor_clips(canvas, i, c);
-            if is_ctx {
-                self.paint_context(canvas, c);
-            } else {
-                self.paint_box(canvas, c, true);
+            match kind {
+                Kind::Context => self.paint_context(canvas, c),
+                Kind::Positioned => self.paint_contents(canvas, c, true),
+                Kind::Box => self.paint_box(canvas, c, true),
             }
             for _ in 0..clips {
                 canvas.pop();
             }
-        }
-        for _ in 0..pushes {
-            canvas.pop();
         }
     }
 
@@ -668,11 +829,20 @@ impl<'a> Painter<'a, '_> {
         // Blink paints box decorations into the pixel-snapped border box.
         let (snap_ts, gs) = snapped(n, &g);
         canvas.push_transform(snap_ts);
-        if n.fragments.is_empty() {
+        if n.fragments.is_empty() && !crate::table::row_background(canvas, self.slide, n) {
             self.decorations(canvas, n, &gs);
         }
         canvas.pop();
         self.content(canvas, n, &g);
+        let mut clipped = false;
+        if text
+            && clips_overflow(n)
+            && n.style("display") != "inline"
+            && let Some(p) = gs.padding_path().and_then(|p| p.transform(snap_ts))
+        {
+            canvas.push_clip(&p, FillRule::Winding);
+            clipped = true;
+        }
         if text && n.matrix.is_none() {
             for m in n.pseudo.iter().filter(|p| p.which == "marker") {
                 self.marker(canvas, i, &g, m);
@@ -699,6 +869,9 @@ impl<'a> Painter<'a, '_> {
             if let Some(marks) = &n.math {
                 self.math(canvas, n, marks);
             }
+        }
+        if clipped {
+            canvas.pop();
         }
         canvas.pop();
     }
@@ -732,6 +905,7 @@ impl<'a> Painter<'a, '_> {
             word_spacing: 0.0,
             rtl: false,
             tabular: false,
+            extra: crate::text::Extra::default(),
         };
         let runs = self.ctx.shape(&marks.symbol, &style).runs;
         if let Some((x, y)) = marks.accent {
@@ -774,8 +948,17 @@ impl<'a> Painter<'a, '_> {
             self.masked_background(canvas, n, g);
         }
         self.box_shadows(canvas, n, g, true);
-        borders(canvas, n, g);
-        outline(canvas, n, g);
+        if let Some((x, y, wider)) = crate::table::collapsed(n, g) {
+            canvas.push_transform(Transform::from_translate(x, y));
+            borders(canvas, n, &wider);
+            canvas.pop();
+        } else {
+            borders(canvas, n, g);
+        }
+        crate::strokes::column_rules(canvas, n);
+        if !n.fragments.is_empty() {
+            crate::strokes::outline(canvas, n, g);
+        }
     }
 
     /// The box of an inline element on several lines, cut open where the lines break.
@@ -831,7 +1014,7 @@ impl<'a> Painter<'a, '_> {
                     py0 + y + spread,
                     pw - 2.0 * spread,
                     ph - 2.0 * spread,
-                    &grow_radii(&g.inner_radii(g.border), -spread),
+                    &crate::strokes::grown(&g.inner_radii(g.border), -spread),
                 );
                 let m = sigma * 3.0 + x.abs() + y.abs() + spread.abs() + 2.0;
                 let Some(outer) = rect_path(px0 - m, py0 - m, pw + 2.0 * m, ph + 2.0 * m) else {
@@ -860,7 +1043,7 @@ impl<'a> Painter<'a, '_> {
                     y - spread,
                     g.w + 2.0 * spread,
                     g.h + 2.0 * spread,
-                    &grow_radii(&g.radii, spread),
+                    &crate::strokes::grown(&g.radii, spread),
                 ) else {
                     continue;
                 };
@@ -877,39 +1060,46 @@ impl<'a> Painter<'a, '_> {
     }
 
     fn backgrounds(&mut self, canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
-        let clip_box = match n.style("background-clip") {
+        // Lists of other lengths repeat or are cut.
+        fn pick<'v>(v: &[&'v str], k: usize) -> &'v str {
+            v.get(k % v.len().max(1)).copied().unwrap_or("")
+        }
+        let inset = |name: &str| match name {
             "padding-box" => g.border,
             "content-box" => g.content_inset(),
             _ => [0.0; 4],
         };
-        let (cx, cy, cw, ch) = g.inset_rect(clip_box);
-        let clip = rrect_path(cx, cy, cw, ch, &g.inner_radii(clip_box));
+        let clip_to = |name: &str| {
+            let inset = inset(name);
+            let (x, y, w, h) = g.inset_rect(inset);
+            rrect_path(x, y, w, h, &g.inner_radii(inset))
+        };
+        let clips = css::split_top(n.style("background-clip"), ',');
+        let images = n.style("background-image");
+        let layers = css::split_top(if images == "none" { "" } else { images }, ',');
         if let Some(c) = color(n.style("background-color"))
             && !c.is_transparent()
-            && let Some(p) = &clip
+            && let Some(p) = clip_to(pick(&clips, layers.len().saturating_sub(1)))
         {
-            canvas.fill_path(p, &Paint::Solid(c), FillRule::Winding);
+            canvas.fill_path(&p, &Paint::Solid(c), FillRule::Winding);
         }
-        let images = n.style("background-image");
-        if images == "none" {
-            return;
-        }
-        let Some(clip) = clip else { return };
-        let layers = css::split_top(images, ',');
-        let sizes = css::split_top(n.style("background-size"), ',');
-        let positions = css::split_top(n.style("background-position"), ',');
-        let repeats = css::split_top(n.style("background-repeat"), ',');
-        // Positioning area: the padding box.
-        let area = g.inset_rect(g.border);
-        canvas.push_clip(&clip, FillRule::Winding);
+        let list = |name: &str| css::split_top(n.style(name), ',');
+        let (sizes, positions) = (list("background-size"), list("background-position"));
+        let (repeats, origins) = (list("background-repeat"), list("background-origin"));
         for (k, layer) in layers.iter().enumerate().rev() {
-            let pick = |v: &[&str]| -> String {
-                v.get(k % v.len().max(1)).copied().unwrap_or("").to_owned()
+            let Some(clip) = clip_to(pick(&clips, k)) else {
+                continue;
             };
-            let (size, pos, rep) = (pick(&sizes), pick(&positions), pick(&repeats));
-            self.background_layer(canvas, layer, area, &size, &pos, &rep, &clip);
+            let origin = match pick(&origins, k) {
+                "" => "padding-box",
+                o => o,
+            };
+            let area = g.inset_rect(inset(origin));
+            canvas.push_clip(&clip, FillRule::Winding);
+            let (size, pos, rep) = (pick(&sizes, k), pick(&positions, k), pick(&repeats, k));
+            self.background_layer(canvas, layer, area, size, pos, rep, &clip);
+            canvas.pop();
         }
-        canvas.pop();
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1182,6 +1372,7 @@ impl<'a> Painter<'a, '_> {
             word_spacing: 0.0,
             rtl: n.style("direction") == "rtl",
             tabular: false,
+            extra: crate::text::Extra::default(),
         };
         let label = if m.content.is_empty() {
             "x"
@@ -1263,7 +1454,7 @@ impl<'a> Painter<'a, '_> {
 
     // ---------------------------------------------------------------- text
 
-    fn text(&mut self, canvas: &mut dyn Canvas, n: &Node, t: &TextNode, fill: Option<&Paint>) {
+    fn text(&mut self, canvas: &mut dyn Canvas, n: &'a Node, t: &TextNode, fill: Option<&Paint>) {
         if t.lines.is_empty() {
             return;
         }
@@ -1286,6 +1477,12 @@ impl<'a> Painter<'a, '_> {
             word_spacing: px(n.style("word-spacing")),
             rtl: n.style("direction") == "rtl",
             tabular: false,
+            extra: crate::text::Extra {
+                settings: n.style("font-variation-settings"),
+                no_optical: n.style("font-optical-sizing") == "none",
+                features: n.style("font-feature-settings"),
+                caps: n.style("font-variant-caps"),
+            },
         };
         let paint = match fill {
             Some(p) => p.clone(),
@@ -1317,9 +1514,31 @@ impl<'a> Painter<'a, '_> {
             decoration: &decoration,
             inv,
             clipped: fill.is_some(),
+            starts_line: false,
+            mixed: mode.starts_with("vertical") && n.style("text-orientation") != "sideways",
         };
-        for line in &joined_lines(&t.lines) {
-            if vertical {
+        let clamp = LineClamp::of(n, t);
+        let (shown, rest) = t.lines.split_at(clamp.map_or(0, |c| c.lines.min(t.lines.len())));
+        let last = clamp.map(|c| (shown.len(), c.room));
+        let lines: Vec<TextLine> = joined_lines(shown).into_iter().chain(joined_lines(rest)).collect();
+        for (k, line) in lines.iter().enumerate() {
+            let before = k.checked_sub(1).and_then(|k| lines.get(k));
+            let look = Look {
+                starts_line: before.is_some_and(|b| b.rect.y + b.rect.h / 2.0 < line.rect.y)
+                    || k == 0 && justify && !self.goes_on(n, t),
+                ..look
+            };
+            if let Some(room) = last.filter(|l| k + 1 == l.0).map(|l| l.1) {
+                self.shortened_line(canvas, n, line, room, &look);
+            } else if line.text == "\u{ad}" {
+                // The hyphen of a word divided there.
+                let hyphen = if self.ctx.has_hyphen(&style) { "\u{2010}" } else { "-" };
+                let line = TextLine {
+                    text: hyphen.to_owned(),
+                    rect: line.rect,
+                };
+                self.text_line(canvas, n, &line, &look);
+            } else if vertical {
                 self.vertical_line(canvas, n, line, &look, mode == "sideways-lr");
             } else if let Some(room) = shortened(&t.lines, line) {
                 self.shortened_line(canvas, n, line, room, &look);
@@ -1329,16 +1548,41 @@ impl<'a> Painter<'a, '_> {
         }
     }
 
+    /// Whether text `t` of `n` starts in the middle of a line, behind something else.
+    fn goes_on(&self, n: &Node, t: &TextNode) -> bool {
+        let Some(start) = t.lines.first().map(|l| l.rect) else {
+            return false;
+        };
+        let ends_here = |r: &presenton_export::snapshot::Rect| {
+            (r.x + r.w - start.x).abs() < 1.0 && r.y < start.y + start.h && r.y + r.h > start.y
+        };
+        let mut cur = Some(n);
+        while let Some(n) = cur {
+            let found = n.children.iter().any(|c| match c {
+                Child::Text(o) => !std::ptr::eq(o, t) && o.lines.iter().any(|l| ends_here(&l.rect)),
+                Child::Element(e) => {
+                    let e = self.node(*e);
+                    e.style("display").starts_with("inline") && ends_here(&e.rect)
+                }
+            });
+            if found {
+                return true;
+            }
+            cur = n
+                .parent
+                .filter(|_| n.style("display") == "inline")
+                .map(|p| self.node(p));
+        }
+        false
+    }
+
     /// Lines drawn through or under the text of `n`: its own and those of the elements around it
     /// it is in line with.
-    fn line_decorations(&self, n: &Node) -> Vec<(String, Option<Color>)> {
+    fn line_decorations(&self, n: &'a Node) -> Vec<Decoration<'a>> {
         let mut out = Vec::new();
         let mut cur = Some(n);
         while let Some(n) = cur {
-            let line = n.style("text-decoration-line");
-            if !matches!(line, "" | "none") {
-                out.push((line.to_owned(), color(n.style("text-decoration-color"))));
-            }
+            out.extend(Decoration::of(n));
             let own = n.style("display").starts_with("inline-")
                 || n.style("float") != "none"
                 || matches!(n.style("position"), "absolute" | "fixed");
@@ -1414,7 +1658,17 @@ impl<'a> Painter<'a, '_> {
         } else {
             Transform::from_row(0.0, 1.0, -1.0, 0.0, x + w, y)
         });
-        self.text_line(canvas, &flat, &turned, look);
+        // Shadows fall where they do on the page.
+        let shadows: Vec<css::ShadowLayer> = look
+            .shadows
+            .iter()
+            .map(|s| {
+                let (x, y) = if up { (-s.y, s.x) } else { (s.y, -s.x) };
+                css::ShadowLayer { x, y, ..*s }
+            })
+            .collect();
+        let look = Look { shadows: &shadows, ..*look };
+        self.text_line(canvas, &flat, &turned, &look);
         canvas.pop();
     }
 
@@ -1430,8 +1684,10 @@ impl<'a> Painter<'a, '_> {
             decoration,
             inv,
             clipped,
+            starts_line,
+            mixed,
         } = *look;
-        let (ls, size) = (style.letter_spacing, style.size);
+        let ls = style.letter_spacing;
         let has_matrix = n.matrix.is_some();
         let collapsed = collapse_white_space(&line.text, ws, false);
         let text = transform_text(&collapsed, transform);
@@ -1448,7 +1704,13 @@ impl<'a> Painter<'a, '_> {
         if core.trim().is_empty() {
             return;
         }
-        let mut shaped = self.ctx.shape(&core, style);
+        let for_vertical = format!("{}\"vert\"", if matches!(style.extra.features, "" | "normal") { String::new() } else { format!("{}, ", style.extra.features) });
+        let vertical = TextStyle {
+            extra: crate::text::Extra { features: &for_vertical, ..style.extra },
+            ..style.clone()
+        };
+        let mixed = mixed && core.chars().any(|c| stance(c) != Stance::Sideways);
+        let mut shaped = self.ctx.shape(&core, if mixed { &vertical } else { style });
         let rect = &line.rect;
         // The fragment's untransformed size: line rects are slide-space bounding boxes.
         let (rect_w, rect_h) = match n.matrix {
@@ -1495,11 +1757,14 @@ impl<'a> Painter<'a, '_> {
                 }
             }
         }
-        let (_, lead_off, width) = best;
+        let (_, mut lead_off, mut width) = best;
         // A fragment runs one way, that of its first strong character.
         let rtl = core.chars().find_map(strong).unwrap_or(style.rtl);
         if justify && !style.rtl && rect_w - width > 0.5 {
-            justify_line(&mut shaped, &core, rect_w - width);
+            let lead = lead && !starts_line;
+            lead_off = if lead { sp } else { 0.0 };
+            width = shaped.advance + lead_off + if trail { sp } else { 0.0 };
+            lead_off += crate::text::justify(&mut shaped, &core, rect_w - width, lead, trail);
         }
         let (asc, desc) = (shaped.ascent, shaped.descent);
         let h = rect_h;
@@ -1529,22 +1794,27 @@ impl<'a> Painter<'a, '_> {
             };
             (x, f(rect.y - n.rect.y) + top_to_baseline)
         };
+        let pieces = if mixed {
+            let plain = self.ctx.shape(&core, style);
+            crate::vertical::split(&shaped, &plain)
+        } else {
+            shaped.runs.iter().cloned().map(Piece::from).collect()
+        };
         for s in shadows.iter().rev().filter(|_| !clipped) {
             let c = color_of(s.color);
             let sigma = f(s.blur) / 2.0;
             let (sx, sy) = (ox + f(s.x), oy + f(s.y));
             if sigma <= 0.0 {
                 canvas.push_transform(Transform::from_translate(sx, sy));
-                for r in &shaped.runs {
-                    canvas.draw_glyphs(r, &Paint::Solid(c));
+                for piece in &pieces {
+                    piece.draw_glyphs(canvas, &Paint::Solid(c));
                 }
                 canvas.pop();
             } else if let Some(b) = Rect::from_xywh(sx, sy - asc, shaped.advance, asc + desc) {
-                let runs = shaped.runs.clone();
                 draw_blurred(canvas, b, sigma, None, &mut |cv| {
                     cv.push_transform(Transform::from_translate(sx, sy));
-                    for r in &runs {
-                        cv.draw_glyphs(r, &Paint::Solid(c));
+                    for piece in &pieces {
+                        piece.draw_glyphs(cv, &Paint::Solid(c));
                     }
                     cv.pop();
                 });
@@ -1552,37 +1822,31 @@ impl<'a> Painter<'a, '_> {
         }
         canvas.push_transform(Transform::from_translate(ox, oy));
         let p = shift_paint(paint, -ox, -oy);
-        for r in &shaped.runs {
-            match effects::bitmap_glyphs(r) {
-                Some(_) if clipped => {}
-                Some(images) => {
-                    for (img, [x, y, w, h]) in images {
-                        canvas.push_transform(Transform::from_translate(x, y));
-                        canvas.draw_image(&img, w, h);
-                        canvas.pop();
-                    }
-                }
-                None => canvas.draw_glyphs(r, &p),
-            }
+        let stroke = crate::strokes::text_stroke(n).filter(|_| !clipped);
+        // Lines sit on whole pixels of an upright page.
+        let frac = if has_matrix { 0.0 } else { (f(n.rect.y) + oy).rem_euclid(1.0) };
+        if !clipped {
+            crate::strokes::decorate(canvas, &shaped, decoration, &p, frac, false);
         }
-        for (decoration, deco_color) in decoration.iter().filter(|_| !clipped) {
-            let dc = deco_color.map_or_else(|| p.clone(), Paint::Solid);
-            let thick = shaped.underline_size.max(1.0);
-            let mut lines = Vec::new();
-            if decoration.contains("underline") {
-                lines.push(-shaped.underline_offset.min(-thick / 2.0).max(-size));
-            }
-            if decoration.contains("line-through") {
-                lines.push(-shaped.strikethrough_offset.abs().max(size * 0.25));
-            }
-            if decoration.contains("overline") {
-                lines.push(-asc);
-            }
-            for y in lines {
-                if let Some(r) = rect_path(0.0, y - thick / 2.0, shaped.advance, thick) {
-                    canvas.fill_path(&r, &dc, FillRule::Winding);
+        let stroke_text = |canvas: &mut dyn Canvas| {
+            if let Some((width, color)) = stroke {
+                for piece in &pieces {
+                    piece.stroke(canvas, width, &Paint::Solid(color));
                 }
             }
+        };
+        let stroke_first = n.style("paint-order").starts_with("stroke");
+        if stroke_first {
+            stroke_text(canvas);
+        }
+        for piece in &pieces {
+            piece.draw(canvas, &p, !clipped);
+        }
+        if !stroke_first {
+            stroke_text(canvas);
+        }
+        if !clipped {
+            crate::strokes::decorate(canvas, &shaped, decoration, &p, frac, true);
         }
         canvas.pop();
     }
@@ -1640,25 +1904,6 @@ fn strong(c: char) -> Option<bool> {
     (c.is_alphabetic() || c.is_ascii_digit()).then_some(false)
 }
 
-fn justify_line(shaped: &mut ShapedLine, text: &str, extra: f32) {
-    let spaces: Vec<usize> = text
-        .char_indices()
-        .filter(|(_, c)| *c == ' ')
-        .map(|(i, _)| i)
-        .collect();
-    if spaces.is_empty() {
-        return;
-    }
-    let per = extra / spaces.len() as f32;
-    for run in &mut shaped.runs {
-        for g in &mut run.glyphs {
-            let k = spaces.iter().filter(|&&s| s < g.text.start).count();
-            g.x += per * k as f32;
-        }
-    }
-    shaped.advance += extra;
-}
-
 fn color_of(c: css::Rgba) -> Color {
     let b = |x: f64| x.round().clamp(0.0, 255.0) as u8;
     Color {
@@ -1669,21 +1914,11 @@ fn color_of(c: css::Rgba) -> Color {
     }
 }
 
-fn grow_radii(r: &Radii, by: f32) -> Radii {
-    r.map(|c| {
-        if c[0] > 0.0 || c[1] > 0.0 {
-            [(c[0] + by).max(0.0), (c[1] + by).max(0.0)]
-        } else {
-            c
-        }
-    })
-}
-
 fn shift_paint(p: &Paint, dx: f32, dy: f32) -> Paint {
     transform_paint(p, Transform::from_translate(dx, dy))
 }
 
-fn transform_paint(p: &Paint, by: Transform) -> Paint {
+pub(crate) fn transform_paint(p: &Paint, by: Transform) -> Paint {
     let shift = |t: &Transform| by.pre_concat(*t);
     match p {
         Paint::Solid(_) => p.clone(),
@@ -1784,6 +2019,23 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
     if t + r + b + l <= 0.0 {
         return;
     }
+    if let Some(gradient) = Gradient::parse(n.style("border-image-source")) {
+        // Stretched over the border box and seen through the frame, which has sharp corners.
+        let (ix, iy, iw, ih) = g.inset_rect(g.border);
+        let outer = rect_path(0.0, 0.0, g.w, g.h);
+        let ring = match (outer, rect_path(ix, iy, iw, ih)) {
+            (Some(a), Some(b)) => concat_paths(&a, &b),
+            (a, _) => a,
+        };
+        if let Some(ring) = ring {
+            canvas.push_clip(&ring, FillRule::EvenOdd);
+            if let Some(all) = rect_path(0.0, 0.0, g.w, g.h) {
+                fill_gradient(canvas, &all, &gradient, (0.0, 0.0, g.w, g.h));
+            }
+            canvas.pop();
+        }
+        return;
+    }
     let sides = ["top", "right", "bottom", "left"];
     let colors: Vec<Option<Color>> = sides
         .iter()
@@ -1793,6 +2045,11 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         .iter()
         .map(|s| n.style(&format!("border-{s}-style")))
         .collect();
+    ring_with_styles(canvas, g, &colors, &styles);
+}
+
+/// The border ring of `g` in the colours and styles of its sides.
+pub(crate) fn ring_with_styles(canvas: &mut dyn Canvas, g: &Geom, colors: &[Option<Color>], styles: &[&str]) {
     let Some(outer) = g.border_path() else { return };
     let (ix, iy, iw, ih) = g.inset_rect(g.border);
     let inner = rrect_path(ix, iy, iw, ih, &g.inner_radii(g.border));
@@ -1812,15 +2069,26 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
         .iter()
         .any(|&k| matches!(styles[k], "dashed" | "dotted" | "double"))
     {
-        patterned_borders(canvas, g, &colors, &styles, &visible);
+        patterned_borders(canvas, g, colors, styles, &visible);
         return;
     }
     if same_color {
+        // Beside a side without a border the ring is infinitely thin, which would still show.
+        let round = g.radii.iter().flatten().any(|r| *r > 0.0);
+        let clip = (round && visible.len() < 4)
+            .then(|| visible.iter().filter_map(|&k| side_area(g, k)).reduce(|a, b| concat_paths(&a, &b).unwrap_or(a)))
+            .flatten();
+        if let Some(clip) = &clip {
+            canvas.push_clip(clip, FillRule::Winding);
+        }
         canvas.fill_path(
             &ring,
             &Paint::Solid(colors[visible[0]].unwrap_or(Color::BLACK)),
             FillRule::EvenOdd,
         );
+        if clip.is_some() {
+            canvas.pop();
+        }
         return;
     }
     // Per-side colours: clip the ring to each side's trapezoid.
@@ -1840,7 +2108,7 @@ fn borders(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
 
 /// Dash pattern of a `dashed` or `dotted` line of `len` px, as Blink spaces it: whole dashes at
 /// both ends of a line, all alike around a closed one.
-fn dashes(style: &str, width: f32, len: f32, closed: bool) -> StrokeStyle {
+pub(crate) fn dashes(style: &str, width: f32, len: f32, closed: bool) -> StrokeStyle {
     /// A line of more is drawn solid: no slide shows it whole.
     const MOST_DASHES: f32 = 5000.0;
     let mut s = StrokeStyle::new(width);
@@ -1850,7 +2118,8 @@ fn dashes(style: &str, width: f32, len: f32, closed: bool) -> StrokeStyle {
         (false, true) => (2.0 * width, width),
         (false, false) => (3.0 * width, 2.0 * width),
     };
-    let fewest = ((len + gap) / (dash + gap)).floor().max(1.0);
+    let room = if closed { len } else { len + gap };
+    let fewest = (room / (dash + gap)).floor().max(1.0);
     let gap_for = |n: f32| {
         let gaps = if closed { n } else { n - 1.0 };
         if gaps > 0.0 {
@@ -1868,7 +2137,8 @@ fn dashes(style: &str, width: f32, len: f32, closed: bool) -> StrokeStyle {
     } else {
         narrow
     };
-    if dotted && width >= 3.0 {
+    // Blink draws small dots square.
+    if dotted && width > 3.0 {
         s.cap = LineCap::Round;
         // Dots are centred on the ends of empty dashes.
         s.dash = Some((vec![0.0, (width + gap).max(0.1)], -width / 2.0));
@@ -1878,33 +2148,51 @@ fn dashes(style: &str, width: f32, len: f32, closed: bool) -> StrokeStyle {
     s
 }
 
-/// Length of a path, curves taken as their control polygons' middle.
+/// Length of a path.
 fn path_length(p: &Path) -> f32 {
-    use tiny_skia::PathSegment as S;
-    let (mut len, mut at, mut start) = (0.0, tiny_skia::Point::zero(), tiny_skia::Point::zero());
-    let dist = |a: tiny_skia::Point, b: tiny_skia::Point| a.distance(b);
-    for seg in p.segments() {
-        match seg {
-            S::MoveTo(q) => (at, start) = (q, q),
-            S::LineTo(q) => {
-                len += dist(at, q);
-                at = q;
-            }
-            S::QuadTo(c, q) => {
-                len += (2.0 * dist(at, q) + dist(at, c) + dist(c, q)) / 3.0;
-                at = q;
-            }
-            S::CubicTo(c, d, q) => {
-                len += f32::midpoint(dist(at, q), dist(at, c) + dist(c, d) + dist(d, q));
-                at = q;
-            }
-            S::Close => {
-                len += dist(at, start);
-                at = start;
-            }
-        }
-    }
+    let mut len = 0.0;
+    chords(p, |a, b| len += a.distance(b));
     len
+}
+
+/// The straight parts of a path, with curves as chords.
+pub(crate) fn chords(p: &Path, mut each: impl FnMut(tiny_skia::Point, tiny_skia::Point)) {
+    use tiny_skia::PathSegment as S;
+    const CHORDS: u8 = 16;
+    let (mut at, mut start) = (tiny_skia::Point::zero(), tiny_skia::Point::zero());
+    for seg in p.segments() {
+        // As a cubic with control points `b` and `c`.
+        let (b, c, end) = match seg {
+            S::MoveTo(q) => {
+                (at, start) = (q, q);
+                continue;
+            }
+            S::LineTo(q) => (at, q, q),
+            S::Close => (at, start, start),
+            S::QuadTo(c, q) => {
+                let third = |a: tiny_skia::Point| {
+                    tiny_skia::Point::from_xy((a.x + 2.0 * c.x) / 3.0, (a.y + 2.0 * c.y) / 3.0)
+                };
+                (third(at), third(q), q)
+            }
+            S::CubicTo(b, c, q) => (b, c, q),
+        };
+        let from = at;
+        for k in 1..=CHORDS {
+            let t = f32::from(k) / f32::from(CHORDS);
+            let u = 1.0 - t;
+            let on = |a: f32, b: f32, c: f32, d: f32| {
+                u * u * u * a + 3.0 * u * u * t * b + 3.0 * u * t * t * c + t * t * t * d
+            };
+            let next = tiny_skia::Point::from_xy(
+                on(from.x, b.x, c.x, end.x),
+                on(from.y, b.y, c.y, end.y),
+            );
+            each(at, next);
+            at = next;
+        }
+        at = end;
+    }
 }
 
 /// Borders of which some are dashed, dotted or double, side by side.
@@ -2037,31 +2325,6 @@ fn side_area(g: &Geom, k: usize) -> Option<Path> {
     pb.finish()
 }
 
-fn outline(canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
-    if matches!(n.style("outline-style"), "none" | "hidden") {
-        return;
-    }
-    let w = px(n.style("outline-width"));
-    let Some(c) = color(n.style("outline-color")) else {
-        return;
-    };
-    if w <= 0.0 || c.is_transparent() {
-        return;
-    }
-    let outer = rrect_path(
-        -w,
-        -w,
-        g.w + 2.0 * w,
-        g.h + 2.0 * w,
-        &grow_radii(&g.radii, w),
-    );
-    if let (Some(o), Some(i)) = (outer, g.border_path())
-        && let Some(ring) = concat_paths(&o, &i)
-    {
-        canvas.fill_path(&ring, &Paint::Solid(c), FillRule::EvenOdd);
-    }
-}
-
 /// `object-fit` / `object-position`: the image rect inside a `(w, h)` content box.
 fn object_fit(fit: &str, pos: &str, w: f32, h: f32, nw: f32, nh: f32) -> (f32, f32, f32, f32) {
     let (dw, dh) = match fit {
@@ -2099,10 +2362,8 @@ fn bg_size(v: &str, aw: f32, ah: f32, natural: Option<(f32, f32)>) -> (f32, f32)
         }
         "" | "auto" | "auto auto" => (nw, nh),
         other => {
-            let parts: Vec<&str> = other.split_whitespace().collect();
-            let len = |p: &str, basis: f32| -> Option<f32> {
-                (p != "auto").then(|| f(css::length(p, f64::from(basis))))
-            };
+            let parts = css::split_ws(other);
+            let len = |p: &str, basis: f32| crate::shapes::length(p, basis).map(|v| v.max(0.0));
             let w = parts.first().and_then(|p| len(p, aw));
             let h = parts.get(1).and_then(|p| len(p, ah));
             match (w, h) {
@@ -2117,29 +2378,8 @@ fn bg_size(v: &str, aw: f32, ah: f32, natural: Option<(f32, f32)>) -> (f32, f32)
 
 /// `background-position` / `object-position` → offset of a `(tw, th)` tile in `(aw, ah)`.
 fn bg_position(v: &str, aw: f32, ah: f32, tw: f32, th: f32) -> (f32, f32) {
-    let parts: Vec<&str> = v.split_whitespace().collect();
-    let comp = |p: Option<&&str>, free: f32| -> f32 {
-        match p.copied() {
-            None | Some("center") => free / 2.0,
-            Some("left" | "top") => 0.0,
-            Some("right" | "bottom") => free,
-            Some(p) if p.ends_with('%') => p
-                .trim_end_matches('%')
-                .parse::<f32>()
-                .map_or(free / 2.0, |pc| free * pc / 100.0),
-            Some(p) if p.starts_with("calc(") => free / 2.0,
-            Some(p) => px(p),
-        }
-    };
-    (
-        comp(parts.first(), aw - tw),
-        comp(
-            parts
-                .get(1)
-                .or(parts.first().filter(|_| parts.len() == 1).and(None)),
-            ah - th,
-        ),
-    )
+    let (w, h) = (aw - tw, ah - th);
+    crate::shapes::position(&css::split_ws(v), w, h).unwrap_or((w / 2.0, h / 2.0))
 }
 
 /// Fill `path` with a gradient over `(x, y, w, h)`.
@@ -2234,116 +2474,8 @@ fn gradient_tiles(
     }
 }
 
-/// `clip-path` of a node in its local coordinates (reference box: border box).
-fn clip_path(n: &Node) -> Option<Path> {
-    let v = n.style("clip-path").trim();
-    if v == "none" {
-        return None;
-    }
-    let (w, h) = (f(n.size.w), f(n.size.h));
-    let inner = |name: &str| {
-        v.strip_prefix(name)
-            .and_then(|r| r.strip_prefix('('))
-            .and_then(|r| r.rsplit_once(')'))
-            .map(|(a, _)| a.trim())
-    };
-    if let Some(d) = inner("path") {
-        let d = d
-            .trim_start_matches("nonzero,")
-            .trim_start_matches("evenodd,")
-            .trim();
-        let d = d.trim_matches(|c| c == '"' || c == '\'');
-        return svg_path(d);
-    }
-    if let Some(args) = inner("inset") {
-        let (box_part, round) = args
-            .split_once("round")
-            .map_or((args, None), |(a, b)| (a, Some(b)));
-        let vals: Vec<&str> = box_part.split_whitespace().collect();
-        let sides = match vals.as_slice() {
-            [a] => [*a; 4],
-            [a, b] => [*a, *b, *a, *b],
-            [a, b, c] => [*a, *b, *c, *b],
-            [a, b, c, d, ..] => [*a, *b, *c, *d],
-            [] => ["0"; 4],
-        };
-        let of = |k: usize, base: f32| f(css::length(sides[k], f64::from(base)));
-        let (t, r, b, l) = (of(0, h), of(1, w), of(2, h), of(3, w));
-        let rad = round
-            .and_then(|r| r.split_whitespace().next())
-            .map_or(0.0, |r| f(css::length(r, f64::from(w))));
-        return rrect_path(l, t, w - l - r, h - t - b, &[[rad, rad]; 4]);
-    }
-    if let Some(args) = inner("circle") {
-        let (r, at) = args
-            .split_once("at")
-            .map_or((args, None), |(a, b)| (a, Some(b)));
-        let rad = match r.trim() {
-            "" | "closest-side" => w.min(h) / 2.0,
-            "farthest-side" => w.max(h) / 2.0,
-            rv => f(css::length(
-                rv,
-                f64::from((w * w + h * h).sqrt() / std::f32::consts::SQRT_2),
-            )),
-        };
-        let (cx, cy) = center_at(at, w, h);
-        return ellipse_path(cx, cy, rad, rad);
-    }
-    if let Some(args) = inner("ellipse") {
-        let (r, at) = args
-            .split_once("at")
-            .map_or((args, None), |(a, b)| (a, Some(b)));
-        let rs: Vec<f32> = r
-            .split_whitespace()
-            .enumerate()
-            .map(|(i, p)| f(css::length(p, f64::from(if i == 0 { w } else { h }))))
-            .collect();
-        let (rx, ry) = match rs.as_slice() {
-            [a, b] => (*a, *b),
-            _ => (w / 2.0, h / 2.0),
-        };
-        let (cx, cy) = center_at(at, w, h);
-        return ellipse_path(cx, cy, rx, ry);
-    }
-    if let Some(args) = inner("polygon") {
-        let mut pb = PathBuilder::new();
-        for (i, pt) in css::split_top(args, ',').iter().enumerate() {
-            let c: Vec<&str> = pt.split_whitespace().collect();
-            if c.len() < 2 {
-                continue;
-            }
-            let (x, y) = (
-                f(css::length(c[0], f64::from(w))),
-                f(css::length(c[1], f64::from(h))),
-            );
-            if i == 0 {
-                pb.move_to(x, y);
-            } else {
-                pb.line_to(x, y);
-            }
-        }
-        pb.close();
-        return pb.finish();
-    }
-    None
-}
-
-fn center_at(at: Option<&str>, w: f32, h: f32) -> (f32, f32) {
-    let Some(at) = at else {
-        return (w / 2.0, h / 2.0);
-    };
-    let p: Vec<&str> = at.split_whitespace().collect();
-    let comp = |v: Option<&&str>, len: f32| match v.copied() {
-        None | Some("center") => len / 2.0,
-        Some("left" | "top") => 0.0,
-        Some("right" | "bottom") => len,
-        Some(v) => f(css::length(v, f64::from(len))),
-    };
-    (comp(p.first(), w), comp(p.get(1), h))
-}
-
 /// Parse SVG path data.
-fn svg_path(d: &str) -> Option<Path> {
+pub(crate) fn svg_path(d: &str) -> Option<Path> {
     let mut pb = PathBuilder::new();
     let (mut cx, mut cy, mut sx, mut sy) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
     let mut last_ctrl: Option<(f32, f32)> = None;
@@ -2419,20 +2551,5 @@ mod tests {
             object_fit("fill", "50% 50%", 100.0, 50.0, 200.0, 200.0),
             (0.0, 0.0, 100.0, 50.0)
         );
-    }
-
-    #[test]
-    fn clip_path_svg() {
-        let n = Node {
-            size: presenton_export::snapshot::Size { w: 100.0, h: 100.0 },
-            style: [(
-                "clip-path".to_owned(),
-                "path(\"M 0 0 L 10 0 C 10 5 5 10 0 10 Z\")".to_owned(),
-            )]
-            .into(),
-            ..Node::default()
-        };
-        let p = clip_path(&n).expect("path");
-        assert!((p.bounds().width() - 10.0).abs() < 1e-3);
     }
 }

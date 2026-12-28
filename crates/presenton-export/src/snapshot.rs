@@ -486,6 +486,15 @@ pub const STYLE_PROPERTIES: &[(&str, &str)] = &[
     ("float", "none"),
 ];
 
+/// Not a property: where `line-clamp` puts an ellipsis into an element's own texts. For each text
+/// child the number of lines up to the limit, and after a `/` the width of the last one where an
+/// ellipsis follows it. Written by native layout only.
+pub const LINE_CLAMP: &str = "-presenton-line-clamp";
+
+/// Not a property either: the lines between the columns of a multi-column box, as the middle, top
+/// and height of each in px in its border box, separated by commas.
+pub const COLUMN_RULES: &str = "-presenton-column-rules";
+
 /// Default of a recorded style property; `""` when the property is not recorded.
 #[must_use]
 pub fn style_default(name: &str) -> &'static str {

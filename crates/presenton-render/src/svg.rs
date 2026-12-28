@@ -1,7 +1,8 @@
 //! SVG drawing: `usvg` parses and normalises the markup (CSS, `use`, units, gradients in
-//! user space); this module walks the tree onto a [`Canvas`]. Filters and masks are not
-//! drawn (the content is drawn unmasked); `<text>` is dropped (usvg is built without fonts).
+//! user space); this module walks the tree onto a [`Canvas`]. usvg is built without fonts, so
+//! `<text>` has to be made shapes before ([`crate::svgtext`]).
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
@@ -13,14 +14,36 @@ use crate::paint::{
 
 /// Parse SVG markup. When `size` is given, the root's `width`/`height` are replaced by it
 /// (the box the SVG is laid out in), so `viewBox` and `preserveAspectRatio` map into that box.
+/// `images` are the pictures it links to, by reference; others are not looked for.
 #[must_use]
-pub fn parse(markup: &str, size: Option<(f32, f32)>) -> Option<usvg::Tree> {
+pub fn parse<S: std::hash::BuildHasher + Sync>(
+    markup: &str,
+    size: Option<(f32, f32)>,
+    images: &HashMap<String, Vec<u8>, S>,
+) -> Option<usvg::Tree> {
     let text = match size {
         Some((w, h)) => set_root_size(markup, w, h),
         None => markup.to_owned(),
     };
     let opt = usvg::Options::default();
-    usvg::Tree::from_str(&text, &opt, &usvg::Resolvers::default()).ok()
+    let resolvers = usvg::Resolvers {
+        image_href: usvg::ImageHrefResolver {
+            resolve_string: Box::new(|href, _, _| image_kind(images.get(href)?)),
+            ..usvg::ImageHrefResolver::default()
+        },
+    };
+    usvg::Tree::from_str(&text, &opt, &resolvers).ok()
+}
+
+fn image_kind(bytes: &[u8]) -> Option<usvg::ImageKind> {
+    let kind = match bytes {
+        [0x89, b'P', b'N', b'G', ..] => usvg::ImageKind::PNG,
+        [0xff, 0xd8, ..] => usvg::ImageKind::JPEG,
+        [b'G', b'I', b'F', ..] => usvg::ImageKind::GIF,
+        [b'R', b'I', b'F', b'F', ..] => usvg::ImageKind::WEBP,
+        _ => return None,
+    };
+    Some(kind(Arc::new(bytes.to_vec())))
 }
 
 fn set_root_size(markup: &str, w: f32, h: f32) -> String {
@@ -104,17 +127,40 @@ fn draw_group(canvas: &mut dyn Canvas, g: &usvg::Group, recolor: Option<Color>, 
             pushes += 1;
         }
     }
-    if let Some(cp) = g.clip_path()
-        && let Some(path) = clip_path(cp)
-    {
-        canvas.push_clip(&path, FillRule::Winding);
+    let mut clip = g.clip_path();
+    while let Some(cp) = clip {
+        let Some((path, rule)) = clip_path(cp) else {
+            // A clip without a shape leaves nothing.
+            for _ in 0..pushes {
+                canvas.pop();
+            }
+            return;
+        };
+        canvas.push_clip(&path, rule);
         pushes += 1;
+        clip = cp.clip_path();
     }
     let op = g.opacity().get();
     if op < 1.0 {
         canvas.push_opacity(op);
         pushes += 1;
     }
+    let blend = g.blend_mode().to_string();
+    if blend != "normal" {
+        canvas.push_blend(&blend);
+        pushes += 1;
+    }
+    if g.mask().is_none() && g.filters().is_empty() {
+        draw_children(canvas, g, recolor);
+    } else {
+        crate::svgeffects::draw_filtered(canvas, g, recolor);
+    }
+    for _ in 0..pushes {
+        canvas.pop();
+    }
+}
+
+pub(crate) fn draw_children(canvas: &mut dyn Canvas, g: &usvg::Group, recolor: Option<Color>) {
     for node in g.children() {
         match node {
             usvg::Node::Group(c) => draw_group(canvas, c, recolor, false),
@@ -123,22 +169,22 @@ fn draw_group(canvas: &mut dyn Canvas, g: &usvg::Group, recolor: Option<Color>, 
             usvg::Node::Text(_) => {}
         }
     }
-    for _ in 0..pushes {
-        canvas.pop();
-    }
 }
 
-fn clip_path(cp: &usvg::ClipPath) -> Option<Path> {
+fn clip_path(cp: &usvg::ClipPath) -> Option<(Path, FillRule)> {
     let mut pb = PathBuilder::new();
-    collect_paths(cp.root(), cp.transform(), &mut pb);
-    pb.finish()
+    let mut even_odd = false;
+    collect_paths(cp.root(), cp.transform(), &mut pb, &mut even_odd);
+    let rule = if even_odd { FillRule::EvenOdd } else { FillRule::Winding };
+    Some((pb.finish()?, rule))
 }
 
-fn collect_paths(g: &usvg::Group, t: Transform, pb: &mut PathBuilder) {
+fn collect_paths(g: &usvg::Group, t: Transform, pb: &mut PathBuilder, even_odd: &mut bool) {
     for node in g.children() {
         match node {
-            usvg::Node::Group(c) => collect_paths(c, t.pre_concat(c.transform()), pb),
+            usvg::Node::Group(c) => collect_paths(c, t.pre_concat(c.transform()), pb, even_odd),
             usvg::Node::Path(p) => {
+                *even_odd |= p.fill().is_some_and(|f| f.rule() == usvg::FillRule::EvenOdd);
                 if let Some(path) = p.data().clone().transform(t) {
                     pb.push_path(&path);
                 }
@@ -199,32 +245,9 @@ fn paint(p: &usvg::Paint, opacity: f32, recolor: Option<Color>) -> Paint {
             spread: spread(rg.spread_method()),
             transform: rg.transform(),
         },
-        // Patterns: approximate with the first solid colour found in the tile.
-        usvg::Paint::Pattern(pat) => Paint::Solid(
-            first_color(pat.root())
-                .unwrap_or(Color::BLACK)
-                .with_alpha(opacity),
-        ),
+        // Drawn by `svgeffects`.
+        usvg::Paint::Pattern(_) => Paint::Solid(Color::TRANSPARENT),
     }
-}
-
-fn first_color(g: &usvg::Group) -> Option<Color> {
-    for n in g.children() {
-        match n {
-            usvg::Node::Path(p) => {
-                if let Some(usvg::Paint::Color(c)) = p.fill().map(usvg::Fill::paint) {
-                    return Some(color(*c, 1.0));
-                }
-            }
-            usvg::Node::Group(c) => {
-                if let Some(c) = first_color(c) {
-                    return Some(c);
-                }
-            }
-            _ => {}
-        }
-    }
-    None
 }
 
 fn draw_path(canvas: &mut dyn Canvas, p: &usvg::Path, recolor: Option<Color>) {
@@ -233,20 +256,21 @@ fn draw_path(canvas: &mut dyn Canvas, p: &usvg::Path, recolor: Option<Color>) {
     }
     let data = p.data();
     let fill = |canvas: &mut dyn Canvas| {
-        if let Some(f) = p.fill()
-            && let paint = paint(f.paint(), f.opacity().get(), recolor)
-        {
+        if let Some(f) = p.fill() {
             let rule = match f.rule() {
                 usvg::FillRule::NonZero => FillRule::Winding,
                 usvg::FillRule::EvenOdd => FillRule::EvenOdd,
             };
-            canvas.fill_path(data, &paint, rule);
+            match f.paint() {
+                usvg::Paint::Pattern(pattern) if recolor.is_none() => {
+                    crate::svgeffects::fill_pattern(canvas, data, rule, pattern, f.opacity().get());
+                }
+                other => canvas.fill_path(data, &paint(other, f.opacity().get(), recolor), rule),
+            }
         }
     };
     let stroke = |canvas: &mut dyn Canvas| {
-        if let Some(s) = p.stroke()
-            && let paint = paint(s.paint(), s.opacity().get(), recolor)
-        {
+        if let Some(s) = p.stroke() {
             let style = StrokeStyle {
                 width: s.width().get(),
                 cap: match s.linecap() {
@@ -262,7 +286,27 @@ fn draw_path(canvas: &mut dyn Canvas, p: &usvg::Path, recolor: Option<Color>) {
                 miter_limit: s.miterlimit().get(),
                 dash: s.dasharray().map(|d| (d.to_vec(), s.dashoffset())),
             };
-            canvas.stroke_path(data, &paint, &style);
+            match s.paint() {
+                usvg::Paint::Pattern(pattern) if recolor.is_none() => {
+                    if let Some(outline) = crate::svgeffects::outline(data, &style) {
+                        let rule = FillRule::Winding;
+                        crate::svgeffects::fill_pattern(canvas, &outline, rule, pattern, s.opacity().get());
+                    }
+                }
+                other => {
+                    let paint = paint(other, s.opacity().get(), recolor);
+                    let ts = p.abs_transform();
+                    let fixed = p.id().starts_with(crate::svgtext::FIXED_STROKE);
+                    match (ts.invert(), data.clone().transform(ts)) {
+                        (Some(back), Some(outer)) if fixed => {
+                            canvas.push_transform(back);
+                            canvas.stroke_path(&outer, &crate::scene::transform_paint(&paint, ts), &style);
+                            canvas.pop();
+                        }
+                        _ => canvas.stroke_path(data, &paint, &style),
+                    }
+                }
+            }
         }
     };
     match p.paint_order() {
@@ -314,7 +358,7 @@ mod tests {
             s,
             r#"<svg xmlns="http://www.w3.org/2000/svg"   viewBox="0 0 24 24" width="48" height="30"><path/></svg>"#
         );
-        let t = parse(&s, None).expect("tree");
+        let t = parse(&s, None, &HashMap::new()).expect("tree");
         assert!((t.size().width() - 48.0).abs() < 1e-3);
     }
 }

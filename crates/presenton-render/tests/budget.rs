@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use presenton_export::snapshot::{Child, Node, Rect, Size, SlideSnapshot};
+use presenton_export::snapshot::{Child, Content, Node, Rect, Size, SlideSnapshot};
 use presenton_render::{Error, budget, FontLibrary, NoResources, PdfPage, Renderer};
 
 const FULL: Rect = Rect { x: 0.0, y: 0.0, w: 1280.0, h: 720.0 };
@@ -69,6 +69,25 @@ fn filters_in_filters() {
 #[test]
 fn blurs() {
     stops(&slide(5000, false, &[("filter", "blur(4px)")]), true, true);
+}
+
+#[test]
+fn drawings() {
+    let drawing = |defs: &str, shape: &str| {
+        let mut slide = slide(1, false, &[]);
+        let markup = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs>{defs}</defs>{shape}</svg>"#);
+        slide.nodes[1].tag = "svg".into();
+        slide.nodes[1].content = Some(Content::Svg { markup });
+        slide
+    };
+    let blurred = r#"<rect width="1280" height="720" filter="url(#f)"/>"#.repeat(2000);
+    stops(&drawing(r#"<filter id="f"><feGaussianBlur stdDeviation="9"/></filter>"#, &blurred), true, true);
+    // Each pattern is filled with 49 tiles of the one before.
+    let patterns: Vec<String> = (1..12)
+        .map(|i| format!(r#"<pattern id="p{i}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="url(#p{})"/></pattern>"#, i - 1))
+        .collect();
+    let first = r#"<pattern id="p0" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2"/></pattern>"#;
+    stops(&drawing(&format!("{first}{}", patterns.concat()), r#"<rect width="24" height="24" fill="url(#p11)"/>"#), true, true);
 }
 
 #[test]

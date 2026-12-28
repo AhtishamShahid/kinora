@@ -27,6 +27,14 @@ ap.add_argument("--full-charts", action="store_true", help="compare Chart.js-com
 a = ap.parse_args()
 
 EXACT = 0.001
+# Written by native layout for its painter; snapshot.js does not record them (EXTRA_PROPERTIES in
+# crates/presenton-scene/src/layout/snapshot.rs).
+NATIVE_ONLY = {
+    "outline-offset", "-webkit-text-stroke-color", "font-optical-sizing", "font-variation-settings",
+    "font-feature-settings", "font-variant-caps", "text-decoration-thickness", "text-underline-offset",
+    "text-decoration-skip-ink", "paint-order", "isolation", "text-orientation", "border-collapse", "border-image-source", "background-origin", "will-change", "contain",
+    "column-rule-style", "column-rule-width", "column-rule-color", "-presenton-line-clamp", "-presenton-column-rules",
+}
 stats = collections.Counter()
 style_bad = collections.Counter()
 style_examples = {}
@@ -148,7 +156,7 @@ for name in names:
                     fs["text_within"] += 1
                 else:
                     worst.append((ld, name, si, bi, "TEXT " + path_of(bn, bi), [p["rect"] for p in l1][:2], [q["rect"] for q in l2][:2]))
-            s1, s2 = x.get("style", {}), y.get("style", {})
+            s1, s2 = x.get("style", {}), {k: v for k, v in y.get("style", {}).items() if k not in NATIVE_ONLY}
             for k in set(s1) | set(s2):
                 if s1.get(k) != s2.get(k):
                     style_bad[k] += 1

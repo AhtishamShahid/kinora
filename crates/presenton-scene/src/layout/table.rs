@@ -466,7 +466,10 @@ pub fn intrinsic(e: &mut Engine<'_>, i: usize) -> (Lu, Lu) {
     for &c in &g.captions {
         min = min.max(e.outer_widths(c).0);
     }
-    (min, (max_width(&cols) + extra).max(min))
+    // Fixed columns share whatever part of the container the table gets.
+    let fills = is_fixed(e, i) && matches!(e.bs[i].width, Length::Len(l) if l.pct != 0.0);
+    let max = if fills { lu(1.0e6) } else { max_width(&cols) + extra };
+    (min, max.max(min))
 }
 
 /// How a cell's contents sit in the row.

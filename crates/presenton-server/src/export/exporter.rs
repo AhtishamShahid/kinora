@@ -112,9 +112,9 @@ pub struct Exporter<'a> {
 
 /// The deck's formulas and, if `smart_slides`, its Smart slides without a browser
 /// ([`smart`]); `None` when it has none or that failed.
-async fn resolve_scripts(html: &str, smart_slides: bool) -> Option<presenton_smart::Response> {
+async fn resolve_scripts(html: &str, smart_slides: bool, res: &Arc<native::NativeResources>) -> Option<presenton_smart::Response> {
     let request = if smart_slides { smart_request(html) } else { formula_request(html) }?;
-    match smart::resolve(&request).await {
+    match smart::resolve(&request, native::text_widths(html, res)).await {
         Ok(response) => {
             for (i, slide) in response.slides.iter().enumerate().filter(|(_, s)| !s.gaps.is_empty()) {
                 tracing::info!(smart_slide = i, gaps = ?slide.gaps, "export: the slide's scripts need the browser");
@@ -200,7 +200,7 @@ impl<'a> Exporter<'a> {
         #[allow(clippy::cast_precision_loss)]
         let vp = (w as f32, h as f32);
         let k2 = kinds.clone();
-        let resolved = resolve_scripts(&deck.html, native_smart).await;
+        let resolved = resolve_scripts(&deck.html, native_smart, res).await;
         let started = std::time::Instant::now();
         let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, resolved.as_ref(), &res2, vp, &page_url()))
             .await

@@ -299,10 +299,29 @@ enum Baseline {
     Top,
     Middle,
     Bottom,
+    Hanging,
+    Ideographic,
     Alphabetic,
 }
 
+/// Ascent and descent of the em box of a font of `size` px, which canvas text is aligned by:
+/// the typographic ones (or those of the line, `other`) in proportion.
+pub(crate) fn em_box(face: &crate::paint::FontFace, size: f32, other: (f32, f32)) -> (f32, f32) {
+    use skrifa::raw::TableProvider as _;
+    let typographic = skrifa::FontRef::from_index(&face.data, face.index)
+        .ok()
+        .and_then(|f| f.os2().ok())
+        .map(|t| (f32::from(t.s_typo_ascender()), -f32::from(t.s_typo_descender())));
+    typographic
+        .into_iter()
+        .chain([other])
+        .find(|(up, down)| *up > 0.0 && up + down > 0.0)
+        .map_or((size, 0.0), |(up, down)| (up / (up + down) * size, down / (up + down) * size))
+}
+
 struct Painter<'a, 'r> {
+    /// Repeating what Chart.js drew, to the pixel.
+    recorded: bool,
     ctx: &'a mut Ctx<'r>,
     /// Whether text may use `@font-face` fonts (see [`Ctx::chart_web_fonts`]).
     web_fonts: bool,
@@ -332,6 +351,7 @@ impl Painter<'_, '_> {
             word_spacing: 0.0,
             rtl: false,
             tabular: false,
+            extra: crate::text::Extra::default(),
         }
     }
 
@@ -366,13 +386,22 @@ impl Painter<'_, '_> {
             Align::Center => -shaped.advance / 2.0,
             Align::Right => -shaped.advance,
         };
-        // Canvas text baselines are relative to the em box (ascent/descent of the font).
+        // Those of the first font, whichever ones the characters come from.
+        let main = self.ctx.shape(" ", &Self::style(&family, font));
+        let line = (main.ascent, main.descent);
+        // The places charts are given here without Chart.js are made for the line's own metrics.
+        let face = main.runs.first().filter(|_| self.recorded);
+        let (up, down) = face.map_or(line, |r| em_box(&r.font, font.size, line));
         let dy = match base {
-            Baseline::Top => shaped.ascent,
-            Baseline::Middle => (shaped.ascent - shaped.descent) / 2.0,
-            Baseline::Bottom => -shaped.descent,
+            Baseline::Top => up,
+            Baseline::Middle => (up - down) / 2.0,
+            Baseline::Bottom => -down,
+            Baseline::Hanging => line.0 * 0.8,
+            Baseline::Ideographic => -line.1,
             Baseline::Alphabetic => 0.0,
         };
+        // Glyphs stand on whole pixels of the canvas.
+        let dy = if self.recorded && rotate == 0.0 { (y + dy + 0.5).floor() - y } else { dy };
         canvas.push_transform(
             Transform::from_translate(x, y).pre_concat(Transform::from_rotate(rotate)),
         );
@@ -639,6 +668,12 @@ fn line_path(x1: f32, y1: f32, x2: f32, y2: f32) -> Option<Path> {
 
 // ------------------------------------------------------------------ recorded drawings
 
+/// How wide a recorded text in a font of this `(size, weight, italic)` is.
+pub fn text_width(ctx: &mut Ctx<'_>, text: &str, family: &str, (size, weight, italic): (f32, f32, bool)) -> f32 {
+    let font = Font { family: family.to_owned(), size, weight, italic, line_height: size };
+    Painter { ctx, web_fonts: true, recorded: true }.measure(text, &font)
+}
+
 /// Repeat a recorded canvas drawing in a `w`×`h` box at the canvas origin. The recording comes
 /// from untrusted scripts, so nothing in it is taken to be sensible.
 pub fn replay(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, drawing: &CanvasDrawing, w: f32, h: f32) {
@@ -646,7 +681,7 @@ pub fn replay(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, drawing: &CanvasDrawin
     if !(drawing.width > 0.0 && drawing.height > 0.0) {
         return;
     }
-    let mut p = Painter { ctx, web_fonts: true };
+    let mut p = Painter { ctx, web_fonts: true, recorded: true };
     canvas.push_clip(&bounds, FillRule::Winding);
     canvas.push_transform(Transform::from_scale(w / drawing.width, h / drawing.height));
     let mut clips = 0usize;
@@ -793,11 +828,17 @@ impl Painter<'_, '_> {
             _ => Align::Left,
         };
         let base = match t.baseline.as_str() {
-            "top" | "hanging" => Baseline::Top,
+            "top" => Baseline::Top,
+            "hanging" => Baseline::Hanging,
             "middle" => Baseline::Middle,
-            "bottom" | "ideographic" => Baseline::Bottom,
+            "bottom" => Baseline::Bottom,
+            "ideographic" => Baseline::Ideographic,
             _ => Baseline::Alphabetic,
         };
+        if (a, b, c, d) == (1.0, 0.0, 0.0, 1.0) {
+            self.text(canvas, &t.text, &font, color, t.x + e, t.y + f, align, base, 0.0);
+            return;
+        }
         canvas.push_transform(transform);
         self.text(canvas, &t.text, &font, color, t.x, t.y, align, base, 0.0);
         canvas.pop();
@@ -810,7 +851,7 @@ pub fn paint(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, w: f
         return;
     }
     let web_fonts = ctx.chart_web_fonts;
-    let mut p = Painter { ctx, web_fonts };
+    let mut p = Painter { ctx, web_fonts, recorded: false };
     let opts = &cfg.options;
     let kind = cfg.kind.as_str();
     let pad = padding(get(opts, &["layout", "padding"]));

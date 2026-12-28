@@ -129,11 +129,15 @@ pub enum Gap {
     TextFeature,
     /// `backdrop-filter`: laid out, but painted without it.
     Backdrop,
+    /// A shape, filter or picture around the box that the painter does not know.
+    Effect,
 }
 
 pub struct Engine<'r> {
     pub dom: Dom,
     pub styles: Vec<Option<Style>>,
+    /// What CSS declares for SVG elements that `styles` leaves out.
+    pub svg_css: HashMap<usize, Vec<(String, String)>>,
     pub before: Vec<Option<Style>>,
     pub after: Vec<Option<Style>>,
     /// `::first-letter` styles by block container.
@@ -168,7 +172,11 @@ pub struct Engine<'r> {
     pub char_boxes: HashMap<usize, Vec<(usize, Option<[f64; 4]>)>>,
     /// Text node → IFC root.
     pub frag_root: HashMap<usize, usize>,
+    /// Text node → what `line-clamp` leaves of it.
+    pub clamped: HashMap<usize, super::clamp::Clamped>,
     pub inline_rects: HashMap<usize, InlineRects>,
+    /// Multi-column box → lines between its columns: middle, top and height in its border box.
+    pub column_rules: HashMap<usize, Vec<(Lu, Lu, Lu)>>,
     pub fonts: FontDb<'r>,
     pub lcx: parley::LayoutContext<u32>,
     font_units: RefCell<FontUnits>,
@@ -274,6 +282,7 @@ impl<'r> Engine<'r> {
         let mut engine = Engine {
             dom,
             styles: vec![None; n],
+            svg_css: HashMap::new(),
             before: vec![None; n],
             after: vec![None; n],
             first_letter: HashMap::new(),
@@ -293,7 +302,9 @@ impl<'r> Engine<'r> {
             frags: HashMap::new(),
             char_boxes: HashMap::new(),
             frag_root: HashMap::new(),
+            clamped: HashMap::new(),
             inline_rects: HashMap::new(),
+            column_rules: HashMap::new(),
             fonts,
             lcx: parley::LayoutContext::new(),
             font_units: RefCell::default(),
@@ -427,6 +438,14 @@ impl<'r> Engine<'r> {
             let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };
             s = compute(&input, i, parent_style, None, extra.as_deref());
         }
+        self.svg_css.remove(&i);
+        if let (Some(s), Some(el)) = (&s, self.dom.element(i).filter(|el| el.ns == Namespace::Svg)) {
+            let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };
+            let declared = super::svg::declared(&input, i, el, s);
+            if !declared.is_empty() {
+                self.svg_css.insert(i, declared);
+            }
+        }
         let s = self.with_pseudos(cascade, i, s, &units);
         self.font_units = units;
         s
@@ -463,6 +482,9 @@ impl<'r> Engine<'r> {
         }
         if s.unsupported {
             self.note_gap(i, Gap::Display);
+        }
+        if !super::effects::paintable(&s) {
+            self.note_gap(i, Gap::Effect);
         }
         if !matches!(s.get("backdrop-filter"), "" | "none") {
             self.note_gap(i, Gap::Backdrop);

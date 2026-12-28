@@ -47,8 +47,14 @@ pub mod pdf;
 pub mod raster;
 pub mod resources;
 pub mod scene;
+pub mod shapes;
+mod strokes;
 pub mod svg;
+mod svgeffects;
+mod svgtext;
+mod table;
 pub mod text;
+mod vertical;
 mod woff;
 
 pub use fonts::FontLibrary;
@@ -205,6 +211,17 @@ impl<'r> Renderer<'r> {
         let pixmap = canvas.finish();
         self.end()?;
         Ok(pixmap)
+    }
+
+    /// The fonts, with the faces read so far.
+    #[must_use]
+    pub fn into_fonts(self) -> FontLibrary {
+        self.ctx.fonts
+    }
+
+    /// How wide a text of a canvas is drawn, in px.
+    pub fn text_width(&mut self, text: &str, family: &str, size: f32, weight: f32, italic: bool) -> f32 {
+        chart::text_width(&mut self.ctx, text, family, (size, weight, italic))
     }
 
     /// Render a chart configuration (Chart.js `{type, data, options}`) to PNG.
