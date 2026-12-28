@@ -131,12 +131,14 @@ pub fn parse_transform(v: &str, w: f64, h: f64) -> Option<Affine> {
             }
             "skewx" => [1.0, 0.0, angle(args.first().copied().unwrap_or("0"))?.tan(), 1.0, 0.0, 0.0],
             "skewy" => [1.0, angle(args.first().copied().unwrap_or("0"))?.tan(), 0.0, 1.0, 0.0, 0.0],
+            _ if name.contains(' ') || name.starts_with(|c: char| !c.is_ascii_alphabetic()) => return None,
             _ => IDENTITY,
         };
         m = mul(&m, &f);
         rest = &rest[close + 1..];
     }
-    Some(m)
+    // Anything else in between makes the whole value invalid.
+    rest.trim().is_empty().then_some(m)
 }
 
 pub fn origin(s: &Style, w: f64, h: f64) -> (f64, f64) {

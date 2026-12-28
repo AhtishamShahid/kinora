@@ -1577,8 +1577,8 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
                 .collect::<Vec<_>>()
                 .join(" "),
         ),
-        "transform" | "rotate" if lower.contains("calc(") && plain_angles(&lower).is_some() => {
-            compute_value(name, &plain_angles(&lower)?, cx, parent)
+        "transform" | "rotate" if lower.contains("calc(") && plain_angles(v).is_some() => {
+            compute_value(name, &plain_angles(v)?, cx, parent)
         }
         "transform" | "clip-path" | "mask-image" | "background-image" | "border-image-source" | "transform-origin"
         | "background-position" | "background-size" | "object-position" | "rotate" | "scale" | "translate"
