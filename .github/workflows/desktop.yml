@@ -80,33 +80,47 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
+            !target/desktop-resources
           key: desktop-${{ matrix.os }}-${{ hashFiles('Cargo.lock', 'crates/presenton-desktop/Cargo.lock', 'rust-toolchain.toml') }}
       - name: WebKitGTK
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb dbus file
+      - run: rm -rf target/desktop-resources
       - uses: actions/download-artifact@v5
         with:
           name: resources
           path: target/desktop-resources
-      # On Linux the CI workflow has the tests. Those that need Chromium, tesseract or the upstream
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/ocr/installed
+          key: ocr-${{ matrix.os }}-${{ hashFiles('crates/presenton-desktop/ocr.sh') }}
+      - name: OCR
+        id: ocr
+        run: |
+          work=$RUNNER_TEMP/ocr
+          [ "$RUNNER_OS" != Windows ] || work=$(cygpath -m "$work")
+          crates/presenton-desktop/ocr.sh "$work"
+      # Even when tests fail, the packages are worth having; not without the files above.
+      # On Linux the CI workflow has the tests. Those that need Chromium or the upstream
       # checkout skip without them.
       - name: Server tests
         if: runner.os != 'Linux'
         run: |
           resources=$PWD/target/desktop-resources
           [ "$RUNNER_OS" != Windows ] || resources=$(cygpath -m "$resources")
-          TEMPLATES_DIR="$resources/templates" PRESENTON_FONT_DIRS="$resources/fonts" cargo test --workspace --locked --no-fail-fast
+          PATH="$PWD/target/desktop-resources/ocr:$PATH" TESSDATA_PREFIX="$resources/ocr" \
+            TEMPLATES_DIR="$resources/templates" PRESENTON_FONT_DIRS="$resources/fonts" cargo test --workspace --locked --no-fail-fast
       - name: Check and test the app
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ocr.outcome == 'success' }}
         working-directory: crates/presenton-desktop
         run: |
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
       - name: Build the packages
         id: packages
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ocr.outcome == 'success' }}
         working-directory: crates/presenton-desktop
         run: npx --yes @tauri-apps/cli@2.13.1 build --config tauri.bundle.json --bundles "${{ matrix.bundles }}"
       - name: Start the app

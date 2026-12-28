@@ -1,13 +1,14 @@
 //! The app's window and what its web content may do.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use anyhow::Result;
 use serde_json::json;
 use tauri::ipc::CapabilityBuilder;
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::window::Color;
-use tauri::{App, AppHandle, Manager, Url, Webview, WebviewUrl, WebviewWindowBuilder};
+use tauri::{App, AppHandle, Manager, State, Url, Webview, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::server::Server;
@@ -19,11 +20,9 @@ const BACKGROUND: Color = Color(0xf3, 0xf5, 0xff, 0xff);
 pub fn open(app: &App, server: &Server) -> Result<()> {
     let origin = server.session.origin();
     let login = !server.state.config.disable_auth;
-    if !login {
-        app.add_capability(
-            CapabilityBuilder::new("window").local(false).remote(format!("{origin}/*")).window(LABEL).permission("allow-export-presentation"),
-        )?;
-    }
+    let capability = CapabilityBuilder::new("window").local(false).remote(format!("{origin}/*")).window(LABEL).permission("allow-zoom");
+    app.add_capability(if login { capability } else { capability.permission("allow-export-presentation") })?;
+    app.manage(Zoom(Mutex::new(ZOOM_100)));
     let first = server.session.entry_path(if login { "/" } else { "/upload" });
     let own = origin.to_owned();
     let handle = app.handle().clone();
@@ -58,6 +57,42 @@ pub fn open(app: &App, server: &Server) -> Result<()> {
     Ok(())
 }
 
+/// The browser's steps.
+const ZOOMS: [f64; 12] = [0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5];
+const ZOOM_100: usize = 5;
+
+/// Index in [`ZOOMS`].
+pub struct Zoom(Mutex<usize>);
+
+/// One step larger or smaller, or, with 0, back to 100 %.
+#[tauri::command]
+#[allow(clippy::needless_pass_by_value)] // as Tauri passes them
+pub fn zoom(window: WebviewWindow, level: State<'_, Zoom>, step: i8) {
+    let mut level = level.0.lock().unwrap_or_else(PoisonError::into_inner);
+    *level = zoomed(*level, step);
+    if let Err(e) = window.set_zoom(ZOOMS[*level]) {
+        tracing::warn!("zoom: {e}");
+    }
+}
+
+fn zoomed(level: usize, step: i8) -> usize {
+    match step {
+        0 => ZOOM_100,
+        1.. => (level + 1).min(ZOOMS.len() - 1),
+        _ => level.saturating_sub(1),
+    }
+}
+
+/// The keys of Electron's default menu that web views do not have by themselves.
+const KEYS: &str = "addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.altKey) return;
+  const zoom = { '+': 1, '=': 1, '-': -1, '_': -1, '0': 0 }[e.key];
+  if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) location.reload();
+  else if ((e.ctrlKey || e.metaKey) && zoom !== undefined) window.__TAURI_INTERNALS__.invoke('zoom', { step: zoom });
+  else return;
+  e.preventDefault();
+});";
+
 pub fn focus(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.unminimize();
@@ -75,7 +110,7 @@ fn bridge(origin: &str, login: bool, version: &str) -> String {
     } else {
         "{ exportPresentation: (id, title, format) => window.__TAURI_INTERNALS__.invoke('export_presentation', { id, title, format }) }"
     };
-    format!("if (location.origin === {origin:?}) {{ window.env = {env}; window.electron = {electron}; }}")
+    format!("if (location.origin === {origin:?}) {{ window.env = {env}; window.electron = {electron}; {KEYS} }}")
 }
 
 fn stays(origin: &str, url: &Url) -> bool {
@@ -129,6 +164,12 @@ mod tests {
         for url in ["http://127.0.0.1:40124/", "http://localhost:40123/", "https://127.0.0.1:40123/", "http://127.0.0.1:40123@evil.example/", "file:///etc/passwd", "tauri://localhost/"] {
             assert!(!stays(url), "{url}");
         }
+    }
+
+    #[test]
+    fn zoom_has_ends_and_a_way_back() {
+        assert!((ZOOMS[ZOOM_100] - 1.0).abs() < f64::EPSILON);
+        assert_eq!([zoomed(5, 1), zoomed(11, 1), zoomed(0, -1), zoomed(9, 0)], [6, 11, 0, 5]);
     }
 
     #[test]

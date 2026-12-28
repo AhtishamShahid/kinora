@@ -1,18 +1,19 @@
 # Desktop app
 
 `crates/presenton-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
-window of the system's web view on the Presenton server, which runs in the same process. It is a
-prototype on Linux; Windows and macOS builds have not been run on real systems yet.
+window of the system's web view on the Presenton server, which runs in the same process. CI
+(`desktop.yml`) builds, tests, packages and starts it on Windows, macOS (Apple silicon) and Linux
+(x86-64, arm64). Nobody has used it by hand on Windows or macOS yet.
 
 ## Electron's features
 
 | Id | Electron app | Here |
 |---|---|---|
 | D01 | Window 1280x720, shown when drawn, opens `/upload` | Kept |
-| D02 | Default menu, no tray | No menu on Windows/Linux, Tauri's default on macOS. Zoom and reload keys: to do |
+| D02 | Default menu, no tray | No menu on Windows/Linux, Tauri's default on macOS. Zoom (Ctrl/Cmd and +, -, 0) and reload (Ctrl/Cmd+R, F5) keys kept |
 | D03 | A second start focuses the window | Kept (on Linux through D-Bus; without a session bus the app starts twice) |
 | D04 | Random ports and a per-launch token | Kept, stricter: see Security |
-| D05 | `window.electron.exportPresentation`: writes to Downloads, then offers to open | Kept, with a save dialog. The UI has no "cancelled" state and shows an error: **UI to change** |
+| D05 | `window.electron.exportPresentation`: writes to Downloads, then offers to open | Kept, with a save dialog; cancelling it is no error |
 | D06 | `window.electron.readFile` | Not needed: the UI falls back to `/api/read-file` |
 | D07 | `window.env` | Kept |
 | D08 | Links open in the browser (http/https only) | Kept |
@@ -22,9 +23,9 @@ prototype on Linux; Windows and macOS builds have not been run on real systems y
 | D12 | MCP off | Kept |
 | D13 | Notice of new versions (polls GitHub, links to presenton.ai) | Missing: **decision 4** |
 | D14 | Sentry, on by default, to upstream's project | Dropped: reports would go to upstream. **Decision 5** |
-| D15 | Mixpanel in the UI | Blocked by the content security policy. **Decision 5** |
+| D15 | Mixpanel in the UI | Not in this UI |
 | D16 | Chromium 149, ImageMagick, Python, spaCy | Not needed: native renderer and server |
-| D17 | LiteParse (documents, with OCR) | Native, but OCR needs an installed `tesseract`; without it scanned pages give no text. **Decision 6** |
+| D17 | LiteParse (documents, with OCR) | Native; `tesseract` 5.5 with English is part of the app (`ocr.sh`, 10 MB). Other languages need an installed `tesseract` that has them |
 | D18 | LibreOffice for office documents, if installed | Kept |
 | D19 | Ollama and LM Studio through the settings | Kept; neither app contains Ollama |
 | D20 | NSIS, Microsoft Store (appx), dmg, Mac App Store, deb, AppImage | NSIS, dmg, deb, AppImage. Stores: **decision 2** |
@@ -40,14 +41,14 @@ WebKitGTK. (`default-members` would not do: `cargo clippy --workspace` ignores i
 directory is shared.
 
 ```sh
-crates/presenton-desktop/stage.sh <upstream> <icon model> /usr/share/fonts [<Next.js build>]
+crates/presenton-desktop/stage.sh <upstream> <icon model> /usr/share/fonts ui/dist
+crates/presenton-desktop/ocr.sh <work directory>
 cd crates/presenton-desktop && cargo tauri build --config tauri.bundle.json
 ```
 
 `stage.sh` collects the resources in `target/desktop-resources`; for `cargo run`, link that
 directory as `target/debug/resources`. The server gets its paths through `Config`, never through
-environment variables. The interim Next.js UI also needs `node` (`node.exe`) in there; with a
-static UI both go away and the shell stays as it is.
+environment variables. The web UI is the build of [`ui/`](../ui/README.md).
 
 Fonts have to be shipped: Windows and macOS have none of the renderer's fallback chain, and
 exports must look the same everywhere.
@@ -77,10 +78,8 @@ Their copyright files are shipped in `resources/fonts/licenses`.
 * The web content can call one command, `export_presentation`, from that address only, and it
   writes only where the user says in the dialog.
 * A content security policy keeps pages from talking to other servers, except for https pictures.
-* **Open, in upstream's UI:** the Smart slide editor runs the scripts of a slide in the page
-  itself, not in a sandboxed frame (`SmartHtmlEditor`, `useSmartChartInjection`). A malicious slide
-  can use the API as the user, and send data out in picture addresses. The new UI should run them
-  only in sandboxed frames.
+* Smart slides' scripts run only in sandboxed frames: threat model in
+  [`ui/README.md`](../ui/README.md). Upstream's editor runs them in the page itself.
 * Smart slides' scripts during export run in a child process: an engine without any access to the
   system, 64 MiB heap, time limits, empty environment, killed after 15 s. Behind that:
 
@@ -105,17 +104,17 @@ only; Windows and macOS keep the system's allocator.
 ## Measurements
 
 Linux x86-64, 4 cores, Xvfb with software rendering, which makes WebKit's share larger than with
-a graphics card. "Interim" includes Node and Next.js; "static UI" is calculated without them.
+a graphics card.
 
-| | Interim | Static UI |
+| | Prototype with Node | Now |
 |---|---|---|
-| Program | 41 MB | |
-| .deb | 274 MB | about 213 MB |
-| Installed | 506 MB | about 325 MB |
+| Program | 41 MB | 41 MB |
+| .deb | 274 MB | 203 MB, and about 5 MB for OCR |
+| Installed | 506 MB | about 360 MB |
 | AppImage (contains WebKitGTK) | 341 MB | not measured |
 | Start to loaded window | 0.85 s (first ever 1.6 s) | |
-| Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | about 468 MB |
-| Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | about 758 MB |
+| Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | 475 MB: app 113, web view 362 |
+| Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | another deck of 8 slides: 1022 MB, of it web view 907 |
 
 Electron's app has not been measured. Its configuration reserves 2300 MB for the dmg's contents,
 which suggests roughly 2 GB installed (estimate).
@@ -166,4 +165,3 @@ December 2026, not in full; check before acting on them.
 3. Whether to look for the data of the Store versions and offer to copy it.
 4. Updates: Tauri's updater, a notice only, or nothing.
 5. Crash reports and usage statistics: none now.
-6. OCR: ship tesseract with English data, or ask users to install it.

@@ -1,7 +1,8 @@
 # Resources: Rust image vs the old stack
 
-Rust image: built from source and measured on a GitHub runner, 2026-12-28 (CI job `docker`, commit
-ab3599d), the first one without Chromium. The per-layer sizes and the figures marked † are from an earlier build of 2026-12-23,
+Rust image: built from source and measured on a GitHub runner, 2026-12-28 (CI job `docker`), without Node.js
+and Chromium: sizes, web UI and idle memory at commit fa48d7d, the other phases at ab3599d (within
+2 MB of each other). The per-layer sizes and the figures marked † are from an earlier build of 2026-12-23,
 on the host of the old-stack baseline (x86_64, 4 vCPU). Old-stack numbers are from
 `baseline/README.md` / `baseline/results/2026-12-21.json` and `docs/export-design.md` §3 E1
 unless marked otherwise. MB = MiB throughout.
@@ -13,17 +14,17 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 
 | | Old stack (`ghcr.io/presenton/presenton`) | Rust image | Change |
 |---|---|---|---|
-| Image, compressed (pull size) | **1,539 MB**, 29 layers | **335 MB** (`gzip -1` of `docker save`) | −78 % |
-| Image, unpacked | ~3,000–3,500 MB (est.) | **634 MB** | ~−80 % |
+| Image, compressed (pull size) | **1,539 MB**, 29 layers | **263 MB** (275,871,930 bytes, `gzip -1` of `docker save`) | −83 % |
+| Image, unpacked | ~3,000–3,500 MB (est.) | **457 MB** (479,519,459 bytes) | ~−85 % |
 | Processes at idle | nginx, node `start.js`, Next.js, FastAPI, MCP server | `tini` + `presenton` | |
-| Idle RSS, whole container | ~600 MB: FastAPI 298 + MCP 133 (measured) + Next.js 125 (same build, measured here) + nginx/`start.js` ~50 (est.) | **25 MB** | −96 % |
+| Idle RSS, whole container | ~600 MB: FastAPI 298 + MCP 133 (measured) + Next.js 125 (same build, measured here) + nginx/`start.js` ~50 (est.) | **26 MB** | −96 % |
 | Startup (`docker run` → API answers) | not measured (`start.js` waits for FastAPI, Next.js and nginx) | **0.9 s** | |
 | Template deck PPTX+PDF export, peak | 729–957 MB PSS, 1.5–1.6 GB RSS for the export tree alone (Node + Chromium), 7–15 s | **108 MB RSS, whole container**, no browser, 0.9 s for PPTX + PDF | −81 % or more |
 | Smart deck export, peak | as above | **122 MB RSS / 112 MB PSS**, no browser, 0.6 s | −84 % or more |
 | Document upload with OCR, peak | FastAPI 298 MB + LiteParse Node 228–232 MB (measured here) ≈ 530 MB | **112 MB** (`tesseract` 67 MB) | −79 % |
 | Generation (mock LLM), peak | FastAPI 298–420 MB + Next | **82 MB** | |
 | After the whole suite (models loaded) | ~0.9–1 GB (est.; 418 MB API after one icon search, measured) | **107 MB** | |
-| Web UI running (first page opened) | — (always on) | +121 MB (Next.js), started on demand, stopped after 15 min idle | |
+| Web UI running (first page opened) | — (always on) | **+0 MB**: static files sent by the server | |
 
 ## Image
 
@@ -38,8 +39,8 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 | Static assets (9,072 icon SVGs, placeholders) | 1.0 | 12.9 | |
 | Next.js `public/` (vendored fonts 76 MB, UI media) | 52.6 | 90.7 | also read by native export (`/vendor/fonts`) |
 | chrome-headless-shell 158.0.8127.88 (en-US locale only) | 104.8 | 232.8 | now only in the `with-chromium` image |
-| Node.js 22 binary | 43.3 | 118.9 | interim UI layer |
-| Next.js standalone server (UI) | 17.7 | 57.7 | interim UI layer |
+| Node.js 22 binary | 43.3 | 118.9 | gone since |
+| Next.js standalone server (UI) | 17.7 | 57.7 | gone since: `ui/` builds 6.5 MB of static files, the compressed copies included |
 | Icon vector store | 2.1 | 2.2 | |
 | `presenton` binary | 14.7 | 32.0 | the only layer a code change rebuilds |
 | **Total** | **460.0** | **928.0** | |
@@ -57,13 +58,8 @@ What the old image had and this one does not: Python venv (687 MB), Noto fonts (
 full Chromium + GTK (~500 MB), Node export-core + LiteParse (220 MB), nginx, ImageMagick, the
 mem0 models (spaCy, bge-small, onnxruntime), the second embedding model.
 
-Interim UI layer (Node + Next standalone): 61 MB compressed / 177 MB unpacked, +125 MB RSS
-while running. A Next static export would remove it, but upstream's pages are server
-components (auth via `/api/v1/auth/status`, locale from cookies/`Accept-Language`,
-`process.env` reads in 12 layouts/pages, `proxy.ts` middleware), so it needs a UI fork; the
-native UI (Phase 4) removes the layer instead. Until then Node is started only on the first
-page request (0.65 s cold, 0.1 s warm) and stopped after 15 idle minutes, so API/MCP-only
-deployments never pay for it.
+The web UI is upstream's, built without Next.js (`ui/README.md`); 9.6 MB of unused pictures are
+left out of `public/`.
 
 ## Memory (whole container)
 
@@ -86,7 +82,7 @@ phase (includes everything still resident from earlier phases).
 | template creation from PPTX (native previews) | 2.5 s | 173 | 171 | presenton |
 | MCP suite | 4.2 s | 190 | 183 | presenton 173, script process 16 |
 | after the suite | | 107 | 106 | presenton 106 (icon model loaded) |
-| + web UI opened | | 228 | 224 | Next.js 121 |
+| + web UI opened | | 109 | 107 | no other process |
 
 ### Allocator
 
@@ -110,8 +106,8 @@ RSS of the server process alone (MiB), release binary on the host, parity suite,
 
 Reproduce: `python3 tools/docker/measure.py --binary target/release/presenton --out <json>`.
 
-- The image still sets the `MALLOC_*` variables: they apply to its child processes (Node,
-  tesseract) and to SQLite, which allocates through the C library.
+- The image still sets the `MALLOC_*` variables: they apply to its child processes
+  (tesseract) and to SQLite, which allocates through the C library.
 - macOS and Windows keep the system allocator; not measured.
 - jemalloc fixes the largest supported page size when it is built: a Linux arm64 binary built on a
   4 KiB-page machine does not start on 16/64 KiB-page kernels. Build those with

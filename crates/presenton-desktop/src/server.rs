@@ -35,6 +35,7 @@ pub async fn start(resources: &Path, data: &Path) -> Result<Server> {
     let listener = bind(data).await?;
     let address = listener.local_addr()?;
     let session = Arc::new(Session::new(address));
+    presenton_server::documents::ocr::bundled(resources.join("ocr"));
     let state = presenton_server::start(config(resources, data), bootstrap_env).await?;
     let app = desktop::protect(routes::app(state.clone()), Arc::clone(&session));
     let (stop, stopped) = oneshot::channel();

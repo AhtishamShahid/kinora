@@ -37,7 +37,7 @@ fn main() -> ExitCode {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| window::focus(app)))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
-        .invoke_handler(tauri::generate_handler![export::export_presentation])
+        .invoke_handler(tauri::generate_handler![export::export_presentation, window::zoom])
         .setup(|app| {
             if let Err(e) = start(app) {
                 fail(app.handle(), &e);

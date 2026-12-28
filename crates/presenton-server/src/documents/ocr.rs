@@ -5,11 +5,14 @@
 //! `tesseract` (5.x) plus `<lang>.traineddata` under `TESSDATA_PREFIX` /
 //! `LITEPARSE_TESSDATA_PATH`. A missing binary or language behaves like a
 //! tesseract.js failure upstream: the page simply gets no OCR words.
+//! The desktop app brings its own `tesseract` with English ([`bundled`]).
 // JS-semantics port: exact float comparisons and the upstream short names are intentional.
 #![allow(clippy::float_cmp)]
 
 use std::io::Write as _;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 use super::image::Rgb;
 use super::js;
@@ -46,6 +49,21 @@ fn normalize_language(lang: &str) -> String {
     .to_owned()
 }
 
+static BUNDLED: OnceLock<PathBuf> = OnceLock::new();
+
+/// Use the `tesseract` in `dir`, for the languages whose data is there too.
+pub fn bundled(dir: PathBuf) {
+    if dir.join(PROGRAM).is_file() {
+        let _ = BUNDLED.set(dir);
+    }
+}
+
+const PROGRAM: &str = if cfg!(windows) { "tesseract.exe" } else { "tesseract" };
+
+fn has_languages(dir: &Path, lang: &str) -> bool {
+    lang.split('+').all(|l| dir.join(format!("{l}.traineddata")).is_file())
+}
+
 fn tessdata_dir() -> Option<String> {
     ["LITEPARSE_TESSDATA_PATH", "TESSDATA_PREFIX"].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
 }
@@ -71,10 +89,11 @@ fn run_tesseract(img: &Rgb, dpi: u32, lang: &str) -> anyhow::Result<Vec<Word>> {
         f.write_all(&img.data)?;
         f.flush()?;
     }
-    let mut cmd = Command::new("tesseract");
+    let bundled = BUNDLED.get().filter(|dir| has_languages(dir, lang));
+    let mut cmd = bundled.map_or_else(|| Command::new("tesseract"), |dir| Command::new(dir.join(PROGRAM)));
     crate::child_process::hide_window(&mut cmd);
     cmd.arg(&path).arg("stdout").args(["--oem", "1", "--psm", "6", "--dpi", &dpi.to_string(), "-l", lang]);
-    if let Some(d) = tessdata_dir() {
+    if let Some(d) = bundled.map(|dir| dir.clone().into_os_string()).or_else(|| tessdata_dir().map(Into::into)) {
         cmd.arg("--tessdata-dir").arg(d);
     }
     // OpenMP threading makes tesseract 5 dramatically slower on small pages.
