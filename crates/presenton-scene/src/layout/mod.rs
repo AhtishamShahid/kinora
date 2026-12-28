@@ -420,6 +420,9 @@ mod tests {
             ("<div style=\"font-variant:petite-caps\">a</div>", Gap::TextFeature),
             ("<div style=\"clip-path:url(#c)\">a</div>", Gap::Effect),
             ("<div style=\"filter:url(#f)\">a</div>", Gap::Effect),
+            ("<svg><foreignObject><p>a</p></foreignObject></svg>", Gap::Effect),
+            ("<svg><text textLength=\"50\">a</text></svg>", Gap::Effect),
+            ("<svg><filter id=\"f\"><feTurbulence/></filter></svg>", Gap::Effect),
             ("<div style=\"border-image:url(a.png) 30 round\">a</div>", Gap::Effect),
             ("<div style=\"mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)\">a</div>", Gap::Effect),
         ] {
@@ -430,6 +433,37 @@ mod tests {
         let r = run("<div data-smart-slide-instance=\"1\"></div>");
         assert_eq!(r.coverage[0].gaps, vec![Gap::Smart]);
         assert!(!r.coverage[0].native());
+    }
+
+    /// The drawing's markup carries what style sheets say about its elements.
+    #[test]
+    fn style_sheets_reach_drawings() {
+        let r = run(
+            "<style>:root{--c:rgb(1, 2, 3)}.a{fill:var(--c);transform:translate(5px,calc(2px))}.t{font-size:20px;text-anchor:middle}</style>\
+             <svg width=\"10\" height=\"10\" style=\"color:rgb(9, 8, 7)\"><rect class=\"a\" fill=\"red\"/><path fill=\"currentColor\" style=\"stroke:oklch(1 0 0)\"/>\
+             <defs><g id=\"d\"><circle/></g></defs><text class=\"t\">a</text></svg>",
+        );
+        let slide = &r.snapshot.slides[0];
+        let markup = slide.nodes.iter().find_map(|n| match &n.content {
+            Some(presenton_export::snapshot::Content::Svg { markup }) => Some(markup.as_str()),
+            _ => None,
+        });
+        let markup = markup.expect("a drawing");
+        let element = |tag: &str| markup.split('<').find(|e| e.starts_with(tag)).expect("element");
+        assert!(element("rect").contains("fill=\"rgb(1, 2, 3)\""), "{markup}");
+        assert!(element("rect").contains("transform=\"matrix(1 0 0 1 5 2)\""), "{markup}");
+        assert!(element("path").contains("fill=\"rgb(9, 8, 7)\""), "{markup}");
+        assert!(element("path").contains("stroke=\"rgb(255, 255, 255)\""), "{markup}");
+        assert!(!element("circle").contains("fill="), "what <use> draws inherits there: {markup}");
+        assert!(element("text").contains("font-size=\"20px\"") && element("text").contains("text-anchor=\"middle\""), "{markup}");
+        assert!(r.coverage[0].native(), "{:?}", r.coverage[0].gaps);
+    }
+
+    #[test]
+    fn transforms_with_stray_values_are_invalid() {
+        let r = run("<div id=\"a\" style=\"transform:skewX(12deg) 0;width:9px;height:9px\"></div><div id=\"b\" style=\"transform:rotate(calc(90deg * -1));width:20px;height:10px\"></div>");
+        assert_eq!(rect(&r, "a"), (0.0, 0.0, 9.0, 9.0));
+        assert_eq!(rect(&r, "b"), (5.0, 4.0, 10.0, 20.0));
     }
 
     #[test]
