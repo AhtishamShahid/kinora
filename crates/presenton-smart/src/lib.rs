@@ -1,4 +1,5 @@
-//! What a browser computes on a Smart slide before layout, without a browser.
+//! What a browser computes with JavaScript before layout, without a browser: Smart slides, and
+//! the formulas of all slides ([`Formula`], with the KaTeX build the browser route uses).
 //!
 //! A Smart slide is model-written HTML with Tailwind classes and inline Chart.js scripts. This
 //! crate runs the same vendored JavaScript the browser route loads (the Tailwind browser build,
@@ -18,10 +19,12 @@
 mod assets;
 pub mod child;
 mod engine;
+mod formulas;
 
 use presenton_export::snapshot::ChartSnapshot;
 use serde::{Deserialize, Serialize};
 
+pub use assets::KATEX;
 pub use engine::resolve;
 
 /// One element or text of a slide, in document order. The first node of a slide is the element
@@ -67,6 +70,16 @@ pub struct Slide {
 pub struct Request {
     pub tailwind: Tailwind,
     pub slides: Vec<Slide>,
+    #[serde(default)]
+    pub formulas: Vec<Formula>,
+}
+
+/// LaTeX to be rendered as KaTeX's MathML.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct Formula {
+    pub latex: String,
+    /// On a line of its own.
+    pub display: bool,
 }
 
 /// Attributes scripts set on one node ([`Slide::nodes`] index).
@@ -97,6 +110,9 @@ pub struct SlideResult {
 pub struct Response {
     pub css: String,
     pub slides: Vec<SlideResult>,
+    /// Markup of each formula, `None` where there is no result within the limits.
+    #[serde(default)]
+    pub formulas: Vec<Option<String>>,
 }
 
 /// Bounds on one [`resolve`] call.
@@ -120,6 +136,13 @@ pub struct Limits {
     pub drawing: usize,
     /// Bytes of one slide's result, and of the style sheet.
     pub output: usize,
+    /// One formula, and all of the deck.
+    pub formula_ms: u64,
+    pub formulas_ms: u64,
+    pub formula_memory: usize,
+    /// Formulas of one deck, bytes of markup of one formula.
+    pub formulas: usize,
+    pub formula_output: usize,
 }
 
 impl Default for Limits {
@@ -135,6 +158,11 @@ impl Default for Limits {
             script_bytes: 4 << 20,
             drawing: 1_000_000,
             output: 8 << 20,
+            formula_ms: 500,
+            formulas_ms: 3_000,
+            formula_memory: 32 << 20,
+            formulas: 5_000,
+            formula_output: 512 << 10,
         }
     }
 }

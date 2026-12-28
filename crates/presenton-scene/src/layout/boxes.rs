@@ -202,7 +202,7 @@ impl Engine<'_> {
     /// A new box in `owner`, with a text child if there is text.
     fn generate(&mut self, owner: usize, role: Role, display: &'static str, text: Option<String>) -> usize {
         let tag = GENERATED_TAG.to_owned();
-        let id = self.push_node(owner, role, NodeData::Element(Element { tag, attrs: Vec::new(), svg: false }));
+        let id = self.push_node(owner, role, NodeData::Element(Element { tag, attrs: Vec::new(), ns: super::dom::Namespace::Html }));
         if let Some(t) = text {
             let t = self.push_node(id, role, NodeData::Text(t));
             self.kids[id].push(t);
@@ -232,7 +232,7 @@ impl Engine<'_> {
         id
     }
 
-    fn anonymous(&mut self, owner: usize, display: &'static str, kids: Vec<usize>) -> usize {
+    pub(super) fn anonymous(&mut self, owner: usize, display: &'static str, kids: Vec<usize>) -> usize {
         let id = self.generate(owner, Role::Anonymous(display), display, None);
         for &k in &kids {
             self.up[k] = Some(id);
@@ -249,7 +249,7 @@ impl Engine<'_> {
         }
         let id = self.generate(owner, Role::Marker, "inline", None);
         let (Some(s), true) = (self.styles[id].clone(), self.bs[id].display == Display::Inline) else { return id };
-        let ascent = self.fonts.stack(&s.families(), s.font_weight(), s.italic()).first().map_or(0.0, |&f| self.fonts.faces[f].metrics(s.font_size).ascent);
+        let ascent = self.fonts.stack(&s.families(), s.font_weight(), s.italic()).first().map_or(0.0, |&f| self.fonts.faces[f].metrics(s.used_size()).ascent);
         let disclosure = self.styles[li].as_ref().is_some_and(|s| s.get("list-style-type").starts_with("disclosure"));
         let (width, after) = if disclosure {
             ((ascent * 2.0 / 3.0).floor(), (ascent * 0.4).floor())
@@ -335,6 +335,9 @@ impl Engine<'_> {
     fn arrange(&mut self, i: usize) {
         let display = if self.has_box(i) { self.bs[i].display } else { Display::Block };
         if self.dom.element(i).is_some_and(|e| is_replaced(&e.tag)) || display == Display::Inline {
+            return;
+        }
+        if self.arrange_math(i) {
             return;
         }
         let part = |e: &Self, c: usize| if e.has_box(c) && e.bs[c].in_flow() { e.bs[c].display } else { Display::Block };

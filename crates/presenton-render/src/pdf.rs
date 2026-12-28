@@ -17,6 +17,7 @@ use krilla::paint::{Fill, LinearGradient, RadialGradient, SpreadMethod, Stroke};
 use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, KrillaGlyph};
 
+use crate::budget::{Budget, cost};
 use crate::paint::{
     Canvas, Color, FillRule, GlyphRun, Image, ImageFormat, LineCap, LineJoin, Paint, Path, Spread,
     StrokeStyle, Transform,
@@ -37,16 +38,23 @@ pub struct PdfCanvas<'a, 'b> {
     ts: Vec<Transform>,
     /// Device pixels per pt used for rasterised effects.
     pub raster_scale: f32,
+    budget: Budget,
 }
 
 impl<'a, 'b> PdfCanvas<'a, 'b> {
-    pub fn new(surface: &'a mut Surface<'b>, res: &'a mut PdfResources, base: Transform) -> Self {
+    pub fn new(
+        surface: &'a mut Surface<'b>,
+        res: &'a mut PdfResources,
+        base: Transform,
+        budget: &Budget,
+    ) -> Self {
         surface.push_transform(&kt(base));
         Self {
             surface,
             res,
             ts: vec![base],
             raster_scale: 2.0,
+            budget: budget.clone(),
         }
     }
 
@@ -286,7 +294,7 @@ impl Canvas for PdfCanvas<'_, '_> {
     }
 
     fn fill_path(&mut self, path: &Path, paint: &Paint, rule: FillRule) {
-        if paint.is_invisible() {
+        if paint.is_invisible() || !self.budget.spend(path.len() as u64 * cost::ITEM) {
             return;
         }
         let Some(p) = kpath(path) else { return };
@@ -296,7 +304,8 @@ impl Canvas for PdfCanvas<'_, '_> {
     }
 
     fn stroke_path(&mut self, path: &Path, paint: &Paint, stroke: &StrokeStyle) {
-        if paint.is_invisible() || stroke.width <= 0.0 {
+        let work = path.len() as u64 * cost::ITEM;
+        if paint.is_invisible() || stroke.width <= 0.0 || !self.budget.spend(work) {
             return;
         }
         let Some(p) = kpath(path) else { return };
@@ -310,6 +319,12 @@ impl Canvas for PdfCanvas<'_, '_> {
         let Some(size) = Size::from_wh(w, h) else {
             return;
         };
+        // Pictures are converted once.
+        let known = self.res.images.contains_key(&image.id);
+        let pixels = if known { 0 } else { u64::from(image.width) * u64::from(image.height) };
+        if !self.budget.spend(cost::ITEM + pixels * cost::DECODE) {
+            return;
+        }
         let img = self
             .res
             .images
@@ -322,7 +337,8 @@ impl Canvas for PdfCanvas<'_, '_> {
     }
 
     fn draw_glyphs(&mut self, run: &GlyphRun, paint: &Paint) {
-        if paint.is_invisible() || run.glyphs.is_empty() || run.size <= 0.0 {
+        let work = run.glyphs.len() as u64 * cost::ITEM;
+        if paint.is_invisible() || run.glyphs.is_empty() || run.size <= 0.0 || !self.budget.spend(work) {
             return;
         }
         let key = (
@@ -353,7 +369,6 @@ impl Canvas for PdfCanvas<'_, '_> {
         let Some(font) = font else { return };
         let size = run.size;
         let mut pen = 0.0f32;
-        let mut pen_y = 0.0f32;
         let glyphs: Vec<KrillaGlyph> = run
             .glyphs
             .iter()
@@ -363,12 +378,12 @@ impl Canvas for PdfCanvas<'_, '_> {
                     text_range: g.text.clone(),
                     x_advance: g.advance / size,
                     x_offset: (g.x - pen) / size,
-                    y_offset: (g.y - pen_y) / size,
+                    // Glyph space has its y axis upwards.
+                    y_offset: -g.y / size,
                     y_advance: 0.0,
                     location: None,
                 };
                 pen += g.advance;
-                pen_y += 0.0;
                 kg
             })
             .collect();
@@ -408,6 +423,10 @@ impl Canvas for PdfCanvas<'_, '_> {
     fn resolution(&self) -> f32 {
         let t = self.ts.last().copied().unwrap_or_default();
         ((t.sx * t.sy - t.kx * t.ky).abs().sqrt() * self.raster_scale).max(0.01)
+    }
+
+    fn budget(&self) -> &Budget {
+        &self.budget
     }
 }
 

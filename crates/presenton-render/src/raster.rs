@@ -13,6 +13,7 @@ use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::raw::TableProvider;
 use tiny_skia::{FilterQuality, Mask, Pixmap, PixmapPaint, Shader, SpreadMode};
 
+use crate::budget::{Budget, cost};
 use crate::paint::{
     Canvas, Color, FillRule, GlyphRun, Image, LineCap, LineJoin, Paint, Path, PathBuilder, Spread,
     StrokeStyle, Transform,
@@ -114,6 +115,7 @@ pub struct RasterCanvas<'g> {
     stack: Vec<Push>,
     glyphs: &'g mut GlyphCache,
     images: HashMap<(u64, u32), Option<Pixmap>>,
+    budget: Budget,
 }
 
 /// Longest side of a canvas, in device px.
@@ -161,15 +163,20 @@ fn pulled_in(path: &Path) -> Option<Path> {
 
 impl<'g> RasterCanvas<'g> {
     /// A transparent canvas of `width`×`height` device pixels; `base` maps CSS px to device
-    /// pixels (e.g. a scale).
+    /// pixels (e.g. a scale). `None` if it would be too large, or `budget` is used up.
     #[must_use]
     pub fn new(
         width: u32,
         height: u32,
         base: Transform,
         glyphs: &'g mut GlyphCache,
+        budget: &Budget,
     ) -> Option<Self> {
         if width.max(height) > MAX_SIDE {
+            return None;
+        }
+        let pixels = u64::from(width.max(1)) * u64::from(height.max(1));
+        if !budget.spend(pixels * cost::LAYER) || !budget.open(pixels) {
             return None;
         }
         Some(Self {
@@ -179,6 +186,7 @@ impl<'g> RasterCanvas<'g> {
             stack: Vec::new(),
             glyphs,
             images: HashMap::new(),
+            budget: budget.clone(),
         })
     }
 
@@ -195,7 +203,24 @@ impl<'g> RasterCanvas<'g> {
         while !self.stack.is_empty() {
             self.pop();
         }
+        self.budget.close(self.pixels());
         self.layers.swap_remove(0)
+    }
+
+    /// Pixels of the whole canvas.
+    fn pixels(&self) -> u64 {
+        u64::from(self.layers[0].width()) * u64::from(self.layers[0].height())
+    }
+
+    /// Take the work of covering `path` out of the budget, at `cost` per pixel.
+    fn spend(&self, path: &Path, more: f32, cost: u64) -> bool {
+        let bounds = path.bounds().outset(more, more).and_then(|b| b.transform(self.ts));
+        let (w, h) = (self.layers[0].width() as f32, self.layers[0].height() as f32);
+        let covered = bounds.map_or(0.0, |b| {
+            let (x, y) = (b.right().min(w) - b.left().max(0.0), b.bottom().min(h) - b.top().max(0.0));
+            x.max(0.0) * y.max(0.0)
+        });
+        self.budget.spend(covered as u64 * cost + path.len() as u64 * cost::ITEM)
     }
 
     /// Fill `path`, wherever it reaches.
@@ -206,6 +231,10 @@ impl<'g> RasterCanvas<'g> {
         rule: FillRule,
         mask: Option<&Mask>,
     ) {
+        let cost = if matches!(p.shader, Shader::SolidColor(_)) { cost::FILL } else { cost::SHADE };
+        if !self.spend(path, 0.0, cost) {
+            return;
+        }
         let ts = self.ts;
         match self.reach(path, 0.0) {
             Reach::Near => self.target().fill_path(path, &p, rule, ts, mask),
@@ -249,7 +278,9 @@ impl<'g> RasterCanvas<'g> {
 
     fn push_layer(&mut self, alpha: f32, blend: tiny_skia::BlendMode) {
         let (w, h) = (self.layers[0].width(), self.layers[0].height());
-        if let Some(p) = Pixmap::new(w, h) {
+        let cost = if blend == tiny_skia::BlendMode::SourceOver { cost::LAYER } else { cost::BLEND };
+        let affordable = self.budget.spend(self.pixels() * cost) && self.budget.open(self.pixels());
+        if affordable && let Some(p) = Pixmap::new(w, h) {
             self.layers.push(p);
             self.stack.push(Push::Layer(alpha, blend));
         } else {
@@ -269,7 +300,11 @@ impl<'g> RasterCanvas<'g> {
         }
         let key = (image.id, level);
         if let Some(p) = self.images.get(&key) {
-            return p.clone();
+            let size = p.as_ref().map_or(0, |p| p.data().len() as u64);
+            return if self.budget.spend(size) { p.clone() } else { None };
+        }
+        if !self.budget.spend(u64::from(image.width) * u64::from(image.height) * cost::DECODE) {
+            return None;
         }
         let pm = (|| {
             let px = image.pixels()?;
@@ -419,6 +454,10 @@ impl Canvas for RasterCanvas<'_> {
 
     fn push_clip(&mut self, path: &Path, rule: FillRule) {
         let (w, h) = (self.layers[0].width(), self.layers[0].height());
+        if !self.budget.spend(2 * self.pixels() * cost::FILL + path.len() as u64 * cost::ITEM) {
+            self.stack.push(Push::Transform(self.ts));
+            return;
+        }
         let prev = self.mask.clone();
         // Nothing of a clip off the canvas is on it.
         let mut clip = Mask::new(w, h).unwrap_or_else(|| Mask::new(1, 1).expect("1x1 mask"));
@@ -481,6 +520,7 @@ impl Canvas for RasterCanvas<'_> {
             Some(Push::Transform(t)) => self.ts = t,
             Some(Push::Clip(m)) => self.mask = m,
             Some(Push::Layer(a, blend_mode)) => {
+                self.budget.close(self.pixels());
                 if let Some(layer) = self.layers.pop() {
                     let paint = PixmapPaint {
                         opacity: a.clamp(0.0, 1.0),
@@ -511,6 +551,14 @@ impl Canvas for RasterCanvas<'_> {
 
     fn stroke_path(&mut self, path: &Path, paint: &Paint, stroke: &StrokeStyle) {
         let Some(p) = sk_paint(paint) else { return };
+        // A dash each is a piece of path.
+        let dashes = stroke.dash.as_ref().map_or(0.0, |(a, _)| {
+            let b = path.bounds();
+            (b.width() + b.height()) * 2.0 / a.iter().sum::<f32>().max(1e-3) * a.len() as f32
+        });
+        if !self.budget.spend(dashes as u64 * cost::ITEM) || !self.spend(path, stroke.width, cost::FILL) {
+            return;
+        }
         let s = sk_stroke(stroke);
         if self.reach(path, stroke.width) != Reach::Near {
             // Its inside and outside are the same colour as far as the slide shows it.
@@ -583,6 +631,10 @@ impl Canvas for RasterCanvas<'_> {
             .abs()
             .sqrt()
             .max(0.01)
+    }
+
+    fn budget(&self) -> &Budget {
+        &self.budget
     }
 }
 

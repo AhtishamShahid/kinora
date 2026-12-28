@@ -10,7 +10,7 @@ use super::block::FloatContext;
 use super::boxes::Role;
 use super::boxstyle::{BoxStyle, Display, Edges, Flow};
 use super::css::{Cascade, PseudoElement, RuleIndex, Stylesheet, Viewport, index_sheet};
-use super::dom::{Dom, NodeData};
+use super::dom::{Dom, Namespace, NodeData};
 use super::font::{FontDb, Resources};
 use super::sizing::Cache;
 use super::style::{FontUnits, Style, StyleInput, compute};
@@ -101,7 +101,7 @@ pub struct InlineRects {
 /// Things native layout does not cover (the exporter routes such slides to the browser).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Gap {
-    /// LaTeX runs (KaTeX output is produced in the page by script).
+    /// LaTeX without its markup, or a formula with something [`super::math`] does not lay out.
     Math,
     /// Grid features not laid out: `subgrid`, named lines, `masonry`.
     GridPlacement,
@@ -123,7 +123,7 @@ pub enum Gap {
     Columns,
     /// Form controls: drawn by the browser itself.
     FormControl,
-    /// `display` values without a layout here (`ruby`, `math`, …).
+    /// `display` values without a layout here (`ruby`, …).
     Display,
     /// Text features not reproduced: `text-wrap: pretty`, `hyphens: auto`, `initial-letter`, ….
     TextFeature,
@@ -159,6 +159,8 @@ pub struct Engine<'r> {
     /// Block formatting context roots with floats inside.
     pub float_roots: HashSet<usize>,
     pub geo: Vec<Geo>,
+    /// Bars and stretched glyphs of formulas, by element.
+    pub math_marks: HashMap<usize, super::math::Marks>,
     /// Text node → line fragments.
     pub frags: HashMap<usize, Vec<Frag>>,
     /// Text node → per-character boxes `(byte offset, [x, y, w, h])` in IFC-root
@@ -287,6 +289,7 @@ impl<'r> Engine<'r> {
             made_by: HashMap::new(),
             float_roots: HashSet::new(),
             geo: vec![Geo::default(); n],
+            math_marks: HashMap::new(),
             frags: HashMap::new(),
             char_boxes: HashMap::new(),
             frag_root: HashMap::new(),
@@ -385,7 +388,9 @@ impl<'r> Engine<'r> {
         {
             container = self.dom.nodes[p].parent;
         }
-        let blockify = container.and_then(|p| self.styles[p].as_ref()).is_some_and(|p| matches!(p.display(), "flex" | "inline-flex" | "grid" | "inline-grid"))
+        let math_cell = |p: usize| self.dom.element(p).is_some_and(|e| e.ns == Namespace::MathMl && e.tag == "mtd");
+        let blockify = container.is_some_and(math_cell)
+            || container.and_then(|p| self.styles[p].as_ref()).is_some_and(|p| matches!(p.display(), "flex" | "inline-flex" | "grid" | "inline-grid" | "math" | "inline math" | "block math"))
             || matches!(s.get("position"), "absolute" | "fixed")
             || s.get("float") != "none"
             || parent.is_some_and(|p| matches!(self.dom.nodes[p].data, NodeData::Document));
@@ -414,8 +419,9 @@ impl<'r> Engine<'r> {
         let units = std::mem::take(&mut self.font_units);
         let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };
         let mut s = compute(&input, i, parent_style, None, extra.as_deref());
-        let missing = units.borrow_mut().missing.take();
-        if let Some(key) = missing {
+        // The element's own font, and its parent's for the size of scripts.
+        for _ in 0..2 {
+            let Some(key) = units.borrow_mut().missing.take() else { break };
             let measured = super::text::font_units(&mut self.fonts, &mut self.lcx, &key);
             units.borrow_mut().known.insert(key, measured);
             let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };

@@ -10,6 +10,7 @@
 
 pub mod emoji;
 pub mod mapper;
+pub mod math;
 pub mod snapshot;
 
 pub use mapper::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};

@@ -1,9 +1,10 @@
-//! Resolving Smart slides (Tailwind classes, chart scripts) for the native export path.
+//! Resolving Smart slides (Tailwind classes, chart scripts) and formulas (KaTeX) for the native
+//! export path.
 //!
 //! The scripts are written by a language model, and the engine that runs them is C code, so
 //! the work happens in a short-lived child process: this binary started again with
 //! [`child::ARGUMENT`], with an empty environment and system limits of its own. Whatever a
-//! script does, the worst outcome here is an error, and the slides go to the browser.
+//! script or a formula does, the worst outcome here is an error, and the slides go to the browser.
 
 use std::path::Path;
 use std::process::Stdio;

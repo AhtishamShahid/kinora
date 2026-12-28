@@ -9,7 +9,7 @@
 //!
 //! `PRESENTON_EXPORT_BACKEND` picks the path (debugging aid):
 //! * `auto` (default): slides the native layout covers go native, the
-//!   others (Smart slides, LaTeX, …) through the on-demand browser;
+//!   others (Smart slides, …) through the on-demand browser;
 //! * `native`: every slide the native layout can lay out at all goes native,
 //!   approximating uncovered features. Smart slides too, once `presenton-smart`
 //!   has resolved their Tailwind classes and chart scripts ([`super::smart`]);
@@ -25,7 +25,7 @@ use presenton_export::snapshot::DeckSnapshot;
 use presenton_render::fonts::{CHAR_FALLBACK, EMOJI};
 use presenton_render::{FontLibrary, Renderer};
 use presenton_scene::html::DeckSlideKind;
-use presenton_scene::layout::{Gap, LayoutOptions, SlideCoverage, layout_deck_document, layout_smart_deck_document};
+use presenton_scene::layout::{Gap, LayoutOptions, SlideCoverage, formula_request, layout_deck_document, layout_smart_deck_document};
 use presenton_smart::Response;
 use std::fmt::Write as _;
 
@@ -209,14 +209,14 @@ impl presenton_render::Resources for NativeResources {
 }
 
 /// Native layout of a deck document: the snapshot and per-slide coverage
-/// (Smart slides marked, as `layout_presentation` does). `smart` is what the
-/// deck's Smart slides resolved to; without it they stay empty and marked
-/// [`Gap::SmartScript`].
+/// (Smart slides marked, as `layout_presentation` does). `resolved` is what the
+/// deck's formulas and Smart slides resolved to. Without it formulas are gaps,
+/// and Smart slides stay empty and marked [`Gap::SmartScript`].
 #[must_use]
-pub fn layout(html: &str, kinds: &[DeckSlideKind], smart: Option<&Response>, res: &NativeResources, viewport: (f32, f32), base_url: &str) -> (DeckSnapshot, Vec<SlideCoverage>) {
+pub fn layout(html: &str, kinds: &[DeckSlideKind], resolved: Option<&Response>, res: &NativeResources, viewport: (f32, f32), base_url: &str) -> (DeckSnapshot, Vec<SlideCoverage>) {
     let opts = LayoutOptions { viewport, base_url: base_url.to_owned() };
-    let mut result = match smart {
-        Some(smart) => layout_smart_deck_document(html, smart, res, &opts),
+    let mut result = match resolved {
+        Some(resolved) => layout_smart_deck_document(html, resolved, res, &opts),
         None => layout_deck_document(html, res, &opts),
     };
     for (k, kind) in kinds.iter().enumerate() {
@@ -224,7 +224,7 @@ pub fn layout(html: &str, kinds: &[DeckSlideKind], smart: Option<&Response>, res
             && let Some(c) = result.coverage.get_mut(k)
         {
             c.gaps.push(Gap::Smart);
-            if smart.is_none() {
+            if resolved.is_none_or(|r| r.slides.is_empty()) {
                 c.gaps.push(Gap::SmartScript);
             }
             c.gaps.sort_unstable();
@@ -271,7 +271,14 @@ pub fn render_ui_previews(res: &NativeResources, uis: &[Value], width: u32, heig
     let kinds: Vec<DeckSlideKind> = deck.slides.iter().map(|s| s.kind).collect();
     #[allow(clippy::cast_precision_loss)]
     let viewport = (width.max(1) as f32, (height.max(1) as f32).max(720.0));
-    let (snapshot, _) = layout(&html, &kinds, None, res, viewport, &super::exporter::page_url());
+    let resolved = formula_request(&html).and_then(|request| match res.handle.block_on(super::smart::resolve(&request)) {
+        Ok(resolved) => Some(resolved),
+        Err(e) => {
+            tracing::warn!(error = %e, "preview: formulas are left out");
+            None
+        }
+    });
+    let (snapshot, _) = layout(&html, &kinds, resolved.as_ref(), res, viewport, &super::exporter::page_url());
     let mut renderer = Renderer::new(font_library(&html), res);
     let mut out = Vec::with_capacity(uis.len());
     for i in 0..uis.len() {

@@ -314,6 +314,7 @@ impl Collect<'_, '_> {
                 "uppercase" => buf.extend(ch.to_uppercase()),
                 "lowercase" => buf.extend(ch.to_lowercase()),
                 "capitalize" if self.word_start && ch.is_alphanumeric() => buf.extend(ch.to_uppercase()),
+                "math-auto" if ch.len_utf8() == t.len() => buf.push(super::math::italic(ch)),
                 _ => buf.push(ch),
             }
             self.word_start = !(ch.is_alphanumeric() || matches!(ch, '\'' | '\u{2019}' | '_') || !ch.is_whitespace() && !self.word_start && !matches!(ch, '-' | '/' | '('));

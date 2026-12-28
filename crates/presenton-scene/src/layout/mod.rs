@@ -45,9 +45,11 @@ mod dom;
 mod engine;
 mod flex;
 mod font;
+mod formulas;
 mod grid;
 mod hints;
 mod image;
+mod math;
 mod para;
 mod shorthand;
 mod sizing;
@@ -139,15 +141,31 @@ pub fn layout_presentation(presentation: &Value, deck: &crate::html::DeckOptions
     result
 }
 
+/// `aria-label` of Template V2 slides.
+const PREVIEW: &str = "Template v2 slide preview";
+
 /// What `presenton-smart` has to resolve before [`layout_smart_deck_document`] can lay out the
-/// document's Smart slides; `None` when it has none.
+/// document's Smart slides and formulas; `None` when it has neither.
 #[must_use]
 pub fn smart_request(html: &str) -> Option<presenton_smart::Request> {
-    Some(smart::SmartDeck::parse(html)?.request())
+    let smart = smart::SmartDeck::parse(html).map(|deck| deck.request());
+    let formulas = formula_request(html).map(|r| r.formulas);
+    (smart.is_some() || formulas.is_some())
+        .then(|| presenton_smart::Request { formulas: formulas.unwrap_or_default(), ..smart.unwrap_or_default() })
 }
 
-/// [`layout_deck_document`] with the document's Smart slides laid out too, from the answer to
-/// their [`smart_request`]. They keep [`Gap::Smart`]; [`Gap::SmartScript`] marks the ones whose
+/// [`smart_request`] for the formulas alone; `None` when there are none.
+#[must_use]
+pub fn formula_request(html: &str) -> Option<presenton_smart::Request> {
+    if !html.contains("data-presenton-math") {
+        return None;
+    }
+    let formulas: Vec<_> = formulas::find(&dom::parse(html)).into_iter().map(|(_, f)| f).collect();
+    (!formulas.is_empty()).then(|| presenton_smart::Request { formulas, ..presenton_smart::Request::default() })
+}
+
+/// [`layout_deck_document`] with the document's formulas and Smart slides laid out too, from the
+/// answer to its [`smart_request`] or [`formula_request`]. Smart slides keep [`Gap::Smart`]; [`Gap::SmartScript`] marks the ones whose
 /// scripts were not reproduced.
 #[must_use]
 pub fn layout_smart_deck_document(
@@ -156,11 +174,20 @@ pub fn layout_smart_deck_document(
     res: &dyn Resources,
     opts: &LayoutOptions,
 ) -> LayoutResult {
-    let Some(deck) = smart::SmartDeck::parse(html) else { return layout_deck_document(html, res, opts) };
-    let (dom, charts, unresolved) = deck.apply(resolved);
+    let without_smart = |formulas: &[Option<String>]| {
+        let mut dom = dom::parse(html);
+        formulas::fill(&mut dom, formulas);
+        layout_dom(dom, HashMap::new(), &[], FORMULA_BUDGET, res, opts)
+            .unwrap_or_else(|| layout_deck_document(html, res, opts))
+    };
+    let Some(deck) = smart::SmartDeck::parse(html).filter(|_| !resolved.slides.is_empty()) else {
+        return without_smart(&resolved.formulas);
+    };
+    let (mut dom, charts, unresolved) = deck.apply(resolved);
+    formulas::fill(&mut dom, &resolved.formulas);
     layout_dom(dom, charts, &unresolved, SMART_BUDGET, res, opts).unwrap_or_else(|| {
         // Too much work: the other slides without the Smart ones, which are the browser's then.
-        let mut result = layout_deck_document(html, res, opts);
+        let mut result = without_smart(&resolved.formulas);
         for c in result.coverage.iter_mut().filter(|c| c.gaps.contains(&Gap::Smart)) {
             c.gaps.push(Gap::SmartScript);
         }
@@ -172,6 +199,8 @@ pub fn layout_smart_deck_document(
 /// of `parity/smart-corpus` need at most 846
 /// (development set).
 const SMART_BUDGET: u32 = 100_000;
+/// The same for a deck of Template V2 slides with formulas.
+const FORMULA_BUDGET: u32 = 1_000_000;
 
 /// Lay out a deck document (the `/pdf-maker`-equivalent page) and snapshot its slides.
 #[must_use]
@@ -212,8 +241,11 @@ fn layout_dom(
         .dom
         .descendants(0)
         .into_iter()
-        .filter(|&i| e.dom.element(i).is_some_and(|el| el.attr("aria-label") == Some("Template v2 slide preview")))
+        .filter(|&i| e.dom.element(i).is_some_and(|el| el.attr("aria-label") == Some(PREVIEW)))
         .collect();
+    for (span, _) in formulas::find(&e.dom) {
+        e.note_gap(span, Gap::Math);
+    }
     for &p in &previews {
         let canvases: Vec<usize> = e
             .dom
@@ -228,9 +260,6 @@ fn layout_dom(
         }
         if let Some(el) = e.dom.element_mut(p) {
             el.set_attr("data-presenton-charts", "ready".into());
-        }
-        if e.dom.descendants(p).iter().any(|&d| e.dom.element(d).is_some_and(|el| el.attr("data-presenton-math").is_some())) {
-            e.note_gap(p, Gap::Math);
         }
     }
     mark_used_fonts(&mut e);

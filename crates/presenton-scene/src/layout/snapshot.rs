@@ -300,8 +300,12 @@ impl<'a, 'r> Emitter<'a, 'r> {
                 let mut out: Option<(f64, f64, f64, f64)> = None;
                 for f in &r.rects {
                     let b = Self::aabb(self.abs[root].0 + f.0, self.abs[root].1 + f.1, f.2, f.3, &m);
+                    // As `getBoundingClientRect`: of the boxes with an area, else the first one.
+                    let empty = |r: (f64, f64, f64, f64)| r.2 <= 0.0 || r.3 <= 0.0;
                     out = Some(match out {
                         None => b,
+                        Some(a) if empty(b) => a,
+                        Some(a) if empty(a) => b,
                         Some(a) => {
                             let x0 = a.0.min(b.0);
                             let y0 = a.1.min(b.1);
@@ -316,6 +320,10 @@ impl<'a, 'r> Emitter<'a, 'r> {
             return (self.abs[i].0, self.abs[i].1, 0.0, 0.0);
         }
         let g = self.e.geo[i];
+        // The empty line before a block in an inline counts if the block has no area.
+        if self.e.block_inlines.contains(&i) && (g.w <= 0 || g.h <= 0) {
+            return (self.abs[i].0, self.abs[i].1, 0.0, 0.0);
+        }
         Self::aabb(self.abs[i].0, self.abs[i].1, to_px(g.w), to_px(g.h), &self.acc[i])
     }
 
@@ -434,6 +442,7 @@ impl<'a, 'r> Emitter<'a, 'r> {
         if identity && self.inline_like(i) && ["background-color", "background-image"].iter().chain(&edges).any(|p| node.style.contains_key(*p)) {
             node.fragments = self.fragments_of(i, o);
         }
+        node.math = super::math::marks(self.e, i);
         let index = nodes.len();
         nodes.push(node);
         let mut pseudo = Vec::new();

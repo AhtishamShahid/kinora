@@ -41,6 +41,9 @@ fn first_strong_rtl(dom: &Dom, el: usize) -> bool {
 /// Declarations `el`'s attributes stand for.
 pub fn declarations(dom: &Dom, el: usize) -> Vec<Decl> {
     let Some(e) = dom.element(el) else { return Vec::new() };
+    if e.ns == super::dom::Namespace::MathMl {
+        return parse_declarations(&super::math::declarations(dom, el));
+    }
     if e.attrs.is_empty() && !matches!(e.tag.as_str(), "td" | "th") {
         return Vec::new();
     }

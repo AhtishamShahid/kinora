@@ -39,7 +39,8 @@ Adobe CMap resources, as packed by PDF.js
   crates/presenton-server/src/documents/data/bcmaps.LICENSE.
 
 KaTeX 0.18.10 (https://katex.org)
-  MIT License; see crates/presenton-scene/src/html/assets/katex-LICENSE.
+  MIT License. A compressed copy is part of the server binary; see
+  crates/presenton-smart/js/vendor/katex-0.18.10-LICENSE.
 
 Tailwind CSS 4.3.3 browser build (https://tailwindcss.com)
   MIT License. Copyright Tailwind Labs, Inc.

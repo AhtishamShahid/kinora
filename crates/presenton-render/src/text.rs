@@ -261,12 +261,19 @@ fn fake_bold_ratio(size: f32) -> f32 {
     (1.0 / 24.0) + t * ((1.0 / 32.0) - (1.0 / 24.0))
 }
 
-/// CSS `text-transform` (`uppercase`, `lowercase`, `capitalize`).
+/// CSS `text-transform` (`uppercase`, `lowercase`, `capitalize`, `math-auto`).
 #[must_use]
 pub fn transform_text(text: &str, transform: &str) -> String {
     match transform {
         "uppercase" => text.to_uppercase(),
         "lowercase" => text.to_lowercase(),
+        "math-auto" => {
+            let mut chars = text.chars();
+            match (chars.next(), chars.next()) {
+                (Some(c), None) => presenton_export::math::italic(c).to_string(),
+                _ => text.to_owned(),
+            }
+        }
         "capitalize" => {
             let mut out = String::with_capacity(text.len());
             let mut start = true;

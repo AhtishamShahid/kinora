@@ -161,6 +161,9 @@ pub const PROPS: &[(&str, bool, &str)] = &[
     ("list-style-image", true, "none"),
     ("background-origin", false, "padding-box"),
     ("text-align-last", true, "auto"),
+    ("math-depth", true, "0"),
+    ("math-style", true, "normal"),
+    ("math-shift", true, "normal"),
 ];
 
 /// Properties layout does not know, with the values that change nothing.
@@ -182,9 +185,19 @@ const UNSUPPORTED: &[(&str, &[&str])] = &[
 /// Font-relative units of fonts, measured when some length first asks for them.
 #[derive(Debug, Default)]
 pub struct FontUnits {
-    /// By family list, weight and slant: advance of `0` and x-height, in em.
-    pub known: HashMap<FontKey, (f32, f32)>,
+    /// By family list, weight and slant.
+    pub known: HashMap<FontKey, Units>,
     pub missing: Option<FontKey>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Units {
+    /// Advance of `0`, in em.
+    pub ch: f32,
+    /// x-height, in em.
+    pub ex: f32,
+    /// Size of scripts and of scripts in scripts, for fonts made for mathematics.
+    pub scripts: Option<(f32, f32)>,
 }
 
 /// Computed `font-family`, weight, italic.
@@ -231,6 +244,8 @@ pub struct Style {
     own_vars: HashMap<String, String>,
     /// Computed font size in px.
     pub font_size: f32,
+    /// See [`Style::used_size`].
+    exact_size: bool,
     /// The size goes back to a length in px, not to a keyword: it is the same in every font.
     absolute_size: bool,
     /// Some declaration asks for something layout does not do.
@@ -247,6 +262,7 @@ impl Style {
             font_size: 16.0,
             absolute_size: false,
             unsupported: false,
+            exact_size: false,
         };
         s.finish_initial();
         s
@@ -335,6 +351,13 @@ impl Style {
     #[must_use]
     pub fn font_weight(&self) -> f32 {
         self.get("font-weight").parse().unwrap_or(400.0)
+    }
+
+    /// The size the font is used at. Blink's font cache tells sizes apart by 1/100 px and rounds
+    /// down, which moves glyphs by up to 1/64 px. Slides without formulas ignore that.
+    #[must_use]
+    pub fn used_size(&self) -> f32 {
+        if self.exact_size { (self.font_size * 100.0).floor() / 100.0 } else { self.font_size }
     }
 
     #[must_use]
@@ -1230,6 +1253,7 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         font_size: parent_style.font_size,
         absolute_size: parent_style.absolute_size,
         unsupported: false,
+        exact_size: parent_style.exact_size || input.dom.exact_sizes.contains(&el),
     };
     style.unsupported = decls.iter().any(|(_, d)| UNSUPPORTED.iter().any(|(name, fine)| *name == d.name && !fine.contains(&d.value.trim()) && !matches!(d.value.trim(), "initial" | "unset" | "inherit" | "revert")))
         || input.cascade.container_hit.replace(false);
@@ -1274,7 +1298,7 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         let v = v.trim();
         let relative = split_unit(v).is_some_and(|(_, unit)| matches!(unit, "em" | "rem" | "%" | "ex" | "ch"));
         style.absolute_size = match v {
-            "inherit" | "unset" | "smaller" | "larger" | "revert" | "revert-layer" => style.absolute_size,
+            "inherit" | "unset" | "smaller" | "larger" | "revert" | "revert-layer" | "math" => style.absolute_size,
             _ if relative => style.absolute_size,
             "initial" | "medium" | "xx-small" | "x-small" | "small" | "large" | "x-large" | "xx-large" | "xxx-large" => false,
             _ => true,
@@ -1291,6 +1315,13 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
             "xxx-large" => 48.0,
             "smaller" => parent_fs / 1.2,
             "larger" => parent_fs * 1.2,
+            "math" => {
+                let depth = specified[prop_index("math-depth").expect("math-depth")].as_deref().and_then(|v| math_depth(v.trim(), parent_style));
+                match depth {
+                    Some(depth) => parent_fs * script_scale(input, parent_style, depth),
+                    None => parent_fs,
+                }
+            }
             _ => {
                 let cx = LenCtx { font_size: parent_fs, root_font_size: root_fs, vw: input.vp.0, vh: input.vp.1, ch: 0.5, ex: 0.5 };
                 compute_length(v, cx).and_then(|c| len_pct(&c)).map_or(parent_fs, |(px, pct)| px + pct * parent_fs / 100.0)
@@ -1317,7 +1348,7 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         let key = (families, weight as u32, slant);
         let mut units = input.units.borrow_mut();
         match units.known.get(&key) {
-            Some(&(ch, ex)) => (cx.ch, cx.ex) = (ch, ex),
+            Some(u) => (cx.ch, cx.ex) = (u.ch, u.ex * style.used_size() / font_size.max(0.01)),
             None => units.missing = Some(key),
         }
     }
@@ -1355,9 +1386,49 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
     }
     let fs = fmt_px_f32(font_size);
     style.values[fs_i] = fs.into();
-    style.unsupported |= matches!(style.display(), "ruby" | "ruby-text" | "math" | "block math" | "inline math" | "run-in");
+    if element.ns != super::dom::Namespace::MathMl {
+        // `math` means nothing outside MathML.
+        match style.display() {
+            "math" | "inline math" => style.set("display", "inline".into()),
+            "block math" => style.set("display", "block".into()),
+            _ => {}
+        }
+    }
+    style.unsupported |= matches!(style.display(), "ruby" | "ruby-text" | "run-in");
     fixup(&mut style, element.tag.as_str());
     Some(style)
+}
+
+/// The computed `math-depth`.
+fn math_depth(v: &str, parent: &Style) -> Option<i32> {
+    let inherited: i32 = parent.get("math-depth").parse().unwrap_or(0);
+    // As wide as Chromium keeps it.
+    let keep = |d: i32| d.clamp(i32::from(i16::MIN), i32::from(i16::MAX));
+    if v == "auto-add" {
+        return Some(keep(inherited + i32::from(parent.get("math-style") == "compact")));
+    }
+    if let Some(by) = v.strip_prefix("add(").and_then(|v| v.strip_suffix(')')) {
+        return Some(keep(inherited.saturating_add(by.trim().parse().ok()?)));
+    }
+    v.parse().ok().map(keep)
+}
+
+/// `font-size: math`: what a change of `math-depth` does to the inherited size.
+fn script_scale(input: &StyleInput<'_>, parent: &Style, depth: i32) -> f32 {
+    let before: i32 = parent.get("math-depth").parse().unwrap_or(0);
+    if before == depth {
+        return 1.0;
+    }
+    let key = (parent.get("font-family").to_owned(), parent.font_weight() as u32, parent.italic());
+    let mut units = input.units.borrow_mut();
+    let factors = match units.known.get(&key) {
+        Some(u) => u.scripts,
+        None => {
+            units.missing = Some(key);
+            None
+        }
+    };
+    super::math::script_scale(before, depth, factors)
 }
 
 fn fixup(style: &mut Style, _tag: &str) {
@@ -1512,6 +1583,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
             _ => lower,
         }),
         "flex-grow" | "flex-shrink" => Some(fmt_num(v.parse::<f64>().ok().or_else(|| number(v, cx).map(f64::from))?)),
+        "math-depth" => math_depth(&lower, parent).map(|d| d.to_string()),
         "display" | "white-space" => Some(lower),
         "font-size" => None,
         // Sizes inside `minmax()` and friends too.

@@ -11,10 +11,11 @@
 //! 1. **native** (no browser) for every slide the native layout covers:
 //!    PPTX through the snapshot mapper, with pictures rendered by
 //!    `presenton-render`; PDF pages drawn by `presenton-render`.
+//!    LaTeX is first turned into MathML by [`smart`].
 //!    With `PRESENTON_EXPORT_BACKEND=native` that includes Smart slides, after
 //!    [`smart`] has resolved their classes and chart scripts;
 //! 2. **browser** for the others (Smart slides with the Tailwind runtime and
-//!    the `useSmartChartInjection` port, LaTeX, …): the same document is
+//!    the `useSmartChartInjection` port, …): the same document is
 //!    loaded into the shared headless Chromium (started only then), then
 //!    printed (`printToPDF`, its pages merged with the native ones) or
 //!    snapshotted (`presenton_export::snapshot::SNAPSHOT_JS`); its slides
@@ -31,6 +32,7 @@ use presenton_export::snapshot::{DeckSnapshot, SNAPSHOT_JS};
 use presenton_export::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};
 use presenton_render::{PdfPage, Renderer};
 use presenton_scene::html::{DeckDocument, DeckSlideKind};
+use presenton_scene::layout::{formula_request, smart_request};
 use serde_json::Value;
 
 use super::browser::{self, Assets, PAGE_ORIGIN};
@@ -71,6 +73,9 @@ pub enum ExportError {
     Unavailable(String),
     #[error("{0}")]
     Render(String),
+    /// A page that asks for more than its share of work.
+    #[error("Failed to render the presentation: {0}")]
+    TooMuchWork(presenton_render::Error),
 }
 
 /// `/vendor/...` URLs of upstream's vendored runtimes (`lib/tailwind-browser.ts`,
@@ -105,9 +110,10 @@ pub struct Exporter<'a> {
     owner: Owner,
 }
 
-/// The deck's Smart slides without a browser ([`smart`]); `None` when that failed.
-async fn resolve_smart(html: &str) -> Option<presenton_smart::Response> {
-    let request = presenton_scene::layout::smart_request(html)?;
+/// The deck's formulas and, if `smart_slides`, its Smart slides without a browser
+/// ([`smart`]); `None` when it has none or that failed.
+async fn resolve_scripts(html: &str, smart_slides: bool) -> Option<presenton_smart::Response> {
+    let request = if smart_slides { smart_request(html) } else { formula_request(html) }?;
     match smart::resolve(&request).await {
         Ok(response) => {
             for (i, slide) in response.slides.iter().enumerate().filter(|(_, s)| !s.gaps.is_empty()) {
@@ -116,7 +122,7 @@ async fn resolve_smart(html: &str) -> Option<presenton_smart::Response> {
             Some(response)
         }
         Err(e) => {
-            tracing::warn!(error = %e, "Smart slides could not be resolved natively");
+            tracing::warn!(error = %e, "Smart slides and formulas could not be resolved natively");
             None
         }
     }
@@ -138,7 +144,7 @@ impl<'a> Exporter<'a> {
     /// `/api/export-presentation-data/{id}` returns it).
     ///
     /// Slides the native layout covers are laid out and rendered in
-    /// process; the others (Smart slides, LaTeX, …) go through the shared
+    /// process; the others (Smart slides, …) go through the shared
     /// headless Chromium, which is only started when at least one slide
     /// needs it ([`native::Backend`]).
     pub async fn render(&self, presentation: &Value, format: Format) -> Result<Vec<u8>, ExportError> {
@@ -167,7 +173,13 @@ impl<'a> Exporter<'a> {
         if let Some(page) = page {
             page.0.close().await;
         }
-        out
+        match out {
+            Err(ExportError::TooMuchWork(e)) if backend == native::Backend::Auto => {
+                tracing::warn!(error = %e, "native export stopped; exporting through the browser");
+                self.render_browser(&deck.html, format, debug_dir.as_deref()).await
+            }
+            out => out,
+        }
     }
 
     fn work_dir(&self) -> PathBuf {
@@ -188,9 +200,9 @@ impl<'a> Exporter<'a> {
         #[allow(clippy::cast_precision_loss)]
         let vp = (w as f32, h as f32);
         let k2 = kinds.clone();
-        let smart = if native_smart { resolve_smart(&deck.html).await } else { None };
+        let resolved = resolve_scripts(&deck.html, native_smart).await;
         let started = std::time::Instant::now();
-        let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, smart.as_ref(), &res2, vp, &page_url()))
+        let (snapshot, coverage) = tokio::task::spawn_blocking(move || native::layout(&html, &k2, resolved.as_ref(), &res2, vp, &page_url()))
             .await
             .map_err(|e| ExportError::Render(format!("native layout stopped: {e}")))?;
         if snapshot.slides.len() != kinds.len() {
@@ -281,6 +293,7 @@ impl<'a> Exporter<'a> {
                 tracing::warn!(error = %e, "mixed PDF failed; using the browser's PDF");
                 Ok(printed.as_ref().clone())
             }
+            (Err(e @ presenton_render::Error::TooMuchWork), None) => Err(ExportError::TooMuchWork(e)),
             (Err(e), None) => Err(ExportError::Render(format!("Failed to render the PDF: {e}"))),
         }
     }
@@ -326,6 +339,7 @@ impl<'a> Exporter<'a> {
                         std::fs::write(&path, png).map_err(|e| ExportError::Render(e.to_string()))?;
                         out.insert(r.key.clone(), path);
                     }
+                    Err(e @ presenton_render::Error::TooMuchWork) => return Err(ExportError::TooMuchWork(e)),
                     Err(e) => tracing::warn!(error = %e, key = %r.key, "native raster failed"),
                 }
             }

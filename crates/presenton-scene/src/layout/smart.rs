@@ -34,7 +34,7 @@ impl SmartDeck {
             let markup = slide.get("html").and_then(Value::as_str).unwrap_or("");
             let mount = dom.find(|e| e.attr("data-smart-slide-instance") == Some(id))?;
             let content = dom::parse_fragment(markup);
-            if fits(&content) {
+            if fits(&content, 64, 20_000) {
                 dom.graft(mount, &content);
             } else {
                 oversized.push(mount);
@@ -82,7 +82,7 @@ impl SmartDeck {
                 Slide { nodes, scripts }
             })
             .collect();
-        Request { tailwind, slides }
+        Request { tailwind, slides, formulas: Vec::new() }
     }
 
     /// Put `response` into the tree. Returns the document, the charts by canvas element, and
@@ -115,17 +115,16 @@ impl SmartDeck {
     }
 }
 
-/// Whether a slide is small enough for the recursive layout: far above what fits on a slide.
-fn fits(content: &Dom) -> bool {
-    const DEPTH: usize = 64;
-    const NODES: usize = 20_000;
+/// Whether markup is small enough for the recursive layout. The limits are far above what fits on
+/// a slide.
+pub fn fits(content: &Dom, depth: usize, nodes: usize) -> bool {
     const TEXT: usize = 200_000;
     let text: usize = content.nodes.iter().map(|n| if let NodeData::Text(t) = &n.data { t.len() } else { 0 }).sum();
-    if content.nodes.len() > NODES || text > TEXT {
+    if content.nodes.len() > nodes || text > TEXT {
         return false;
     }
     let mut level = vec![0usize];
-    for _ in 0..DEPTH {
+    for _ in 0..depth {
         level = level.iter().flat_map(|&n| content.nodes[n].children.iter().copied()).collect();
         if level.is_empty() {
             return true;
