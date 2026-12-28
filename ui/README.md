@@ -43,6 +43,7 @@ Deliberate changes of behaviour:
   tab is hidden. Edits made during a chat answer are saved after it; upstream lost them.
 - **Export, presenting and chat** save pending changes first. An export or a chat message fails visibly
   if that is not possible. Presenting goes ahead: it shows the open deck.
+- **The title** is also saved by clicking elsewhere when the edit before ended with Enter or Escape.
 - **A cancelled export** in the desktop app is not reported as an error.
 - **Smart slides** always run in a sandboxed frame, also in the editor and on Linux (below). There,
   upstream drew them inside the page, where slides without a font of their own took the app's (Syne);

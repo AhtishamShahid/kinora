@@ -1,7 +1,10 @@
 {
   "common": {
     "signingOut": "جارٍ تسجيل الخروج...",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "updateTitle": "يتوفر الإصدار {version} من Presenton",
+    "updateText": "نزّل الإصدار الجديد من صفحة الإصدارات وثبّته فوق الإصدار الحالي.",
+    "updateAction": "فتح صفحة التنزيل"
   },
   "nav": {
     "dashboard": "لوحة التحكم",

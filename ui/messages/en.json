@@ -1,7 +1,10 @@
 {
   "common": {
     "signingOut": "Signing out...",
-    "close": "Close"
+    "close": "Close",
+    "updateTitle": "Presenton {version} is available",
+    "updateText": "Download it from the release page and install it over this version.",
+    "updateAction": "Open download page"
   },
   "nav": {
     "dashboard": "Dashboard",

@@ -13,6 +13,7 @@ type NotifyOptions = Pick<
   | "onDismiss"
   | "onAutoClose"
   | "className"
+  | "position"
 >
 
 function toastOptions(
@@ -230,6 +231,10 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
           padding: 14px 16px !important;
           width: min(100dvw - 2rem, 48rem) !important;
           max-width: min(100dvw - 2rem, 48rem) !important;
+        }
+
+        [data-sonner-toast][data-styled="true"].update-notice-toast {
+          background: white !important;
         }
 
         [data-sonner-toast][data-styled="true"].template-v2-model-warning-toast [data-icon] {

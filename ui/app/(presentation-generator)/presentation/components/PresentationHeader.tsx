@@ -164,6 +164,8 @@ const PresentationHeader = ({
 
   const beginTitleEdit = () => {
     if (isStreaming || !presentationData) return;
+    // Left over when Enter, Escape or a button ended the last edit: then no blur came to take it.
+    titleBlurIntentRef.current = "none";
     setDraftTitle(presentationData.title || "");
     setIsEditingTitle(true);
   };

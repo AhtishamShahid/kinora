@@ -14,6 +14,8 @@ interface TextFrameProps {
 }
 
 interface ElectronAPI {
+  /** The desktop app: the newer version, if there is one. Fails when it could not be found out. */
+  newerVersion?: () => Promise<{ version: string; url: string } | null>;
   exportPresentation: (
     id: string,
     title: string,

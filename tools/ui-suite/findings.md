@@ -33,7 +33,7 @@ Ids refer to `docs/ui-inventory.md`.
 
 ## Upstream bugs (also in ours, whose UI has the same code, unless noted)
 
-- **Title:** after a title was changed with Enter (or left with Escape), the next edit that ends by clicking elsewhere is ignored: the field stays open and nothing is saved.
+- **Title:** after a title was changed with Enter (or left with Escape), the next edit that ends by clicking elsewhere is ignored: the field stays open and nothing is saved. Fixed in ours.
 - **New template not shown:** a template that is finished between the page's request for templates and its request for running tasks is in neither list; it shows after a reload. Easy to hit with small files and fast models.
 - **Narrowing a text block** with the mouse gives a different width each time (222 to 261 pixels for the same drag): the steps in between are added up while the text is laid out again. The suite drags in one step.
 - **Chat, follow mode:** when the assistant changes two slides within a moment, the view stays on the first or goes to the second by chance: the end of the answer cancels the pending move.

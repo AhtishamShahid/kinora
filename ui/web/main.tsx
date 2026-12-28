@@ -4,6 +4,7 @@ import "../app/motion.css";
 import "katex/dist/katex.min.css";
 import { Providers } from "@/app/providers";
 import TailwindBrowserRuntime from "@/components/runtime/TailwindBrowserRuntime";
+import UpdateNotice from "@/components/runtime/UpdateNotice";
 import { Toaster } from "@/components/ui/sonner";
 import { ClientIntl, loadLocale } from "@/i18n/ClientIntl";
 import { prefetchAuthStatus } from "@/utils/clientRuntime";
@@ -31,6 +32,7 @@ createRoot(document.getElementById("root")!).render(
     <ClientIntl initial={locale}>
       <Providers>
         <Router />
+        <UpdateNotice />
       </Providers>
     </ClientIntl>
     <TailwindBrowserRuntime />

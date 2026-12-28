@@ -3767,6 +3767,7 @@ dependencies = [
  "anyhow",
  "presenton-server",
  "presenton-smart",
+ "semver",
  "serde",
  "serde_json",
  "tauri",

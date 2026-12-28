@@ -20,7 +20,7 @@ const BACKGROUND: Color = Color(0xf3, 0xf5, 0xff, 0xff);
 pub fn open(app: &App, server: &Server) -> Result<()> {
     let origin = server.session.origin();
     let login = !server.state.config.disable_auth;
-    let capability = CapabilityBuilder::new("window").local(false).remote(format!("{origin}/*")).window(LABEL).permission("allow-zoom");
+    let capability = CapabilityBuilder::new("window").local(false).remote(format!("{origin}/*")).window(LABEL).permission("allow-zoom").permission("allow-newer-version");
     app.add_capability(if login { capability } else { capability.permission("allow-export-presentation") })?;
     app.manage(Zoom(Mutex::new(ZOOM_100)));
     let first = server.session.entry_path(if login { "/" } else { "/upload" });
@@ -124,11 +124,12 @@ pub fn focus(app: &AppHandle) {
 /// login, exports saved through the server.
 fn bridge(origin: &str, login: bool, version: &str) -> String {
     let env = json!({ "NEXT_PUBLIC_FAST_API": origin, "APP_VERSION": version, "DISABLE_AUTH": (!login).to_string() });
-    let electron = if login {
-        "{}"
+    let export = if login {
+        ""
     } else {
-        "{ exportPresentation: (id, title, format) => window.__TAURI_INTERNALS__.invoke('export_presentation', { id, title, format }) }"
+        ", exportPresentation: (id, title, format) => window.__TAURI_INTERNALS__.invoke('export_presentation', { id, title, format })"
     };
+    let electron = format!("{{ newerVersion: () => window.__TAURI_INTERNALS__.invoke('newer_version'){export} }}");
     format!("if (location.origin === {origin:?}) {{ window.env = {env}; window.electron = {electron}; {KEYS} }}")
 }
 

@@ -116,6 +116,9 @@ jobs:
         id: packages
         if: ${{ !cancelled() && steps.ocr.outcome == 'success' }}
         working-directory: crates/presenton-desktop
+        env:
+          # Where the app asks for new versions. It could not see those of a private repository.
+          PRESENTON_RELEASE_URL: ${{ !github.event.repository.private && format('https://api.github.com/repos/{0}/releases/latest', github.repository) || '' }}
         run: npx --yes @tauri-apps/cli@2.13.1 build --config tauri.bundle.json --bundles "${{ matrix.bundles }}"
       - name: Start the app
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}

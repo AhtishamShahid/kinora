@@ -17,5 +17,6 @@ export const DEVIATIONS = {
   "cancelled-export-silent": "A cancelled export is not reported as an error.",
   "smart-scripts-sandboxed": "Smart slides are always drawn in sandboxed frames; upstream's editor draws them in the page, where text without a font of its own takes the app's (Syne). Ours has the system font, as upstream's thumbnails.",
   "saves-on-leave": "Changes are saved when the editor is left, and before presenting and chat messages; upstream waits for its timer.",
+  "title-saved-after-enter": "A title edit that ends by clicking elsewhere is saved, also after one that ended with Enter or Escape; upstream ignores it.",
   "no-telemetry-switch": "Settings have no usage analytics switch, onboarding has no analytics toggle.",
 };

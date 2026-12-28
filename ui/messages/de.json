@@ -1,7 +1,10 @@
 {
   "common": {
     "signingOut": "Abmeldung läuft...",
-    "close": "Schließen"
+    "close": "Schließen",
+    "updateTitle": "Presenton {version} ist verfügbar",
+    "updateText": "Lade die neue Version von der Release-Seite herunter und installiere sie über diese.",
+    "updateAction": "Download-Seite öffnen"
   },
   "nav": {
     "dashboard": "Dashboard",

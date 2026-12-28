@@ -21,7 +21,7 @@ window of the system's web view on the Presenton server, which runs in the same 
 | D10 | Private directory, settings taken from the environment | Kept |
 | D11 | No login unless `DISABLE_AUTH=false` | Kept |
 | D12 | MCP off | Kept |
-| D13 | Notice of new versions (polls GitHub, links to presenton.ai) | Missing: **decision 4** |
+| D13 | Notice of new versions (polls GitHub, links to presenton.ai) | `update.rs` and the UI's `UpdateNotice.tsx`; see "New versions" |
 | D14 | Sentry, on by default, to upstream's project | Dropped: reports would go to upstream. **Decision 5** |
 | D15 | Mixpanel in the UI | Not in this UI |
 | D16 | Chromium 149, ImageMagick, Python, spaCy | Not needed: native renderer and server |
@@ -173,11 +173,22 @@ Sources: [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-an
 [Flathub](https://docs.flathub.org/docs/for-app-authors/requirements). Read as search extracts in
 December 2026, not in full; check before acting on them.
 
+## New versions
+
+Two minutes after the start, and then once a day, the app asks GitHub for the repository's latest
+release. If its tag (`v1.2.3`) is newer than the app's version, a notice links to the release's page.
+The user downloads and installs it. The request says nothing about the user or the installed version.
+
+The address is fixed when the app is built (`PRESENTON_RELEASE_URL`). `desktop.yml` sets it only if the
+repository is public, because the app cannot see the releases of a private one. A build without the
+address never asks. To publish a version: raise `version` in `crates/presenton-desktop/Cargo.toml`, run
+`desktop.yml`, and attach its packages to a GitHub release with the tag of that version.
+
 ## Decisions
 
 1. Name and identifier. "Presenton" and its logo are upstream's; `rs.presenton.desktop` is a
    placeholder and cannot change after a release without losing the web view's stored settings.
 2. Which stores, and whether to buy certificates (Apple's helps most).
 3. Whether to look for the data of the Store versions and offer to copy it.
-4. Updates: Tauri's updater, a notice only, or nothing.
+4. Updates: a notice only (decided). Tauri's updater stays possible.
 5. Crash reports and usage statistics: none now.

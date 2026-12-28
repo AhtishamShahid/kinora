@@ -1,4 +1,4 @@
-import { covers, expect, test } from "../lib/harness";
+import { covers, deviates, expect, test } from "../lib/harness";
 import { at, rect, slide, TITLED } from "../lib/decks";
 import { btn, openDeck, openEditor, ready } from "../lib/editor";
 
@@ -39,7 +39,7 @@ test("wheel and arrow keys", covers("ED-PAGE-02", "ED-PAGE-03"), async ({ t }) =
 });
 
 test("title in place", covers("ED-PAGE-04"), async ({ t }) => {
-  await openDeck(t, DECK(), { title: "First title" });
+  const id = await openDeck(t, DECK(), { title: "First title" });
   const edit = async (text, key) => {
     await btn(t, "First title").or(t.page.getByRole("heading", { level: 2 }).first()).first().click();
     const input = t.page.getByRole("textbox").first();
@@ -52,6 +52,15 @@ test("title in place", covers("ED-PAGE-04"), async ({ t }) => {
   await t.nothingSaved("Escape cancels", () => edit("Dropped", "Escape"));
   await expect(t.page.getByRole("heading", { level: 2 }).first()).toHaveText("Second bold title");
   await t.edit("Enter saves", () => edit("Third title", "Enter"));
+  if (deviates("title-saved-after-enter")) {
+    await t.quiet();
+    for (const [key, text] of [["Enter", "Fourth title"], ["Escape", "Fifth title"]]) {
+      await edit("Between", key);
+      await edit(text);
+      await expect(t.page.getByRole("heading", { level: 2 }).first()).toHaveText(text);
+      await expect.poll(async () => { await t.skipTime(); return (await t.api.get(`/api/v1/ppt/presentation/${id}`)).title; }).toBe(text);
+    }
+  }
 });
 
 test("the logo leads to the dashboard", covers("ED-PAGE-05"), async ({ t }) => {
