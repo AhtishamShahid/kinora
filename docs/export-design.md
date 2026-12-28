@@ -599,8 +599,11 @@ Script gaps (the slide goes to the browser): changing the slide's content, class
 reading layout, computed styles or media queries; delayed or repeating timers; network, storage
 and other browser objects; locales other than `en-US` and date formatting; canvas shadows,
 patterns, pictures, pixel access, outlined or gradient text, conic gradients and unusual
-blending; drawing on a canvas without Chart.js. Known inexactness without a gap: canvas text is
-measured with Liberation Sans, so charts using another font can be laid out a few pixels off.
+blending; drawing on a canvas without Chart.js.
+
+Canvas text is measured in the font it is painted in, which only the server has: the child writes a
+question per text on stdout (at most 20,000 per deck, 1,000 bytes each, remembered) and reads the width
+on stdin. Without an answer Liberation Sans is assumed. Waiting does not count as the script's time.
 
 Regenerating fixtures: `presenton-scene`'s `smart-request` example writes the request of a deck
 document, `presenton-smart`'s `resolve` runs it, and `layout-snapshot` accepts documents with
@@ -626,8 +629,9 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   inline boxes that have edges or text beside them), `WritingMode` (upright characters or horizontal boxes in vertical
   text), `GeneratedContent` (counters, pictures), `Columns`, `FormControl`, `Display` (ruby, MathML,
   `zoom`, `shape-outside`, container queries, `lh` units, ...), `TextFeature` (`text-wrap: pretty`,
-  soft hyphens, tabs, `::first-line`, Thai, Lao, Khmer and Burmese, whose line breaks need a
-  dictionary) and `Backdrop`. Floats and tables are no longer gaps.
+  `hyphens: auto`, tabs, `::first-line`, Thai, Lao, Khmer and Burmese, whose line breaks need a
+  dictionary), `Effect` (shapes and filters by `url()`, picture borders, `foreignObject`, `textPath`,
+  animation, turbulence and lighting in SVG) and `Backdrop`. Floats and tables are no longer gaps.
 - **Snapshot.** The native producer adds what the painter needs and `snapshot.js` does not record:
   geometry and text of `::before`, `::after` and list markers, and the pieces of wrapped inline
   boxes. All optional, so recorded snapshots stay valid.
@@ -635,8 +639,14 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   Oklab, tiled. `effects.rs`: `filter` functions and colour emoji. Also gradient `mask-image`,
   `background-clip: text`, `mix-blend-mode`, dashed, dotted and double borders, vertical text,
   ellipses, inherited text decorations. Filters, conic gradients and dense patterns are pictures in
-  PDF. Not painted, for want of a record: `backdrop-filter`, `text-decoration-thickness` and
-  `text-underline-offset`.
+  PDF. Not painted: `backdrop-filter`. `shapes.rs`: `clip-path` with `calc()`; what is not
+  understood does not clip. `strokes.rs`: outlines, column rules, text strokes and decorations.
+  Stacking contexts are painted in the order of CSS 2.1 appendix E.
+- **SVG.** `layout/svg.rs` writes what style sheets, `var()` and CSS transforms say about inline SVG
+  elements into the markup. `svgtext.rs` replaces `<text>` by outlines in the slide's fonts, so it
+  cannot be selected in the PDF; `svgeffects.rs` paints patterns, masks and filters (`filtra`, the
+  latter two as pictures in PDF). Linked pictures come from the export's resources only: usvg by itself
+  would read local files. PPTX embeds the markup, and PowerPoint sets its text in its own fonts.
 - **Fonts.** Characters missing from a family list go to the files `fc-match` gives Chromium on the
   reference machine, in its order (`CHAR_FALLBACK`). `fonts-freefont` and `fonts-tlwg`, which it has for
   Devanagari and Thai, are not in the Docker image; there the next font with the character is used.

@@ -320,6 +320,8 @@ pub(crate) fn em_box(face: &crate::paint::FontFace, size: f32, other: (f32, f32)
 }
 
 struct Painter<'a, 'r> {
+    /// Repeating what Chart.js drew, to the pixel.
+    recorded: bool,
     ctx: &'a mut Ctx<'r>,
     /// Whether text may use `@font-face` fonts (see [`Ctx::chart_web_fonts`]).
     web_fonts: bool,
@@ -387,7 +389,9 @@ impl Painter<'_, '_> {
         // Those of the first font, whichever ones the characters come from.
         let main = self.ctx.shape(" ", &Self::style(&family, font));
         let line = (main.ascent, main.descent);
-        let (up, down) = main.runs.first().map_or(line, |r| em_box(&r.font, font.size, line));
+        // The places charts are given here without Chart.js are made for the line's own metrics.
+        let face = main.runs.first().filter(|_| self.recorded);
+        let (up, down) = face.map_or(line, |r| em_box(&r.font, font.size, line));
         let dy = match base {
             Baseline::Top => up,
             Baseline::Middle => (up - down) / 2.0,
@@ -397,7 +401,7 @@ impl Painter<'_, '_> {
             Baseline::Alphabetic => 0.0,
         };
         // Glyphs stand on whole pixels of the canvas.
-        let dy = if rotate == 0.0 { (y + dy + 0.5).floor() - y } else { dy };
+        let dy = if self.recorded && rotate == 0.0 { (y + dy + 0.5).floor() - y } else { dy };
         canvas.push_transform(
             Transform::from_translate(x, y).pre_concat(Transform::from_rotate(rotate)),
         );
@@ -667,7 +671,7 @@ fn line_path(x1: f32, y1: f32, x2: f32, y2: f32) -> Option<Path> {
 /// How wide a recorded text in a font of this `(size, weight, italic)` is.
 pub fn text_width(ctx: &mut Ctx<'_>, text: &str, family: &str, (size, weight, italic): (f32, f32, bool)) -> f32 {
     let font = Font { family: family.to_owned(), size, weight, italic, line_height: size };
-    Painter { ctx, web_fonts: true }.measure(text, &font)
+    Painter { ctx, web_fonts: true, recorded: true }.measure(text, &font)
 }
 
 /// Repeat a recorded canvas drawing in a `w`×`h` box at the canvas origin. The recording comes
@@ -677,7 +681,7 @@ pub fn replay(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, drawing: &CanvasDrawin
     if !(drawing.width > 0.0 && drawing.height > 0.0) {
         return;
     }
-    let mut p = Painter { ctx, web_fonts: true };
+    let mut p = Painter { ctx, web_fonts: true, recorded: true };
     canvas.push_clip(&bounds, FillRule::Winding);
     canvas.push_transform(Transform::from_scale(w / drawing.width, h / drawing.height));
     let mut clips = 0usize;
@@ -847,7 +851,7 @@ pub fn paint(ctx: &mut Ctx<'_>, canvas: &mut dyn Canvas, cfg: &ChartConfig, w: f
         return;
     }
     let web_fonts = ctx.chart_web_fonts;
-    let mut p = Painter { ctx, web_fonts };
+    let mut p = Painter { ctx, web_fonts, recorded: false };
     let opts = &cfg.options;
     let kind = cfg.kind.as_str();
     let pad = padding(get(opts, &["layout", "padding"]));

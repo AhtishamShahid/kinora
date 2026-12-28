@@ -36,7 +36,7 @@ const EXTRA_PROPERTIES: &[(&str, &str)] = &[
     ("will-change", "auto"),
     ("contain", "none"),
     ("column-rule-style", "none"),
-    ("column-rule-width", ""),
+    ("column-rule-width", "3px"),
     ("column-rule-color", ""),
 ];
 

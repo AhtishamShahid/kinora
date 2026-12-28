@@ -52,7 +52,10 @@ pub(crate) fn grown(r: &Radii, by: f32) -> Radii {
 /// `column-rule` of a multi-column box.
 pub(crate) fn column_rules(canvas: &mut dyn Canvas, n: &Node) {
     let rules = n.style(COLUMN_RULES);
-    let (style, width) = (n.style("column-rule-style"), px(n.style("column-rule-width")));
+    let (style, width) = (n.style("column-rule-style"), px(match n.style("column-rule-width") {
+        "" => "3px",
+        width => width,
+    }));
     if rules.is_empty() || width <= 0.0 {
         return;
     }

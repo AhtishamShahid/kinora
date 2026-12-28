@@ -151,3 +151,18 @@ Slides with a coverage gap besides `Smart`: development 2 (`text-wrap: pretty`,
 | batch 1, held out | 32 | 88.9 | 83.4 | 98.4 | 85.3 | 90.0 | 27 | 0.982 | 0.854 | 1 |
 | batch 2, development | 69 | 96.7 | 87.0 | 99.0 | 94.7 | 92.2 | 57 | 0.972 | 0.545 | 5 |
 | batch 2, held out | 42 | 97.1 | 88.9 | 99.8 | 96.0 | 94.9 | 37 | 0.992 | 0.945 | 5 |
+
+## Both batches after the fixes of branch `smart-fixes`
+
+|  | slides | boxes <=0.5px | exact | same wraps | text lines | styles | perfect | SSIM | lowest | with a gap |
+|---|---|---|---|---|---|---|---|---|---|---|
+| batch 1, development | 64 | 100.0 | 88.4 | 100.0 | 100.0 | 91.2 | 64 | 0.993 | 0.965 | 1 |
+| batch 1, held out | 32 | 96.1 | 90.6 | 100.0 | 91.8 | 90.0 | 30 | 0.988 | 0.950 | 1 |
+| batch 2, development | 69 | 99.7 | 89.5 | 99.7 | 97.8 | 92.2 | 65 | 0.993 | 0.944 | 5 |
+| batch 2, held out | 42 | 100.0 | 89.3 | 99.8 | 99.4 | 95.0 | 39 | 0.994 | 0.961 | 5 |
+
+What remains in development: vertical Japanese (Chromium squashes it by WenQuanYi's broken vertical
+metrics), `hyphens: auto` (a gap: the patterns would be too large) and charts in the default font. The
+reference machine's fontconfig turns `Helvetica Neue`, the first family of Chart.js, into Inter
+(`56-prefer-inter.conf`); the Docker image has no such rule and shows Liberation Sans, as the native
+painter does. Recorded without that file, these slides are 0.01-0.03 closer.
