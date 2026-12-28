@@ -42,7 +42,8 @@ pub(crate) fn row_background(canvas: &mut dyn Canvas, slide: &SlideSnapshot, n: 
         let rows = section.element_children().filter_map(|row| slide.nodes.get(row)).take_while(|row| row.rect.y < r.y);
         rows.flat_map(Node::element_children).filter_map(|c| slide.nodes.get(c)).any(|c| c.rect.y + c.rect.h > r.y + 1.0)
     });
-    if !taller && !(begun && covered + 1.0 < r.w) {
+    let ordinary = !taller && (!begun || covered + 1.0 >= r.w);
+    if ordinary {
         return false;
     }
     let Some(paint) = color(n.style("background-color")).filter(|c| !c.is_transparent()).map(Paint::Solid) else {

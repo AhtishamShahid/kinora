@@ -229,6 +229,7 @@ fn with_generated(slide: &SlideSnapshot) -> SlideSnapshot {
 
 /// Style of the texts of one element.
 #[derive(Clone, Copy)]
+#[allow(clippy::struct_excessive_bools)] // independent of each other
 struct Look<'a> {
     style: &'a TextStyle<'a>,
     paint: &'a Paint,
@@ -801,11 +802,13 @@ impl<'a> Painter<'a, '_> {
         canvas.pop();
         self.content(canvas, n, &g);
         let mut clipped = false;
-        if text && clips_overflow(n) && n.style("display") != "inline" {
-            if let Some(p) = gs.padding_path().and_then(|p| p.transform(snap_ts)) {
-                canvas.push_clip(&p, FillRule::Winding);
-                clipped = true;
-            }
+        if text
+            && clips_overflow(n)
+            && n.style("display") != "inline"
+            && let Some(p) = gs.padding_path().and_then(|p| p.transform(snap_ts))
+        {
+            canvas.push_clip(&p, FillRule::Winding);
+            clipped = true;
         }
         if text && n.matrix.is_none() {
             for m in n.pseudo.iter().filter(|p| p.which == "marker") {
@@ -964,6 +967,10 @@ impl<'a> Painter<'a, '_> {
     }
 
     fn backgrounds(&mut self, canvas: &mut dyn Canvas, n: &Node, g: &Geom) {
+        // Lists of other lengths repeat or are cut.
+        fn pick<'v>(v: &[&'v str], k: usize) -> &'v str {
+            v.get(k % v.len().max(1)).copied().unwrap_or("")
+        }
         let inset = |name: &str| match name {
             "padding-box" => g.border,
             "content-box" => g.content_inset(),
@@ -977,10 +984,6 @@ impl<'a> Painter<'a, '_> {
         let clips = css::split_top(n.style("background-clip"), ',');
         let images = n.style("background-image");
         let layers = css::split_top(if images == "none" { "" } else { images }, ',');
-        // Lists of other lengths repeat or are cut.
-        fn pick<'v>(v: &[&'v str], k: usize) -> &'v str {
-            v.get(k % v.len().max(1)).copied().unwrap_or("")
-        }
         if let Some(c) = color(n.style("background-color"))
             && !c.is_transparent()
             && let Some(p) = clip_to(pick(&clips, layers.len().saturating_sub(1)))
@@ -1569,7 +1572,7 @@ impl<'a> Painter<'a, '_> {
             .iter()
             .map(|s| {
                 let (x, y) = if up { (-s.y, s.x) } else { (s.y, -s.x) };
-                css::ShadowLayer { x, y, ..s.clone() }
+                css::ShadowLayer { x, y, ..*s }
             })
             .collect();
         let look = Look { shadows: &shadows, ..*look };

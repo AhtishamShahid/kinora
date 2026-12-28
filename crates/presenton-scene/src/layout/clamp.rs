@@ -62,10 +62,10 @@ pub fn style(e: &Engine<'_>, i: usize, children: &[Child]) -> Option<String> {
     if clamped.iter().all(Option::is_none) || clamped.len() != recorded {
         return None;
     }
-    let part = |c: &Option<&Clamped>| match c {
+    let part = |c: Option<&Clamped>| match c {
         Some(Clamped { shown, room: Some(room) }) => format!("{shown}/{room}"),
         Some(c) => c.shown.to_string(),
         None => usize::MAX.to_string(),
     };
-    Some(clamped.iter().map(part).collect::<Vec<_>>().join(" "))
+    Some(clamped.iter().copied().map(part).collect::<Vec<_>>().join(" "))
 }

@@ -85,9 +85,10 @@ impl Calc<'_> {
         let digits = s
             .char_indices()
             .find(|&(i, c)| {
-                !(c.is_ascii_digit() || c == '.' || matches!(c, '-' | '+') && i == 0)
-                    && !(matches!(c, 'e' | 'E') && s[i + 1..].starts_with(|c: char| c.is_ascii_digit() || c == '-'))
-                    && !(c == '-' && s[..i].ends_with(['e', 'E']))
+                let sign = matches!(c, '-' | '+') && i == 0 || c == '-' && s[..i].ends_with(['e', 'E']);
+                let exponent = matches!(c, 'e' | 'E') && s[i + 1..].starts_with(|c: char| c.is_ascii_digit() || c == '-');
+                let of_number = c.is_ascii_digit() || c == '.' || sign || exponent;
+                !of_number
             })
             .map_or(s.len(), |(i, _)| i);
         let n: f32 = s[..digits].parse().ok()?;
@@ -175,6 +176,9 @@ pub fn clip_path(v: &str, w: f32, h: f32) -> Option<Clip> {
     Some(path.map_or(Clip::Nothing, |p| Clip::Path(p, rule)))
 }
 
+/// What is inside a shape; `None` when it is empty.
+type Inside = Option<Path>;
+
 /// Up to four values as top, right, bottom, left.
 fn sides<'a>(v: &[&'a str]) -> Option<[&'a str; 4]> {
     Some(match *v {
@@ -202,7 +206,7 @@ fn split_round(args: &str) -> (&str, Option<&str>) {
         .map_or((args, None), |(a, b)| (a, Some(b)))
 }
 
-fn inset(args: &str, w: f32, h: f32) -> Option<Option<Path>> {
+fn inset(args: &str, w: f32, h: f32) -> Option<Inside> {
     let (edges, corners) = split_round(args);
     let s = sides(&split_ws(edges))?;
     let (mut t, mut r) = (length(s[0], h)?, length(s[1], w)?);
@@ -216,7 +220,7 @@ fn inset(args: &str, w: f32, h: f32) -> Option<Option<Path>> {
     Some(rrect_path(l, t, w - l - r, h - t - b, &round(corners, w, h)?))
 }
 
-fn rect(edges: bool, args: &str, w: f32, h: f32) -> Option<Option<Path>> {
+fn rect(edges: bool, args: &str, w: f32, h: f32) -> Option<Inside> {
     let (values, corners) = split_round(args);
     let v = split_ws(values);
     let [a, b, c, d] = v.as_slice() else { return None };
@@ -230,7 +234,7 @@ fn rect(edges: bool, args: &str, w: f32, h: f32) -> Option<Option<Path>> {
     Some(rrect_path(x, y, rw, rh, &round(corners, w, h)?))
 }
 
-fn ellipse(args: &str, w: f32, h: f32, circle: bool) -> Option<Option<Path>> {
+fn ellipse(args: &str, w: f32, h: f32, circle: bool) -> Option<Inside> {
     let words = split_ws(args);
     let at = words.iter().position(|t| *t == "at");
     let (radii, centre) = words.split_at(at.unwrap_or(words.len()));

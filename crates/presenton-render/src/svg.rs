@@ -31,7 +31,6 @@ pub fn parse<S: std::hash::BuildHasher + Sync>(
             resolve_string: Box::new(|href, _, _| image_kind(images.get(href)?)),
             ..usvg::ImageHrefResolver::default()
         },
-        ..usvg::Resolvers::default()
     };
     usvg::Tree::from_str(&text, &opt, &resolvers).ok()
 }

@@ -286,7 +286,8 @@ fn viewport(e: &Engine<'_>, i: usize, el: &Element) -> (f64, f64) {
 /// (`placed`) SVG elements turn about the origin of the viewport.
 fn transform(s: &Style, el: &Element, placed: bool, view: (f64, f64)) -> Option<String> {
     let of_css = ["transform", "rotate", "scale", "translate"].iter().any(|n| s.get(n) != "none");
-    if !of_css && !(placed && el.attr("transform").is_some()) {
+    let turned = of_css || placed && el.attr("transform").is_some();
+    if !turned {
         return None;
     }
     let mut s = s.clone();

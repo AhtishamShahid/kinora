@@ -100,11 +100,10 @@ pub(crate) fn outlined(
 fn own<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
     let style = node.attribute("style").and_then(|style| {
         style
-            .split(';')
+            .rsplit(';')
             .filter_map(|d| d.split_once(':'))
-            .filter(|(n, _)| n.trim() == name)
+            .find(|(n, _)| n.trim() == name)
             .map(|(_, v)| v.trim())
-            .last()
     });
     style
         .or_else(|| node.attribute(name).map(str::trim))

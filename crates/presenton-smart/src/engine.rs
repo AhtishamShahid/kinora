@@ -33,15 +33,18 @@ pub fn resolve(request: &Request, limits: &Limits) -> Result<Response, Error> {
 pub fn resolve_measured(
     request: &Request,
     limits: &Limits,
-    measure: &mut dyn FnMut(&Question) -> Option<f64>,
+    measure: &mut Measure<'_>,
 ) -> Result<Response, Error> {
     work(request, limits, Some(measure))
 }
 
+/// Tells how wide a text is, if it knows.
+type Measure<'a> = dyn FnMut(&Question) -> Option<f64> + 'a;
+
 fn work(
     request: &Request,
     limits: &Limits,
-    measure: Option<&mut dyn FnMut(&Question) -> Option<f64>>,
+    measure: Option<&mut Measure<'_>>,
 ) -> Result<Response, Error> {
     check_size(request, limits)?;
     let (ask, questions) = mpsc::channel();
