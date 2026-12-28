@@ -1,0 +1,37 @@
+{
+"cards and pages": {
+  "next page": {"reads":["GET /api/v1/ppt/community/presentations?order=desc&order_by=priority&page=2&page_size=20"]}
+},
+"choose a design on the upload page": {
+  "search": {}
+},
+"filters": {
+  "choices": {"value":["Any","Exactly","More than","Fewer than"]},
+  "apply": {"reads":["GET /api/v1/ppt/community/presentations?created_at_gt=TIME&order=desc&order_by=priority&page=1&page_size=20&views_gt=50000"]}
+},
+"preview with setup, prompt and references": {
+  "open": {"reads":["GET /api/v1/ppt/community/presentations/200"]},
+  "reference": {"reads":["GET /api/v1/ppt/community/presentations/201"]}
+},
+"search and sort": {
+  "search": {},
+  "no result": {},
+  "orders": {"value":["Default","Newest","Oldest","Most viewed","Least viewed","Most liked","Least liked","Featured first","Featured last"]},
+  "Newest": {"reads":["GET /api/v1/ppt/community/presentations?order=desc&order_by=created_at&page=1&page_size=20"]},
+  "Oldest": {"reads":["GET /api/v1/ppt/community/presentations?order=asc&order_by=created_at&page=1&page_size=20"]},
+  "Most viewed": {"reads":["GET /api/v1/ppt/community/presentations?order=desc&order_by=views&page=1&page_size=20"]},
+  "Least viewed": {"reads":["GET /api/v1/ppt/community/presentations?order=asc&order_by=views&page=1&page_size=20"]},
+  "Most liked": {"reads":["GET /api/v1/ppt/community/presentations?order=desc&order_by=likes&page=1&page_size=20"]},
+  "Least liked": {"reads":["GET /api/v1/ppt/community/presentations?order=asc&order_by=likes&page=1&page_size=20"]},
+  "Featured first": {"reads":["GET /api/v1/ppt/community/presentations?order=desc&order_by=priority&page=1&page_size=20"]},
+  "Featured last": {"reads":["GET /api/v1/ppt/community/presentations?order=asc&order_by=priority&page=1&page_size=20"]}
+},
+"the list cannot be loaded": {
+
+},
+"use a design, use a prompt": {
+  "query for a design": {"value":[["mode","smart"],["communityId","200"]]},
+  "generate": {"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"community_design_ids":[200],"content":"Tea","file_paths":[],"generation_mode":"smart","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"Auto (English)","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]},
+  "ways to use": {"value":["Use design","Use prompt"]}
+}
+}

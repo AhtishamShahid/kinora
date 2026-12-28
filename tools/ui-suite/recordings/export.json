@@ -1,0 +1,16 @@
+{
+"PDF: menu, notices, file name, content": {
+  "export": {"writes":[{"call":"POST /api/export-presentation","body":{"format":"pdf","id":"<id>","title":"Sales-Q3-Q4-plan-for-the-whole-of-the-no"}}]},
+  "file name": {"value":"Sales-Q3-Q4-plan-for-the-whole-of-the-no_<id>.pdf"}
+},
+"PPTX: menu, notices, file name, content": {
+  "export": {"writes":[{"call":"POST /api/export-presentation","body":{"format":"pptx","id":"<id>","title":"Sales-Q3-Q4-plan-for-the-whole-of-the-no"}}]},
+  "file name": {"value":"Sales-Q3-Q4-plan-for-the-whole-of-the-no_<id>.pptx"}
+},
+"a failed export": {
+
+},
+"an edit of the last seconds": {
+
+}
+}

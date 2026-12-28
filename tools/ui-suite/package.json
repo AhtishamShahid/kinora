@@ -1,0 +1,6 @@
+{
+  "name": "presenton-ui-suite",
+  "private": true,
+  "description": "The same browser scenarios against upstream's web UI and ours",
+  "devDependencies": { "playwright": "1.63.0" }
+}

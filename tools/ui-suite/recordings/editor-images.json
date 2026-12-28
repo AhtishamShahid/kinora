@@ -1,0 +1,42 @@
+{
+"a file over 5 MB is refused": {
+  "too large": {},
+  "message": {"value":"Got it!\nUpload failed\nImage files must be smaller than 5MB."}
+},
+"a missing picture shows a placeholder": {
+
+},
+"crop: drag, handle, keyboard, reset, apply, close": {
+  "drag and close": {"saved":{"slides[0].ui.components[0].elements[0].focus_x":0,"slides[0].ui.components[0].elements[0].focus_y":50}},
+  "a handle and apply": {"saved":{"slides[0].ui.components[0].elements[0].focus_x":100}},
+  "keyboard: zoom, move, Enter": {"saved":{"slides[0].ui.components[0].elements[0].focus_y":60,"slides[0].ui.components[0].elements[0].crop_scale":1.3}},
+  "reset and apply": {"saved":{"slides[0].ui.components[0].elements[0].crop_scale":0.1,"slides[0].ui.components[0].elements[0].focus_x":50,"slides[0].ui.components[0].elements[0].focus_y":50}},
+  "Escape leaves": {}
+},
+"fit: contain, stretch, fill": {
+  "Contain": {"saved":{"slides[0].ui.components[0].elements[0].fit":"contain"}},
+  "Stretch": {"saved":{"slides[0].ui.components[0].elements[0].fit":"fill"}},
+  "Fill": {"saved":{"slides[0].ui.components[0].elements[0].fit":"cover"}}
+},
+"flip, corner radius, opacity": {
+  "flip horizontally": {"saved":{"slides[0].ui.components[0].elements[0].flip_h":true}},
+  "flip vertically": {"saved":{"slides[0].ui.components[0].elements[0].flip_v":true}},
+  "radius": {"saved":{"slides[0].ui.components[0].elements[0].border_radius":{"bl":56,"br":56,"tl":56,"tr":56}}},
+  "opacity": {"saved":{"slides[0].ui.components[0].elements[0].opacity":0.4}}
+},
+"icon: colour, other icon, other weight": {
+  "colour": {"saved":{"slides[0].ui.components[0].elements[0].color":"2563EB"}},
+  "search and replace": {"reads":["GET /api/v1/ppt/icons/search?icon_weight=bold&limit=40&query=chart"],"saved":{"slides[0].ui.components[0].elements[0].data":"/static/icons/bold/chart-bar-bold.svg","slides[0].ui.components[0].elements[0].icon_query":"chart"}},
+  "thin for the whole deck": {"reads":["GET /api/v1/ppt/icons/search?icon_weight=thin&limit=40&query=chart"],"saved":{"slides[0].ui.components[0].elements[0].data":"/static/icons/thin/chart-bar-thin.svg","slides[1].ui.components[0].elements[0].data":"/static/icons/thin/star-thin.svg"}}
+},
+"picker: own uploads": {
+  "delete one": {"writes":[{"call":"DELETE /api/v1/ppt/images/<id>"}]},
+  "upload in the picker": {"reads":["GET /api/v1/ppt/images/uploaded"],"writes":[{"call":"POST /api/v1/ppt/images/upload","body":["file: photo.jpg"]}]}
+},
+"picker: search stock photos": {
+  "search and choose": {"reads":["GET /api/v1/ppt/images/search?limit=24&provider=pexels&query=mountains"],"saved":{"slides[0].ui.components[0].elements[0].data":"<origin>/_ext/img/pexels-2.png","slides[0].ui.components[0].elements[0].focus_x":50,"slides[0].ui.components[0].elements[0].focus_y":50,"slides[0].ui.components[0].elements[0].prompt":"mountains"}}
+},
+"upload from the toolbar": {
+  "another picture": {"writes":[{"call":"POST /api/v1/ppt/images/upload","body":["file: photo.jpg"]}],"saved":{"slides[0].ui.components[0].elements[0].data":"/app_data/images/users/<id>/<id>.jpg","slides[0].ui.components[0].elements[0].name":"photo.jpg","slides[0].ui.components[0].elements[0].focus_x":50,"slides[0].ui.components[0].elements[0].focus_y":50}}
+}
+}

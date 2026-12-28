@@ -1,0 +1,24 @@
+{
+"click near the edges": {
+
+},
+"controls hide after two seconds and return with the mouse": {
+
+},
+"full screen; Escape leaves step by step": {
+
+},
+"grid": {
+
+},
+"keys": {
+
+},
+"speaker notes": {
+
+},
+"the slide is in the URL; back works; reload stays": {
+  "query on slide 2": {"value":{"mode":"present","slide":"1"}},
+  "after going back": {"value":{"mode":"present","slide":"0"}}
+}
+}

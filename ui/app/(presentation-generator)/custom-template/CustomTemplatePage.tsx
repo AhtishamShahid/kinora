@@ -70,7 +70,8 @@ import type {
 import { preferredFallbackFont } from "./utils/fallbackFont";
 import {
   dismissTemplateV2ModelWarning,
-  showTemplateV2ModelWarningIfNeeded,
+  isSotaTemplateModel,
+  showTemplateV2ModelWarning,
 } from "./utils/templateModelWarning";
 
 
@@ -1265,12 +1266,16 @@ const CustomTemplatePage = () => {
     [],
   );
 
+  // Not on every new `llmConfig`: the settings are loaded twice, and a toast dismissed and shown
+  // again under the same id stays dismissed.
+  const needsModelWarning = !isSotaTemplateModel(llmConfig);
   useEffect(() => {
-    showTemplateV2ModelWarningIfNeeded(llmConfig);
+    if (!needsModelWarning) return;
+    showTemplateV2ModelWarning();
     return () => {
       dismissTemplateV2ModelWarning();
     };
-  }, [llmConfig]);
+  }, [needsModelWarning]);
 
   useEffect(() => {
     autoPreviewStartedRef.current = false;

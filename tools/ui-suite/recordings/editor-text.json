@@ -1,0 +1,61 @@
+{
+"LaTeX inline": {
+  "convert the selection": {"saved":{"slides[0].ui.components[0].elements[0].runs[0..]":{"removed":1,"added":[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":36,"underline":false},"text":"Energy is "},{"display_mode":false,"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":36,"underline":false},"latex":"E = mc^2","type":"latex"},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":36,"underline":false},"text":" always"}]},"slides[0].ui.components[0].elements[0].size.height":42,"slides[0].ui.components[0].elements[0].__presenton_manual_position":true,"slides[0].ui.components[0].elements[0].text":"Energy is E = mc^2 always"}}
+},
+"alignment cycles through four positions": {
+  "click 1": {"saved":{"slides[0].ui.components[0].elements[0].alignment.horizontal":"center","slides[0].ui.components[0].elements[0].runs[0].font":{"bold":true,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":48,"underline":false}}},
+  "click 2": {"saved":{"slides[0].ui.components[0].elements[0].alignment.horizontal":"right"}},
+  "click 3": {"saved":{"slides[0].ui.components[0].elements[0].alignment.horizontal":"justify"}},
+  "click 4": {"saved":{"slides[0].ui.components[0].elements[0].alignment.horizontal":"left"}}
+},
+"edit in place: type, commit, Escape": {
+  "Escape ends typing": {"saved":{"slides[0].ui.components[0].elements[0].runs[0].text":"Never mind","slides[0].ui.components[0].elements[0].runs[0].font":{"bold":true,"color":"#101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":48,"underline":false},"slides[0].ui.components[0].elements[0].size.height":56,"slides[0].ui.components[0].elements[0].__presenton_manual_position":true,"slides[0].ui.components[0].elements[0].text":"Never mind"}},
+  "a click outside commits": {"saved":{"slides[0].ui.components[0].elements[0].runs[0].text":"Annual growth report","slides[0].ui.components[0].elements[0].text":"Annual growth report"}},
+  "Ctrl+Enter commits": {"saved":{"slides[0].ui.components[0].elements[0].runs[0].text":"Half-year report","slides[0].ui.components[0].elements[0].text":"Half-year report"}},
+  "Backspace deletes characters, not the block": {"saved":{"slides[0].ui.components[0].elements[0].runs[0].text":"Half-year","slides[0].ui.components[0].elements[0].text":"Half-year"}}
+},
+"font family with search": {
+  "choose Oswald": {"saved":{"slides[0].ui.components[0].elements[0].font.family":"Oswald","slides[0].ui.components[0].elements[0].runs[0].font":{"bold":true,"color":"101323","family":"Oswald","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":48,"underline":false}}}
+},
+"format a selected range": {
+  "bold, red and larger words": {"saved":{"slides[0].ui.components[0].elements[0].runs[0..]":{"removed":1,"added":[{"font":{"bold":true,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":32,"underline":false},"text":"Growth"},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":32,"underline":false},"text":" was "},{"font":{"bold":false,"color":"E11D48","family":"Montserrat","italic":true,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":32,"underline":false},"text":"strong"},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":32,"underline":false},"text":" in Asia"}]},"slides[0].ui.components[0].elements[0].size.height":37,"slides[0].ui.components[0].elements[0].__presenton_manual_position":true,"slides[0].ui.components[0].elements[0].text":"Growth was strong in Asia"}}
+},
+"keyboard formatting while typing": {
+  "bold on, type, bold off, type": {"saved":{"slides[0].ui.components[1].elements[0].runs[0..]":{"removed":1,"added":[{"font":{"bold":false,"color":"#101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"Plain "},{"font":{"bold":true,"color":"#101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"bold"},{"font":{"bold":false,"color":"#101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":" plain again"}]},"slides[0].ui.components[1].elements[0].size.height":28,"slides[0].ui.components[1].elements[0].__presenton_manual_position":true,"slides[0].ui.components[1].elements[0].text":"Plain bold plain again"}}
+},
+"lists: markers and new items": {
+  "Numbered list": {"saved":{"slides[0].ui.components[2].elements[0].items[0]":[{"text":"First point"}],"slides[0].ui.components[2].elements[0].items[1]":[{"text":"Second point"}],"slides[0].ui.components[2].elements[0].items[2]":[{"text":"Third point"}],"slides[0].ui.components[2].elements[0].marker":"number"}},
+  "Bullet list": {"saved":{"slides[0].ui.components[2].elements[0].marker":"bullet"}},
+  "Enter makes a new item": {"saved":{"slides[0].ui.components[2].elements[0].font.color":"#101323","slides[0].ui.components[2].elements[0].font.bold":false,"slides[0].ui.components[2].elements[0].font.italic":false,"slides[0].ui.components[2].elements[0].font.letter_spacing":0,"slides[0].ui.components[2].elements[0].font.line_height":1.15,"slides[0].ui.components[2].elements[0].font.opacity":1,"slides[0].ui.components[2].elements[0].font.underline":false,"slides[0].ui.components[2].elements[0].items[0..]":{"removed":3,"added":[[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"First point"}],[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"Another point"}],[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"Second point"}],[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"text":"Third point"}]]},"slides[0].ui.components[2].elements[0].size.height":111,"slides[0].ui.components[2].elements[0].__presenton_manual_position":true,"slides[0].ui.components[2].elements[0].alignment":{"horizontal":"left","vertical":"top"}}},
+  "no list": {"saved":{"slides[0].ui.components[2].elements[0].marker":"none"}}
+},
+"opacity, letter spacing, line height": {
+  "opacity": {"saved":{"slides[0].ui.components[1].elements[0].font.opacity":0.4,"slides[0].ui.components[1].elements[0].runs[0].font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":0.4,"size":24,"underline":false}}},
+  "letter spacing": {"saved":{"slides[0].ui.components[1].elements[0].font.letter_spacing":200,"slides[0].ui.components[1].elements[0].runs[0].font.letter_spacing":200}},
+  "line height": {"saved":{"slides[0].ui.components[1].elements[0].font.line_height":1.8,"slides[0].ui.components[1].elements[0].runs[0].font.line_height":1.8}}
+},
+"several lines": {
+  "Enter makes a new line": {"saved":{"slides[0].ui.components[1].elements[0].runs[0].text":"First line\nSecond line","slides[0].ui.components[1].elements[0].runs[0].font":{"bold":false,"color":"#101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"slides[0].ui.components[1].elements[0].size.height":56,"slides[0].ui.components[1].elements[0].__presenton_manual_position":true,"slides[0].ui.components[1].elements[0].text":"First line\nSecond line"}}
+},
+"size: field, steps and limits": {
+  "larger": {"saved":{"slides[0].ui.components[1].elements[0].font.size":25,"slides[0].ui.components[1].elements[0].runs[0].font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":25,"underline":false}}},
+  "smaller twice": {"saved":{"slides[0].ui.components[1].elements[0].font.size":23,"slides[0].ui.components[1].elements[0].runs[0].font.size":23}},
+  "typed": {"saved":{"slides[0].ui.components[1].elements[0].font.size":36,"slides[0].ui.components[1].elements[0].runs[0].font.size":36}},
+  "arrow keys": {"saved":{"slides[0].ui.components[1].elements[0].font.size":38,"slides[0].ui.components[1].elements[0].runs[0].font.size":38}},
+  "too large": {"saved":{"slides[0].ui.components[1].elements[0].font.size":240,"slides[0].ui.components[1].elements[0].runs[0].font.size":240,"slides[0].ui.components[1].elements[0].size.height":920.736,"slides[0].ui.components[1].elements[0].__presenton_manual_position":true}},
+  "too small": {"saved":{"slides[0].ui.components[1].elements[0].font.size":4,"slides[0].ui.components[1].elements[0].runs[0].font.size":4}}
+},
+"text shrinks to fit, Markdown becomes formatting": {
+  "commit the Markdown text unchanged but for one word": {"saved":{"slides[0].ui.components[1].elements[0].runs[0..]":{"removed":1,"added":[{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":"Growth was "},{"font":{"bold":true,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":"strong"},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":" in "},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":true,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":"Asia"},{"font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":" and "},{"font":{"bold":true,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":28,"underline":false},"text":"Europe too"}]},"slides[0].ui.components[1].elements[0].size.height":33,"slides[0].ui.components[1].elements[0].__presenton_manual_position":true,"slides[0].ui.components[1].elements[0].text":"Growth was strong in Asia and Europe too"}}
+},
+"undo while typing stays in the text": {
+  "type and undo": {"saved":{"slides[0].ui.components[1].elements[0].runs[0].font":{"bold":false,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false},"slides[0].ui.components[1].elements[0].size.height":28,"slides[0].ui.components[1].elements[0].__presenton_manual_position":true,"slides[0].ui.components[1].elements[0].text":"Revenue grew in every region this quarter."}}
+},
+"whole block: weight, style, colour": {
+  "bold": {"saved":{"slides[0].ui.components[1].elements[0].font.bold":true,"slides[0].ui.components[1].elements[0].runs[0].font":{"bold":true,"color":"101323","family":"Montserrat","italic":false,"letter_spacing":0,"line_height":1.15,"opacity":1,"size":24,"underline":false}}},
+  "italic": {"saved":{"slides[0].ui.components[1].elements[0].font.italic":true,"slides[0].ui.components[1].elements[0].runs[0].font.italic":true}},
+  "underline": {"saved":{"slides[0].ui.components[1].elements[0].font.underline":true,"slides[0].ui.components[1].elements[0].runs[0].font.underline":true}},
+  "colour": {"saved":{"slides[0].ui.components[1].elements[0].font.color":"E11D48","slides[0].ui.components[1].elements[0].runs[0].font.color":"E11D48"}},
+  "not bold": {"saved":{"slides[0].ui.components[1].elements[0].font.bold":false,"slides[0].ui.components[1].elements[0].runs[0].font.bold":false}}
+}
+}

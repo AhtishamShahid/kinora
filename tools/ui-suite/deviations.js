@@ -1,0 +1,21 @@
+// Every difference between upstream's UI and ours that the suite accepts, in one place.
+// Tests look here through `deviates("id")`; nothing is excused anywhere else.
+
+/** Requests compared by presence in a test nowhere: when and how often they are made is the UI's own business. */
+export const AMBIENT_READS = [
+  /^\/api\/v1\/auth\/status$/, /^\/api\/v1\/auth\/verify$/, /^\/api\/user-config$/, /^\/api\/runtime-config$/,
+  /^\/api\/telemetry-status$/, /^\/api\/github-stars$/, /^\/api\/v1\/auth\/presenton\/status$/, /^\/api\/update-svg$/,
+  /^\/api\/ui-config$/,
+];
+
+export const DEVIATIONS = {
+  "no-mixpanel": "No analytics: the harness fails any test in which our UI asks for a mixpanel.com host. Requests to all outside hosts are blocked on both sides and listed per run.",
+  "no-minimum-splash": "The start-up splash is shown only as long as the checks take (upstream: at least 3 s).",
+  "session-checked-in-page": "The page itself asks for the session first (upstream: its Node server), one more GET auth/status.",
+  "export-saves-first": "Export saves pending edits before it starts; upstream exports the last saved state.",
+  "failed-save-shown": "A failed autosave is shown and tried again, and leaving with unsaved changes warns; upstream only logs it.",
+  "cancelled-export-silent": "A cancelled export is not reported as an error.",
+  "smart-scripts-sandboxed": "Smart slides are always drawn in sandboxed frames; upstream's editor draws them in the page, where text without a font of its own takes the app's (Syne). Ours has the system font, as upstream's thumbnails.",
+  "saves-on-leave": "Changes are saved when the editor is left, and before presenting and chat messages; upstream waits for its timer.",
+  "no-telemetry-switch": "Settings have no usage analytics switch, onboarding has no analytics toggle.",
+};

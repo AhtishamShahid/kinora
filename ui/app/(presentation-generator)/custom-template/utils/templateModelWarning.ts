@@ -81,8 +81,8 @@ function rememberNonSotaToastDismissed() {
     }
 }
 
-export function showTemplateV2ModelWarningIfNeeded(config: LLMConfig) {
-    if (isSotaTemplateModel(config) || hasDismissedNonSotaToast()) return;
+export function showTemplateV2ModelWarning() {
+    if (hasDismissedNonSotaToast()) return;
 
     notify.warning(
         "Template model warning",

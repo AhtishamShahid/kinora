@@ -1,0 +1,39 @@
+{
+"Select to edit can be switched off and stays off": {
+
+},
+"an image is replaced with a click": {
+  "tabs": {"value":["Stock search","Upload","Edit"]},
+  "search": {"reads":["GET /api/v1/ppt/images/search?limit=20&provider=pexels&query=forest"]},
+  "another image": {"saved":{"slides[0].html":"<section class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold leading-tight\">With image</h2><img src=\"<origin>/_ext/img/pexels-1.png\" alt=\"photo\" class=\"h-[320px] w-[480px] object-cover\" prompt=\"forest\"></div></section>"}}
+},
+"duplicate, move and delete a Smart slide": {
+  "Duplicate Slide": {"saved":{"slides[1..]":{"added":[{"content":{},"html":"<section class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold leading-tight\">First page</h2><p class=\"text-[24px]\">A paragraph of text.</p></div></section>","layout":"smart-html","layout_group":"smart-html"}]}}},
+  "Move Down": {"saved":{"slides[1..]":{"reordered":[1,0]}}},
+  "Delete Slide": {"saved":{"slides[2..]":{"removed":1}}}
+},
+"generation shows tokens and speed": {
+  "generate": {"reads":["GET /api/v1/ppt/presentation/<id>","GET /api/v1/ppt/presentation/stream/<id>"],"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"Smart deck about tea","file_paths":[],"generation_mode":"smart","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"Auto (English)","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]},
+  "figures": {"value":"In N"}
+},
+"no insert panel, layout picker or shortcuts dialog": {
+
+},
+"present a Smart deck": {
+
+},
+"slides are drawn, charts included": {
+
+},
+"text is edited in place": {
+  "another heading": {"reads":["GET /api/v1/ppt/chat/conversations?presentation_id=<id>&presentation_type=smart"],"saved":{"slides[0].html":"<section class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold leading-tight\">Changed heading</h2><p class=\"text-[24px]\">A paragraph of text.</p></div></section>"}},
+  "undo": {"saved":{"slides[0].html":"<section class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold leading-tight\">First page</h2><p class=\"text-[24px]\">A paragraph of text.</p></div></section>"}}
+},
+"the chat rewrites a slide": {
+  "ask": {"reads":["GET /api/v1/ppt/chat/conversations?presentation_id=<id>&presentation_type=smart","GET /api/v1/ppt/presentation/<id>"],"writes":[{"call":"POST /api/v1/ppt/chat/message/stream","body":{"attachments":[],"message":"UI context: the user is editing a rendered TemplateV2 presentation with the v2 assistant. Use getTemplateSummary, getAvailableLayouts, getAvailableBlocks, searchSlide, getSlideAtIndex, getContentSchemaFromLayoutId, addNewSlide, addNewSlideLayout, saveSlide, updateSlide, deleteSlide, addElement, updateElement, deleteElement, addComponent, createComponent, updateComponent, deleteComponent, readSourceDocuments, and generateAssets. For visible edits inside an existing slide, inspect with getSlideAtIndex and use the returned componentId/elementPath exactly. Use updateElement for element toolbar-style properties and updateComponent for component move, resize, duplicate, layer order, group, and ungroup actions. When adding or creating rendered elements/components, prefer reusable template blocks over primitives: for custom new slides, search getAvailableBlocks for a title/header text block first, then requested chart/table/content blocks, adapt their component JSON, and include the final requested content instead of placeholder blocks. Keep new rendered elements/components strictly inside the 1280x720 visible slide window.\nUI context: the currently selected slide is slide 1 (zero-based index 0).\nUser message: SUITE_SMART_EDIT","presentation_id":"<id>","presentation_type":"smart"}}]},
+  "restore": {"reads":["GET /api/v1/ppt/presentation/<id>"],"saved":{"slides[0].content.title":"(removed)","slides[0].html":"<section class=\"relative h-[720px] w-[1280px] overflow-hidden bg-slate-900 text-white\"><div class=\"flex h-full w-full flex-col gap-6 p-16\"><h2 class=\"text-[43px] font-bold leading-tight\">First page</h2><p class=\"text-[24px]\">A paragraph of text.</p></div></section>"}}
+},
+"the selected element is context for the chat": {
+  "ask about it": {"writes":[{"call":"POST /api/v1/ppt/chat/message/stream","body":{"attachments":[],"message":"UI context: the user is editing a rendered TemplateV2 presentation with the v2 assistant. Use getTemplateSummary, getAvailableLayouts, getAvailableBlocks, searchSlide, getSlideAtIndex, getContentSchemaFromLayoutId, addNewSlide, addNewSlideLayout, saveSlide, updateSlide, deleteSlide, addElement, updateElement, deleteElement, addComponent, createComponent, updateComponent, deleteComponent, readSourceDocuments, and generateAssets. For visible edits inside an existing slide, inspect with getSlideAtIndex and use the returned componentId/elementPath exactly. Use updateElement for element toolbar-style properties and updateComponent for component move, resize, duplicate, layer order, group, and ungroup actions. When adding or creating rendered elements/components, prefer reusable template blocks over primitives: for custom new slides, search getAvailableBlocks for a title/header text block first, then requested chart/table/content blocks, adapt their component JSON, and include the final requested content instead of placeholder blocks. Keep new rendered elements/components strictly inside the 1280x720 visible slide window.\nUI context: the user selected one HTML element from slide 1 (zero-based index 0). Edit this selected element within the authoritative full slide HTML; preserve unrelated elements.\nSelected element tag: h2.\nSelected element text: First page\n<selected_html>\n<h2 class=\"text-[43px] font-bold leading-tight\">First page</h2>\n</selected_html>\nUI context: the currently selected slide is slide 1 (zero-based index 0).\nUser message: SUITE_HELLO","presentation_id":"<id>","presentation_type":"smart"}}]}
+}
+}

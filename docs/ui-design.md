@@ -1,7 +1,8 @@
 # Replacing the web UI
 
 Phase 4. The features to keep are in [ui-inventory.md](ui-inventory.md), the desktop app in
-[desktop.md](desktop.md). Status: proposal; step 1 is needed whichever way step 3 is decided.
+[desktop.md](desktop.md). Status: step 1 is done
+(`ui/`, checked against upstream by `tools/ui-suite`), step 2 is in progress, step 3 is not decided.
 
 ## Starting point
 

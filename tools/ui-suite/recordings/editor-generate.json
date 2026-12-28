@@ -1,0 +1,15 @@
+{
+"a Smart presentation streams in": {
+  "generate": {"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"Tea in East Africa","file_paths":[],"generation_mode":"smart","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"Auto (English)","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]}
+},
+"a small window has the assistant in a drawer": {
+
+},
+"picker: generate images": {
+  "generate": {"reads":["GET /api/v1/ppt/images/generate?height=320&prompt=A+lighthouse+at+night&width=480"]},
+  "use one": {"saved":{"slides[0].ui.components[0].elements[0].focus_x":50,"slides[0].ui.components[0].elements[0].focus_y":50,"slides[0].ui.components[0].elements[0].prompt":"A lighthouse at night"}}
+},
+"text in an attached image is read when the question asks for it": {
+  "ask": {"writes":[{"call":"POST /api/read-file","body":{"filePath":"<tmp>/<id>/<id>/<id>.txt"}},{"call":"POST /api/v1/ppt/chat/message/stream","body":{"attachments":[],"message":"UI context: the user is editing a rendered TemplateV2 presentation with the v2 assistant. Use getTemplateSummary, getAvailableLayouts, getAvailableBlocks, searchSlide, getSlideAtIndex, getContentSchemaFromLayoutId, addNewSlide, addNewSlideLayout, saveSlide, updateSlide, deleteSlide, addElement, updateElement, deleteElement, addComponent, createComponent, updateComponent, deleteComponent, readSourceDocuments, and generateAssets. For visible edits inside an existing slide, inspect with getSlideAtIndex and use the returned componentId/elementPath exactly. Use updateElement for element toolbar-style properties and updateComponent for component move, resize, duplicate, layer order, group, and ungroup actions. When adding or creating rendered elements/components, prefer reusable template blocks over primitives: for custom new slides, search getAvailableBlocks for a title/header text block first, then requested chart/table/content blocks, adapt their component JSON, and include the final requested content instead of placeholder blocks. Keep new rendered elements/components strictly inside the 1280x720 visible slide window.\nUI context: the currently selected slide is slide 1 (zero-based index 0).\nUI context: the user attached image(s) to chat for this request. If they ask to add or replace an image, use addElement/updateElement with the exact image URL. If extracted text is provided, use it only for requests that ask to read or analyze the image.\nImage 1 (memo.png): /app_data/images/users/<id>/<id>.png\nExtracted image text 1:\nScanned memo\n\nCold brew sales rose 22 percent.\n\nApprove the Q3 budget.\nUser message: Read the text, SUITE_HELLO","presentation_id":"<id>","presentation_type":"standard"}},{"call":"POST /api/v1/ppt/files/decompose","body":{"file_paths":["<tmp>/<id>/<id>/memo.png"],"language":null}},{"call":"POST /api/v1/ppt/files/upload","body":["files: memo.png"]}]}
+}
+}

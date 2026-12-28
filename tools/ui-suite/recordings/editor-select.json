@@ -1,0 +1,84 @@
+{
+"a shape cannot be flipped or shrunk below the minimum": {
+  "drag the right edge past the left": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":8,"slides[0].ui.components[0].elements[0].points[2].x":8,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}}
+},
+"an undone change is not saved twice": {
+  "move and undo before the save": {}
+},
+"component first, then the element inside": {
+  "delete the element alone": {"saved":{"slides[0].ui.components[0..]":{"removed":1}}}
+},
+"corner handles keep the proportion": {
+  "bottom right": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":330.888,"slides[0].ui.components[0].elements[0].points[2].x":330.888,"slides[0].ui.components[0].elements[0].points[2].y":220.592,"slides[0].ui.components[0].elements[0].points[3].y":220.592,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}},
+  "top left": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":312.037,"slides[0].ui.components[0].elements[0].points[2].x":312.037,"slides[0].ui.components[0].elements[0].points[2].y":208.025,"slides[0].ui.components[0].elements[0].points[3].y":208.025,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].position.x":327.963,"slides[0].ui.components[0].position.y":191.975,"slides[0].ui.components[0].size":"(removed)"}},
+  "top right": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":174.429,"slides[0].ui.components[0].elements[0].points[2].x":174.429,"slides[0].ui.components[0].elements[0].points[2].y":116.286,"slides[0].ui.components[0].elements[0].points[3].y":116.286,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].position.y":283.714,"slides[0].ui.components[0].size":"(removed)"}},
+  "bottom left": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":171.333,"slides[0].ui.components[0].elements[0].points[2].x":171.333,"slides[0].ui.components[0].elements[0].points[2].y":114.222,"slides[0].ui.components[0].elements[0].points[3].y":114.222,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].position.x":468.667,"slides[0].ui.components[0].size":"(removed)"}}
+},
+"duplicate and delete": {
+  "duplicate": {"saved":{"slides[0].ui.components[2..]":{"added":[{"description":"pair","elements":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"a","points":[{"x":0,"y":0},{"x":300,"y":0},{"x":300,"y":200},{"x":0,"y":200}],"type":"vector"},{"closed":true,"decorative":false,"fill":{"color":"FDE047"},"name":"b","points":[{"x":0,"y":0},{"x":60,"y":0},{"x":60,"y":60},{"x":0,"y":60}],"type":"vector"}],"id":"pair_copy","position":{"x":216,"y":216},"size":{"height":200,"width":300}}]}}},
+  "delete from the menu": {"saved":{"slides[0].ui.components[2..]":{"removed":1}}},
+  "Delete key": {"saved":{"slides[0].ui.components[1..]":{"removed":1}}},
+  "undo": {"saved":{"slides[0].ui.components[1..]":{"added":[{"description":"other","elements":[{"closed":true,"decorative":false,"fill":{"color":"2563EB"},"name":"other","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"id":"other","position":{"x":800,"y":300},"size":{"height":120,"width":200}}]}}},
+  "Backspace": {"saved":{"slides[0].ui.components[1..]":{"removed":1}}}
+},
+"layer order from the menu": {
+  "Bring to Front": {"saved":{"slides[0].ui.components[0..]":{"reordered":[1,2,0]}}},
+  "/^Send Back(?!ward)/": {"saved":{"slides[0].ui.components[0..]":{"reordered":[2,0,1]}}},
+  "Bring Forward": {"saved":{"slides[0].ui.components[0..]":{"reordered":[1,0]}}},
+  "Send Backward": {"saved":{"slides[0].ui.components[0..]":{"reordered":[1,0]}}}
+},
+"layer order with the keyboard": {
+  "Alt+K brings forward": {"saved":{"slides[0].ui.components[0..]":{"reordered":[1,0]}}},
+  "Shift+Alt+K brings to the front": {"saved":{"slides[0].ui.components[1..]":{"reordered":[1,0]}}},
+  "Alt+J sends backward": {"saved":{"slides[0].ui.components[1..]":{"reordered":[1,0]}}},
+  "Shift+Alt+J sends to the back": {"saved":{"slides[0].ui.components[0..]":{"reordered":[1,0]}}}
+},
+"resize from the centre with Alt, and freely with Shift": {
+  "Alt and the corner": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":342.936,"slides[0].ui.components[0].elements[0].points[2].x":342.936,"slides[0].ui.components[0].elements[0].points[2].y":228.624,"slides[0].ui.components[0].elements[0].points[3].y":228.624,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}},
+  "Shift and the corner": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":291.195,"slides[0].ui.components[0].elements[0].points[2].x":291.195,"slides[0].ui.components[0].elements[0].points[2].y":194.13,"slides[0].ui.components[0].elements[0].points[3].y":194.13,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}}
+},
+"resize with all eight handles": {
+  "right edge": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":300.847,"slides[0].ui.components[0].elements[0].points[2].x":300.847,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}},
+  "bottom edge": {"saved":{"slides[0].ui.components[0].elements[0].points[2].y":203.146,"slides[0].ui.components[0].elements[0].points[3].y":203.146}},
+  "left edge": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":357.269,"slides[0].ui.components[0].elements[0].points[2].x":357.269,"slides[0].ui.components[0].position.x":343.578}},
+  "top edge": {"saved":{"slides[0].ui.components[0].elements[0].points[2].y":234.123,"slides[0].ui.components[0].elements[0].points[3].y":234.123,"slides[0].ui.components[0].position.y":209.023}}
+},
+"rotate": {
+  "a quarter turn": {"saved":{"slides[0].ui.components[0].elements[0].rotation":90.111,"slides[0].ui.components[0].size":"(removed)"}},
+  "undo": {"saved":{"slides[0].ui.components[0].elements[0].rotation":"(removed)","slides[0].ui.components[0].size":{"height":160,"width":240}}}
+},
+"select several, move, group and ungroup": {
+  "move both": {"saved":{"slides[0].ui.components[0].position.x":147.658,"slides[0].ui.components[0].position.y":243.405,"slides[0].ui.components[1].position.x":547.658,"slides[0].ui.components[1].position.y":323.405}},
+  "group": {"saved":{"slides[0].ui.components[0..]":{"removed":2,"added":[{"description":"Grouped components","elements":[{"__presenton_manual_position":true,"children":[{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"red_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"red_box","component_id":"red_box","component_instance_id":"red_box:0","name":"red_box","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"},{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"2563EB"},"name":"blue_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"blue_box","component_id":"blue_box","component_instance_id":"blue_box:1","name":"blue_box","position":{"x":400,"y":80},"size":{"height":120,"width":200},"type":"group"}],"name":"group","position":{"x":0,"y":0},"size":{"height":200,"width":600},"type":"group"}],"id":"group","position":{"x":147.658,"y":243.405}}]}}},
+  "the group moves as one": {"saved":{"slides[0].ui.components[0].position.x":197.442,"slides[0].ui.components[0].position.y":185.877}},
+  "ungroup": {"saved":{"slides[0].ui.components[0..]":{"removed":1,"added":[{"description":"Ungrouped component element","elements":[{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"red_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"red_box","component_id":"red_box","component_instance_id":"red_box:0","name":"red_box","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"}],"id":"group_part_1","position":{"x":197.442,"y":185.877}},{"description":"Ungrouped component element","elements":[{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"2563EB"},"name":"blue_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"blue_box","component_id":"blue_box","component_instance_id":"blue_box:1","name":"blue_box","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"}],"id":"group_part_2","position":{"x":597.442,"y":265.877}}]}}},
+  "group with the keyboard": {"saved":{"slides[0].ui.components[0..]":{"removed":2,"added":[{"description":"Grouped components","elements":[{"__presenton_manual_position":true,"children":[{"__presenton_manual_position":true,"children":[{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"red_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"red_box","component_id":"red_box","component_instance_id":"red_box:0","name":"red_box","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"}],"component_description":"Ungrouped component element","component_id":"group_part_1","component_instance_id":"group_part_1:0","name":"group_part_1","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"},{"__presenton_manual_position":true,"children":[{"__presenton_manual_position":true,"children":[{"closed":true,"decorative":false,"fill":{"color":"2563EB"},"name":"blue_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"component_description":"blue_box","component_id":"blue_box","component_instance_id":"blue_box:1","name":"blue_box","position":{"x":0,"y":0},"size":{"height":120,"width":200},"type":"group"}],"component_description":"Ungrouped component element","component_id":"group_part_2","component_instance_id":"group_part_2:1","name":"group_part_2","position":{"x":400,"y":80},"size":{"height":120,"width":200},"type":"group"}],"name":"group","position":{"x":0,"y":0},"size":{"height":200,"width":600},"type":"group"}],"id":"group","position":{"x":197.442,"y":185.877}}]}}}
+},
+"select, move and deselect": {
+  "select": {},
+  "move": {"saved":{"slides[0].ui.components[0].position.x":320,"slides[0].ui.components[0].position.y":330.199}},
+  "move again": {"saved":{"slides[0].ui.components[0].position.x":233.708,"slides[0].ui.components[0].position.y":409.853}},
+  "deselect": {}
+},
+"snapping to other boxes and the slide": {
+  "near the blue box's top edge": {"saved":{"slides[0].ui.components[0].position.x":133.276,"slides[0].ui.components[0].position.y":200}},
+  "near the slide's centre": {"saved":{"slides[0].ui.components[0].position.x":540,"slides[0].ui.components[0].position.y":300}},
+  "resize to the slide's right edge": {"saved":{"slides[0].ui.components[0].elements[0].points[1].x":735.454,"slides[0].ui.components[0].elements[0].points[2].x":735.454,"slides[0].ui.components[0].elements[0].rotation":0,"slides[0].ui.components[0].size":"(removed)"}}
+},
+"text blocks resize": {
+  "narrower": {"saved":{"slides[0].ui.components[0].elements[0].size.width":261.037,"slides[0].ui.components[0].size":"(removed)","slides[0].ui.components[0].rotation":0}}
+},
+"the toolbar stays on screen at the slide's edges": {
+
+},
+"undo and redo on the canvas": {
+  "move": {"saved":{"slides[0].ui.components[0].position.x":320,"slides[0].ui.components[0].position.y":330.199}},
+  "delete": {"saved":{"slides[0].ui.components[0..]":{"removed":1}}},
+  "Ctrl+Z": {"saved":{"slides[0].ui.components[0..]":{"added":[{"description":"red_box","elements":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"red_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"id":"red_box","position":{"x":320,"y":330.199},"size":{"height":120,"width":200}}]}}},
+  "Ctrl+Z again": {"saved":{"slides[0].ui.components[0].position.x":120,"slides[0].ui.components[0].position.y":120}},
+  "Ctrl+Shift+Z": {"saved":{"slides[0].ui.components[0].position.x":320,"slides[0].ui.components[0].position.y":330.199}},
+  "Ctrl+Y": {"saved":{"slides[0].ui.components[0..]":{"removed":1}}},
+  "the undo button": {"saved":{"slides[0].ui.components[0..]":{"added":[{"description":"red_box","elements":[{"closed":true,"decorative":false,"fill":{"color":"E11D48"},"name":"red_box","points":[{"x":0,"y":0},{"x":200,"y":0},{"x":200,"y":120},{"x":0,"y":120}],"type":"vector"}],"id":"red_box","position":{"x":320,"y":330.199},"size":{"height":120,"width":200}}]}}},
+  "the redo button": {"saved":{"slides[0].ui.components[0..]":{"removed":1}}}
+}
+}

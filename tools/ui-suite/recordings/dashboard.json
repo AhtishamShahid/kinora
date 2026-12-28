@@ -1,0 +1,28 @@
+{
+"a blank presentation with and without a template": {
+  "without": {"writes":[{"call":"POST /api/v1/ppt/presentation/create/blank"}]},
+  "query without": {"value":"/presentation?id&type"},
+  "with": {"writes":[{"call":"POST /api/v1/ppt/presentation/create/blank","body":{"template_id":"swift"}}]}
+},
+"cards: preview, date, kind; grid and list": {
+  "view after reload": {"value":"false"}
+},
+"duplicate and delete": {
+  "duplicate": {"writes":[{"call":"POST /api/v1/ppt/presentation/<id>/duplicate"}]},
+  "titles": {"value":["Original","Original (Copy)"]},
+  "delete": {"writes":[{"call":"DELETE /api/v1/ppt/presentation/<id>"}]}
+},
+"empty and failing lists": {
+
+},
+"links to other places": {
+  "links": {"value":["/community","/dashboard","/dashboard","/settings","/settings","/templates","/upload","/upload","https://discord.com/invite/9ZsKKxudNE","https://docs.presenton.ai/help","https://github.com/presenton/presenton"]}
+},
+"open a deck of each kind": {
+  "Standard deck": {"value":{"type":"standard"}},
+  "Smart deck": {"value":{"type":"smart"}}
+},
+"unknown page": {
+  "status": {"value":404}
+}
+}

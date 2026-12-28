@@ -1,0 +1,63 @@
+{
+"a file of another kind is refused; a file is removed": {
+  "refused": {"value":"Got it!\nSome files are not supported\nSupported: Word, PowerPoint, spreadsheets, PDF/TXT, and image files."}
+},
+"a generated deck can be regenerated": {
+  "question": {"value":["Regenerate Presentation?","This will replace the current slides with a newly generated version and clear undo history. Your current edits may be lost.","Cancel","Regenerate","Close"]},
+  "regenerate": {}
+},
+"a new prompt makes a new outline": {
+  "regenerate": {"reads":["GET /api/v1/ppt/chat/conversations?presentation_id=<id>&presentation_type=standard","GET /api/v1/ppt/outlines/stream/<id>"],"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"Something else entirely","file_paths":[],"generation_mode":"standard","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"Auto (English)","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]}
+},
+"a stream that breaks is tried again": {
+  "requests": {"value":3}
+},
+"all options reach the server": {
+  "tones": {"value":["Default","Casual","Professional","Funny","Educational","Sales Pitch"]},
+  "lengths": {"value":["Concise","Standard","Text-Heavy"]},
+  "Ctrl+Enter submits": {"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"Tea in East Africa","file_paths":[],"generation_mode":"standard","include_table_of_contents":true,"include_title_slide":true,"instructions":"Use short sentences","language":"French (Français)","n_slides":7,"tone":"professional","verbosity":"text-heavy","version":"v2-standard","web_search":false}}]}
+},
+"an outline that fails": {
+  "requests": {"value":4}
+},
+"attachments: several, duplicates, decomposed at the start": {
+  "duplicate": {"value":"Got it!\nAlready attached\nFiles that are already in the list were skipped."},
+  "automatic language is refused": {},
+  "next": {"writes":[{"call":"POST /api/v1/ppt/files/decompose","body":{"file_paths":["<tmp>/<id>/<id>/notes.txt","<tmp>/<id>/<id>/report.docx"],"language":"English"}},{"call":"POST /api/v1/ppt/files/upload","body":["files: notes.txt","files: report.docx"]},{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"","file_paths":["<tmp>/<id>/<id>/<id>.txt","<tmp>/<id>/<id>/notes.txt"],"generation_mode":"standard","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"English","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]}
+},
+"choose a template, then the outline arrives": {
+  "submit": {"writes":[{"call":"POST /api/v1/ppt/presentation/create","body":{"content":"Report on renewable energy","file_paths":[],"generation_mode":"standard","include_table_of_contents":false,"include_title_slide":false,"instructions":null,"language":"Auto (English)","n_slides":null,"tone":"default","verbosity":"standard","version":"v2-standard","web_search":false}}]},
+  "choose": {"reads":["GET /api/v1/ppt/chat/conversations?presentation_id=<id>&presentation_type=standard","GET /api/v1/ppt/outlines/stream/<id>"]}
+},
+"documents preview without documents": {
+
+},
+"edit, add and reorder outline slides, then generate": {
+  "generate": {"writes":[{"call":"POST /api/v1/ppt/presentation/prepare","body":{"layout":"swift","outlines":[{"content":"Content 2"},{"content":"# Solar power\nCheap and **fast**"},{"content":"Content 3"},{"content":"Outline title"}],"presentation_id":"<id>"}}]},
+  "query afterwards": {"value":["id","type"]}
+},
+"editor without an id": {
+
+},
+"guide on the first visit": {
+  "steps": {"value":["User guide · 1 of 3 Choose how your slides are designed Smart creates layouts around your content. Standard uses your chosen template. Set the slide count, language, and advanced settings beside the mode switch. Skip guide Next Close","User guide · 2 of 3 Write your presentation brief Describe your topic, audience, and key points. Use the paperclip to attach supporting documents. Choose a language when working with documents. Skip guide Back Next Close","User guide · 3 of 3 Generate your presentation Select the purple arrow, or press Command/Ctrl + Enter in your brief. Smart opens your generated presentation; Standard starts with an outline and template selection. Press ? on this page to reopen this guide. Skip guide Back Get started Close"]}
+},
+"nothing to work with": {
+  "submit": {},
+  "notice": {"value":"Got it!\nInput required\nProvide a prompt, upload a document, or select a community reference."}
+},
+"outline page without a presentation": {
+
+},
+"the assistant changes the outline": {
+  "ask": {"reads":["GET /api/v1/ppt/outlines/<id>"],"writes":[{"call":"POST /api/v1/ppt/chat/message/stream","body":{"attachments":[],"message":"UI context: the user is editing the outline draft. Use addOutline, updateOutline, and deleteOutline for outline edits. Keep at most 50 outline slides, and keep each outline content within 100 words.\nUser message: SUITE_OUTLINE","presentation_id":"<id>","presentation_type":"standard"}},{"call":"PUT /api/v1/ppt/outlines/<id>","body":{"slides":[{"content":"Content"},{"content":"Content 2"},{"content":"Content 3"}]}}]}
+},
+"the page and its options": {
+  "header links": {"value":["Presenton dashboard: /dashboard","Configure AI providers: /settings","Star Presenton on GitHub: https://github.com/presenton/presenton","Join Presenton on Discord: https://discord.com/invite/9ZsKKxudNE"]},
+  "slide counts": {"value":["5 slides","8 slides","9 slides","10 slides","11 slides","12 slides","13 slides","14 slides","15 slides","16 slides","17 slides","18 slides","19 slides","20 slides"]},
+  "languages": {"value":["Auto (English)","English","Spanish (Español)","French (Français)","German (Deutsch)","Portuguese (Português)","Italian (Italiano)","Dutch (Nederlands)","Russian (Русский)","Chinese (Simplified - 中文, 汉语)","Chinese (Traditional - 中文, 漢語)","Japanese (日本語)","Korean (한국어)","Arabic (العربية)","Hindi (हिन्दी)","Bengali (বাংলা)","Polish (Polski)","Czech (Čeština)","Slovak (Slovenčina)","Hungarian (Magyar)","Romanian (Română)","Bulgarian (Български)","Greek (Ελληνικά)","Serbian (Српски / Srpski)","Croatian (Hrvatski)","Bosnian (Bosanski)","Slovenian (Slovenščina)","Finnish (Suomi)","Swedish (Svenska)","Danish (Dansk)","Norwegian (Norsk)","Icelandic (Íslenska)","Lithuanian (Lietuvių)","Latvian (Latviešu)","Estonian (Eesti)","Maltese (Malti)","Welsh (Cymraeg)","Irish (Gaeilge)","Scottish Gaelic (Gàidhlig)","Ukrainian (Українська)","Hebrew (עברית)","Persian/Farsi (فارسی)","Turkish (Türkçe)","Kurdish (Kurdî / کوردی)","Pashto (پښتو)","Dari (دری)","Uzbek (Oʻzbek)","Kazakh (Қазақша)","Tajik (Тоҷикӣ)","Turkmen (Türkmençe)","Azerbaijani (Azərbaycan dili)","Urdu (اردو)","Tamil (தமிழ்)","Telugu (తెలుగు)","Marathi (मराठी)","Punjabi (ਪੰਜਾਬੀ / پنجابی)","Gujarati (ગુજરાતી)","Malayalam (മലയാളം)","Kannada (ಕನ್ನಡ)","Odia (ଓଡ଼ିଆ)","Sinhala (සිංහල)","Nepali (नेपाली)","Thai (ไทย)","Vietnamese (Tiếng Việt)","Lao (ລາວ)","Khmer (ភាសាខ្មែរ)","Burmese (မြန်မာစာ)","Tagalog/Filipino (Tagalog/Filipino)","Javanese (Basa Jawa)","Sundanese (Basa Sunda)","Malay (Bahasa Melayu)","Mongolian (Монгол)","Swahili (Kiswahili)","Hausa (Hausa)","Yoruba (Yorùbá)","Igbo (Igbo)","Amharic (አማርኛ)","Zulu (isiZulu)","Xhosa (isiXhosa)","Shona (ChiShona)","Somali (Soomaaliga)","Basque (Euskara)","Catalan (Català)","Galician (Galego)","Quechua (Runasimi)","Nahuatl (Nāhuatl)","Hawaiian (ʻŌlelo Hawaiʻi)","Maori (Te Reo Māori)","Tahitian (Reo Tahiti)","Samoan (Gagana Samoa)"]}
+},
+"the two modes compared": {
+
+}
+}

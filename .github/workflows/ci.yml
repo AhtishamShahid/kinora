@@ -59,6 +59,43 @@ jobs:
       - name: Single-user suite
         run: SINGLE_USER=1 bash tools/new-stack/check.sh
 
+  # The browser suite: the web UI served by the server, against recordings of upstream's UI.
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ui-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            ui/package-lock.json
+            tools/ui-suite/package-lock.json
+      - run: cargo build --locked -p presenton-server -p parity-mock-llm
+      - name: Build the web UI
+        run: npm ci && npm run build
+        working-directory: ui
+      - name: Playwright and its Chromium
+        run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tools/ui-suite
+      - name: Browser suite
+        run: node tools/ui-suite/run.js --work "$RUNNER_TEMP/ui-suite"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-suite-results
+          path: ${{ runner.temp }}/ui-suite/results
+          retention-days: 7
+
   # Slow (builds the server and the web UI from source), so only on request.
   docker:
     if: github.event_name == 'workflow_dispatch' && inputs.docker

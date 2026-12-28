@@ -1,0 +1,36 @@
+{
+"a deck that does not exist": {
+
+},
+"an empty deck gets a blank slide": {
+
+},
+"arrow keys belong to the text field while typing": {
+
+},
+"one slide fitted to the space": {
+  "1920x1080": {"value":{"height":1080,"width":1920}},
+  "1300x640": {"value":{"height":460,"width":818}}
+},
+"shortcuts dialog": {
+  "Windows and Linux": {"value":["Keyboard shortcuts","Work faster while the slide canvas is active. Shortcuts pause while you are typing in a text field.","Windows / Linux","macOS","Selection","Select and organize objects on the active slide.","Add to selection","Hold Shift while clicking to add or remove an object.","Shift","Click","Group objects","Combine two or more selected objects into one group.","Ctrl","G","Delete selection","Remove the selected object or objects from the slide.","Backspace","or","Delete","Editing","Common editing commands for slide objects.","Undo","Undo the last change made on the active slide.","Ctrl","Z","Redo","Restore the most recently undone slide change.","Ctrl","Shift","Z","or","Ctrl","Y","Copy selection","Copy the selected object or objects.","Ctrl","C","Paste","Paste copied objects with a small position offset.","Ctrl","V","Arrange","Change the selected object’s layer position.","Bring forward","Move the selected object forward by one layer.","Alt","K","Bring to front","Move the selected object above every other object.","Shift","Alt","K","Send backward","Move the selected object backward by one layer.","Alt","J","Send to back","Move the selected object behind every other object.","Shift","Alt","J","Slide navigation","Move between slides without leaving the canvas.","Previous slide","Open the slide before the active slide.","←","or","↑","Next slide","Open the slide after the active slide.","→","or","↓","Help","Quickly return to this reference.","Keyboard shortcuts","Open this keyboard-shortcuts guide.","?","Showing shortcuts for Windows and Linux.","Close"]},
+  "macOS": {"value":["Keyboard shortcuts","Work faster while the slide canvas is active. Shortcuts pause while you are typing in a text field.","Windows / Linux","macOS","Selection","Select and organize objects on the active slide.","Add to selection","Hold Shift while clicking to add or remove an object.","⇧","Click","Group objects","Combine two or more selected objects into one group.","⌘","G","Delete selection","Remove the selected object or objects from the slide.","⌫","or","Delete","Editing","Common editing commands for slide objects.","Undo","Undo the last change made on the active slide.","⌘","Z","Redo","Restore the most recently undone slide change.","⌘","⇧","Z","or","⌘","Y","Copy selection","Copy the selected object or objects.","⌘","C","Paste","Paste copied objects with a small position offset.","⌘","V","Arrange","Change the selected object’s layer position.","Bring forward","Move the selected object forward by one layer.","⌥","K","Bring to front","Move the selected object above every other object.","⇧","⌥","K","Send backward","Move the selected object backward by one layer.","⌥","J","Send to back","Move the selected object behind every other object.","⇧","⌥","J","Slide navigation","Move between slides without leaving the canvas.","Previous slide","Open the slide before the active slide.","←","or","↑","Next slide","Open the slide after the active slide.","→","or","↓","Help","Quickly return to this reference.","Keyboard shortcuts","Open this keyboard-shortcuts guide.","?","Showing shortcuts for macOS.","Close"]}
+},
+"speaker notes are shown where they exist": {
+
+},
+"the logo leads to the dashboard": {
+
+},
+"the tools panel closes; on narrow windows the assistant is a drawer": {
+
+},
+"title in place": {
+  "blur saves": {"saved":{"title":"Second **bold** title"}},
+  "Escape cancels": {},
+  "Enter saves": {"saved":{"title":"Third title"}}
+},
+"wheel and arrow keys": {
+
+}
+}

@@ -95,7 +95,7 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
           box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.06) !important;
           padding: clamp(9px, 0.5rem + 0.35vw, 12px) clamp(11px, 0.65rem + 0.5vw, 14px) !important;
           gap: clamp(8px, 0.5rem + 0.35vw, 11px) !important;
-          backdrop-filter: blur(6px) !important;
+          /* Only the prefixed form, as in upstream's build: styled-jsx drops the standard one. */
           -webkit-backdrop-filter: blur(6px) !important;
           width: 100% !important;
           max-width: 100% !important;
@@ -284,7 +284,6 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
           border: 1px solid rgba(148, 163, 184, 0.22) !important;
           background: rgba(2, 6, 23, 0.6) !important;
           box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.06) !important;
-          backdrop-filter: blur(6px) !important;
           -webkit-backdrop-filter: blur(6px) !important;
         }
 

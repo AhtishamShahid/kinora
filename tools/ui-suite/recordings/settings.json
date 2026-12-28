@@ -1,0 +1,36 @@
+{
+"a key can be shown": {
+
+},
+"an unfinished provider keeps one on the page; other changes are dropped": {
+  "notice": {"value":"Got it!\nProvider setup required\nComplete the selected text provider configuration and save it before leaving Settings."}
+},
+"custom text provider: check, model, limits, save": {
+  "check models": {"writes":[{"call":"POST /api/v1/ppt/openai/models/available","body":{"api_key":"x","url":"<origin>/v1"}}]},
+  "models": {"value":["mock-model"]},
+  "save": {"reads":["GET /api/v1/ppt/images/search?limit=1&provider=pexels&query=business&strict_api_key=true"],"writes":[{"call":"POST /api/user-config","body":{"CUSTOM_LLM_API_KEY":"x","CUSTOM_LLM_URL":"<origin>/v1","CUSTOM_MODEL":"mock-model","DISABLE_IMAGE_GENERATION":false,"IMAGE_PROVIDER":"pexels","LLM":"custom","LLM_GENERATION_PROFILE":"","LLM_MAX_OUTPUT_TOKENS":4000,"LLM_REASONING_BUDGET_TOKENS":"","PEXELS_API_KEY":"px-parity","PRESENTON_CONNECTED":false,"PRESENTON_EMAIL":null,"WEB_GROUNDING":false}}]},
+  "notice": {"value":"Got it!\nSettings saved\nYour configuration was saved successfully."}
+},
+"fields of every image and web search provider": {
+  "image providers": {"value":{"ComfyUI":{"choices":1,"fields":["text · http://192.168.1.7:8188","textarea · Paste your ComfyUI workflow JSON here (export via \"Export (API)\" in ComfyUI)"]},"Custom":{"choices":2,"fields":["password · Key for your image endpoint","text · Base URL (include /v1)"]},"GPT Image 2":{"choices":2,"fields":["password · Enter your OpenAI API Key"]},"GPT Image 2.5 Flare":{"choices":2,"fields":["password · Enter your OpenAI API Key"]},"GPT Image 2.5 Sunburst":{"choices":2,"fields":["password · Enter your OpenAI API Key"]},"Gemini Flash":{"choices":1,"fields":["password · Enter your Google API Key"]},"NanoBanana Pro":{"choices":1,"fields":["password · Enter your Google API Key"]},"Open WebUI":{"choices":1,"fields":["text · http://localhost:3000/api/v1","password · API key"]},"Pexels":{"choices":1,"fields":["password · Enter your Pexels API Key"]},"Pixabay":{"choices":1,"fields":["password · Enter your Pixabay API Key"]}}},
+  "web search providers": {"value":{"Brave":{"choices":1,"fields":["password","number"]},"Default (Model)":{"choices":1,"fields":[]},"Exa":{"choices":1,"fields":["password","number"]},"Firecrawl":{"choices":1,"fields":["password","number"]},"Keenable":{"choices":1,"fields":["password","number"]},"SearXNG":{"choices":1,"fields":["url · https://search.example.com","number"]},"Tavily":{"choices":1,"fields":["password","number"]},"TinyFish":{"choices":1,"fields":["password","number"]},"WebRouter":{"choices":1,"fields":["number"]}}}
+},
+"fields of every text provider": {
+  "fields": {"value":{"Amazon Bedrock":["text · e.g. us.anthropic.claude-haiku-4-5-20251001-v1:0","text · e.g. us-east-1","password · Use this OR AWS access keys below","text · Use with AWS Secret Access Key","password · Use with AWS Access Key ID","number · Enter a token limit","checkbox"],"Anthropic":["password · Enter your Anthropic API Key","number · Enter a token limit","checkbox"],"Azure OpenAI":["password · Enter your Azure OpenAI API Key","text · https://your-resource.openai.azure.com","text · e.g. gpt-5.4-mini","text · e.g. 2024-12-01-preview","number · Enter a token limit","checkbox"],"Cerebras":["password · Enter your Cerebras API Key","number · Enter a token limit","checkbox"],"ChatGPT":["number · Provider default"],"Custom":["password · Enter your Custom LLM API Key","text · OpenAI-compatible URL","number · Enter a token limit","checkbox"],"DeepSeek":["password · Enter your DeepSeek API Key","number · Enter a token limit","checkbox"],"Fireworks":["password · Enter your Fireworks API Key","text · https://api.fireworks.ai/inference/v1","number · Enter a token limit","checkbox"],"Google":["password · Enter your Google API Key","number · Enter a token limit","checkbox"],"LM Studio":["password · Enter your LM Studio API key (optional)","text · http://localhost:1234/v1","number · Enter a token limit","checkbox"],"LiteLLM":["password · Optional if your proxy does not require auth","text · e.g. http://host.docker.internal:4000/v1","number · Enter a token limit","checkbox"],"Ollama":["text · http://host.docker.internal:11434","number · Enter a token limit","checkbox"],"OpenAI":["password · Enter your OpenAI API Key","number · Enter a token limit","checkbox"],"OpenRouter":["password · Enter your OpenRouter API Key","number · Enter a token limit","checkbox"],"Presenton":[],"Together AI":["password · Enter your Together AI API Key","text · https://api.together.ai/v1","number · Enter a token limit","checkbox"],"Vertex AI":["password · Enter your Vertex AI API Key","text · e.g. gemini-3.8-flash","number · Enter a token limit","checkbox"]}}
+},
+"images and web search off and on; test search": {
+  "test": {"writes":[{"call":"POST /api/v1/ppt/images/test","body":{"IMAGE_PROVIDER":"pexels","PEXELS_API_KEY":"px-parity"}}]},
+  "images off": {"writes":[{"call":"POST /api/user-config","body":{"CUSTOM_LLM_API_KEY":"x","CUSTOM_LLM_URL":"<origin>/v1","CUSTOM_MODEL":"mock-model","DISABLE_IMAGE_GENERATION":true,"IMAGE_PROVIDER":"pexels","LLM":"custom","LLM_GENERATION_PROFILE":"","LLM_MAX_OUTPUT_TOKENS":4000,"LLM_REASONING_BUDGET_TOKENS":"","PEXELS_API_KEY":"px-parity","PRESENTON_CONNECTED":false,"PRESENTON_EMAIL":null,"WEB_GROUNDING":false}}]},
+  "web search on": {"writes":[{"call":"POST /api/user-config","body":{"CUSTOM_LLM_API_KEY":"x","CUSTOM_LLM_URL":"<origin>/v1","CUSTOM_MODEL":"mock-model","DISABLE_IMAGE_GENERATION":true,"IMAGE_PROVIDER":"pexels","LLM":"custom","LLM_GENERATION_PROFILE":"","LLM_MAX_OUTPUT_TOKENS":4000,"LLM_REASONING_BUDGET_TOKENS":"","PEXELS_API_KEY":"px-parity","PRESENTON_CONNECTED":false,"PRESENTON_EMAIL":null,"WEB_GROUNDING":true,"WEB_SEARCH_PROVIDER":"auto"}}]}
+},
+"overview": {
+
+},
+"preferences": {
+  "language": {}
+},
+"saving without a key is refused": {
+  "save": {},
+  "result": {"value":{"enabled":true,"notice":"Got it!\nCannot save settings\nOpenAI API key is required."}}
+}
+}
