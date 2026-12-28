@@ -1,7 +1,7 @@
 # Resources: Rust image vs the old stack
 
-Rust image: built from source and measured on a GitHub runner, 2026-12-23 (CI job `docker`, commit
-11124de). The per-layer sizes and the figures marked † are from an earlier build of the same day,
+Rust image: built from source and measured on a GitHub runner, 2026-12-28 (CI job `docker`, commit
+ab3599d), the first one without Chromium. The per-layer sizes and the figures marked † are from an earlier build of 2026-12-23,
 on the host of the old-stack baseline (x86_64, 4 vCPU). Old-stack numbers are from
 `baseline/README.md` / `baseline/results/2026-12-21.json` and `docs/export-design.md` §3 E1
 unless marked otherwise. MB = MiB throughout.
@@ -13,16 +13,16 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 
 | | Old stack (`ghcr.io/presenton/presenton`) | Rust image | Change |
 |---|---|---|---|
-| Image, compressed (pull size) | **1,539 MB**, 29 layers | **445 MB** (`gzip -1` of `docker save`) | −71 % |
-| Image, unpacked | ~3,000–3,500 MB (est.) | **871 MB** | ~−70 % |
+| Image, compressed (pull size) | **1,539 MB**, 29 layers | **335 MB** (`gzip -1` of `docker save`) | −78 % |
+| Image, unpacked | ~3,000–3,500 MB (est.) | **634 MB** | ~−80 % |
 | Processes at idle | nginx, node `start.js`, Next.js, FastAPI, MCP server | `tini` + `presenton` | |
 | Idle RSS, whole container | ~600 MB: FastAPI 298 + MCP 133 (measured) + Next.js 125 (same build, measured here) + nginx/`start.js` ~50 (est.) | **25 MB** | −96 % |
 | Startup (`docker run` → API answers) | not measured (`start.js` waits for FastAPI, Next.js and nginx) | **0.9 s** | |
-| Template deck PPTX+PDF export, peak | 729–957 MB PSS, 1.5–1.6 GB RSS for the export tree alone (Node + Chromium), 7–15 s | **135 MB RSS, whole container**, no browser, 1.1 s for PPTX + PDF | −81 % or more |
-| Smart deck export, peak | as above | **664 MB RSS / 375 MB PSS** (chrome-headless-shell 556 MB RSS), 1.8 s | |
+| Template deck PPTX+PDF export, peak | 729–957 MB PSS, 1.5–1.6 GB RSS for the export tree alone (Node + Chromium), 7–15 s | **108 MB RSS, whole container**, no browser, 0.9 s for PPTX + PDF | −81 % or more |
+| Smart deck export, peak | as above | **122 MB RSS / 112 MB PSS**, no browser, 0.6 s | −84 % or more |
 | Document upload with OCR, peak | FastAPI 298 MB + LiteParse Node 228–232 MB (measured here) ≈ 530 MB | **112 MB** (`tesseract` 67 MB) | −79 % |
 | Generation (mock LLM), peak | FastAPI 298–420 MB + Next | **82 MB** | |
-| After the whole suite (models loaded, Chromium idle-stopped) | ~0.9–1 GB (est.; 418 MB API after one icon search, measured) | **107 MB** | |
+| After the whole suite (models loaded) | ~0.9–1 GB (est.; 418 MB API after one icon search, measured) | **107 MB** | |
 | Web UI running (first page opened) | — (always on) | +121 MB (Next.js), started on demand, stopped after 15 min idle | |
 
 ## Image
@@ -37,7 +37,7 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 | Bundled templates (16) | 52.2 | 79.1 | upstream assets, unchanged |
 | Static assets (9,072 icon SVGs, placeholders) | 1.0 | 12.9 | |
 | Next.js `public/` (vendored fonts 76 MB, UI media) | 52.6 | 90.7 | also read by native export (`/vendor/fonts`) |
-| chrome-headless-shell 158.0.8127.88 (en-US locale only) | 104.8 | 232.8 | Smart slides only |
+| chrome-headless-shell 158.0.8127.88 (en-US locale only) | 104.8 | 232.8 | now only in the `with-chromium` image |
 | Node.js 22 binary | 43.3 | 118.9 | interim UI layer |
 | Next.js standalone server (UI) | 17.7 | 57.7 | interim UI layer |
 | Icon vector store | 2.1 | 2.2 | |
@@ -48,9 +48,9 @@ Inside the apt layer (installed sizes, after pruning):
 
 | Component | MB | |
 |---|---|---|
-| Fonts | 52 | the native renderer's fixed fallback chain (Liberation, DejaVu core, Inter without Inter Display, Carlito, Caladea, WenQuanYi Zen Hei as the one CJK family, `unifont.otf` only) + Noto Color Emoji (10.5) for Chromium |
+| Fonts | 52 | the native renderer's fixed fallback chain (Liberation, DejaVu core, Inter without Inter Display, Carlito, Caladea, WenQuanYi Zen Hei as the one CJK family, `unifont.otf` only) + Noto Color Emoji (10.5); since then also FreeSans, FreeSerif and Loma (~5.5) |
 | Tesseract + English data + leptonica/ICU/pango deps | ~60 | `osd.traineddata` removed (OCR runs with `--psm 6`) |
-| Chromium shared libraries (NSS, ATK, X11 client libs, ALSA, `libgbm.so.1`) | ~14 | `libgbm.so.1` is unpacked alone: the `libgbm1` package pulls Mesa + LLVM (220 MB) that a `--disable-gpu` headless shell never loads |
+| Chromium shared libraries, now only in the `with-chromium` image (NSS, ATK, X11 client libs, ALSA, `libgbm.so.1`) | ~14 | `libgbm.so.1` is unpacked alone: the `libgbm1` package pulls Mesa + LLVM (220 MB) that a `--disable-gpu` headless shell never loads |
 | `tini`, `ca-certificates`, `fontconfig-config` | ~2 | |
 
 What the old image had and this one does not: Python venv (687 MB), Noto fonts (~770 MB),
@@ -79,13 +79,13 @@ phase (includes everything still resident from earlier phases).
 | document upload: scanned PDF, OCR | 1.0 s | 110 | 106 | presenton 41, tesseract 67 |
 | document upload: PNG/JPEG, OCR | 1.2 s | 112 | 109 | presenton 44, tesseract 67 |
 | generation, template deck (mock LLM) | 0.6 s | 82 | 81 | presenton |
-| template export PPTX + PDF (native, 5 slides) | 1.1 s | 135 | 134 | presenton; no browser |
-| API generate + export (52, 3 decks) | 2.0 s | 144 | 143 | |
-| Smart export PDF + PPTX (Chromium) | 1.8 s | 638 | 350 | chrome-headless-shell 530 RSS (shared pages counted per process), presenton 106 |
-| Smart regenerate + v2 generate/export | 1.7 s | 664 | 375 | chrome-headless-shell 556, presenton 106 |
-| template creation from PPTX (native previews) | 2.6 s | 714 | 427 | presenton 170 (+ idle Chromium) |
-| MCP suite | 5.6 s | 757 | 470 | presenton 213 (+ idle Chromium 543) |
-| after the suite, Chromium stopped (60 s idle) | | 107 | 106 | presenton 106 (icon model loaded) |
+| template export PPTX + PDF (native, 5 slides) | 0.9 s | 108 | 107 | presenton; no browser |
+| API generate + export (52, 3 decks) | 1.6 s | 115 | 113 | |
+| Smart export PDF + PPTX | 0.6 s | 122 | 112 | presenton 105, its script process 15 (with Chromium: 1.8 s, 638 RSS, 350 PSS) |
+| Smart regenerate + v2 generate/export | 1.3 s | 120 | 112 | the same (with Chromium: 1.7 s, 664 RSS, 375 PSS) |
+| template creation from PPTX (native previews) | 2.5 s | 173 | 171 | presenton |
+| MCP suite | 4.2 s | 190 | 183 | presenton 173, script process 16 |
+| after the suite | | 107 | 106 | presenton 106 (icon model loaded) |
 | + web UI opened | | 228 | 224 | Next.js 121 |
 
 ### Allocator
@@ -121,13 +121,13 @@ Reproduce: `python3 tools/docker/measure.py --binary target/release/presenton --
 
 - `docker run` → `/api/v1/auth/status` answers: **0.9 s** on a fresh volume (schema
   creation, default template import), faster on later starts.
-- `docker stop`: 0.1–0.2 s (SIGTERM handled; tini reaps Chromium's helpers).
+- `docker stop`: 0.1–0.2 s (SIGTERM handled).
 
 ## Parity of the image
 
 `DOCKER_IMAGE=<image> TEMPLATES_DIR=... bash tools/new-stack/check.sh` (container as the
-unprivileged user, its own fonts, templates, icon model and chrome-headless-shell): all 25
+unprivileged user, its own fonts, templates and icon model): all 25
 scenarios of `passing.txt`, snapshots identical and LLM/external requests identical; the
 single-user suite passed too on the earlier image†. This includes 51–54 (native PPTX/PDF export with the image's font
-set, Smart export through the bundled headless shell) and 41 (documents, OCR through the
+set, Smart export without a browser) and 41 (documents, OCR through the
 image's tesseract, no ImageMagick in the image).

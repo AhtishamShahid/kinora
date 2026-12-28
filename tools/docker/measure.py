@@ -43,7 +43,7 @@ PHASES = {
                            ("documents: rest", 37, None)],
     "51-generate-ui-standard": [("generation (mock LLM, template deck)", 1, 15),
                                 ("template export PPTX+PDF (native)", 16, 19), ("template export, Next routes", 20, None)],
-    "54-generate-smart": [("Smart generation (mock LLM)", 1, 8), ("Smart export PDF+PPTX (Chromium)", 9, 12),
+    "54-generate-smart": [("Smart generation (mock LLM)", 1, 8), ("Smart export PDF+PPTX", 9, 12),
                           ("Smart regenerate + v2 generate/export", 13, None)],
 }
 SCENARIOS = ["00-setup", "05-fresh-state", "10-provider-settings", "20-admin-users", "30-api-keys", "40-presentations",
