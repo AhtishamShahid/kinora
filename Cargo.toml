@@ -53,3 +53,7 @@ debug = "line-tables-only"
 # API-key hashing is deliberately slow; unoptimised it makes debug tests crawl.
 [profile.dev.package.argon2]
 opt-level = 3
+
+# Slides' scripts have a second of time: unoptimised, QuickJS misses it on slow machines.
+[profile.dev.package.rquickjs-sys]
+opt-level = 2

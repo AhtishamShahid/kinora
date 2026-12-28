@@ -10,6 +10,11 @@ const WHITE: [u8; 3] = [255, 255, 255];
 const RED: [u8; 3] = [255, 0, 0];
 const BLUE: [u8; 3] = [0, 0, 255];
 
+/// Where the fallback fonts are on systems that do not have them installed.
+fn font_dirs() -> Vec<std::path::PathBuf> {
+    std::env::var_os("PRESENTON_FONT_DIRS").map(|dirs| std::env::split_paths(&dirs).collect()).unwrap_or_default()
+}
+
 /// `nodes` on a white page; their parents are given with one added for the page.
 fn paint(nodes: &[Value]) -> tiny_skia::Pixmap {
     let parent = |n: &Value| n["parent"].as_u64().unwrap_or(0);
@@ -26,7 +31,7 @@ fn paint(nodes: &[Value]) -> tiny_skia::Pixmap {
     }
     let deck: DeckSnapshot =
         serde_json::from_value(json!({ "version": 1, "slides": [{ "width": 400, "height": 300, "nodes": all }] })).unwrap();
-    let mut r = Renderer::new(FontLibrary::with_default_chain(&[]), &NoResources);
+    let mut r = Renderer::new(FontLibrary::with_default_chain(&font_dirs()), &NoResources);
     assert!(r.render_pdf(&[PdfPage::Slide(&deck.slides[0])]).unwrap().starts_with(b"%PDF-"));
     tiny_skia::Pixmap::decode_png(&r.render_png(&deck.slides[0], 1.0).unwrap()).unwrap()
 }
@@ -165,7 +170,9 @@ fn collapsed_borders_on_the_edge() {
 /// `一` is a horizontal stroke; it stays one in vertical text and is turned in sideways text.
 #[test]
 fn ideographs_stand_upright() {
-    if !std::path::Path::new("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc").exists() {
+    let mut dirs = font_dirs();
+    dirs.push("/usr/share/fonts/truetype/wqy".into());
+    if !dirs.iter().any(|d| d.join("wqy-zenhei.ttc").exists()) {
         eprintln!("skipped: WenQuanYi Zen Hei not installed");
         return;
     }

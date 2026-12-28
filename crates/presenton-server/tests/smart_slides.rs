@@ -75,7 +75,13 @@ async fn a_stuck_engine_is_killed() {
 async fn failures_are_errors() {
     assert!(matches!(resolve_with(Path::new("/nonexistent"), &request(&[CHART]), unknown()).await, Err(Error::Start(_))));
     // A process that ends without an answer, as a crashed child does.
-    let failing = if cfg!(windows) { "C:/Windows/System32/where.exe" } else { "/bin/false" };
+    let failing = if cfg!(windows) {
+        "C:/Windows/System32/where.exe"
+    } else if cfg!(target_os = "macos") {
+        "/usr/bin/false"
+    } else {
+        "/bin/false"
+    };
     assert!(matches!(resolve_with(Path::new(failing), &request(&[CHART]), unknown()).await, Err(Error::Died(_))));
 }
 

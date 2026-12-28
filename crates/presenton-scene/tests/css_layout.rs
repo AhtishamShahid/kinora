@@ -52,7 +52,8 @@ impl Installed {
             }
         }
         let mut out = HashMap::new();
-        walk(Path::new("/usr/share/fonts"), &mut out);
+        let dirs = std::env::var_os("PRESENTON_FONT_DIRS").unwrap_or_else(|| "/usr/share/fonts".into());
+        std::env::split_paths(&dirs).for_each(|dir| walk(&dir, &mut out));
         Self(out)
     }
 }

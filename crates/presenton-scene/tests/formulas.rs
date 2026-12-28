@@ -3,7 +3,6 @@
 #![allow(clippy::expect_used)]
 
 use std::collections::BTreeMap;
-use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -12,8 +11,14 @@ use presenton_scene::layout::{Gap, LayoutOptions, LayoutResult, Resources, formu
 use presenton_smart::{Limits, Response, resolve};
 use serde_json::json;
 
-/// The first maths font, where the export image has it.
-const FONT: &str = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf";
+/// The first maths font.
+const FONT: &str = "LiberationSerif-Regular.ttf";
+
+/// Where the export image has it, or `PRESENTON_FONT_DIRS`.
+fn font() -> Option<Vec<u8>> {
+    let dirs = std::env::var_os("PRESENTON_FONT_DIRS").unwrap_or_else(|| "/usr/share/fonts/truetype/liberation".into());
+    std::env::split_paths(&dirs).find_map(|dir| std::fs::read(dir.join(FONT)).ok())
+}
 
 struct Files;
 
@@ -22,7 +27,7 @@ impl Resources for Files {
         None
     }
     fn system_font(&self, file: &str) -> Option<Arc<Vec<u8>>> {
-        if FONT.ends_with(file) { std::fs::read(FONT).ok().map(Arc::new) } else { None }
+        if file == FONT { font().map(Arc::new) } else { None }
     }
 }
 
@@ -61,7 +66,7 @@ fn laid_out_from_markup() {
     let mut markup = resolve(&request, &Limits::default()).expect("rendered").formulas;
     let result = with(&html, markup.clone());
     assert_eq!(has_gap(&result), [false, false]);
-    if Path::new(FONT).exists() {
+    if font().is_some() {
         let nodes = &result.snapshot.slides[0].nodes;
         let marks: BTreeMap<_, _> = nodes.iter().filter_map(|n| Some((n.tag.as_str(), n.math.as_ref()?))).collect();
         assert!(marks["mfrac"].bar.is_some_and(|bar| bar.w > 0.0));

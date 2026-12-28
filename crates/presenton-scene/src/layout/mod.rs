@@ -376,7 +376,8 @@ mod tests {
                 }
                 None
             }
-            let p = find(std::path::Path::new("/usr/share/fonts"), file)?;
+            let dirs = std::env::var_os("PRESENTON_FONT_DIRS").unwrap_or_else(|| "/usr/share/fonts".into());
+            let p = std::env::split_paths(&dirs).find_map(|dir| find(&dir, file))?;
             std::fs::read(p).ok().map(Arc::new)
         }
     }

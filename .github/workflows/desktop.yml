@@ -88,23 +88,32 @@ jobs:
       # checkout skip without them.
       - name: Server tests
         if: runner.os != 'Linux'
-        run: TEMPLATES_DIR="$PWD/target/desktop-resources/templates" cargo test --workspace --locked --no-fail-fast
+        run: |
+          resources=$PWD/target/desktop-resources
+          [ "$RUNNER_OS" != Windows ] || resources=$(cygpath -m "$resources")
+          TEMPLATES_DIR="$resources/templates" PRESENTON_FONT_DIRS="$resources/fonts" cargo test --workspace --locked --no-fail-fast
       - name: Check and test the app
+        if: ${{ !cancelled() }}
         working-directory: crates/presenton-desktop
         run: |
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
       - name: Build the packages
+        id: packages
+        if: ${{ !cancelled() }}
         working-directory: crates/presenton-desktop
         run: npx --yes @tauri-apps/cli@2.13.1 build --config tauri.bundle.json --bundles "${{ matrix.bundles }}"
       - name: Start the app
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           screen=(); [ "$RUNNER_OS" != Linux ] || screen=(xvfb-run -a dbus-run-session)
           "${screen[@]}" bash crates/presenton-desktop/smoke.sh
       - name: Sizes
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           { ls -l target/release/presenton-desktop*; find target/release/bundle -maxdepth 2 -type f -exec ls -l {} +; } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         with:
           name: presenton-${{ matrix.os }}
           path: |
