@@ -214,7 +214,9 @@ fn write_el(e: &Engine<'_>, i: usize, around: &Around<'_>, root_display: Option<
         };
         set(prop, v);
     }
-    for (name, v) in css.iter().filter(|(n, _)| OTHER.contains(&n.as_str())) {
+    // Those of the drawing as a whole are its box's.
+    let of_box = |name: &str| root_display.is_some() && matches!(name, "clip-path" | "mask" | "filter" | "mix-blend-mode");
+    for (name, v) in css.iter().filter(|(n, _)| OTHER.contains(&n.as_str()) && !of_box(n)) {
         let v = if !name.ends_with("-color") {
             v.clone()
         } else if v.eq_ignore_ascii_case("currentcolor") {

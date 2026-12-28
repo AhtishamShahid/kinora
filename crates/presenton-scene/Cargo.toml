@@ -24,3 +24,6 @@ read-fonts = "0.47"
 presenton-export = { path = "../presenton-export" }
 presenton-smart = { path = "../presenton-smart" }
 
+
+[dev-dependencies]
+presenton-render = { path = "../presenton-render" }

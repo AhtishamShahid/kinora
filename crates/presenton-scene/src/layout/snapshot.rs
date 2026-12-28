@@ -29,6 +29,8 @@ const EXTRA_PROPERTIES: &[(&str, &str)] = &[
     ("text-decoration-skip-ink", "auto"),
     ("paint-order", "normal"),
     ("isolation", "auto"),
+    ("text-orientation", "mixed"),
+    ("border-collapse", "separate"),
     ("border-image-source", "none"),
     ("background-origin", "padding-box"),
     ("will-change", "auto"),

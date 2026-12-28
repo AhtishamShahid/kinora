@@ -18,11 +18,13 @@
 mod assets;
 pub mod child;
 mod engine;
+mod measure;
 
 use presenton_export::snapshot::ChartSnapshot;
 use serde::{Deserialize, Serialize};
 
-pub use engine::resolve;
+pub use engine::{resolve, resolve_measured};
+pub use measure::Question;
 
 /// One element or text of a slide, in document order. The first node of a slide is the element
 /// the slide is mounted in.

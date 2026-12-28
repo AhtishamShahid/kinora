@@ -5,9 +5,10 @@
 (function () {
   "use strict";
   const input = JSON.parse(globalThis.__input);
-  const native = { isColor: globalThis.__isColor };
+  const native = { isColor: globalThis.__isColor, width: globalThis.__width };
   delete globalThis.__input;
   delete globalThis.__isColor;
+  delete globalThis.__width;
   const slides = input.slides.map(() => ({ gaps: new Set(), dom: null, contexts: new Map(), document: null }));
   let current = null;
   const gap = (what) => { if (current && current.gaps.size < 20) current.gaps.add(String(what).slice(0, 200)); };

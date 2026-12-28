@@ -9,10 +9,10 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 
-use presenton_smart::child::{self, Outcome};
-use presenton_smart::{Request, Response};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::sync::Semaphore;
+use presenton_smart::child::{self, Line, Outcome};
+use presenton_smart::{Question, Request, Response};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::sync::{Semaphore, mpsc};
 
 /// Longest a child may run: its own limits add up to less.
 const TIMEOUT: Duration = Duration::from_secs(15);
@@ -33,19 +33,23 @@ pub enum Error {
     Failed(String),
 }
 
-/// Resolve `request` in a child process of this binary.
-pub async fn resolve(request: &Request) -> Result<Response, Error> {
+/// Answers how wide a text is, in px.
+pub type Measure = Box<dyn FnMut(&Question) -> Option<f64> + Send>;
+
+/// Resolve `request` in a child process of this binary. `measure` runs on a blocking thread.
+pub async fn resolve(request: &Request, measure: Measure) -> Result<Response, Error> {
     // The running file, also after an upgrade has replaced it on disk.
     let running = Path::new("/proc/self/exe");
     if running.exists() {
-        return resolve_with(running, request).await;
+        return resolve_with(running, request, measure).await;
     }
-    resolve_with(&std::env::current_exe().map_err(Error::Start)?, request).await
+    resolve_with(&std::env::current_exe().map_err(Error::Start)?, request, measure).await
 }
 
 /// [`resolve`] with the path of the `presenton` binary.
-pub async fn resolve_with(binary: &Path, request: &Request) -> Result<Response, Error> {
-    let input = serde_json::to_vec(request).map_err(|e| Error::Failed(e.to_string()))?;
+pub async fn resolve_with(binary: &Path, request: &Request, mut measure: Measure) -> Result<Response, Error> {
+    let mut input = serde_json::to_vec(request).map_err(|e| Error::Failed(e.to_string()))?;
+    input.push(b'\n');
     if input.len() > child::MAX_INPUT {
         return Err(Error::TooLarge);
     }
@@ -64,25 +68,43 @@ pub async fn resolve_with(binary: &Path, request: &Request) -> Result<Response, 
     let (Some(mut stdin), Some(stdout)) = (process.stdin.take(), process.stdout.take()) else {
         return Err(Error::Died("no pipes".into()));
     };
-    let exchange = async {
+    let (ask, mut questions) = mpsc::channel::<Question>(1);
+    let (answer, mut answers) = mpsc::channel::<Option<f64>>(1);
+    // Ends with the exchange, which drops `ask`.
+    tokio::task::spawn_blocking(move || {
+        while let Some(question) = questions.blocking_recv() {
+            let width = question.sensible().then(|| measure(&question)).flatten();
+            if answer.blocking_send(width).is_err() {
+                break;
+            }
+        }
+    });
+    let exchange = async move {
         // A child that stops reading early still has its answer or exit status read below.
         let send = async {
             let _ = stdin.write_all(&input).await;
-            drop(stdin);
+            stdin
         };
-        let mut answer = Vec::new();
-        let mut limited = stdout.take(child::MAX_OUTPUT as u64 + 1);
-        let ((), read) = tokio::join!(send, limited.read_to_end(&mut answer));
-        drop(limited);
+        let mut lines = BufReader::new(stdout.take(child::MAX_OUTPUT as u64 + 1));
+        let mut line = Vec::new();
+        let (mut stdin, read) = tokio::join!(send, lines.read_until(b'\n', &mut line));
         read.map_err(|e| Error::Died(e.to_string()))?;
-        if answer.len() > child::MAX_OUTPUT {
+        while let Ok(Line::Width(question)) = serde_json::from_slice(&line) {
+            let _ = ask.send(question).await;
+            let width = answers.recv().await.flatten();
+            let _ = stdin.write_all(format!("{}\n", width.map_or_else(|| "?".to_owned(), |w| w.to_string())).as_bytes()).await;
+            line.clear();
+            lines.read_until(b'\n', &mut line).await.map_err(|e| Error::Died(e.to_string()))?;
+        }
+        if lines.get_ref().limit() == 0 {
             return Err(Error::TooLarge);
         }
+        drop((lines, stdin));
         let status = process.wait().await.map_err(|e| Error::Died(e.to_string()))?;
         if !status.success() {
             return Err(Error::Died(status.to_string()));
         }
-        Ok(answer)
+        Ok(line)
     };
     let answer = tokio::time::timeout(TIMEOUT, exchange).await.map_err(|_| Error::Timeout)??;
     tracing::debug!(ms = started.elapsed().as_millis(), bytes = answer.len(), "Smart slides resolved");

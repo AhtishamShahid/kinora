@@ -37,7 +37,21 @@
     if (code >= 0x1100) return code < 0x2000 || code >= 0x2190 ? 2048 : 1139;
     return 1139;
   }
+  const WIDTHS = new Map(), MOST_WIDTHS = 20000;
+  /** The width of `text` in the font it is painted in; an estimate where nobody can tell. */
   function measure(text, font) {
+    if (!text) return 0;
+    text = text.replace(/[\t\n\f\r]/g, " ");
+    if (!metrics.width) return estimate(text, font);
+    const key = JSON.stringify([font.family, font.size, font.weight, font.italic, text]);
+    let width = WIDTHS.get(key);
+    if (width === undefined) {
+      width = metrics.width(font.family, font.size, font.weight, font.italic, text) ?? estimate(text, font);
+      if (WIDTHS.size < MOST_WIDTHS) WIDTHS.set(key, width);
+    }
+    return width;
+  }
+  function estimate(text, font) {
     const table = font.weight >= 600 ? BOLD : REGULAR;
     let units = 0;
     for (const c of text) units += advance(c.codePointAt(0), table);

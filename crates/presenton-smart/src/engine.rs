@@ -3,6 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use presenton_export::mapper::css;
@@ -12,6 +13,7 @@ use rquickjs::{CatchResultExt as _, CaughtError, Context, Ctx, Function, Object,
 use serde::Deserialize;
 use serde_json::json;
 
+use crate::measure::{Asker, Question};
 use crate::{Canvas, Change, Error, Limits, Request, Response, Slide, SlideResult, Tailwind, assets};
 
 /// The vendored compiler recurses deeper than chart scripts need to.
@@ -21,18 +23,49 @@ const THREAD_STACK: usize = 16 << 20;
 
 /// Resolve a deck's Smart slides. An error means nothing could be resolved; problems of single
 /// slides are in their [`SlideResult::gaps`].
+///
+/// Canvas text is taken to be as wide as in Liberation Sans; [`resolve_measured`] asks.
 pub fn resolve(request: &Request, limits: &Limits) -> Result<Response, Error> {
+    work(request, limits, None)
+}
+
+/// [`resolve`] with the widths of canvas texts from `measure` (`None`: unknown).
+pub fn resolve_measured(
+    request: &Request,
+    limits: &Limits,
+    measure: &mut dyn FnMut(&Question) -> Option<f64>,
+) -> Result<Response, Error> {
+    work(request, limits, Some(measure))
+}
+
+fn work(
+    request: &Request,
+    limits: &Limits,
+    measure: Option<&mut dyn FnMut(&Question) -> Option<f64>>,
+) -> Result<Response, Error> {
     check_size(request, limits)?;
+    let (ask, questions) = mpsc::channel();
+    let (answer, answers) = mpsc::channel();
+    let asker = measure.is_some().then(|| Asker::new(ask, answers));
     std::thread::scope(|scope| {
-        std::thread::Builder::new()
+        let thread = std::thread::Builder::new()
             .name("smart-slides".into())
             .stack_size(THREAD_STACK)
             .spawn_scoped(scope, || {
                 let css = tailwind(&request.tailwind, limits)?;
-                let slides = charts(&request.slides, limits)?;
+                let slides = charts(&request.slides, limits, asker)?;
                 Ok(Response { css, slides })
             })
-            .map_err(|e| Error::Engine(e.to_string()))?
+            .map_err(|e| Error::Engine(e.to_string()))?;
+        // Until the thread drops its end.
+        if let Some(measure) = measure {
+            for question in questions {
+                if answer.send(measure(&question)).is_err() {
+                    break;
+                }
+            }
+        }
+        thread
             .join()
             .map_err(|_| Error::Engine("the engine thread panicked".into()))?
     })
@@ -156,7 +189,7 @@ struct RawCanvas {
     drawing: Vec<CanvasOp>,
 }
 
-fn charts(slides: &[Slide], limits: &Limits) -> Result<Vec<SlideResult>, Error> {
+fn charts(slides: &[Slide], limits: &Limits, asker: Option<Asker>) -> Result<Vec<SlideResult>, Error> {
     let mut results = vec![SlideResult::default(); slides.len()];
     if slides.iter().all(|s| s.scripts.is_empty()) {
         return Ok(results);
@@ -171,7 +204,8 @@ fn charts(slides: &[Slide], limits: &Limits) -> Result<Vec<SlideResult>, Error> 
             text.unwrap_or_default().chars().take(200).collect()
         });
     })));
-    let host = Host { engine: &engine, rejected: &rejected, limits };
+    let asker = asker.map(Rc::new);
+    let host = Host { engine: &engine, rejected: &rejected, limits, asker };
     host.load(slides)?;
     let end = Instant::now() + Duration::from_millis(limits.scripts_ms);
     let mut spent = vec![Duration::ZERO; slides.len()];
@@ -229,6 +263,7 @@ struct Host<'a> {
     engine: &'a Engine,
     rejected: &'a RefCell<Option<String>>,
     limits: &'a Limits,
+    asker: Option<Rc<Asker>>,
 }
 
 /// Time for the host's own bookkeeping after a script used up its share.
@@ -258,6 +293,17 @@ impl Host<'_> {
                 [("intl", assets::INTL), ("dom", assets::DOM), ("canvas", assets::CANVAS), ("chartOf", capture.as_str())]
             {
                 install.set(name, run::<Value<'_>>(&ctx, source, name).map_err(failed)?).map_err(engine_error)?;
+            }
+            if let Some(asker) = self.asker.clone() {
+                // Waiting for an answer is not the script's time.
+                let deadline = Rc::clone(&self.engine.deadline);
+                let width = move |family: String, size: f64, weight: f64, italic: bool, text: String| {
+                    let start = Instant::now();
+                    let width = asker.ask(Question { family, size, weight, italic, text });
+                    deadline.set(deadline.get() + start.elapsed());
+                    width
+                };
+                globals.set("__width", Function::new(ctx.clone(), width).map_err(engine_error)?).map_err(engine_error)?;
             }
             globals.set("__install", install).map_err(engine_error)?;
             run::<()>(&ctx, assets::CHART_HOST, "chart-host.js").map_err(failed)?;
@@ -315,7 +361,8 @@ impl Host<'_> {
             }
             value
         });
-        *spent += start.elapsed();
+        let waited = self.asker.as_ref().map_or(Duration::ZERO, |a| a.take_waited());
+        *spent += start.elapsed().saturating_sub(waited);
         let failure = if self.engine.expired() {
             Some("scripts run too long".to_owned())
         } else {

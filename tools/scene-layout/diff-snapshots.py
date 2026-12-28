@@ -32,7 +32,7 @@ EXACT = 0.001
 NATIVE_ONLY = {
     "outline-offset", "-webkit-text-stroke-color", "font-optical-sizing", "font-variation-settings",
     "font-feature-settings", "font-variant-caps", "text-decoration-thickness", "text-underline-offset",
-    "text-decoration-skip-ink", "paint-order", "isolation", "border-image-source", "background-origin", "will-change", "contain",
+    "text-decoration-skip-ink", "paint-order", "isolation", "text-orientation", "border-collapse", "border-image-source", "background-origin", "will-change", "contain",
     "column-rule-style", "column-rule-width", "column-rule-color", "-presenton-line-clamp", "-presenton-column-rules",
 }
 stats = collections.Counter()

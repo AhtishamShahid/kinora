@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+use presenton_render::{FontLibrary, Renderer};
 use presenton_scene::layout::{LayoutOptions, Resources, layout_deck_document, layout_smart_deck_document, smart_request};
 
 struct Fs {
@@ -71,6 +72,13 @@ impl Resources for Fs {
     }
 }
 
+impl presenton_render::Resources for Fs {
+    fn fetch(&self, url: &str) -> Option<Vec<u8>> {
+        let absolute = if url.starts_with('/') { format!("http://presenton.export{url}") } else { url.to_owned() };
+        Resources::fetch(self, &absolute).map(|b| b.as_ref().clone())
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let get = |k: &str| args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).cloned();
@@ -109,7 +117,12 @@ fn main() {
         let r = match smart_request(&html) {
             // Smart slides: classes and scripts resolved in this process.
             Some(request) => {
-                let smart = presenton_smart::resolve(&request, &presenton_smart::Limits::default()).expect("Smart slides");
+                let mut library = FontLibrary::with_default_chain(&[]);
+                library.add_css(&html);
+                let mut renderer = Renderer::new(library, &fs);
+                #[allow(clippy::cast_possible_truncation)]
+                let mut measure = |q: &presenton_smart::Question| Some(f64::from(renderer.text_width(&q.text, &q.family, q.size as f32, q.weight as f32, q.italic)));
+                let smart = presenton_smart::resolve_measured(&request, &presenton_smart::Limits::default(), &mut measure).expect("Smart slides");
                 layout_smart_deck_document(&html, &smart, &fs, &opts)
             }
             None => layout_deck_document(&html, &fs, &opts),

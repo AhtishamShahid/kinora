@@ -126,6 +126,24 @@ pub fn font_library(css: &str) -> FontLibrary {
     fonts
 }
 
+/// Widths of canvas texts in the fonts of the deck document `html`, which are read when the
+/// first is asked for.
+pub fn text_widths(html: &str, res: &Arc<NativeResources>) -> super::smart::Measure {
+    let mut source = Some((html.to_owned(), Arc::clone(res)));
+    let mut ready: Option<(FontLibrary, Arc<NativeResources>)> = None;
+    Box::new(move |q| {
+        if let Some((html, res)) = source.take() {
+            ready = Some((font_library(&html), res));
+        }
+        let (fonts, res) = ready.take()?;
+        let mut renderer = Renderer::new(fonts, res.as_ref());
+        #[allow(clippy::cast_possible_truncation)]
+        let width = renderer.text_width(&q.text, &q.family, q.size as f32, q.weight as f32, q.italic);
+        ready = Some((renderer.into_fonts(), res));
+        Some(f64::from(width))
+    })
+}
+
 /// Bytes behind the URLs of an export page, for native layout and rendering.
 /// Must be used from a blocking thread (remote URLs are fetched with
 /// `Handle::block_on`).

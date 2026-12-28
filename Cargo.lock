@@ -2285,6 +2285,7 @@ dependencies = [
  "libm",
  "parley",
  "presenton-export",
+ "presenton-render",
  "presenton-smart",
  "read-fonts 0.47.0",
  "regex",

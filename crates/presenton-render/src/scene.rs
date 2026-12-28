@@ -7,6 +7,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use presenton_export::mapper::css;
+use presenton_export::vertical::{Stance, stance};
+use crate::vertical::Piece;
 use presenton_export::snapshot::{
     Child, Content, Node, Pseudo, Size, SlideSnapshot, TextLine, TextNode,
 };
@@ -241,6 +243,8 @@ struct Look<'a> {
     clipped: bool,
     /// The fragment is the first thing on its line, so that a space in front takes no room.
     starts_line: bool,
+    /// Ideographs stand upright in it.
+    mixed: bool,
 }
 
 struct Painter<'a, 'r> {
@@ -791,7 +795,7 @@ impl<'a> Painter<'a, '_> {
         // Blink paints box decorations into the pixel-snapped border box.
         let (snap_ts, gs) = snapped(n, &g);
         canvas.push_transform(snap_ts);
-        if n.fragments.is_empty() {
+        if n.fragments.is_empty() && !crate::table::row_background(canvas, self.slide, n) {
             self.decorations(canvas, n, &gs);
         }
         canvas.pop();
@@ -848,7 +852,13 @@ impl<'a> Painter<'a, '_> {
             self.masked_background(canvas, n, g);
         }
         self.box_shadows(canvas, n, g, true);
-        borders(canvas, n, g);
+        if let Some((x, y, wider)) = crate::table::collapsed(n, g) {
+            canvas.push_transform(Transform::from_translate(x, y));
+            borders(canvas, n, &wider);
+            canvas.pop();
+        } else {
+            borders(canvas, n, g);
+        }
         crate::strokes::column_rules(canvas, n);
         if !n.fragments.is_empty() {
             crate::strokes::outline(canvas, n, g);
@@ -1410,6 +1420,7 @@ impl<'a> Painter<'a, '_> {
             inv,
             clipped: fill.is_some(),
             starts_line: false,
+            mixed: mode.starts_with("vertical") && n.style("text-orientation") != "sideways",
         };
         let clamp = LineClamp::of(n, t);
         let (shown, rest) = t.lines.split_at(clamp.map_or(0, |c| c.lines.min(t.lines.len())));
@@ -1552,7 +1563,17 @@ impl<'a> Painter<'a, '_> {
         } else {
             Transform::from_row(0.0, 1.0, -1.0, 0.0, x + w, y)
         });
-        self.text_line(canvas, &flat, &turned, look);
+        // Shadows fall where they do on the page.
+        let shadows: Vec<css::ShadowLayer> = look
+            .shadows
+            .iter()
+            .map(|s| {
+                let (x, y) = if up { (-s.y, s.x) } else { (s.y, -s.x) };
+                css::ShadowLayer { x, y, ..s.clone() }
+            })
+            .collect();
+        let look = Look { shadows: &shadows, ..*look };
+        self.text_line(canvas, &flat, &turned, &look);
         canvas.pop();
     }
 
@@ -1569,6 +1590,7 @@ impl<'a> Painter<'a, '_> {
             inv,
             clipped,
             starts_line,
+            mixed,
         } = *look;
         let ls = style.letter_spacing;
         let has_matrix = n.matrix.is_some();
@@ -1587,7 +1609,13 @@ impl<'a> Painter<'a, '_> {
         if core.trim().is_empty() {
             return;
         }
-        let mut shaped = self.ctx.shape(&core, style);
+        let for_vertical = format!("{}\"vert\"", if matches!(style.extra.features, "" | "normal") { String::new() } else { format!("{}, ", style.extra.features) });
+        let vertical = TextStyle {
+            extra: crate::text::Extra { features: &for_vertical, ..style.extra },
+            ..style.clone()
+        };
+        let mixed = mixed && core.chars().any(|c| stance(c) != Stance::Sideways);
+        let mut shaped = self.ctx.shape(&core, if mixed { &vertical } else { style });
         let rect = &line.rect;
         // The fragment's untransformed size: line rects are slide-space bounding boxes.
         let (rect_w, rect_h) = match n.matrix {
@@ -1671,22 +1699,27 @@ impl<'a> Painter<'a, '_> {
             };
             (x, f(rect.y - n.rect.y) + top_to_baseline)
         };
+        let pieces = if mixed {
+            let plain = self.ctx.shape(&core, style);
+            crate::vertical::split(&shaped, &plain)
+        } else {
+            shaped.runs.iter().cloned().map(Piece::from).collect()
+        };
         for s in shadows.iter().rev().filter(|_| !clipped) {
             let c = color_of(s.color);
             let sigma = f(s.blur) / 2.0;
             let (sx, sy) = (ox + f(s.x), oy + f(s.y));
             if sigma <= 0.0 {
                 canvas.push_transform(Transform::from_translate(sx, sy));
-                for r in &shaped.runs {
-                    canvas.draw_glyphs(r, &Paint::Solid(c));
+                for piece in &pieces {
+                    piece.draw_glyphs(canvas, &Paint::Solid(c));
                 }
                 canvas.pop();
             } else if let Some(b) = Rect::from_xywh(sx, sy - asc, shaped.advance, asc + desc) {
-                let runs = shaped.runs.clone();
                 draw_blurred(canvas, b, sigma, None, &mut |cv| {
                     cv.push_transform(Transform::from_translate(sx, sy));
-                    for r in &runs {
-                        cv.draw_glyphs(r, &Paint::Solid(c));
+                    for piece in &pieces {
+                        piece.draw_glyphs(cv, &Paint::Solid(c));
                     }
                     cv.pop();
                 });
@@ -1702,25 +1735,17 @@ impl<'a> Painter<'a, '_> {
         }
         let stroke_text = |canvas: &mut dyn Canvas| {
             if let Some((width, color)) = stroke {
-                crate::strokes::stroke_glyphs(canvas, &shaped, width, &Paint::Solid(color));
+                for piece in &pieces {
+                    piece.stroke(canvas, width, &Paint::Solid(color));
+                }
             }
         };
         let stroke_first = n.style("paint-order").starts_with("stroke");
         if stroke_first {
             stroke_text(canvas);
         }
-        for r in &shaped.runs {
-            match effects::bitmap_glyphs(r) {
-                Some(_) if clipped => {}
-                Some(images) => {
-                    for (img, [x, y, w, h]) in images {
-                        canvas.push_transform(Transform::from_translate(x, y));
-                        canvas.draw_image(&img, w, h);
-                        canvas.pop();
-                    }
-                }
-                None => canvas.draw_glyphs(r, &p),
-            }
+        for piece in &pieces {
+            piece.draw(canvas, &p, !clipped);
         }
         if !stroke_first {
             stroke_text(canvas);

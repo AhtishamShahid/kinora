@@ -99,13 +99,11 @@ pub(crate) fn text_stroke(n: &Node) -> Option<(f32, Color)> {
 }
 
 /// Stroke the outlines of a line's glyphs.
-pub(crate) fn stroke_glyphs(canvas: &mut dyn Canvas, line: &ShapedLine, width: f32, paint: &Paint) {
+pub(crate) fn stroke_glyphs(canvas: &mut dyn Canvas, run: &GlyphRun, width: f32, paint: &Paint) {
     let style = StrokeStyle { join: LineJoin::Miter, ..StrokeStyle::new(width) };
     let mut glyphs = GlyphCache::default();
-    for run in &line.runs {
-        if let Some(path) = run_path(&mut glyphs, run) {
-            canvas.stroke_path(&path, paint, &style);
-        }
+    if let Some(path) = run_path(&mut glyphs, run) {
+        canvas.stroke_path(&path, paint, &style);
     }
 }
 
