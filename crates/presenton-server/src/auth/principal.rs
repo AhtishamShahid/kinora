@@ -118,6 +118,20 @@ fn requires_auth(path: &str) -> bool {
     path.starts_with("/api/v1/") || path.starts_with("/api/v2/") || path.starts_with("/docs") || path == "/openapi.json"
 }
 
+/// The web UI's own API (`proxy.ts`): for browser sessions, except what needs no session.
+fn takes_no_api_keys(path: &str) -> bool {
+    path.starts_with("/api/")
+        && !requires_auth(path)
+        && !matches!(path, "/api/v1" | "/api/v2" | "/api/telemetry-status" | "/api/update-svg")
+        && !path.starts_with("/api/export-presentation-data/")
+}
+
+fn has_api_key(headers: &HeaderMap) -> bool {
+    let key = "bearer sk-presenton-";
+    let value = headers.get(axum::http::header::AUTHORIZATION).and_then(|v| v.to_str().ok());
+    value.and_then(|v| v.get(..key.len())).is_some_and(|v| v.eq_ignore_ascii_case(key))
+}
+
 /// The gate: setup-required (428), authentication (401), capability (403),
 /// owner-scoped `/app_data` (404). Puts the [`Principal`] in extensions.
 pub async fn gate(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
@@ -129,6 +143,9 @@ pub async fn gate(State(state): State<AppState>, mut req: Request, next: Next) -
         };
     }
     let path = req.uri().path().to_owned();
+    if req.method() != Method::OPTIONS && takes_no_api_keys(&path) && has_api_key(req.headers()) {
+        return ApiError::raw(403, json!({ "detail": "API keys are only accepted by the Presenton API" })).into_response();
+    }
     if req.method() == Method::OPTIONS || !requires_auth(&path) || PUBLIC_AUTH_PATHS.contains(&path.as_str()) {
         return next.run(req).await;
     }

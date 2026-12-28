@@ -9,6 +9,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use presenton_browser::{Browser, BrowserConfig, Intercept, Resource, ResourceLoader};
+use presenton_scene::html::SVG_UPDATE_ROUTE;
 
 use crate::auth::principal::Owner;
 use crate::state::AppState;
@@ -91,6 +92,14 @@ impl Assets {
         }
     }
 
+    /// An icon in the colour of the deck's theme.
+    fn icon(&self, query: &str) -> Resource {
+        match crate::icons::repaint::repaint(&self.static_dir, query) {
+            Ok(svg) => Resource { status: 200, content_type: "image/svg+xml".into(), body: svg.into_bytes() },
+            Err((code, _)) => status(code),
+        }
+    }
+
     async fn remote(&self, url: &str) -> Intercept {
         // In the parity harness only redirected hosts may be contacted.
         if std::env::var_os("PARITY_EXT_BASE").is_some() && crate::outbound::url(url) == url {
@@ -164,8 +173,12 @@ impl ResourceLoader for Assets {
                 return Intercept::Continue;
             };
             let (host, path) = rest.find('/').map_or((rest, "/"), |i| (&rest[..i], &rest[i..]));
-            let path = path.split(['?', '#']).next().unwrap_or("/");
+            let path = path.split('#').next().unwrap_or("/");
+            let (path, query) = path.split_once('?').unwrap_or((path, ""));
             if is_local_host(host) {
+                if path == SVG_UPDATE_ROUTE {
+                    return Intercept::Fulfill(self.icon(query));
+                }
                 return self.local(path).map_or(Intercept::Fail, Intercept::Fulfill);
             }
             if method != "GET" {

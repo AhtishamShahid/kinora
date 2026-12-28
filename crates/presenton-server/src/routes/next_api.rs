@@ -4,7 +4,7 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use axum::extract::State;
+use axum::extract::{RawQuery, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 
 use crate::auth::principal::user_from_cookie;
 use crate::error::ApiError;
+use crate::icons::repaint;
 use crate::routes::admin;
 use crate::runtime_config;
 use crate::state::AppState;
@@ -26,6 +27,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/has-required-key", get(has_required_key))
         .route("/api/telemetry-status", get(telemetry_status))
         .route("/api/github-stars", get(github_stars))
+        .route("/api/update-svg", get(update_svg))
         .route("/api/upload-image", axum::routing::post(upload_image))
 }
 
@@ -55,6 +57,15 @@ async fn auth_status(state: &AppState, headers: &HeaderMap) -> (Role, Option<uui
 
 async fn role(state: &AppState, headers: &HeaderMap) -> Role {
     auth_status(state, headers).await.0
+}
+
+async fn update_svg(State(state): State<AppState>, RawQuery(query): RawQuery) -> Response {
+    let static_dir = state.config.static_dir.clone();
+    let icon = tokio::task::spawn_blocking(move || repaint::repaint(&static_dir, &query.unwrap_or_default())).await;
+    match icon.unwrap_or(Err((500, "Error processing SVG"))) {
+        Ok(svg) => ([(header::CONTENT_TYPE, "image/svg+xml; charset=utf-8"), (header::CACHE_CONTROL, "no-store")], svg).into_response(),
+        Err((status, error)) => reply(status, json!({ "error": error })),
+    }
 }
 
 fn unauthorized() -> Response {

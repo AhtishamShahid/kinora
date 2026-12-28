@@ -9,7 +9,7 @@ use super::js;
 
 pub const SVG_UPDATE_ROUTE: &str = "/api/update-svg";
 
-const KEYS: [&str; 9] = [
+pub(super) const KEYS: [&str; 9] = [
     "color",
     "stroke",
     "fill",
@@ -107,6 +107,16 @@ fn unwrap_svg_update_url(raw: &str, base: &str) -> Option<String> {
     None
 }
 
+/// The value of the parameter `KEYS[i]` if it is one.
+pub(super) fn normalize(i: usize, value: Option<&str>) -> Option<String> {
+    match i {
+        0..=2 => normalize_svg_color(value),
+        3..=6 => normalize_numberish(value),
+        7 => normalize_set(value, &["butt", "round", "square", "inherit"]),
+        _ => normalize_set(value, &["miter", "miter-clip", "round", "bevel", "arcs", "inherit"]),
+    }
+}
+
 /// `buildSvgUpdateUrl(rawSource, baseUrl, { color })`.
 #[must_use]
 pub fn build_svg_update_url(raw: &str, base: &str, color: Option<&str>) -> Option<String> {
@@ -132,17 +142,7 @@ pub fn build_svg_update_url(raw: &str, base: &str, color: Option<&str>) -> Optio
     };
     let normalized: Vec<Option<String>> = (0..KEYS.len())
         .map(|i| {
-            let m = merged(i);
-            let m = m.as_deref();
-            match i {
-                0..=2 => normalize_svg_color(m),
-                3..=6 => normalize_numberish(m),
-                7 => normalize_set(m, &["butt", "round", "square", "inherit"]),
-                _ => normalize_set(
-                    m,
-                    &["miter", "miter-clip", "round", "bevel", "arcs", "inherit"],
-                ),
-            }
+            normalize(i, merged(i).as_deref())
         })
         .collect();
     let mut ser = url::form_urlencoded::Serializer::new(String::new());

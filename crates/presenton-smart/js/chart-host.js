@@ -9,7 +9,9 @@
   delete globalThis.__input;
   delete globalThis.__isColor;
   delete globalThis.__width;
-  const slides = input.slides.map(() => ({ gaps: new Set(), dom: null, contexts: new Map(), document: null }));
+  const account = () => ({ drawn: 0, over: false, recorders: new Set() });
+  const slides = input.slides.map(() => ({ gaps: new Set(), dom: null, contexts: new Map(), document: null, account: account() }));
+  const nobody = account();
   let current = null;
   const gap = (what) => { if (current && current.gaps.size < 20) current.gaps.add(String(what).slice(0, 200)); };
 
@@ -18,7 +20,7 @@
   globalThis.window = globalThis.self = globalThis;
   globalThis.Event = class Event { constructor(type) { this.type = String(type); this.target = null; } preventDefault() {} stopPropagation() {} };
   globalThis.CustomEvent = globalThis.Event;
-  const recorder = install.canvas(gap, Object.assign(native, input.metrics), { drawing: input.limits.drawing });
+  const recorder = install.canvas(gap, Object.assign(native, input.metrics), { drawing: input.limits.drawing, slide: input.limits.slide_drawing, account: () => (current ? current.account : nobody) });
   let clock = 0, nextId = 1;
   let queue = [];
   const later = (kind, callback, args) => { const id = nextId++; if (typeof callback === "function") queue.push({ id, kind, callback, args: args || [], owner: current }); else gap("a timer with a string"); return id; };

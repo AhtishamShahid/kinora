@@ -64,7 +64,7 @@ fn status(code: StatusCode) -> Response {
 
 /// Resolve `rel` (already percent-decoded) under `root`, refusing `..`,
 /// absolute components and (like `disable_symlinks on`) any symlink.
-fn resolve(root: &Path, rel: &str, follow_symlinks: bool) -> Option<PathBuf> {
+pub(super) fn resolve(root: &Path, rel: &str, follow_symlinks: bool) -> Option<PathBuf> {
     let mut path = root.to_path_buf();
     for c in Path::new(rel).components() {
         match c {
@@ -90,15 +90,26 @@ async fn serve(path: &Path, cache_control: &'static str, req: Request) -> Respon
         Ok(m) if m.is_dir() => return status(StatusCode::FORBIDDEN),
         _ => return status(StatusCode::NOT_FOUND),
     }
-    let mime = mime_for(path);
-    let mime: mime::Mime = mime.parse().unwrap_or(mime::APPLICATION_OCTET_STREAM);
-    let Ok(mut res) = ServeFile::new_with_mime(path, &mime).oneshot(req).await;
-    let headers = res.headers_mut();
-    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control));
+    send(file(path), cache_control, req).await
+}
+
+/// `path`, or the `.br` or `.gz` beside it if the client takes that.
+pub(super) async fn serve_compressed(path: &Path, cache_control: &'static str, req: Request) -> Response {
+    send(file(path).precompressed_br().precompressed_gzip(), cache_control, req).await
+}
+
+fn file(path: &Path) -> ServeFile {
+    let mime: mime::Mime = mime_for(path).parse().unwrap_or(mime::APPLICATION_OCTET_STREAM);
+    ServeFile::new_with_mime(path, &mime)
+}
+
+async fn send(file: ServeFile, cache_control: &'static str, req: Request) -> Response {
+    let Ok(mut res) = file.oneshot(req).await;
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control));
     res.map(Body::new)
 }
 
-fn decoded(path: &str) -> String {
+pub(super) fn decoded(path: &str) -> String {
     percent_encoding::percent_decode_str(path).decode_utf8_lossy().into_owned()
 }
 

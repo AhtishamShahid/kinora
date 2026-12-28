@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Collects the files every build of the desktop app contains into target/desktop-resources.
 #
-#   stage.sh <upstream checkout> <converted icon model> <fonts> [<Next.js build>]
+#   stage.sh <upstream checkout> <converted icon model> <fonts> [<web UI>]
 #
 # <fonts> is the font directory of a Debian or Ubuntu system with the fonts of the Dockerfile
-# (/usr/share/fonts); the files are the same on every system. <Next.js build> is the interim web
-# UI (`.next-build` after `PRESENTON_ELECTRON_BUILD=true npm run build`), for which each system's `node` has to be added.
+# (/usr/share/fonts); the files are the same on every system. <web UI> is what
+# `npm run build` in ui/ made.
 set -euo pipefail
 upstream=$1 model=$2 fonts=$3 ui=${4:-}
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -18,13 +18,8 @@ cp -R "$upstream/servers/fastapi/static" "$out/static"
 cp "$root/crates/presenton-server/data/icons/icons-vectorstore.bin" "$out/"
 cp "$model"/* "$out/icon-model/"
 cp "$root/LICENSE" "$root/NOTICE" "$out/"
-if [ -n "$ui" ]; then
-  # As in the Dockerfile.
-  cp -R "$ui/standalone/." "$out/ui/"
-  rm -rf "$out/ui/.next-build/"{static,cache} "$out/ui/"{public,cypress,tests,tsconfig.tsbuildinfo,package-lock.json}
-  cp -R "$ui/static" "$out/ui/.next-build/static"
-fi
-cp -R "$upstream/servers/nextjs/public" "$out/ui/public"
+[ -z "$ui" ] || cp -R "$ui/." "$out/ui/"
+cp -R "$upstream/servers/nextjs/public" "$out/public"
 
 # The renderer's fallback chain (crates/presenton-scene/src/layout/font.rs), as in the Dockerfile.
 find "$fonts" -type f \( \

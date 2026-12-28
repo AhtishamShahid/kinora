@@ -9,7 +9,7 @@ use anyhow::{Context, Result};
 use presenton_server::auth::desktop::{self, Session};
 use presenton_server::config::{Config, Dirs};
 use presenton_server::state::AppState;
-use presenton_server::{routes, ui_proxy};
+use presenton_server::routes;
 use tauri::async_runtime::{self, JoinHandle};
 use tokio::net::TcpListener;
 use tokio::sync::{Mutex, oneshot};
@@ -36,9 +36,6 @@ pub async fn start(resources: &Path, data: &Path) -> Result<Server> {
     let address = listener.local_addr()?;
     let session = Arc::new(Session::new(address));
     let state = presenton_server::start(config(resources, data), bootstrap_env).await?;
-    if let Some(ui) = web_ui(resources, &session) {
-        ui_proxy::init(ui, address);
-    }
     let app = desktop::protect(routes::app(state.clone()), Arc::clone(&session));
     let (stop, stopped) = oneshot::channel();
     let task = async_runtime::spawn(presenton_server::serve(listener, app, async {
@@ -52,9 +49,7 @@ impl Server {
     pub async fn stop(&self) {
         let Some(Running { stop, task }) = self.running.lock().await.take() else { return };
         let _ = stop.send(());
-        if tokio::time::timeout(STOP_TIMEOUT, task).await.is_err() {
-            ui_proxy::shutdown().await;
-        }
+        let _ = tokio::time::timeout(STOP_TIMEOUT, task).await;
     }
 }
 
@@ -86,7 +81,8 @@ fn config(resources: &Path, data: &Path) -> Config {
         static_dir: resources.join("static"),
         icon_store: resources.join("icons-vectorstore.bin"),
         icon_model_dir: resources.join("icon-model"),
-        public_dir: Some(resources.join("ui/public")),
+        public_dir: Some(resources.join("public")),
+        ui_dir: Some(resources.join("ui")),
         font_dirs: Some(Dirs(vec![resources.join("fonts")])),
         desktop: true,
     }
@@ -102,24 +98,4 @@ fn login_disabled() -> bool {
 /// (`syncUserConfigFromEnv`).
 fn bootstrap_env(name: &str) -> Option<String> {
     if name == "PRESENTON_USER_CONFIG_FROM_ENV" { Some("true".to_owned()) } else { std::env::var(name).ok() }
-}
-
-/// The Next.js UI, which needs Node, until the UI is static files.
-fn web_ui(resources: &Path, session: &Session) -> Option<ui_proxy::Settings> {
-    let dir = resources.join("ui");
-    dir.join("server.js").is_file().then(|| ui_proxy::Settings {
-        node: resources.join(if cfg!(windows) { "node.exe" } else { "node" }),
-        dir,
-        idle: Some(ui_proxy::DEFAULT_IDLE),
-        eager: true,
-        // Its port is open to other programs too: it checks the session itself (`lib/desktop-auth.ts`).
-        env: [
-            ("PRESENTON_ELECTRON", "true"),
-            ("PRESENTON_DESKTOP_TOKEN", session.token()),
-            ("PRESENTON_DESKTOP_ORIGINS", session.origin()),
-            ("DISABLE_AUTH", if login_disabled() { "true" } else { "false" }),
-        ]
-        .map(|(k, v)| (k.to_owned(), v.to_owned()))
-        .into(),
-    })
 }

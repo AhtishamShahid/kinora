@@ -134,8 +134,9 @@ pub struct Limits {
     pub nodes: usize,
     pub classes: usize,
     pub script_bytes: usize,
-    /// Recorded drawing numbers of one deck.
+    /// Recorded drawing numbers of one deck, and of one slide.
     pub drawing: usize,
+    pub slide_drawing: usize,
     /// Bytes of one slide's result, and of the style sheet.
     pub output: usize,
     /// One formula, and all of the deck.
@@ -159,6 +160,7 @@ impl Default for Limits {
             classes: 50_000,
             script_bytes: 4 << 20,
             drawing: 1_000_000,
+            slide_drawing: 250_000,
             output: 8 << 20,
             formula_ms: 500,
             formulas_ms: 3_000,

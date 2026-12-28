@@ -57,6 +57,10 @@ pub struct Config {
     #[arg(long, env = "PRESENTON_NEXTJS_PUBLIC_DIR")]
     pub public_dir: Option<PathBuf>,
 
+    /// The built web UI (`ui/dist`). Without it only the API is served.
+    #[arg(long, env = "PRESENTON_UI_DIR")]
+    pub ui_dir: Option<PathBuf>,
+
     /// Directories searched for the fixed fallback fonts before the system's, separated like `PATH`.
     #[arg(long, env = "PRESENTON_FONT_DIRS", value_parser = parse_dirs)]
     pub font_dirs: Option<Dirs>,

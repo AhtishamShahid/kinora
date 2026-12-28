@@ -3,7 +3,6 @@ use std::process::ExitCode;
 use anyhow::Result;
 use clap::Parser;
 use presenton_server::config::Config;
-use presenton_server::ui_proxy;
 use tracing_subscriber::EnvFilter;
 
 /// Gives freed memory back to the OS at once, without environment variables
@@ -33,9 +32,6 @@ async fn serve() -> Result<()> {
     let listen = config.listen.clone();
     let app = presenton_server::routes::app(presenton_server::start(config, |k| std::env::var(k).ok()).await?);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
-    if let Some(ui) = ui_proxy::Settings::from_env() {
-        ui_proxy::init(ui, listener.local_addr()?);
-    }
     tracing::info!(%listen, "presenton listening");
     presenton_server::serve(listener, app, shutdown()).await?;
     Ok(())

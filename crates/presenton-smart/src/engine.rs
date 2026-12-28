@@ -278,7 +278,7 @@ impl Host<'_> {
         let input = json!({
             "slides": slides,
             "metrics": { "regular": &assets::LIBERATION_REGULAR[..], "bold": &assets::LIBERATION_BOLD[..] },
-            "limits": { "drawing": self.limits.drawing },
+            "limits": { "drawing": self.limits.drawing, "slide_drawing": self.limits.slide_drawing },
         });
         let capture = chart_capture_js().ok_or_else(|| Error::Engine("snapshot.js has no chart section".into()))?;
         let (chart, datalabels) = (assets::unpack(assets::CHART)?, assets::unpack(assets::DATALABELS)?);

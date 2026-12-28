@@ -19,6 +19,7 @@
 
 pub(crate) mod embedder;
 mod onnx;
+pub mod repaint;
 pub mod store;
 mod tokenizer;
 

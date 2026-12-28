@@ -23,6 +23,7 @@ pub mod slide;
 pub mod tasks;
 pub mod template_v2;
 pub mod templates;
+pub mod ui;
 
 use axum::Router;
 use axum::middleware;
@@ -92,21 +93,10 @@ fn is_fastapi(uri: &axum::http::Uri) -> bool {
     p.starts_with("/api/v1/") || p.starts_with("/api/v2/")
 }
 
-/// FastAPI's route miss (enveloped like every API error); elsewhere the web
-/// UI (`ui_proxy`, upstream's nginx `location /`) when configured, else a bare 404.
-async fn not_found(req: axum::extract::Request) -> axum::response::Response {
+/// FastAPI's route miss (enveloped like every API error); elsewhere the web UI.
+async fn not_found(state: axum::extract::State<AppState>, req: axum::extract::Request) -> axum::response::Response {
     use axum::response::IntoResponse;
-    let uri = req.uri().clone();
-    if !is_fastapi(&uri)
-        && let Some(ui) = crate::ui_proxy::get()
-    {
-        return ui.forward(req).await;
-    }
-    if is_fastapi(&uri) {
-        crate::error::ApiError::http(404, "Not Found").into_response()
-    } else {
-        axum::http::StatusCode::NOT_FOUND.into_response()
-    }
+    if is_fastapi(req.uri()) { crate::error::ApiError::http(404, "Not Found").into_response() } else { ui::serve(state, req).await }
 }
 
 async fn method_not_allowed(uri: axum::http::Uri) -> axum::response::Response {

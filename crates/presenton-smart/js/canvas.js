@@ -174,13 +174,28 @@
   globalThis.Path2D = Path2D;
 
   let total = 0;
+  /** Count `amount` recorded numbers for the slide being drawn. One that draws too much loses
+   * its recordings, so that the others have room. */
+  function count(recorder, amount) {
+    const slide = limits.account();
+    if (!slide.over) {
+      slide.recorders.add(recorder);
+      slide.drawn += amount;
+      total += amount;
+      if (slide.drawn <= limits.slide && total <= limits.drawing) return;
+      slide.over = true;
+      total -= slide.drawn;
+      for (const r of slide.recorders) r.ops = [];
+      gap("draws too much");
+    }
+    throw new Error("Drawing too large");
+  }
   /** The recorder behind one canvas. */
   class Recorder {
     constructor(canvas) { this.canvas = canvas; this.reset(); }
     reset() { this.ops = []; this.stack = []; this.s = fresh(); this.path = new Path2D(); }
     push(op) {
-      total += 8 + (op.path ? op.path.length : 0) + (op.text ? op.text.length : 0);
-      if (total > limits.drawing) { gap("draws too much"); throw new Error("Drawing too large"); }
+      count(this, 8 + (op.path ? op.path.length : 0) + (op.text ? op.text.length : 0));
       const mode = this.s.globalCompositeOperation;
       if (mode === "destination-over") {
         if (this.s.clips) gap("canvas blending " + mode);

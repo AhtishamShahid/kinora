@@ -37,7 +37,6 @@ pub mod template_schema;
 pub mod template_v2;
 pub mod templates;
 pub mod time;
-pub mod ui_proxy;
 pub mod user_config;
 pub mod users;
 pub mod validate;
@@ -61,11 +60,9 @@ pub async fn start(config: Config, env: impl Fn(&str) -> Option<String>) -> Resu
     build_state(config).await
 }
 
-/// Answer requests on `listener` until `shutdown` completes; then stop the web UI's process.
+/// Answer requests on `listener` until `shutdown` completes.
 pub async fn serve(listener: TcpListener, app: Router, shutdown: impl Future<Output = ()> + Send + 'static) -> std::io::Result<()> {
-    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown).await?;
-    ui_proxy::shutdown().await;
-    Ok(())
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown).await
 }
 
 /// Open storage and build the application state.

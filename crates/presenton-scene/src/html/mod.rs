@@ -15,12 +15,15 @@ mod infographic;
 pub mod js;
 mod render;
 mod svg_color;
+mod svg_recolor;
 pub mod text;
 mod util;
 
 pub use chart::{ChartData, ChartKind, ChartPoint, Series as ChartSeries};
 pub use deck::{PDF_PRINT_STYLE, host_css};
 pub use render::MathRender;
+pub use svg_color::SVG_UPDATE_ROUTE;
+pub use svg_recolor::Paint;
 pub use text::{RenderFont, TextMeasure};
 
 /// How backend asset paths (`/static/...`, `/app_data/...`) are resolved, i.e. the runtime
