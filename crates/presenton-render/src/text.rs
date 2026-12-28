@@ -69,6 +69,7 @@ pub struct ShapedLine {
     pub underline_size: f32,
     pub strikethrough_offset: f32,
     pub strikethrough_size: f32,
+    pub x_height: f32,
 }
 
 /// Shape `text` as one line (no wrapping).
@@ -177,6 +178,7 @@ pub fn shape_line(
                 out.underline_size = fm.underline_size;
                 out.strikethrough_offset = fm.strikethrough_offset;
                 out.strikethrough_size = fm.strikethrough_size;
+                out.x_height = fm.x_height.unwrap_or(style.size / 2.0);
                 first = false;
             }
             // Map glyphs to clusters (visual order) for the text ranges.

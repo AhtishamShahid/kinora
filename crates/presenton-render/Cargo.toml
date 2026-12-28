@@ -17,6 +17,8 @@ presenton-export = { path = "../presenton-export" }
 krilla = { version = "0.8", default-features = false, features = ["raster-images", "pdf"] }
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
 usvg = { version = "0.51", default-features = false }
+# What usvg describes filters with; without the primitives that take long for their size.
+filtra = { version = "0.1.1", default-features = false, features = ["blend", "color-matrix", "component-transfer", "composite", "drop-shadow", "flood", "gaussian-blur", "merge", "morphology", "offset", "tile"] }
 parley = { version = "0.14", default-features = false, features = ["std"] }
 skrifa = "0.42"
 png = "0.18"

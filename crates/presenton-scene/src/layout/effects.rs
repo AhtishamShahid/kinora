@@ -18,5 +18,6 @@ pub fn paintable(s: &Style) -> bool {
         // References to filters of the document.
         && !s.get("filter").contains("url(")
         && (matches!(source, "" | "none") || source.contains("gradient("))
+        && !super::svg::unknown_picture(s.get("background-image"))
         && split_top(s.get("mask-image"), b',').len() <= 1
 }

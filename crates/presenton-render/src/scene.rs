@@ -79,10 +79,35 @@ impl<'r> Ctx<'r> {
             size.map_or(0, |s| s.0.to_bits()),
             size.map_or(0, |s| s.1.to_bits()),
         );
-        self.svgs
-            .entry(key)
-            .or_insert_with(|| crate::svg::parse(markup, size).map(Arc::new))
-            .clone()
+        if let Some(tree) = self.svgs.get(&key) {
+            return tree.clone();
+        }
+        let markup = crate::svgtext::well_formed(markup);
+        let mut images = self.linked_images(&markup);
+        let shape = &mut |text: &str, style: &TextStyle<'_>| self.shape(text, style);
+        let shapes = crate::svgtext::outlined(&markup, size, &mut images, shape);
+        let tree = crate::svg::parse(shapes.as_ref().unwrap_or(&markup), size, &images).map(Arc::new);
+        self.svgs.insert(key, tree.clone());
+        tree
+    }
+
+    /// The pictures an SVG drawing links to.
+    fn linked_images(&mut self, markup: &str) -> HashMap<String, Vec<u8>> {
+        /// Pictures of one drawing.
+        const MOST: usize = 64;
+        let tags = markup.split("<image").skip(1).filter_map(|t| t.split('>').next());
+        let links = tags.filter_map(|tag| {
+            let v = tag.split_once("href=\"")?.1.split('"').next()?;
+            (!v.is_empty() && !v.starts_with("data:")).then(|| v.to_owned())
+        });
+        let links: Vec<String> = links.take(MOST).collect();
+        links
+            .into_iter()
+            .filter_map(|link| {
+                let bytes = self.res.fetch(&link.replace("&amp;", "&"))?;
+                Some((link, bytes))
+            })
+            .collect()
     }
 
     /// Whether the first font of `style` has the hyphen character.
@@ -1773,7 +1798,7 @@ fn shift_paint(p: &Paint, dx: f32, dy: f32) -> Paint {
     transform_paint(p, Transform::from_translate(dx, dy))
 }
 
-fn transform_paint(p: &Paint, by: Transform) -> Paint {
+pub(crate) fn transform_paint(p: &Paint, by: Transform) -> Paint {
     let shift = |t: &Transform| by.pre_concat(*t);
     match p {
         Paint::Solid(_) => p.clone(),

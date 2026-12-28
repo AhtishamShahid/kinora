@@ -54,6 +54,15 @@ pub fn declarations(dom: &Dom, el: usize) -> Vec<Decl> {
             css.push(';');
         }
     };
+    if e.svg {
+        // The presentation attributes texts are set with.
+        for name in ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "direction", "color"] {
+            if let Some(v) = e.attr(name) {
+                let number = matches!(name, "font-size" | "letter-spacing" | "word-spacing") && v.trim().parse::<f32>().is_ok();
+                add(name, &format!("{v}{}", if number { "px" } else { "" }));
+            }
+        }
+    }
     let tag = e.tag.as_str();
     let sized = matches!(tag, "img" | "svg" | "video" | "iframe" | "object" | "embed" | "table" | "td" | "th" | "col" | "colgroup" | "hr" | "pre");
     for dim in ["width", "height"] {

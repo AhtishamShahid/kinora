@@ -387,7 +387,7 @@ fn sk_paint(p: &Paint) -> Option<tiny_skia::Paint<'static>> {
     })
 }
 
-fn sk_stroke(s: &StrokeStyle) -> tiny_skia::Stroke {
+pub(crate) fn sk_stroke(s: &StrokeStyle) -> tiny_skia::Stroke {
     tiny_skia::Stroke {
         width: s.width,
         miter_limit: s.miter_limit,

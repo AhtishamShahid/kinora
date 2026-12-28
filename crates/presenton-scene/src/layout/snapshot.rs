@@ -139,7 +139,7 @@ pub fn parse_transform(v: &str, w: f64, h: f64) -> Option<Affine> {
     Some(m)
 }
 
-fn origin(s: &Style, w: f64, h: f64) -> (f64, f64) {
+pub fn origin(s: &Style, w: f64, h: f64) -> (f64, f64) {
     let v = s.get("transform-origin");
     let toks = split_ws(v);
     let kw = |t: &str, horiz: bool| -> Option<f64> {
@@ -176,7 +176,7 @@ fn origin(s: &Style, w: f64, h: f64) -> (f64, f64) {
 
 /// The element's own transform (individual properties then `transform`) as an affine in its
 /// local border-box coordinates (origin applied).
-fn own_transform(s: &Style, w: f64, h: f64) -> Option<Affine> {
+pub fn own_transform(s: &Style, w: f64, h: f64) -> Option<Affine> {
     let mut m = None::<Affine>;
     let tr = s.get("translate");
     if tr != "none" {
@@ -499,6 +499,9 @@ impl<'a, 'r> Emitter<'a, 'r> {
                 let n = self.e.natural_size(&raw);
                 if n.is_none() && !src.is_empty() {
                     self.e.note_gap(i, super::engine::Gap::ImageSize);
+                }
+                if super::svg::unknown_picture(&raw) {
+                    self.e.note_gap(i, super::engine::Gap::Effect);
                 }
                 let (nw, nh) = n.unwrap_or((0, 0));
                 nodes[index].content = Some(Content::Image { src, natural_width: f64::from(nw), natural_height: f64::from(nh) });

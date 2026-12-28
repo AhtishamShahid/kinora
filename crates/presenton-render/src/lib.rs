@@ -49,6 +49,8 @@ pub mod scene;
 pub mod shapes;
 mod strokes;
 pub mod svg;
+mod svgeffects;
+mod svgtext;
 pub mod text;
 mod woff;
 

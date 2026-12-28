@@ -136,6 +136,8 @@ pub enum Gap {
 pub struct Engine<'r> {
     pub dom: Dom,
     pub styles: Vec<Option<Style>>,
+    /// What CSS declares for SVG elements that `styles` leaves out.
+    pub svg_css: HashMap<usize, Vec<(String, String)>>,
     pub before: Vec<Option<Style>>,
     pub after: Vec<Option<Style>>,
     /// `::first-letter` styles by block container.
@@ -278,6 +280,7 @@ impl<'r> Engine<'r> {
         let mut engine = Engine {
             dom,
             styles: vec![None; n],
+            svg_css: HashMap::new(),
             before: vec![None; n],
             after: vec![None; n],
             first_letter: HashMap::new(),
@@ -428,6 +431,14 @@ impl<'r> Engine<'r> {
             units.borrow_mut().known.insert(key, measured);
             let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };
             s = compute(&input, i, parent_style, None, extra.as_deref());
+        }
+        self.svg_css.remove(&i);
+        if let (Some(s), Some(el)) = (&s, self.dom.element(i).filter(|el| el.svg)) {
+            let input = StyleInput { cascade, dom: &self.dom, vp: (self.vp.width, self.vp.height), units: &units };
+            let declared = super::svg::declared(&input, i, el, s);
+            if !declared.is_empty() {
+                self.svg_css.insert(i, declared);
+            }
         }
         let s = self.with_pseudos(cascade, i, s, &units);
         self.font_units = units;

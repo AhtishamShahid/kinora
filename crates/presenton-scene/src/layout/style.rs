@@ -1062,6 +1062,11 @@ impl Vars<'_> {
     }
 }
 
+/// A value declared for an element in style `s`, with its `var()` references resolved.
+pub fn with_vars(v: &str, s: &Style, registered: &HashMap<&str, &Registered>) -> Option<String> {
+    substitute(v, &Vars { inherited: &s.vars, own: &s.own_vars, registered }, 0)
+}
+
 /// Longest value `var()` references may expand to; nested references could grow without end.
 const MAX_VALUE: usize = 1 << 16;
 
@@ -1572,6 +1577,9 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
                 .collect::<Vec<_>>()
                 .join(" "),
         ),
+        "transform" | "rotate" if lower.contains("calc(") && plain_angles(&lower).is_some() => {
+            compute_value(name, &plain_angles(&lower)?, cx, parent)
+        }
         "transform" | "clip-path" | "mask-image" | "background-image" | "border-image-source" | "transform-origin"
         | "background-position" | "background-size" | "object-position" | "rotate" | "scale" | "translate"
             if LOWERED.iter().any(|f| lower.contains(f)) =>
@@ -1587,6 +1595,32 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         }
         _ => Some(lower),
     }
+}
+
+/// `v` with its products of an angle and numbers (`calc(90deg * -1)`) worked out.
+fn plain_angles(v: &str) -> Option<String> {
+    let at = v.find("calc(")?;
+    let len = v[at..].find(')')?;
+    let inner = &v[at + "calc(".len()..at + len];
+    let mut angle = 1.0f64;
+    let mut unit = "";
+    for factor in inner.split('*') {
+        let mut parts = factor.split('/');
+        let first = parts.next()?.trim();
+        let digits = first.find(|c: char| c.is_ascii_alphabetic()).unwrap_or(first.len());
+        if digits < first.len() {
+            unit = &first[digits..];
+        }
+        angle *= first[..digits].parse::<f64>().ok()?;
+        for by in parts {
+            angle /= by.trim().parse::<f64>().ok()?;
+        }
+    }
+    if !matches!(unit, "deg" | "turn" | "rad" | "grad") || !angle.is_finite() {
+        return None;
+    }
+    let rest = &v[at + len + 1..];
+    Some(format!("{}{}{unit}{}", &v[..at], fmt_num(angle), plain_angles(rest).unwrap_or_else(|| rest.to_owned())))
 }
 
 /// `path('…')` → `path("…")` as Chromium serialises it.
