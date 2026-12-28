@@ -28,6 +28,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 tikv-jemallocator = "0.7"
+# The version wry uses.
+webkit2gtk = "3"
 
 [lints.rust]
 unsafe_code = "forbid"

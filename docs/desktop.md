@@ -2,7 +2,7 @@
 
 `crates/presenton-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
 window of the system's web view on the Presenton server, which runs in the same process. CI
-(`desktop.yml`) builds, tests, packages and starts it on Windows, macOS (Apple silicon) and Linux
+(`desktop.yml`, started by hand) builds, tests, packages and starts it on Windows, macOS (Apple silicon) and Linux
 (x86-64, arm64). Nobody has used it by hand on Windows or macOS yet.
 
 ## Electron's features
@@ -115,6 +115,22 @@ a graphics card.
 | Start to loaded window | 0.85 s (first ever 1.6 s) | |
 | Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | 475 MB: app 113, web view 362 |
 | Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | another deck of 8 slides: 1022 MB, of it web view 907 |
+
+On Linux the app turns WebKitGTK's accelerated compositing off (`window.rs`; `PRESENTON_GPU=1`
+keeps it on). Web view alone, PSS in MB, debug build, the 8-slide Smart deck, one or two runs each:
+
+| | Start page | Dashboard | Smart deck |
+|---|---|---|---|
+| Accelerated (WebKitGTK's default) | 312 | 723 | 826 |
+| Off (the app's default) | 188–197 | 299–307 | 442–468 |
+
+This was measured in a virtual display without a graphics card, where the "accelerated" path is
+drawn by the processor too. With a real card the saving may be smaller and scrolling may differ;
+nobody has tried that yet. The table above it is from before this change.
+
+Server-drawn pictures instead of live frames for the Smart slides' thumbnails were tried and
+dropped: they saved about 35 MB of the web view with compositing off, and in Chromium 16–25 MB
+while the server took 23–25 MB more.
 
 Electron's app has not been measured. Its configuration reserves 2300 MB for the dmg's contents,
 which suggests roughly 2 GB installed (estimate).

@@ -2,18 +2,12 @@ name: Desktop
 
 # The server and the desktop app on Windows, macOS and Linux (docs/desktop.md). Nothing is signed.
 
+# On request only: minutes on macOS and Windows runners are billed at a multiple of Linux ones.
+#
+#   gh workflow run desktop.yml
+
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: &paths
-      - "crates/**"
-      - "ui/**"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - ".github/workflows/desktop.yml"
-  pull_request:
-    paths: *paths
 
 permissions:
   contents: read

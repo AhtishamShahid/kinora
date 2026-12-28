@@ -27,7 +27,7 @@ pub fn open(app: &App, server: &Server) -> Result<()> {
     let own = origin.to_owned();
     let handle = app.handle().clone();
     let new_window = handle.clone();
-    WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(format!("{origin}{first}").parse()?))
+    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(format!("{origin}{first}").parse()?))
         .title("Presenton")
         .inner_size(1280.0, 720.0)
         .min_inner_size(800.0, 500.0)
@@ -54,7 +54,26 @@ pub fn open(app: &App, server: &Server) -> Result<()> {
             }
         })
         .build()?;
+    #[cfg(target_os = "linux")]
+    draw_without_gpu(&window)?;
+    #[cfg(not(target_os = "linux"))]
+    let _ = window;
     Ok(())
+}
+
+/// Without WebKitGTK's accelerated compositing the web view needs about half the memory
+/// (measured without a graphics card, docs/desktop.md). `PRESENTON_GPU=1` keeps it on.
+#[cfg(target_os = "linux")]
+fn draw_without_gpu(window: &WebviewWindow) -> tauri::Result<()> {
+    use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebViewExt};
+    if std::env::var("PRESENTON_GPU").is_ok_and(|v| v == "1") {
+        return Ok(());
+    }
+    window.with_webview(|view| {
+        if let Some(settings) = view.inner().settings() {
+            settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
+        }
+    })
 }
 
 /// The browser's steps.
