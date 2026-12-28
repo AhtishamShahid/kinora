@@ -129,6 +129,8 @@ pub enum Gap {
     TextFeature,
     /// `backdrop-filter`: laid out, but painted without it.
     Backdrop,
+    /// A shape, filter or picture around the box that the painter does not know.
+    Effect,
 }
 
 pub struct Engine<'r> {
@@ -166,7 +168,11 @@ pub struct Engine<'r> {
     pub char_boxes: HashMap<usize, Vec<(usize, Option<[f64; 4]>)>>,
     /// Text node → IFC root.
     pub frag_root: HashMap<usize, usize>,
+    /// Text node → what `line-clamp` leaves of it.
+    pub clamped: HashMap<usize, super::clamp::Clamped>,
     pub inline_rects: HashMap<usize, InlineRects>,
+    /// Multi-column box → lines between its columns: middle, top and height in its border box.
+    pub column_rules: HashMap<usize, Vec<(Lu, Lu, Lu)>>,
     pub fonts: FontDb<'r>,
     pub lcx: parley::LayoutContext<u32>,
     font_units: RefCell<FontUnits>,
@@ -290,7 +296,9 @@ impl<'r> Engine<'r> {
             frags: HashMap::new(),
             char_boxes: HashMap::new(),
             frag_root: HashMap::new(),
+            clamped: HashMap::new(),
             inline_rects: HashMap::new(),
+            column_rules: HashMap::new(),
             fonts,
             lcx: parley::LayoutContext::new(),
             font_units: RefCell::default(),
@@ -457,6 +465,9 @@ impl<'r> Engine<'r> {
         }
         if s.unsupported {
             self.note_gap(i, Gap::Display);
+        }
+        if !super::effects::paintable(&s) {
+            self.note_gap(i, Gap::Effect);
         }
         if !matches!(s.get("backdrop-filter"), "" | "none") {
             self.note_gap(i, Gap::Backdrop);

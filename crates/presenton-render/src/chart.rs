@@ -332,6 +332,7 @@ impl Painter<'_, '_> {
             word_spacing: 0.0,
             rtl: false,
             tabular: false,
+            extra: crate::text::Extra::default(),
         }
     }
 

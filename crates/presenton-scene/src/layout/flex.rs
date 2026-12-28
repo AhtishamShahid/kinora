@@ -9,6 +9,8 @@ struct Item {
     base: Lu,
     /// Hypothetical main size: the base within its limits.
     hypo: Lu,
+    /// Padding and border on the main axis, which do not shrink.
+    frame: Lu,
     min: Lu,
     max: Lu,
     grow: f32,
@@ -279,7 +281,7 @@ fn item(e: &mut Engine<'_>, c: usize, f: &Flex, align_items: Alignment, single_l
     }
     .max(floor);
     let hypo = base.min(max).max(min);
-    Item { el: c, base, hypo, min, max, grow, shrink, main: hypo, cross: 0, laid: Laid::default(), margin, auto, align, stretch, frozen: false }
+    Item { el: c, base, hypo, frame: floor, min, max, grow, shrink, main: hypo, cross: 0, laid: Laid::default(), margin, auto, align, stretch, frozen: false }
 }
 
 /// Width of a column container's item.
@@ -336,7 +338,7 @@ fn flex_line(line: &mut [Item], f: &Flex, room: Lu) {
                 free = part;
             }
         }
-        let weight = |it: &Item| if growing { f64::from(it.grow) } else { f64::from(it.shrink) * (it.base as f64) };
+        let weight = |it: &Item| if growing { f64::from(it.grow) } else { f64::from(it.shrink) * ((it.base - it.frame) as f64) };
         let total: f64 = line.iter().filter(|it| !it.frozen).map(weight).sum();
         let mut violation: i64 = 0;
         for it in line.iter_mut().filter(|it| !it.frozen) {

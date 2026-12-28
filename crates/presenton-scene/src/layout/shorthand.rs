@@ -81,13 +81,14 @@ fn longhands(name: &str) -> Vec<String> {
             "background-attachment",
         ]),
         "overflow" => s(&["overflow-x", "overflow-y"]),
+        "border-image" => s(&["border-image-source", "border-image-width"]),
         "gap" | "grid-gap" => s(&["row-gap", "column-gap"]),
         "flex" => s(&["flex-grow", "flex-shrink", "flex-basis"]),
         "flex-flow" => s(&["flex-direction", "flex-wrap"]),
         "place-items" => s(&["align-items", "justify-items"]),
         "place-content" => s(&["align-content", "justify-content"]),
         "place-self" => s(&["align-self", "justify-self"]),
-        "text-decoration" => s(&["text-decoration-line", "text-decoration-style", "text-decoration-color"]),
+        "text-decoration" => s(&["text-decoration-line", "text-decoration-style", "text-decoration-color", "text-decoration-thickness"]),
         "outline" => s(&["outline-color", "outline-style", "outline-width"]),
         "list-style" => s(&["list-style-type", "list-style-position", "list-style-image"]),
         "mask" | "-webkit-mask" => s(&["mask-image"]),
@@ -124,6 +125,7 @@ fn alias(name: &str) -> &str {
         "-webkit-box-sizing" => "box-sizing",
         "-webkit-background-size" => "background-size",
         "-webkit-border-radius" => "border-radius",
+        "-webkit-border-image" => "border-image",
         "-webkit-background-origin" => "background-origin",
         "-webkit-user-select" => "user-select",
         "grid-row-gap" => "row-gap",
@@ -259,6 +261,12 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
         }
         "border-top" | "border-right" | "border-bottom" | "border-left" | "border-inline-start" | "border-inline-end"
         | "border-block-start" | "border-block-end" => border_side(name, v, imp, out),
+        "border-image" => {
+            let source = toks.iter().find(|t| t.contains('('));
+            push(out, "border-image-source", source.copied().unwrap_or("none"), imp);
+            // Width and outset, which come after slashes.
+            push(out, "border-image-width", if toks.iter().any(|t| !t.contains('(') && t.contains('/')) { "auto" } else { "1" }, imp);
+        }
         "border-inline" | "border-block" => {
             for end in ["start", "end"] {
                 border_side(&format!("{name}-{end}"), v, imp, out);
@@ -328,8 +336,9 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             let mut positions = Vec::new();
             let mut sizes = Vec::new();
             let mut repeats = Vec::new();
-            let mut clip = "border-box";
+            let (mut clips, mut origins) = (Vec::new(), Vec::new());
             for layer in &layers {
+                let mut boxes: Vec<&str> = Vec::new();
                 let mut img = "none".to_owned();
                 let mut pos: Vec<&str> = Vec::new();
                 let mut size: Vec<&str> = Vec::new();
@@ -346,7 +355,7 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                     } else if matches!(t, "repeat" | "no-repeat" | "repeat-x" | "repeat-y" | "space" | "round") {
                         rep.push(t);
                     } else if matches!(t, "border-box" | "padding-box" | "content-box" | "text") {
-                        clip = t;
+                        boxes.push(t);
                     } else if matches!(t, "fixed" | "scroll" | "local") {
                     } else if is_color_token(t) && !t.is_empty() {
                         t.clone_into(&mut color);
@@ -365,6 +374,9 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                     }
                 }
                 images.push(img);
+                // One box is for both, of two the first is the origin.
+                clips.push(boxes.last().copied().unwrap_or("border-box"));
+                origins.push(boxes.iter().find(|b| **b != "text").copied().unwrap_or("padding-box"));
                 positions.push(if pos.is_empty() { "0% 0%".to_owned() } else { pos.join(" ") });
                 sizes.push(if size.is_empty() { "auto".to_owned() } else { size.join(" ") });
                 repeats.push(if rep.is_empty() { "repeat".to_owned() } else { rep.join(" ") });
@@ -374,8 +386,12 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             push(out, "background-position", &positions.join(", "), imp);
             push(out, "background-size", &sizes.join(", "), imp);
             push(out, "background-repeat", &repeats.join(", "), imp);
-            push(out, "background-clip", clip, imp);
-            push(out, "-webkit-background-clip", clip, imp);
+            for (name, boxes) in [("background-clip", &mut clips), ("-webkit-background-clip", &mut clips.clone()), ("background-origin", &mut origins)] {
+                if boxes.iter().all(|b| *b == "text") {
+                    boxes.truncate(1);
+                }
+                push(out, name, &boxes.join(", "), imp);
+            }
         }
         "overflow" => {
             let x = toks.first().copied().unwrap_or("visible");
@@ -428,6 +444,7 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             let mut line = Vec::new();
             let mut style = "solid";
             let mut color = "currentcolor";
+            let mut thickness = "auto";
             for t in toks {
                 if matches!(t, "none" | "underline" | "overline" | "line-through" | "blink") {
                     line.push(t);
@@ -435,12 +452,15 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
                     style = t;
                 } else if is_color_token(t) {
                     color = t;
+                } else {
+                    thickness = t;
                 }
             }
             let line = if line.is_empty() { "none".to_owned() } else { line.join(" ") };
             push(out, "text-decoration-line", &line, imp);
             push(out, "text-decoration-style", style, imp);
             push(out, "text-decoration-color", color, imp);
+            push(out, "text-decoration-thickness", thickness, imp);
         }
         "outline" => {
             let (mut w, mut st, mut c) = ("medium", "none", "currentcolor");
@@ -511,13 +531,12 @@ pub fn expand_value(name: &str, v: &str, imp: bool, out: &mut Vec<Decl>) {
             push(out, &l[1], b, imp);
         }
         "-webkit-text-stroke" => {
-            let mut w = "0";
+            let (mut w, mut c) = ("0", "currentcolor");
             for t in toks {
-                if !is_color_token(t) {
-                    w = t;
-                }
+                *if is_color_token(t) { &mut c } else { &mut w } = t;
             }
             push(out, "-webkit-text-stroke-width", w, imp);
+            push(out, "-webkit-text-stroke-color", c, imp);
         }
         "white-space" => {
             push(out, "white-space", v, imp);

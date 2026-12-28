@@ -51,7 +51,7 @@ fn parse_size(t: &str) -> Size {
             if let Some(f) = t.strip_suffix("fr").and_then(|n| n.trim().parse::<f32>().ok()) {
                 return Size::Fr(if f.is_finite() { f.max(0.0) } else { 0.0 });
             }
-            let len = |t: &str| len_pct(t).map(|(px, pct)| LenPct { px, pct });
+            let len = |t: &str| len_pct(if t.parse::<f32>() == Ok(0.0) { "0px" } else { t }).map(|(px, pct)| LenPct { px, pct });
             if let Some(inner) = t.strip_prefix("fit-content(").and_then(|x| x.strip_suffix(')')) {
                 return len(inner.trim()).map_or(Size::Auto, Size::FitContent);
             }
@@ -881,9 +881,24 @@ fn column_ask(e: &mut Engine<'_>, a: &Area, tracks: &[Track], cw: Option<Lu>) ->
                     least = least.min(f.iter().sum::<Lu>().max(b.margin_px(0).h() + b.frame(0).h()));
                 }
             }
+        } else if let super::boxstyle::Length::Len(_) | super::boxstyle::Length::Clamp(..) = b.min_width {
+            // The item as wide as its own minimum.
+            least = b.margin_px(0).h() + e.border_box(a.el, b.min_width.resolve(Some(0)).unwrap_or(0), true, 0);
         }
     }
     Ask { start: a.col, span: a.cols, least, min, max }
+}
+
+/// Smallest height an item of outer height `h` asks of its rows (css-grid-1 §6.6).
+fn row_least(e: &Engine<'_>, a: &Area, rows: &[Track], area_w: Lu, h: Lu) -> Lu {
+    let b = &e.bs[a.el];
+    if b.height.resolve(None).is_some() {
+        return h;
+    }
+    let least = b.margin_px(area_w).v() + e.border_box(a.el, b.min_height.resolve(None).unwrap_or(0), false, area_w);
+    let spanned = &rows[a.row.min(rows.len())..(a.row + a.rows).min(rows.len())];
+    let flex = a.rows > 1 && spanned.iter().any(|t| matches!(t.max, Size::Fr(_)));
+    if !b.min_height.is_auto() || b.scrolls || flex { least.min(h) } else { h }
 }
 
 /// An item's alignment in its area.
@@ -970,7 +985,7 @@ pub fn layout(e: &mut Engine<'_>, i: usize, inner: &Inner) -> Contents {
         .map(|((a, f), l)| {
             let area_w = cols.span(a.col, a.cols).1;
             let h = l.h + e.bs[a.el].margin_px(area_w).v() + shim(e, a, f, l);
-            let least = if e.bs[a.el].scrolls && e.bs[a.el].height.is_auto() && e.bs[a.el].min_height.is_auto() { 0 } else { h };
+            let least = row_least(e, a, &g.rows, area_w, h);
             Ask { start: a.row, span: a.rows, least, min: h, max: h }
         })
         .collect();

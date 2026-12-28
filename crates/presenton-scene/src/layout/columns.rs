@@ -25,6 +25,8 @@ struct Atom {
     column: usize,
     /// The last column it reaches: empty boxes are cut anywhere.
     last: usize,
+    /// It ends with the last line of the paragraph.
+    ends: bool,
 }
 
 /// Column count, column width and gap for a content box `w` wide.
@@ -63,7 +65,8 @@ pub fn layout(e: &mut Engine<'_>, i: usize, inner: &Inner) -> Contents {
         collect(e, i, 0, 0, &mut atoms);
     }
     unsupported(e, i, &atoms);
-    let top = inner.origin.1;
+    let origin = inner.origin;
+    let top = origin.1;
     for a in &mut atoms {
         a.top -= top;
         a.bottom -= top;
@@ -96,6 +99,13 @@ pub fn layout(e: &mut Engine<'_>, i: usize, inner: &Inner) -> Contents {
         move_boxes(e, i, &atoms, &starts, &column_x, height, inner.origin);
     }
     e.line_extents = outer;
+    let ruled = e.styles[i].as_ref().is_some_and(|s| !matches!(s.get("column-rule-style"), "none" | "hidden"));
+    if ruled {
+        let used = starts.len().min(usize::try_from(n).unwrap_or(1));
+        let middle = |k: usize| if rtl { column_x(k - 1) - gap / 2 } else { column_x(k) - gap / 2 };
+        let rules = (1..used).map(|k| (origin.0 + middle(k), origin.1, height)).collect();
+        e.column_rules.insert(i, rules);
+    }
     out.h = height;
     if starts.len() > 1 {
         out.last = None;
@@ -108,7 +118,9 @@ pub fn layout(e: &mut Engine<'_>, i: usize, inner: &Inner) -> Contents {
 fn fill(atoms: &mut [Atom], cuts: &[bool], height: Lu, starts: &mut Vec<Lu>) -> Option<Lu> {
     starts.clear();
     let mut shortage: Option<Lu> = None;
-    for (a, &cut) in atoms.iter_mut().zip(cuts) {
+    for (k, &cut) in cuts.iter().enumerate().take(atoms.len()) {
+        let widow = widow(&atoms[..=k], starts.len());
+        let a = &mut atoms[k];
         let start = match starts.last() {
             None => {
                 starts.push(0);
@@ -133,11 +145,33 @@ fn fill(atoms: &mut [Atom], cuts: &[bool], height: Lu, starts: &mut Vec<Lu>) -> 
             let more = a.bottom - start - height;
             shortage = Some(shortage.map_or(more, |s| s.min(more)));
             starts.push(a.top);
+            // A last line takes the one before it along.
+            if widow {
+                let before = &mut atoms[k - 1];
+                if let Some(start) = starts.last_mut() {
+                    *start = before.top;
+                }
+                before.column = starts.len() - 1;
+                before.last = before.column;
+            }
         }
+        let a = &mut atoms[k];
         a.column = starts.len() - 1;
         a.last = a.column;
     }
     shortage
+}
+
+/// Whether the last of `atoms` is the last line of a paragraph, with enough others in the column
+/// (`used` so far) to take one along.
+fn widow(atoms: &[Atom], used: usize) -> bool {
+    let Some((last, before)) = atoms.split_last() else { return false };
+    let beside = before
+        .iter()
+        .rev()
+        .take_while(|a| a.el == last.el && a.column + 1 == used)
+        .map(|a| a.lines.1 - a.lines.0);
+    last.ends && last.lines.0 > 0 && beside.take(KEEP + 1).sum::<usize>() > KEEP
 }
 
 /// An empty box, which may be cut anywhere.
@@ -151,15 +185,8 @@ fn paragraph(e: &Engine<'_>, el: usize, y: Lu, out: &mut Vec<Atom>) {
     let n = lines.len();
     let mut k = 0;
     while k < n {
-        // `orphans` win over `widows` where both are too many.
-        let end = if k == 0 {
-            KEEP.min(n)
-        } else if k + KEEP >= n {
-            n
-        } else {
-            k + 1
-        };
-        out.push(Atom { el, lines: (k, end), top: y + lines[k].0, bottom: y + lines[end - 1].1, column: 0, last: 0 });
+        let end = if k == 0 { KEEP.min(n) } else { k + 1 };
+        out.push(Atom { el, lines: (k, end), top: y + lines[k].0, bottom: y + lines[end - 1].1, column: 0, last: 0, ends: end == n });
         k = end;
     }
 }
@@ -180,7 +207,7 @@ fn collect(e: &Engine<'_>, i: usize, y: Lu, depth: usize, out: &mut Vec<Atom>) {
             }
         }
         if out.len() == before {
-            out.push(Atom { el: c, lines: (0, 0), top, bottom: top + h, column: 0, last: 0 });
+            out.push(Atom { el: c, lines: (0, 0), top, bottom: top + h, column: 0, last: 0, ends: false });
         } else {
             // Border and padding stay with the first and last thing inside.
             out[before].top = out[before].top.min(top);
@@ -202,7 +229,7 @@ fn breakable(e: &Engine<'_>, c: usize) -> bool {
 
 /// Raise a gap for what is cut in ways this does not reproduce.
 fn unsupported(e: &mut Engine<'_>, i: usize, atoms: &[Atom]) {
-    let mut odd = e.float_roots.contains(&i) || e.styles[i].as_ref().is_some_and(|s| !matches!(s.get("column-rule-style"), "" | "none" | "hidden"));
+    let mut odd = e.float_roots.contains(&i);
     for c in e.box_descendants(i) {
         if e.has_box(c) {
             odd |= e.bs[c].is_abs() || e.styles[c].as_ref().is_some_and(|s| s.get("column-span") == "all");

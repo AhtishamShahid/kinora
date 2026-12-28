@@ -284,9 +284,10 @@ impl Collect<'_, '_> {
         let b = &self.e.bs[el];
         let (collapse, keep_newlines, no_wrap) = (b.collapse_spaces, b.keep_newlines, b.nowrap);
         let case = self.e.styles[el].as_ref().map_or("none", |s| s.get("text-transform")).to_owned();
-        // Soft hyphens, tabs, and scripts whose words only a dictionary tells apart.
+        // Tabs, soft hyphens that do nothing or right to left, and scripts whose words only a dictionary tells apart.
         let undivided = |c: char| matches!(u32::from(c), 0xe00..=0xeff | 0x1000..=0x109f | 0x1780..=0x17ff);
-        if t.contains('\u{ad}') || t.chars().any(undivided) || !collapse && t.contains('\t') {
+        let undivided_word = t.contains(super::hyphen::SOFT_HYPHEN) && (self.e.bs[el].rtl || self.e.styles[el].as_ref().is_some_and(|s| s.get("hyphens") == "none"));
+        if undivided_word || t.chars().any(undivided) || !collapse && t.contains('\t') {
             self.e.note_gap(el, Gap::TextFeature);
         }
         let start = self.p.text.len();

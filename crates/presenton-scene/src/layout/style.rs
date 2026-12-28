@@ -50,6 +50,10 @@ pub const PROPS: &[(&str, bool, &str)] = &[
     ("outline-style", false, "none"),
     ("outline-width", false, "medium"),
     ("outline-color", false, "currentcolor"),
+    ("outline-offset", false, "0px"),
+    ("column-rule-width", false, "3px"),
+    ("column-rule-style", false, "none"),
+    ("column-rule-color", false, "currentcolor"),
     ("margin-top", false, "0px"),
     ("margin-right", false, "0px"),
     ("margin-bottom", false, "0px"),
@@ -78,6 +82,12 @@ pub const PROPS: &[(&str, bool, &str)] = &[
     ("text-decoration-line", false, "none"),
     ("text-decoration-color", false, "currentcolor"),
     ("text-decoration-style", false, "solid"),
+    ("text-decoration-thickness", false, "auto"),
+    ("text-underline-offset", true, "auto"),
+    ("text-decoration-skip-ink", true, "auto"),
+    ("paint-order", true, "normal"),
+    ("isolation", false, "auto"),
+    ("border-image-source", false, "none"),
     ("text-shadow", true, "none"),
     ("-webkit-text-fill-color", true, "currentcolor"),
     ("-webkit-background-clip", false, "border-box"),
@@ -175,6 +185,11 @@ const UNSUPPORTED: &[(&str, &[&str])] = &[
     ("position-area", &["none"]),
     ("line-break", &["auto", "normal", "strict"]),
     ("contain-intrinsic-size", &["none"]),
+    ("text-underline-position", &["auto"]),
+    ("border-image-width", &["1"]),
+    ("mask-composite", &["add"]),
+    ("-webkit-mask-composite", &["source-over"]),
+    ("border-image-outset", &["0"]),
     ("break-before", &["auto", "avoid"]),
     ("break-after", &["auto", "avoid"]),
 ];
@@ -188,7 +203,18 @@ pub struct FontUnits {
 }
 
 /// Computed `font-family`, weight, italic.
-pub type FontKey = (String, u32, bool);
+/// Families, weight, italic, `font-variation-settings` with the optical size in it.
+pub type FontKey = (String, u32, bool, String);
+
+pub fn font_key(families: String, weight: f32, italic: bool, settings: &str, auto_size: Option<f32>) -> FontKey {
+    let settings = match auto_size {
+        // Named first: settings of the author's count.
+        Some(size) if settings == "normal" => format!("\"opsz\" {size}"),
+        Some(size) => format!("\"opsz\" {size}, {settings}"),
+        None => settings.to_owned(),
+    };
+    (families, weight as u32, italic, settings)
+}
 
 fn prop_index(name: &str) -> Option<usize> {
     static INDEX: std::sync::LazyLock<HashMap<&'static str, usize, Fnv>> =
@@ -1314,7 +1340,10 @@ pub fn compute(input: &StyleInput<'_>, el: usize, parent: Option<&Style>, pseudo
         let weight = specified[prop_index("font-weight").expect("font-weight")].as_deref().and_then(|v| compute_value("font-weight", v.trim(), cx, parent_style));
         let slant = specified[prop_index("font-style").expect("font-style")].as_deref().map_or(parent_style.italic(), |v| !matches!(v.trim(), "normal" | "initial"));
         let weight = weight.as_deref().unwrap_or(parent_style.get("font-weight")).parse::<f32>().unwrap_or(400.0);
-        let key = (families, weight as u32, slant);
+        let own = |name: &str| specified[prop_index(name).unwrap_or(0)].as_deref().map(str::trim).filter(|v| !matches!(*v, "inherit" | "unset")).unwrap_or(parent_style.get(name));
+        let settings = compute_value("font-variation-settings", own("font-variation-settings"), cx, parent_style);
+        let auto = !matches!(own("font-optical-sizing"), "none");
+        let key = font_key(families, weight, slant, settings.as_deref().unwrap_or("normal"), auto.then_some(font_size));
         let mut units = input.units.borrow_mut();
         match units.known.get(&key) {
             Some(&(ch, ex)) => (cx.ch, cx.ex) = (ch, ex),
@@ -1395,7 +1424,7 @@ fn fixup(style: &mut Style, _tag: &str) {
 const LENGTH_PROPS: &[&str] = &[
     "margin-top", "margin-right", "margin-bottom", "margin-left", "padding-top", "padding-right", "padding-bottom",
     "padding-left", "width", "height", "min-width", "min-height", "max-width", "max-height", "top", "right", "bottom",
-    "left", "flex-basis", "text-indent", "word-spacing", "border-top-left-radius", "border-top-right-radius",
+    "left", "outline-offset", "text-decoration-thickness", "text-underline-offset", "flex-basis", "text-indent", "word-spacing", "border-top-left-radius", "border-top-right-radius",
     "border-bottom-right-radius", "border-bottom-left-radius", "row-gap", "column-gap", "column-width",
 ];
 
@@ -1441,7 +1470,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
         return color_value(v);
     }
     if LENGTH_PROPS.contains(&name) {
-        if matches!(lower.as_str(), "auto" | "none" | "normal" | "fit-content" | "max-content" | "min-content" | "content" | "stretch" | "-webkit-fill-available") {
+        if matches!(lower.as_str(), "auto" | "none" | "normal" | "fit-content" | "max-content" | "min-content" | "content" | "from-font" | "stretch" | "-webkit-fill-available") {
             return Some(lower);
         }
         if name.ends_with("radius") {
@@ -1457,7 +1486,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
     }
     match name {
         "border-top-width" | "border-right-width" | "border-bottom-width" | "border-left-width" | "outline-width"
-        | "-webkit-text-stroke-width" => {
+        | "column-rule-width" | "-webkit-text-stroke-width" => {
             let px = match lower.as_str() {
                 "thin" => 1.0,
                 "medium" => 3.0,
@@ -1465,7 +1494,7 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
                 _ => parse_px(&compute_length(v, cx)?)?,
             };
             // Chromium snaps border widths: (0, 1) → 1, otherwise floor.
-            let px = if name.starts_with("border") || name == "outline-width" {
+            let px = if name.starts_with("border") || matches!(name, "outline-width" | "column-rule-width") {
                 if px > 0.0 && px < 1.0 { 1.0 } else { px.floor() }
             } else {
                 px
@@ -1543,13 +1572,13 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
                 .collect::<Vec<_>>()
                 .join(" "),
         ),
-        "transform" | "clip-path" | "mask-image" | "background-image" | "transform-origin"
+        "transform" | "clip-path" | "mask-image" | "background-image" | "border-image-source" | "transform-origin"
         | "background-position" | "background-size" | "object-position" | "rotate" | "scale" | "translate"
             if LOWERED.iter().any(|f| lower.contains(f)) =>
         {
             Some(lower_values(v, cx, 0))
         }
-        "transform" | "clip-path" | "mask-image" | "background-image" | "filter" | "box-shadow" | "text-shadow"
+        "transform" | "clip-path" | "mask-image" | "background-image" | "border-image-source" | "filter" | "box-shadow" | "text-shadow"
         | "grid-template-columns" | "grid-template-rows" | "grid-auto-columns" | "grid-auto-rows" | "content" | "transform-origin" | "background-position"
         | "background-size" | "object-position" | "rotate" | "scale" | "translate" | "font-variation-settings"
         | "aspect-ratio" => Some(v.to_owned()),

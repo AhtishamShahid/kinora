@@ -46,6 +46,8 @@ pub mod pdf;
 pub mod raster;
 pub mod resources;
 pub mod scene;
+pub mod shapes;
+mod strokes;
 pub mod svg;
 pub mod text;
 mod woff;
