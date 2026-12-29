@@ -49,17 +49,6 @@ function filterTemplatesWithLayouts(templates: TemplateListItem[]) {
   );
 }
 
-function deduplicateCloudTemplates(templates: TemplateListItem[]) {
-  const seen = new Set<string>();
-  return templates.filter((template) => {
-    const normalizedName = template.name.trim().toLowerCase();
-    const key = `${template.is_default ? "default" : "custom"}:${normalizedName}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
 function visibleTemplateTasks(tasks: TemplateCreateTaskResponse[]) {
   return tasks.filter(
     (task) => task.status === "pending" || task.status === "error"
@@ -72,10 +61,8 @@ function hasPendingTemplateTasks(tasks: TemplateCreateTaskResponse[]) {
 
 export function useTemplateSummaries({
   includeProcessingTemplateTasks = false,
-  cloudOnly = false,
 }: {
   includeProcessingTemplateTasks?: boolean;
-  cloudOnly?: boolean;
 } = {}) {
   const [templates, setTemplates] = useState<TemplateListItem[]>([]);
   const [processingTemplateTasks, setProcessingTemplateTasks] = useState<
@@ -105,16 +92,13 @@ export function useTemplateSummaries({
 
     const loadTemplateSummaries = async () => {
       const [defaultResponse, customResponse] = await Promise.all([
-        TemplateService.getTemplateSummaries(true, { cloudOnly }),
-        TemplateService.getTemplateSummaries(false, { cloudOnly }),
+        TemplateService.getTemplateSummaries(true),
+        TemplateService.getTemplateSummaries(false),
       ]);
-      const loadedTemplates = [
+      return [
         ...filterTemplatesWithLayouts(defaultResponse.items ?? []),
         ...filterTemplatesWithLayouts(customResponse.items ?? []),
       ];
-      return cloudOnly
-        ? deduplicateCloudTemplates(loadedTemplates)
-        : loadedTemplates;
     };
 
     const loadInitialTemplates = async () => {
@@ -183,7 +167,7 @@ export function useTemplateSummaries({
         clearInterval(intervalId);
       }
     };
-  }, [includeProcessingTemplateTasks, cloudOnly]);
+  }, [includeProcessingTemplateTasks]);
 
   const { defaultTemplates, customTemplates } = useMemo(
     () => splitTemplatesByDefault(templates),

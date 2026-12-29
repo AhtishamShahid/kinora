@@ -324,8 +324,7 @@
       "starAria": "Star Kinora on GitHub",
       "discordAria": "Join Kinora on Discord",
       "star": "Star",
-      "byok": "BYOK",
-      "cloud": "Presenton Cloud"
+      "byok": "BYOK"
     },
     "mode": {
       "label": "Presentation Mode",
@@ -908,7 +907,7 @@
     },
     "providerRequired": {
       "title": "Choose a text provider to continue",
-      "body": "Presenton Cloud is disconnected. Select any text provider below and save the configuration before opening another page."
+      "body": "No text provider is selected. Select one below and save the configuration before opening another page."
     },
     "privacy": {
       "title": "Usage analytics",
@@ -922,10 +921,8 @@
       "description": "Interface language. Presentation content keeps its own language setting."
     },
     "summary": {
-      "cloudImages": "Cloud images",
       "imageDisabled": "Image generation disabled",
       "noImageProvider": "No image provider",
-      "cloudWebSearch": "Cloud web search",
       "web": "Web: {provider}",
       "noProvider": "No provider",
       "webDisabled": "Web search disabled"

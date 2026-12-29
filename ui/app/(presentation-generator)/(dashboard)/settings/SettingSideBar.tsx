@@ -9,7 +9,7 @@ import { RootState } from '@/store/store'
 
 export type SettingsSection = 'text-provider' | 'image-provider' | 'web-search-provider' | 'preferences' | 'admin' | 'session'
 
-const SettingSideBar = ({ selectedProvider, setSelectedProvider, cloudSelected = false, showAccountSections = true, className = '' }: { selectedProvider: SettingsSection, setSelectedProvider: (provider: SettingsSection) => void, cloudSelected?: boolean, showAccountSections?: boolean, className?: string }) => {
+const SettingSideBar = ({ selectedProvider, setSelectedProvider, showAccountSections = true, className = '' }: { selectedProvider: SettingsSection, setSelectedProvider: (provider: SettingsSection) => void, showAccountSections?: boolean, className?: string }) => {
     const { llm_config } = useSelector((state: RootState) => state.userConfig)
     const t = useTranslations('settings')
     const textProviderIcon = LLM_PROVIDERS[llm_config.LLM as keyof typeof LLM_PROVIDERS]?.icon
@@ -27,22 +27,18 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, cloudSelected =
                         </div>
                         <p className='text-[#191919] text-xs  font-medium' >{t('textProvider')}</p>
                     </button>
-                    {!cloudSelected ? (
-                        <>
-                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'image-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('image-provider')}>
-                                <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF]'>
-                                    <img src={imageProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt='image provider' />
-                                </div>
-                                <p className='text-[#191919] text-xs  font-medium' >{t('imageProvider')}</p>
-                            </button>
-                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'web-search-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('web-search-provider')}>
-                                <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                                    <Search className='w-3 h-3 text-[#5146E5]' />
-                                </div>
-                                <p className='text-[#191919] text-xs font-medium'>{t('webSearchProvider')}</p>
-                            </button>
-                        </>
-                    ) : null}
+                    <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'image-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('image-provider')}>
+                        <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF]'>
+                            <img src={imageProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt='image provider' />
+                        </div>
+                        <p className='text-[#191919] text-xs  font-medium' >{t('imageProvider')}</p>
+                    </button>
+                    <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'web-search-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('web-search-provider')}>
+                        <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
+                            <Search className='w-3 h-3 text-[#5146E5]' />
+                        </div>
+                        <p className='text-[#191919] text-xs font-medium'>{t('webSearchProvider')}</p>
+                    </button>
                 </div>
             </div>
 

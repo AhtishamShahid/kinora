@@ -1,7 +1,6 @@
 "use client";
 
-import { HELP_URL } from "@/lib/upstream";
-import { APP_MARK, APP_NAME } from "@/lib/brand";
+import { APP_MARK, APP_NAME, HELP_URL } from "@/lib/brand";
 import React from "react";
 import { LayoutDashboard, Star, Brain, Settings, HelpCircle, UsersRound } from "lucide-react";
 import { usePathname } from "next/navigation";

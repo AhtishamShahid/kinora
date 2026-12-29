@@ -12,7 +12,7 @@ Evidence depth per area: **R** = behaviour read in code, **S** = skimmed (handle
 | RT-01 | `/` | none | Auth disabled or signed in: admin gets onboarding, non-admin goes to `/upload`. Otherwise login or first-run setup |
 | RT-02 | `/dashboard` | session | `/` if backend unavailable or login not set up; `/?reason=unauthorized` if signed out |
 | RT-03 | `/templates` | session | Redirects to `/dashboard` when `PRESENTATION_GENERATION_MODE=smart` |
-| RT-04 | `/community` | session | 404 when `KINORA_COMMUNITY_ENABLED` is 0/false/no/off (default on) |
+| RT-04 | `/community` | session | 404 unless `KINORA_COMMUNITY_ENABLED` is set (upstream: on by default) |
 | RT-05 | `/settings` | session | Admin or auth disabled: full settings. User: account view only |
 | RT-06 | `/admin` | admin | Auth disabled: `/settings`. Signed out: `/?reason=unauthorized`. Non-admin: `/dashboard` |
 | RT-07 | `/upload` | session | Receives community flag and generation mode (`standard`, `smart`, `both`); accepts a community reference by query |
@@ -53,11 +53,11 @@ Large assets worth shrinking: `loading.gif` 7.3 MB, `chat-panel-background.svg` 
 
 ### 2.1 App shell and start-up (R)
 Source: `app/ConfigurationInitializer.tsx`, `app/layout.tsx`, `(dashboard)/Components/DashboardSidebar.tsx`.
-API: `auth/status`, `/api/user-config`, `/api/runtime-config`, `auth/cloud/status`, `ollama/models/available`.
+API: `auth/status`, `/api/user-config`, `/api/runtime-config`, `ollama/models/available`.
 - [ ] **APP-01** Splash with a minimum duration while configuration is checked
 - [ ] **APP-02** Backend unreachable: toast
 - [ ] **APP-03** Admin with valid config on `/` goes to `/upload`; invalid config (outside settings) goes to `/`
-- [ ] **APP-04** Provider checks: Kinora account linked, Ollama model pulled; toast when unverifiable or set-up required
+- [ ] **APP-04** Provider checks: Ollama model pulled; toast when unverifiable or set-up required
 - [ ] **APP-05** Non-admin on an unconfigured instance: "Instance not configured" toast
 - [ ] **APP-06** Config revalidated on each route change except `/` and `/settings`
 - [ ] **APP-07** Sidebar: Dashboard, Templates (hidden in smart-only), Community (hidden when off), Settings, Help link, language menu
@@ -76,10 +76,10 @@ Source: `components/Auth/`. API: `auth/status`, `setup`, `login`, `logout`.
 - [ ] **AUTH-07** Sign out always returns to `/`
 
 ### 2.3 Onboarding (S)
-Source: `components/OnBoarding/` (`KinoraMode.tsx` 1,763 lines). API: `/api/user-config`, provider model lists, `ollama/model/pull` (streamed), `codex/auth/*`, `auth/cloud/device/start|poll|status|logout`, `/api/telemetry-status`.
+Source: `components/OnBoarding/` (`KinoraMode.tsx` 1,763 lines). API: `/api/user-config`, provider model lists, `ollama/model/pull` (streamed), `codex/auth/*`, `/api/telemetry-status`.
 - [ ] **ONB-01** Step layout with side bar and back navigation
-- [ ] **ONB-02** Continue with Presenton Cloud: device flow, code shown, copy, open approval window, polling, cancel
-- [ ] **ONB-03** Disconnect Presenton Cloud
+- **ONB-02** Removed: Presenton Cloud account
+- **ONB-03** Removed: Presenton Cloud account
 - [ ] **ONB-04** Text provider tabs (ChatGPT, Local, AI providers), searchable picker
 - [ ] **ONB-05** Key and base URL fields per provider, "Get API key" link
 - [ ] **ONB-06** Model check, model picker, Ollama pull with progress
@@ -170,7 +170,7 @@ Source: `(dashboard)/settings/`, `components/` provider pickers, `utils/provider
 - [ ] **SET-04** Ollama: pull with progress
 - [ ] **SET-05** Advanced: maximum tokens, reasoning mode and effort, OpenRouter routing order
 - [ ] **SET-06** ChatGPT: sign in, polling, cancel, paste code manually, refresh token, sign out
-- [ ] **SET-07** Presenton Cloud: connect, status, disconnect
+- **SET-07** Removed: Presenton Cloud account
 - [ ] **SET-08** Image generation on/off; 10 providers: Pexels, Pixabay, GPT Image 2, GPT Image 2.5 Flare, GPT Image 2.5 Sunburst, Gemini Flash, NanoBanana Pro, ComfyUI, Open WebUI, Custom (OpenAI-compatible)
 - [ ] **SET-09** Image quality, size, ComfyUI workflow; test image
 - [ ] **SET-10** Web search on/off; 9 choices: model default, SearXNG, Tavily, Exa, Brave, Firecrawl, Keenable, WebRouter, TinyFish; URL/key, max results

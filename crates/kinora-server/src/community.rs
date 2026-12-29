@@ -23,12 +23,12 @@ pub fn http_error(status: u16, code: &str, message: &str, retryable: bool) -> Ap
     ApiError::http_detail(status, json!({ "code": code, "message": message, "retryable": retryable }))
 }
 
-/// `is_community_enabled`.
+/// `is_community_enabled`, but off unless asked for: the gallery is Presenton's.
 #[must_use]
 pub fn enabled() -> bool {
     match std::env::var("KINORA_COMMUNITY_ENABLED") {
-        Ok(v) if !v.trim().is_empty() => !matches!(v.trim().to_lowercase().as_str(), "0" | "false" | "no" | "off"),
-        _ => true,
+        Ok(v) => !matches!(v.trim().to_lowercase().as_str(), "" | "0" | "false" | "no" | "off"),
+        Err(_) => false,
     }
 }
 
@@ -126,7 +126,7 @@ pub fn upstream_error(upstream_status: u16, body: &[u8], not_found_message: &str
 
 const ITEM_NOT_FOUND: &str = "The requested community presentation was not found or is no longer shared.";
 
-async fn cloud_get(path: &str, params: &[(&str, String)]) -> ApiResult<Value> {
+async fn fetch(path: &str, params: &[(&str, String)]) -> ApiResult<Value> {
     static PATH: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| Regex::new(r"^(?:/[1-9][0-9]*)?$").expect("regex"));
     require_enabled()?;
     if !PATH.is_match(path) {
@@ -224,7 +224,7 @@ pub async fn list(q: &ListQuery) -> ApiResult<Value> {
     let mut params: Vec<(&str, String)> =
         vec![("page", q.page.to_string()), ("page_size", q.page_size.to_string()), ("order_by", q.order_by.clone()), ("order", q.order.clone())];
     params.extend(q.filters.iter().map(|(k, v)| (*k, v.clone())));
-    let payload = cloud_get("", &params).await?;
+    let payload = fetch("", &params).await?;
     if !payload.is_object() {
         return Err(http_error(
             502,
@@ -242,7 +242,7 @@ pub async fn get(id: i64) -> ApiResult<Map<String, Value>> {
     if id <= 0 {
         return Err(invalid_id());
     }
-    match cloud_get(&format!("/{id}"), &[]).await? {
+    match fetch(&format!("/{id}"), &[]).await? {
         Value::Object(m) => Ok(m),
         _ => Err(http_error(
             502,

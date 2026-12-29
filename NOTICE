@@ -13,6 +13,7 @@ Presenton (https://github.com/presenton/presenton)
   UPSTREAM. ui/ is its web UI, changed as ui/README.md says; ui/app/fonts has
   Manrope and Syne (SIL Open Font License, beside them). The container image
   and the desktop app also ship its templates, static assets and pictures.
+  crates/kinora-server/data/icons/template has nine icons its templates link to.
 
 llmai 0.3.17 (https://pypi.org/project/llmai/)
   Apache License 2.0. Ported in crates/kinora-llm (see its NOTICE).

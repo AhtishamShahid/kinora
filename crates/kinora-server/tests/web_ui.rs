@@ -131,3 +131,56 @@ async fn icons_take_the_theme_colour() {
     let exported = tokio::task::spawn_blocking(move || resources.get(url)).await.expect("task").expect("icon");
     assert_eq!(String::from_utf8_lossy(&exported), expected);
 }
+
+/// The address of an icon as the bundled templates give it.
+const ICON: &str = "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1/images/Freeform_11-94f6da36e5b5.svg";
+
+#[tokio::test]
+async fn icons_of_the_templates_are_ours() {
+    let dir = tempfile::tempdir().expect("directory");
+    let slide = format!(r#"{{"components":[{{"data":"{ICON}"}}]}}"#);
+    let template = serde_json::json!({ "id": "one", "layouts": [{ "id": "a", "description": "A slide", "components": [{
+        "id": "icon", "description": "An icon", "position": { "x": 0, "y": 0 }, "elements": [{
+            "type": "image", "position": { "x": 0, "y": 0 }, "size": { "width": 24, "height": 24 }, "data": ICON, "is_icon": true, "decorative": false, "name": "icon"
+        }]
+    }] }] })
+    .to_string();
+    write(dir.path(), &[("templates/one/template.json", &template)]);
+    let arg = |name: &str, value: &str| format!("--{name}={}", dir.path().join(value).display());
+    let args = || ["kinora".to_owned(), arg("app-data-dir", "data"), arg("templates-dir", "templates"), "--disable-auth".to_owned()];
+    let open = || async { build_state(Config::try_parse_from(args()).expect("config")).await.expect("state") };
+
+    // A deck from before, and a server that starts with it.
+    let before = open().await;
+    sqlx::query("INSERT INTO slides (id, presentation, layout_group, layout, \"index\", content, ui) VALUES ('a', NULL, 'c', 'd', 0, '{}', ?)")
+        .bind(&slide)
+        .execute(&before.db)
+        .await
+        .expect("slide");
+    sqlx::query("DELETE FROM keyvaluesqlmodel").execute(&before.db).await.expect("import record");
+    before.db.close().await;
+    let state = open().await;
+    let ui: String = sqlx::query_scalar("SELECT ui FROM slides").fetch_one(&state.db).await.expect("slide");
+    assert_eq!(ui, r#"{"components":[{"data":"/static/icons/template/Freeform_11-94f6da36e5b5.svg"}]}"#);
+    let stored: String = sqlx::query_scalar("SELECT layouts FROM template_v2").fetch_one(&state.db).await.expect("template");
+    assert!(stored.contains("/static/icons/template/") && !stored.contains("amazonaws"), "{stored}");
+
+    let (status, svg, _) = get(&state, "/static/icons/template/Freeform_11-94f6da36e5b5.svg", &[]).await;
+    assert!(status == 200 && svg.contains("<svg"), "{status} {svg}");
+    for source in ["/static/icons/template/Freeform_11-94f6da36e5b5.svg", ICON] {
+        let (status, svg, _) = get(&state, &format!("/api/update-svg?url={source}&stroke=%23ff0000"), &[]).await;
+        assert!(status == 200 && svg.contains("#ff0000"), "{status} {svg}");
+    }
+}
+
+#[tokio::test]
+async fn presentons_cloud_is_no_provider() {
+    let dir = tempfile::tempdir().expect("directory");
+    write(dir.path(), &[("data/userConfig.json", r#"{"LLM": "presenton", "OPENAI_API_KEY": "kept"}"#)]);
+    let state = state(dir.path(), true).await;
+    let (status, body, _) = get(&state, "/api/user-config", &[]).await;
+    let config: serde_json::Value = serde_json::from_str(&body).expect("json");
+    assert_eq!((status, &config["LLM"], &config["OPENAI_API_KEY"]), (200, &serde_json::Value::Null, &"kept".into()));
+    let (_, body, _) = get(&state, "/api/runtime-config", &[]).await;
+    assert!(body.contains(r#""configured":false"#), "{body}");
+}

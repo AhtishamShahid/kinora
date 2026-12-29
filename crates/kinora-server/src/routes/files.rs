@@ -116,6 +116,9 @@ pub(super) fn decoded(path: &str) -> String {
 /// `location /static/ { alias …/fastapi/static/; }`
 async fn static_file(State(state): State<AppState>, req: Request) -> Response {
     let rel = decoded(req.uri().path().trim_start_matches("/static/"));
+    if let Some(svg) = crate::icons::bundled::icon(&rel) {
+        return ([(header::CONTENT_TYPE, "image/svg+xml"), (header::CACHE_CONTROL, "public, immutable")], svg).into_response();
+    }
     match resolve(&state.config.static_dir, &rel, true) {
         Some(p) => serve(&p, "public, immutable", req).await,
         None => status(StatusCode::NOT_FOUND),

@@ -11,26 +11,6 @@ const start = async (t, provider, extra) => {
   await t.quiet();
 };
 
-test("connect and disconnect the cloud account", covers("SET-07", "ONB-02", "ONB-03", "APP-04"), async ({ t, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
-  await start(t, /^Presenton Cloud/);
-  const region = t.page.getByRole("region", { name: "Presenton Cloud connection" });
-  let answer = false;
-  await t.page.route(/\/auth\/cloud\/device\/poll/, (r) => (answer ? r.continue() : r.fulfill({ status: 202, contentType: "application/json", body: '{"status":"pending"}' })));
-  const opened = context.waitForEvent("page", { timeout: 10_000 }).catch(() => null);
-  await t.step("start", async () => { await region.getByRole("button", { name: /^Presenton Cloud/ }).click(); await until(t, region.getByLabel(/^Authorization code/), "the code"); });
-  t.record("approval window", Boolean(await opened));
-  await region.getByRole("button", { name: "Copy authorization code" }).click();
-  const code = (await region.getByLabel(/^Authorization code/).getAttribute("aria-label")).replace("Authorization code ", "");
-  await expect.poll(() => t.page.evaluate(() => navigator.clipboard.readText())).toBe(code);
-  await expect(region.getByRole("status")).toBeVisible();
-  answer = true;
-  await until(t, region.getByRole("button", { name: "Disconnect Presenton Cloud" }), "the connection");
-  await expect(t.page.getByRole("combobox").first()).toHaveText("Presenton Cloud");
-  await t.shot("connected", { of: "page", own: "own-brand" });
-  await t.step("disconnect", async () => { await region.getByRole("button", { name: "Disconnect Presenton Cloud" }).click(); await expect(region.getByRole("button", { name: "Disconnect Presenton Cloud" })).toHaveCount(0); });
-});
-
 test("sign in with ChatGPT", covers("SET-06", "ONB-07"), async ({ t }) => {
   await start(t, /^ChatGPT/);
   const signIn = t.page.getByRole("button", { name: /Sign in with ChatGPT/ });

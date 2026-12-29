@@ -48,7 +48,7 @@ PHASES = {
 }
 SCENARIOS = ["00-setup", "05-fresh-state", "10-provider-settings", "20-admin-users", "30-api-keys", "40-presentations",
              "41-files-documents", "42-fonts", "43-images", "44-provider-discovery", "45-codex-auth",
-             "46-cloud", "47-community", "48-auth-admin-extras", "50-outline-stream",
+             "47-community", "48-auth-admin-extras", "50-outline-stream",
              "51-generate-ui-standard", "52-generate-api-sync", "53-generate-api-async-webhooks", "54-generate-smart",
              "56-chat", "57-template-create", "58-mcp", "60-templates", "70-icons-fonts", "80-tasks-webhooks",
              "90-logout"]

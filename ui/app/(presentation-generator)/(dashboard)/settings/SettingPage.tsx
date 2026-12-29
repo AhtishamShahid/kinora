@@ -1,5 +1,4 @@
 "use client";
-import { CLOUD_NAME, CLOUD_PROVIDER } from "@/lib/upstream";
 import React, { useState, useEffect, useCallback } from "react";
 import { Loader2, ChevronRight } from "lucide-react";
 import { notify } from "@/components/ui/sonner";
@@ -103,7 +102,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
   }, [selectedProvider, llmConfig.DISABLE_IMAGE_GENERATION, llmConfig.WEB_GROUNDING]);
 
   const ensureSelectedStockProviderReady = async (): Promise<boolean> => {
-    if (llmConfig.LLM === CLOUD_PROVIDER || llmConfig.DISABLE_IMAGE_GENERATION) {
+    if (llmConfig.DISABLE_IMAGE_GENERATION) {
       return true;
     }
 
@@ -149,22 +148,6 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
       return false;
     }
   };
-  const checkCloudAuthStatus = async () => {
-    try {
-      const response = await fetch(
-        getApiUrl("/api/v1/auth/cloud/status"),
-        {
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
-      if (!response.ok) return false;
-      const data = (await response.json()) as { linked?: boolean };
-      return data.linked === true;
-    } catch {
-      return false;
-    }
-  };
   const handleSaveConfig = async () => {
 
     if (llmConfig.LLM === 'codex') {
@@ -174,17 +157,6 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
           message: "Please sign in to ChatGPT again from Settings.",
           source: "settings-save",
         });
-        return;
-      }
-    }
-    if (llmConfig.LLM === CLOUD_PROVIDER) {
-      const isConnected = await checkCloudAuthStatus();
-      if (!isConnected) {
-        notify.warning(
-          `Connect ${CLOUD_NAME} first`,
-          `Sign in to ${CLOUD_NAME} before selecting it as the text provider.`
-        );
-        setSelectedProvider("text-provider");
         return;
       }
     }
@@ -261,9 +233,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
   const textProviderLabel =
     LLM_PROVIDERS[textProviderKey]?.label || textProviderKey || "No text provider";
   const selectedTextModel =
-    textProviderKey === CLOUD_PROVIDER
-      ? ""
-      : textProviderKey === "openai"
+    textProviderKey === "openai"
       ? llmConfig.OPENAI_MODEL
       : textProviderKey === "deepseek"
         ? llmConfig.DEEPSEEK_MODEL
@@ -300,30 +270,16 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
     ? `${textProviderLabel} (${selectedTextModel})`
     : textProviderLabel;
 
-  const imageSummary = textProviderKey === CLOUD_PROVIDER
-    ? t("summary.cloudImages")
-    : llmConfig.DISABLE_IMAGE_GENERATION
+  const imageSummary = llmConfig.DISABLE_IMAGE_GENERATION
       ? t("summary.imageDisabled")
       : llmConfig.IMAGE_PROVIDER
         ? IMAGE_PROVIDERS[llmConfig.IMAGE_PROVIDER]?.label ||
         llmConfig.IMAGE_PROVIDER
         : t("summary.noImageProvider");
   const webSearchProviderKey = (llmConfig.WEB_SEARCH_PROVIDER || "").toLowerCase();
-  const webSearchSummary = textProviderKey === CLOUD_PROVIDER
-    ? t("summary.cloudWebSearch")
-    : llmConfig.WEB_GROUNDING
+  const webSearchSummary = llmConfig.WEB_GROUNDING
       ? t("summary.web", { provider: WEB_SEARCH_PROVIDERS[webSearchProviderKey]?.label || t("summary.noProvider") })
       : t("summary.webDisabled");
-
-  useEffect(() => {
-    if (
-      llmConfig.LLM === CLOUD_PROVIDER &&
-      (selectedProvider === "image-provider" || selectedProvider === "web-search-provider")
-    ) {
-      setSelectedProvider("text-provider");
-    }
-  }, [llmConfig.LLM, selectedProvider]);
-
 
   useEffect(() => {
 
@@ -415,7 +371,6 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
           className={selectedProvider === "admin" ? "max-md:hidden" : ""}
           selectedProvider={selectedProvider}
           setSelectedProvider={selectSettingsSection}
-          cloudSelected={llmConfig.LLM === CLOUD_PROVIDER}
           showAccountSections={!authDisabled}
         />
         {/* The save button sits in a footer row below the scrolling content, so it
@@ -453,12 +408,12 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
               />
             </div>
           )}
-          {selectedProvider === 'image-provider' && llmConfig.LLM !== CLOUD_PROVIDER && (
+          {selectedProvider === 'image-provider' && (
             <div className="motion-fade">
               <ImageProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />
             </div>
           )}
-          {selectedProvider === 'web-search-provider' && llmConfig.LLM !== CLOUD_PROVIDER && (
+          {selectedProvider === 'web-search-provider' && (
             <div className="motion-fade">
               <WebSearchProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />
             </div>

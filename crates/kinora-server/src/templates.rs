@@ -318,7 +318,8 @@ fn non_empty(v: Option<&Value>) -> Option<String> {
 /// `_load_default_template`.
 fn load_default(dir: &Path) -> Result<Template> {
     let path = dir.join("template.json");
-    let raw: Value = serde_json::from_slice(&std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?)?;
+    let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+    let raw: Value = serde_json::from_str(&crate::icons::bundled::relink(&text))?;
     if !raw.is_object() {
         anyhow::bail!("Default template must be a JSON object: {}", path.display());
     }
@@ -491,18 +492,43 @@ pub async fn import_defaults(db: &Db, root: &Path, app_data: &Path) -> Result<()
         let _ = std::fs::remove_dir_all(app_data.join("templates").join(&stale));
         tracing::info!("Removed stale default template: {stale}");
     }
+    relink_icons(db).await?;
     record_import(db, &fingerprint, &imported).await?;
     Ok(())
 }
 
 /// Key of the import record in `keyvaluesqlmodel` (a row the old stack ignores).
 const IMPORT_KEY: &str = "kinora:default-templates-import";
+/// Change it when the same bundle has to be imported differently.
+const IMPORT_REVISION: &str = "icons";
+
+/// Decks and templates made before the icons were bundled link to the originals.
+async fn relink_icons(db: &Db) -> Result<()> {
+    let columns = [("presentations", "layout"), ("slides", "ui"), ("slides", "content"), ("template_v2", "layouts"), ("template_v2", "merged_components")];
+    for (table, column) in columns {
+        let rows = sqlx::query(&format!("SELECT rowid, {column} FROM {table} WHERE instr({column}, ?) > 0"))
+            .bind(crate::upstream::ICON_HOST)
+            .fetch_all(db)
+            .await?;
+        for row in rows {
+            let (id, text): (i64, String) = (row.try_get(0)?, row.try_get(1)?);
+            sqlx::query(&format!("UPDATE {table} SET {column} = ? WHERE rowid = ? AND {column} = ?"))
+                .bind(crate::icons::bundled::relink(&text).as_ref())
+                .bind(id)
+                .bind(&text)
+                .execute(db)
+                .await?;
+        }
+    }
+    Ok(())
+}
 
 /// Changes when any bundled file (path, size, mtime) or this build changes.
 fn source_fingerprint(root: &Path, dirs: &[PathBuf]) -> String {
     use sha2::{Digest, Sha256};
     let mut h = Sha256::new();
     h.update(env!("CARGO_PKG_VERSION"));
+    h.update(IMPORT_REVISION);
     for dir in dirs {
         h.update(dir.strip_prefix(root).unwrap_or(dir).to_string_lossy().as_bytes());
         for (rel, len, modified) in tree_fingerprint(dir) {

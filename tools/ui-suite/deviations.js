@@ -4,12 +4,13 @@
 /** Requests compared by presence in a test nowhere: when and how often they are made is the UI's own business. */
 export const AMBIENT_READS = [
   /^\/api\/v1\/auth\/status$/, /^\/api\/v1\/auth\/verify$/, /^\/api\/user-config$/, /^\/api\/runtime-config$/,
-  /^\/api\/telemetry-status$/, /^\/api\/v1\/auth\/cloud\/status$/, /^\/api\/update-svg$/,
+  /^\/api\/telemetry-status$/, /^\/api\/update-svg$/,
   /^\/api\/ui-config$/,
 ];
 
 export const DEVIATIONS = {
-  "own-brand": "Kinora has a name and a logo of its own, and no links to upstream's repository and chat. Pictures are not compared where our UI marks an element with `data-brand`.",
+  "own-brand": "Kinora has a name, a logo and a help page of its own, and no links to upstream's repository and chat. Pictures are not compared where our UI marks an element with `data-brand`.",
+  "no-cloud-account": "No account of upstream's cloud service: onboarding and settings offer the other providers only, and settings are saved without its status.",
   "no-mixpanel": "No analytics: the harness fails any test in which our UI asks for a mixpanel.com host. Requests to all outside hosts are blocked on both sides and listed per run.",
   "no-minimum-splash": "The start-up splash is shown only as long as the checks take (upstream: at least 3 s).",
   "session-checked-in-page": "The page itself asks for the session first (upstream: its Node server), one more GET auth/status.",

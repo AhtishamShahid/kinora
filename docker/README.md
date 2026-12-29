@@ -22,8 +22,9 @@ at start, as `start.js` did. `DISABLE_AUTH`, `PRESENTATION_GENERATION_MODE`
 and `DATABASE_URL` work as before (the schema is always migrated at start).
 
 Variables that began with `PRESENTON_` begin with `KINORA_` now; the log names those still set under the
-old name. Data, settings, `LLM=presenton` and API keys made before keep working. New keys begin with
-`sk-kinora-`, and everybody signs in once more.
+old name. Data, settings and API keys made before keep working, but not `LLM=presenton`: Presenton Cloud
+is not supported, so choose another provider. New keys begin with `sk-kinora-`, and everybody signs in
+once more. Presenton's public gallery appears only with `KINORA_COMMUNITY_ENABLED=true`.
 
 ### User and permissions
 

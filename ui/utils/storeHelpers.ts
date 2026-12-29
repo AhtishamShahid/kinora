@@ -1,4 +1,3 @@
-import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { DEFAULT_OPENAI_IMAGE_PROVIDER } from "@/utils/providerConstants";
 import { setLLMConfig } from "@/store/slices/userConfig";
 import { store } from "@/store/store";
@@ -115,10 +114,6 @@ export const getLLMConfigValidationError = (
   }
 
   const llm = llmConfig.LLM;
-  if (llm === CLOUD_PROVIDER) {
-    return null;
-  }
-
   const maxOutputTokens = (llmConfig as Record<string, unknown>)
     .LLM_MAX_OUTPUT_TOKENS;
   if (
@@ -409,17 +404,6 @@ export function syncStoreAfterCodexSignOut(): void {
       CODEX_USERNAME: "",
       CODEX_EMAIL: "",
       CODEX_IS_PRO: false,
-    })
-  );
-}
-
-/** Clear the stale cloud selection immediately after the cloud account is disconnected. */
-export function syncStoreAfterCloudDisconnect(): void {
-  const prev = store.getState().userConfig.llm_config;
-  store.dispatch(
-    setLLMConfig({
-      ...prev,
-      LLM: "",
     })
   );
 }

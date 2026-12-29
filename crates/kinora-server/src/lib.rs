@@ -24,7 +24,6 @@ pub mod mcp;
 pub mod memory;
 pub mod migrations;
 pub mod outbound;
-pub mod cloud;
 pub mod presentations;
 pub mod provider_settings;
 pub mod public_urls;
@@ -78,6 +77,7 @@ pub async fn build_state(config: Config) -> Result<AppState> {
     let auth_secret = tokio::task::spawn_blocking(move || auth::get_or_create_secret(&secret_path)).await??;
     async_tasks::fail_interrupted(&db).await?;
     provider_settings::migrate_from_file(&db, &user_config_path).await?;
+    provider_settings::leave_former_service(&db, &user_config_path).await?;
     templates::import_defaults(&db, &config.templates_dir, &config.app_data_dir).await?;
     let http = reqwest::Client::builder().build()?;
     let icons = icons::IconFinder::new(&config.icon_store, &config.icon_model_dir);

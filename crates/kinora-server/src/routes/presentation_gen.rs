@@ -103,10 +103,6 @@ async fn slide_update(State(state): State<AppState>, owner: Owner, JsonBody(body
 
 async fn regenerate(State(state): State<AppState>, owner: Owner, Path(id): Path<String>) -> ApiResult<Response> {
     let p = super::outlines::load(&state, owner, &id).await?;
-    let settings = crate::provider_settings::get(&state.db, &state.user_config_path).await.map_err(ApiError::Internal)?;
-    if settings.get("LLM").and_then(Value::as_str) == Some(crate::upstream::CLOUD_PROVIDER) {
-        return Err(ApiError::http(400, format!("{} does not support regeneration", crate::upstream::CLOUD_NAME)));
-    }
     if p.generation_mode != "smart" || !p.can_regenerate() {
         return Err(ApiError::http(400, "A generated Smart presentation is required"));
     }

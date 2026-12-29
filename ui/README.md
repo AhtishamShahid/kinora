@@ -36,7 +36,7 @@ Deliberate changes of behaviour:
 
 - **Name and logo.** The app is called Kinora. `lib/brand.ts` has its name, logo and header links
   (none yet: GitHub and chat links stay hidden), `app/brand` its artwork, `messages/` its texts.
-  `lib/upstream.ts` has what keeps the name Presenton: fields in saved decks and its cloud service (the
+  `lib/upstream.ts` has what keeps the name Presenton: fields in saved decks and its public gallery (the
   server has the same in `src/upstream.rs`).
 - **No analytics.** Mixpanel, its settings page, its consent and `/api/telemetry-status` are gone.
   `utils/mixpanel.ts` is an empty stand-in, so that calls in upstream's files can stay.

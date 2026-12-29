@@ -25,7 +25,7 @@ feature = [
   { area = "llm", name = "OpenRouter with routing options" }, { area = "llm", name = "Fireworks" }, { area = "llm", name = "Together" },
   { area = "llm", name = "Cerebras" }, { area = "llm", name = "Anthropic" }, { area = "llm", name = "LiteLLM" },
   { area = "llm", name = "LM Studio" }, { area = "llm", name = "Ollama incl. model pull" }, { area = "llm", name = "Custom OpenAI-compatible" },
-  { area = "llm", name = "ChatGPT (Codex) OAuth sign-in" }, { area = "llm", name = "Presenton Cloud account + proxy" },
+  { area = "llm", name = "ChatGPT (Codex) OAuth sign-in" },
   { area = "llm", name = "Reasoning mode, effort, budget, max tokens, profile" },
   # images
   { area = "images", name = "Pexels" }, { area = "images", name = "Pixabay" }, { area = "images", name = "GPT Image 2 / 2.5 variants" },

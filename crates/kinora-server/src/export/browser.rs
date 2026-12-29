@@ -81,6 +81,9 @@ impl Assets {
             }
             confined(&self.app_data, rel)
         } else if let Some(rel) = decoded.strip_prefix("/static/") {
+            if let Some(svg) = crate::icons::bundled::icon(rel) {
+                return Some(Resource { status: 200, content_type: "image/svg+xml".into(), body: svg.into() });
+            }
             confined(&self.static_dir, rel)
         } else {
             confined(&self.public_dir, decoded.trim_start_matches('/'))

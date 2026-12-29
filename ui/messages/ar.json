@@ -324,8 +324,7 @@
       "starAria": "أضف نجمة إلى Kinora على GitHub",
       "discordAria": "انضم إلى Kinora على Discord",
       "star": "نجمة",
-      "byok": "BYOK",
-      "cloud": "Presenton Cloud"
+      "byok": "BYOK"
     },
     "mode": {
       "label": "وضع العرض",
@@ -908,7 +907,7 @@
     },
     "providerRequired": {
       "title": "اختر مزوّد نصوص للمتابعة",
-      "body": "خدمة Presenton Cloud غير متصلة. اختر أي مزوّد نصوص أدناه واحفظ الإعدادات قبل فتح صفحة أخرى."
+      "body": "لم يتم اختيار مزوّد نصوص. اختر أحد المزوّدين أدناه واحفظ الإعدادات قبل فتح صفحة أخرى."
     },
     "privacy": {
       "title": "تحليلات الاستخدام",
@@ -922,10 +921,8 @@
       "description": "لغة واجهة التطبيق. يحتفظ محتوى العرض التقديمي بإعداد اللغة الخاص به."
     },
     "summary": {
-      "cloudImages": "صور سحابية",
       "imageDisabled": "إنشاء الصور معطّل",
       "noImageProvider": "لا يوجد مزوّد صور",
-      "cloudWebSearch": "بحث سحابي على الويب",
       "web": "الويب: {provider}",
       "noProvider": "لا يوجد مزوّد",
       "webDisabled": "البحث على الويب معطّل"

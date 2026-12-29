@@ -167,6 +167,7 @@ const end = Date.now() + 30_000;
     this.steps[name] = got;
     const want = this.recording?.[name];
     if (!want) { this.fail(`${name}: no recording (record against upstream first)`); return; }
+    if (deviates("no-cloud-account")) for (const { body } of want.writes ?? []) if (body) { delete body.CLOUD_CONNECTED; delete body.CLOUD_EMAIL; }
     for (const part of ["reads", "writes", "saved", "value"]) {
       const lines = compare(want[part] ?? EMPTY[part], got[part] ?? EMPTY[part], part);
       if (lines.length) this.fail(`${name}:\n    ${lines.slice(0, 25).join("\n    ")}`);
@@ -181,7 +182,7 @@ const end = Date.now() + 30_000;
   /** Where our name and logo are in a picture, in parts of its size. */
   async #brand(of) {
     const area = of === "slide" ? await this.slide.box() : of === "page" ? { x: 0, y: 0, ...this.page.viewportSize() } : await of.boundingBox();
-    const boxes = await this.page.locator('[data-brand], img[src*="/cloud"]').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON()));
+    const boxes = await this.page.locator('[data-brand]').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON()));
     return boxes.filter((b) => b.width).map((b) => [(b.x - area.x) / area.width, (b.y - area.y) / area.height, (b.right - area.x) / area.width, (b.bottom - area.y) / area.height]);
   }
 
@@ -236,11 +237,11 @@ const end = Date.now() + 30_000;
   }
 }
 
-/** What upstream's recording says, with our name and without the links we do not have. */
+/** What upstream's recording says, with our name and without its links and its cloud service, which we do not have. */
 function ownBrand(v) {
   if (Array.isArray(v)) return v.filter((x) => !/discord\.com\/invite|github\.com\/(\w+)\/\1$/.test(x)).map(ownBrand);
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k === "Kinora" ? "Presenton Cloud" : k, ownBrand(x)]));
-  return typeof v === "string" ? v.replace("opened in Kinora 0.9.2-beta", "opened in Kinora") : v;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => k !== "Kinora").map(([k, x]) => [k, ownBrand(x)]));
+  return typeof v === "string" ? v.replace("opened in Kinora 0.9.2-beta", "opened in Kinora").replace("https://docs.presenton.ai/help", "https://github.com/AhtishamShahid/kinora#readme") : v;
 }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});

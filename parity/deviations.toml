@@ -38,7 +38,7 @@ status = "approved"
 id = "update-svg-remote-sources"
 area = "templates"
 old = "/api/update-svg rejects non-/static/icons URLs (HTTP 400); 9 S3-hosted template SVG icons render blank"
-new = "template SVGs are stored locally at install and recoloured, so the icons appear"
+new = "the server has these 9 icons itself (/static/icons/template/) and templates link to them, also those already imported and decks made with them, so the icons appear, recoloured"
 goldens = ["goldens/templates/manifest.json#upstream_errors"]
 status = "approved"
 
@@ -182,5 +182,22 @@ id = "template-layout-pptx-details"
 area = "export"
 old = "PPTX of 12 of the 383 golden template layouts, as export-core writes them"
 new = "small differences by cause, listed in docs/html-pptx-map.md (end)"
+goldens = []
+status = "approved"
+
+[[deviation]]
+id = "no-cloud-account"
+area = "llm"
+old = "Presenton Cloud as a text provider: /api/v1/auth/presenton/*, requests of /api/v1/ppt forwarded to it, CLOUD_CONNECTED and CLOUD_EMAIL in the provider settings"
+new = "removed; settings that have LLM = presenton lose it at start, and the UI asks for another provider. The table of the account stays, so the schema is the same"
+goldens = ["goldens/contract/59-next-static.json", "goldens/single-user/00-single-user.json"]
+override = "goldens/new-stack/00-single-user.json"
+status = "approved"
+
+[[deviation]]
+id = "community-opt-in"
+area = "community"
+old = "the public gallery is on unless KINORA_COMMUNITY_ENABLED is 0/false/no/off"
+new = "off unless KINORA_COMMUNITY_ENABLED is set to something else than these: it is a service of Presenton's"
 goldens = []
 status = "approved"

@@ -104,10 +104,10 @@ The original's behaviour was recorded first, and every change is tested against 
 
 | Check | Extent |
 |---|---|
-| API answers, and requests sent to AI providers | 25 scenarios, compared with recordings of Presenton |
-| Web pages in a real browser | 256 tests, comparing what is seen, asked of the server and saved |
+| API answers, and requests sent to AI providers | 24 scenarios, compared with recordings of Presenton |
+| Web pages in a real browser | 255 tests, comparing what is seen, asked of the server and saved |
 | Smart slides against Chromium | 99.7–100 % of boxes within half a pixel, over 207 test slides |
-| Unit and integration tests | 363 in Rust, 216 for the web UI |
+| Unit and integration tests | 362 in Rust, 216 for the web UI |
 
 Differences made on purpose are listed in [parity/deviations.toml](parity/deviations.toml).
 
@@ -138,7 +138,8 @@ Open <http://localhost:5050>, create the administrator account and choose your A
 <summary><b>Moving over from Presenton</b></summary>
 
 Stop Presenton, back up its data, and mount the same data directory or volume at `/app_data`. Decks, settings and API keys keep working; everybody
-signs in once more. Variables that began with `PRESENTON_` begin with `KINORA_` now. Do not run both on the same data.
+signs in once more. Variables that began with `PRESENTON_` begin with `KINORA_` now.
+Presenton Cloud is not supported: who used it chooses another text provider at the next visit. Do not run both on the same data.
 
 </details>
 
@@ -162,6 +163,7 @@ docker run -d --name kinora -p 5050:80 -v kinora-data:/app_data \
 | `DISABLE_IMAGE_GENERATION` | `true`: slides without new pictures |
 | `WEB_GROUNDING`, `WEB_SEARCH_PROVIDER` | Let the model search the web |
 | `DISABLE_AUTH` | `true`: no login. Only for a machine nobody else can reach |
+| `KINORA_COMMUNITY_ENABLED` | `true`: show Presenton's public gallery of decks. Off by default, as it asks their server |
 
 The provider variables are listed in [`bootstrap.rs`](crates/kinora-server/src/bootstrap.rs); permissions, memory
 limits and the variant with Chromium are described in [docker/README.md](docker/README.md).
@@ -170,7 +172,7 @@ limits and the variant with Chromium are described in [docker/README.md](docker/
 
 | | |
 |---|---|
-| Text | OpenAI, ChatGPT sign-in, Anthropic, Google, Vertex AI, Azure OpenAI, Amazon Bedrock, DeepSeek, OpenRouter, Fireworks, Together AI, Cerebras, LiteLLM, Presenton Cloud, any OpenAI-compatible API |
+| Text | OpenAI, ChatGPT sign-in, Anthropic, Google, Vertex AI, Azure OpenAI, Amazon Bedrock, DeepSeek, OpenRouter, Fireworks, Together AI, Cerebras, LiteLLM, any OpenAI-compatible API |
 | Text, on your machine | Ollama, LM Studio |
 | Pictures | Pexels, Pixabay, GPT Image, Gemini Flash, NanoBanana Pro, ComfyUI, Open WebUI, any OpenAI-compatible API |
 | Web search | The model's own, SearXNG, Tavily, Exa, Brave, Firecrawl, Keenable, WebRouter, TinyFish |

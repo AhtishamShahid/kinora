@@ -127,9 +127,6 @@ pub fn validation_error(input: &Map<String, Value>) -> Result<Option<&'static st
         Some(Value::String(s)) => s.as_str(),
         _ => "",
     };
-    if llm == crate::upstream::CLOUD_PROVIDER {
-        return Ok(None);
-    }
     let max_tokens = c.get("LLM_MAX_OUTPUT_TOKENS");
     if provided(max_tokens) && !max_tokens.and_then(Value::as_f64).is_some_and(|f| f.fract() == 0.0 && f > 0.0) {
         return Ok(Some("Max output tokens must be a whole number greater than zero."));

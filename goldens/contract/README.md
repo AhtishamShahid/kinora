@@ -92,7 +92,7 @@ Downloads (`"download": true`) are summarised rather than stored:
 | 42-fonts, 70-icons-fonts | font upload/list/delete/check, icon search |
 | 43-images | image upload/delete, Pexels/Pixabay search, provider test for every image provider, AI image generation |
 | 44-provider-discovery | Ollama (supported/library/pull SSE, origin guard), OpenAI/Anthropic/Google/OpenRouter model lists, generation defaults |
-| 45-codex-auth, 46-cloud | ChatGPT Codex OAuth (PKCE + state), presenton.ai device flow |
+| 45-codex-auth | ChatGPT Codex OAuth (PKCE + state) |
 | 47-community | community designs list/detail |
 | 50-outline-stream, 51-generate-ui-standard | UI generation: outline SSE, prepare, slide SSE, slide edit/edit-html, PPTX + PDF export via FastAPI and Next routes |
 | 52-generate-api-sync, 53-generate-api-async-webhooks | public generate API (sync, async, files, edit, derive), webhooks, failure path |

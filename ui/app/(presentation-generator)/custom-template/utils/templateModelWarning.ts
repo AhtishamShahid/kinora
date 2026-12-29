@@ -1,4 +1,3 @@
-import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { notify } from "@/components/ui/sonner";
 import type { LLMConfig } from "@/types/llm_config";
 
@@ -56,8 +55,6 @@ function isCurrentGptVisionModel(model: string): boolean {
 }
 
 export function isSotaTemplateModel(config: LLMConfig): boolean {
-    if (config.LLM === CLOUD_PROVIDER) return true;
-
     const model = normalizeModelName(selectedTextModel(config));
 
     if (!model) return false;

@@ -34,7 +34,7 @@ test("fields of every text provider", covers("SET-01", "SET-02", "SET-04", "SET-
   await box.click();
   const names = (await t.page.getByRole("option").allInnerTexts()).map((s) => s.split("\n")[0].trim());
   await t.page.keyboard.press("Escape");
-  expect(names).toHaveLength(17);
+  expect(names).toHaveLength(deviates("no-cloud-account") ? 16 : 17);
   const got = {};
   for (const [i, n] of names.entries()) {
     await box.click();

@@ -34,6 +34,10 @@ fn read_icon(static_dir: &Path, source: &str) -> Result<String, Refusal> {
     const MISSING: Refusal = (404, "SVG file not found");
     const FAILED: Refusal = (500, "Error processing SVG");
 
+    // Decks can name an original inside the address of a repainted icon.
+    if let Some(svg) = super::bundled::original(source) {
+        return Ok(svg.to_owned());
+    }
     let url = url::Url::parse("http://localhost").ok().and_then(|base| base.join(source).ok()).ok_or(FOREIGN)?;
     let path = percent_encoding::percent_decode_str(url.path()).decode_utf8().map_err(|_| FOREIGN)?;
     let icon = Path::new(path.strip_prefix(PREFIX).ok_or(FOREIGN)?);
@@ -41,6 +45,9 @@ fn read_icon(static_dir: &Path, source: &str) -> Result<String, Refusal> {
     let is_plain = |c: Component<'_>| matches!(c, Component::Normal(n) if !n.to_string_lossy().contains(|c| c == '\0' || crate::temp_files::is_path_syntax(c)));
     if !is_svg || !icon.components().all(is_plain) {
         return Err(INVALID);
+    }
+    if let Some(svg) = path.strip_prefix("/static/").and_then(super::bundled::icon) {
+        return Ok(svg.to_owned());
     }
     let root = crate::temp_files::canonicalize(static_dir.join("icons")).map_err(|_| (500, "Static icon directory is unavailable"))?;
     let file = crate::temp_files::canonicalize(root.join(icon)).map_err(|_| MISSING)?;

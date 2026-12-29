@@ -1,5 +1,3 @@
-import { CLOUD_NAME, CLOUD_PROVIDER } from "@/lib/upstream";
-import { CLOUD_ICON } from "@/lib/brand";
 export interface ModelOption {
   value: string;
   label: string;
@@ -221,12 +219,6 @@ export const IMAGE_PROVIDERS: Record<string, ImageProviderOption> = {
 };
 
 export const LLM_PROVIDERS: Record<string, LLMProviderOption> = {
-  [CLOUD_PROVIDER]: {
-    value: CLOUD_PROVIDER,
-    label: CLOUD_NAME,
-    description: `Generate with your connected ${CLOUD_NAME} account`,
-    icon: CLOUD_ICON,
-  },
   codex: {
     value: "codex",
     label: "ChatGPT",

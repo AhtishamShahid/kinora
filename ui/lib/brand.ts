@@ -4,8 +4,9 @@ export const APP_TITLE = `${APP_NAME} - AI presentation generator`;
 /** The square sign, and the sign with the name. */
 export const APP_MARK: string = new URL("../app/brand/mark.svg", import.meta.url).href;
 export const APP_LOGO: string = new URL("../app/brand/logo.svg", import.meta.url).href;
-/** Stands for the cloud service in lists of providers. */
-export const CLOUD_ICON: string = new URL("../app/brand/cloud.svg", import.meta.url).href;
+
+/** Where "Help" leads. */
+export const HELP_URL = "https://github.com/AhtishamShahid/kinora#readme";
 
 /** Links in the page headers, shown once there is something to link to. */
 export const REPOSITORY_URL: string | null = null;

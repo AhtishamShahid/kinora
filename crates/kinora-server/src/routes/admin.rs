@@ -100,11 +100,7 @@ async fn read_settings(State(state): State<AppState>, headers: HeaderMap) -> Api
 /// The admin view of provider settings (also behind Next's `/api/user-config`).
 pub async fn settings_payload(state: &AppState) -> ApiResult<Value> {
     let settings = provider_settings::get(&state.db, &state.user_config_path).await?;
-    let (connected, email) = provider_settings::cloud_status(&state.db).await?;
-    let mut out = provider_settings::public(&settings);
-    out.insert("CLOUD_CONNECTED".into(), json!(connected));
-    out.insert("CLOUD_EMAIL".into(), json!(email));
-    Ok(Value::Object(out))
+    Ok(Value::Object(provider_settings::public(&settings)))
 }
 
 async fn update_settings(State(state): State<AppState>, headers: HeaderMap, JsonValue(body): JsonValue) -> ApiResult<Json<Value>> {

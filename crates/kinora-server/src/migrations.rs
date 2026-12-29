@@ -62,7 +62,7 @@ pub const REVISIONS: [&str; 24] = [
     "d0a2b4c6e8f1", // provider_settings, drop user.email
     "e1b3c5d7f9a2", // user.admin_slot (+ primary admin backfill)
     "f3a7c1d9e5b2", // presentations.generation_mode, community_design_ids
-    "c6e8f1a3b5d7", // CLOUD_TABLE
+    "c6e8f1a3b5d7", // SERVICE_TABLE
     "d2f4a6b8c0e1", // smart generation_mode backfill
     "e4c7a9b2d6f1", // template_v2.theme
     "026c0ba8b35c", // api_keys, drop access_tokens, async_tasks.payload
@@ -242,7 +242,7 @@ const KNOWN_APP_TABLES: [&str; 17] = [
     "user",
     "access_tokens",
     "provider_settings",
-    crate::upstream::CLOUD_TABLE,
+    crate::upstream::SERVICE_TABLE,
 ];
 
 const ALEMBIC_VERSION_TABLE: &str = "CREATE TABLE alembic_version (\n\tversion_num VARCHAR(32) NOT NULL, \n\tCONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)\n)";
@@ -420,7 +420,7 @@ async fn infer_revision(conn: &mut SqliteConnection, tables: &BTreeSet<String>) 
         if t("template_v2") && has_column(conn, "template_v2", "theme").await? {
             return Ok("e4c7a9b2d6f1");
         }
-        if t(crate::upstream::CLOUD_TABLE) {
+        if t(crate::upstream::SERVICE_TABLE) {
             return Ok("c6e8f1a3b5d7");
         }
         if t("presentations") && has_column(conn, "presentations", "generation_mode").await? {
@@ -580,8 +580,8 @@ async fn step(conn: &mut SqliteConnection, index: usize) -> Result<()> {
             b.flush(conn).await
         }
         "c6e8f1a3b5d7" => {
-            if !has_table(conn, crate::upstream::CLOUD_TABLE).await? {
-                exec(conn, &create_table(crate::upstream::CLOUD_TABLE, &[
+            if !has_table(conn, crate::upstream::SERVICE_TABLE).await? {
+                exec(conn, &create_table(crate::upstream::SERVICE_TABLE, &[
                     "id INTEGER NOT NULL",
                     "issuer VARCHAR(512) NOT NULL",
                     "subject VARCHAR(255) NOT NULL",

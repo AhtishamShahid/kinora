@@ -597,34 +597,6 @@ status = "harness"
 tests = ["contract:80-tasks-webhooks"]
 
 [[item]]
-id = "api:GET /api/v1/auth/cloud/status"
-area = "api"
-desc = "GET /api/v1/auth/cloud/status"
-status = "harness"
-tests = ["contract:46-cloud"]
-
-[[item]]
-id = "api:POST /api/v1/auth/cloud/logout"
-area = "api"
-desc = "POST /api/v1/auth/cloud/logout"
-status = "harness"
-tests = ["contract:46-cloud"]
-
-[[item]]
-id = "api:POST /api/v1/auth/cloud/device/start"
-area = "api"
-desc = "POST /api/v1/auth/cloud/device/start"
-status = "harness"
-tests = ["contract:46-cloud"]
-
-[[item]]
-id = "api:POST /api/v1/auth/cloud/device/poll"
-area = "api"
-desc = "POST /api/v1/auth/cloud/device/poll"
-status = "harness"
-tests = ["contract:46-cloud"]
-
-[[item]]
 id = "api:GET /api/v1/auth/status"
 area = "api"
 desc = "GET /api/v1/auth/status"
@@ -2177,13 +2149,6 @@ area = "llm"
 desc = "ChatGPT (Codex) OAuth sign-in"
 status = "harness"
 tests = ["contract:45-codex-auth"]
-
-[[item]]
-id = "feature:llm:cloud-account-proxy"
-area = "llm"
-desc = "Presenton Cloud account + proxy"
-status = "harness"
-tests = ["contract:46-cloud"]
 
 [[item]]
 id = "feature:llm:reasoning-mode-effort-budget-max-tokens-profile"

@@ -1,14 +1,10 @@
 /**
  * Kinora began as a rewrite of Presenton. What still has that name is here: names inside saved decks and
- * settings, which must stay readable, and Presenton's own service.
+ * settings, which must stay readable, and Presenton's public gallery.
  */
 
-/** The provider's identifier in saved settings, and what people call the service. */
-export const CLOUD_PROVIDER = "presenton";
-export const CLOUD_NAME = "Presenton Cloud";
 /** Who made the decks of the service's gallery that name nobody. */
 export const GALLERY_AUTHOR = "Presenton";
-export const HELP_URL = "https://docs.presenton.ai/help";
 /** The last version that opens decks of format 1. */
 export const LEGACY_RELEASE_URL = "https://presenton.ai/download";
 

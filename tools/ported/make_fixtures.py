@@ -111,15 +111,6 @@ def codex_oauth() -> None:
     dump("codex_oauth.json", {"profiles": profiles, "parse": parsed, "url": {**url_params, "expected": url}})
 
 
-def presenton_cloud_token() -> None:
-    import services.presenton_cloud as cloud
-
-    cloud.get_or_create_auth_secret = lambda: "secret"
-    path = OUT / "presenton_cloud_token.txt"
-    path.write_text(cloud._encrypt_token("pt_parity_access") + "\n")
-    print("wrote", path.relative_to(ROOT))
-
-
 def community() -> None:
     from services.community_presentations import (
         CommunityPresentationReference, build_community_design_context,
@@ -263,7 +254,6 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     codex_catalog()
     codex_oauth()
-    presenton_cloud_token()
     community()
     image_errors()
     image_sizes()

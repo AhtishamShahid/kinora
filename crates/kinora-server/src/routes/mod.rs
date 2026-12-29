@@ -18,7 +18,6 @@ pub mod next_api;
 pub mod outlines;
 pub mod presentation_gen;
 pub mod ppt;
-pub mod cloud;
 pub mod slide;
 pub mod tasks;
 pub mod template_v2;
@@ -53,7 +52,6 @@ pub fn app(state: AppState) -> Router {
         .merge(codex::router())
         .merge(chat::router())
         .merge(community::router())
-        .merge(cloud::router())
         .merge(mcp::router())
         .merge(export::router())
         .layer(middleware::from_fn_with_state(state.clone(), crate::auth::principal::gate))

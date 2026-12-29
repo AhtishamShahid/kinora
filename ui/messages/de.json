@@ -324,8 +324,7 @@
       "starAria": "Kinora auf GitHub einen Stern geben",
       "discordAria": "Kinora auf Discord beitreten",
       "star": "Stern geben",
-      "byok": "Eigener API-Schlüssel",
-      "cloud": "Presenton Cloud"
+      "byok": "Eigener API-Schlüssel"
     },
     "mode": {
       "label": "Präsentationsmodus",
@@ -907,7 +906,7 @@
     },
     "providerRequired": {
       "title": "Wähle einen Textanbieter, um fortzufahren",
-      "body": "Die Verbindung zu Presenton Cloud wurde getrennt. Wähle unten einen Textanbieter und speichere die Konfiguration, bevor du eine andere Seite öffnest."
+      "body": "Es ist kein Textanbieter ausgewählt. Wähle unten einen aus und speichere die Konfiguration, bevor du eine andere Seite öffnest."
     },
     "privacy": {
       "title": "Nutzungsanalyse",
@@ -921,10 +920,8 @@
       "description": "Sprache der Benutzeroberfläche. Die Sprache der Präsentationsinhalte stellst du separat ein."
     },
     "summary": {
-      "cloudImages": "Cloud-Bilder",
       "imageDisabled": "Bilderstellung deaktiviert",
       "noImageProvider": "Kein Bildanbieter",
-      "cloudWebSearch": "Cloud-Websuche",
       "web": "Websuche: {provider}",
       "noProvider": "Kein Anbieter",
       "webDisabled": "Websuche deaktiviert"

@@ -15,7 +15,6 @@ pub type Settings = Map<String, Value>;
 
 pub const REVISION_KEY: &str = "_codex_credentials_revision";
 pub const CONFIG_REVISION_KEY: &str = "_provider_settings_revision";
-pub use crate::upstream::CLOUD_ISSUER;
 
 pub const CODEX_MANAGED: &[&str] = &[
     "CODEX_ACCESS_TOKEN",
@@ -26,7 +25,6 @@ pub const CODEX_MANAGED: &[&str] = &[
     "CODEX_EMAIL",
     "CODEX_IS_PRO",
 ];
-const CLOUD_STATUS: &[&str] = &["CLOUD_CONNECTED", "CLOUD_EMAIL"];
 const EMPTY_VALUE_PRESERVED: &[&str] = &["OPEN_WEBUI_IMAGE_URL", "OPEN_WEBUI_IMAGE_API_KEY", "CODEX_MODEL"];
 const OPTIONAL_ADVANCED: &[&str] = &[
     "LLM_GENERATION_PROFILE",
@@ -85,7 +83,7 @@ pub fn merge(existing: &Settings, incoming: &Settings) -> Settings {
         overlaid.insert(k.clone(), v.clone());
     }
     let mut merged = sanitize(&overlaid);
-    for key in CODEX_MANAGED.iter().chain(CLOUD_STATUS) {
+    for key in CODEX_MANAGED {
         match existing.get(*key) {
             Some(v) => {
                 merged.insert((*key).into(), v.clone());
@@ -225,7 +223,6 @@ pub async fn save_checked(
     if let Some(expected) = expected {
         let ignored = |k: &String| {
             CODEX_MANAGED.contains(&k.as_str())
-                || CLOUD_STATUS.contains(&k.as_str())
                 || k == REVISION_KEY
                 || k == CONFIG_REVISION_KEY
         };
@@ -256,21 +253,14 @@ pub fn public(c: &Settings) -> Settings {
     c.iter().filter(|(k, _)| *k != REVISION_KEY && *k != CONFIG_REVISION_KEY).map(|(k, v)| (k.clone(), v.clone())).collect()
 }
 
-/// `(connected, email)` for the cloud account link.
-pub async fn cloud_status(db: &Db) -> Result<(bool, Option<String>)> {
-    let row = sqlx::query(&format!(
-        "SELECT email, access_token_encrypted, token_expires_at FROM {} WHERE id = 1 AND issuer = ?",
-        crate::upstream::CLOUD_TABLE
-    ))
-    .bind(CLOUD_ISSUER)
-    .fetch_optional(db)
-    .await?;
-    let Some(r) = row else { return Ok((false, None)) };
-    let email: String = r.try_get("email")?;
-    let token: Option<String> = r.try_get("access_token_encrypted")?;
-    let expires = r.try_get::<Option<String>, _>("token_expires_at")?.and_then(|s| time::from_db(&s));
-    let connected = token.is_some_and(|t| !t.is_empty()) && expires.is_some_and(|e| e > time::now());
-    Ok((connected, Some(email)))
+/// `LLM` once named Presenton's own service, which Kinora does not use: the UI then asks for another
+/// provider, as after signing out there.
+pub async fn leave_former_service(db: &Db, config_path: &Path) -> Result<()> {
+    if get(db, config_path).await?.get("LLM").and_then(Value::as_str) == Some(crate::upstream::SERVICE_PROVIDER) {
+        tracing::warn!("Presenton Cloud is not supported any more: choose another text provider in the settings");
+        save(db, config_path, &Map::from_iter([("LLM".to_owned(), Value::Null)])).await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

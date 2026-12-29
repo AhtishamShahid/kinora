@@ -1,18 +1,16 @@
 //! Kinora began as a rewrite of Presenton. What still has that name is here: names in databases and
-//! settings, which must stay readable, and Presenton's own service.
+//! settings, which must stay readable, and addresses of Presenton's.
 
 pub use kinora_scene::upstream::MANUAL_POSITION;
 
-/// The service's identifier as a provider in the settings (`LLM`), and its name.
-pub const CLOUD_PROVIDER: &str = "presenton";
-pub const CLOUD_NAME: &str = "Presenton Cloud";
-/// Who signs its tokens, and the address of its API.
-pub const CLOUD_ISSUER: &str = "https://api.presenton.ai";
-pub const CLOUD_CLIENT_ID: &str = "ptc_presenton_open_source";
+/// The value of `LLM` that chose its service.
+pub const SERVICE_PROVIDER: &str = "presenton";
+/// The table that held the account there. Only migrations know it.
+pub const SERVICE_TABLE: &str = "presenton_cloud_provider";
+/// The public gallery, asked only where `KINORA_COMMUNITY_ENABLED` is set.
 pub const COMMUNITY_API_URL: &str = "https://api.presenton.ai/api/v3/community/presentations";
-/// The table with the account, and what its encryption key is derived from.
-pub const CLOUD_TABLE: &str = "presenton_cloud_provider";
-pub const CLOUD_KEY_CONTEXT: &[u8] = b"presenton-oauth-credentials-v1:";
+/// Where nine icons of the bundled templates point to; `icons::bundled` has them.
+pub const ICON_HOST: &str = "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/";
 
 /// API keys made before the change of name.
 pub const API_KEY_PREFIX: &str = "sk-presenton-";

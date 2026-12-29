@@ -61,7 +61,6 @@ FEATURE_TESTS = {
     "llm:ollama-incl-model-pull": ["44-provider-discovery"],
     "llm:custom-openai-compatible": ["10-provider-settings", "51-generate-ui-standard"],
     "llm:chatgpt-codex-oauth-sign-in": ["45-codex-auth"],
-    "llm:presenton-cloud-account-proxy": ["46-cloud"],
     "images:pexels": ["43-images"],
     "images:pixabay": ["43-images"],
     "images:comfyui-workflow": ["43-images"],

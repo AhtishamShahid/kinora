@@ -1,6 +1,5 @@
 "use client";
 
-import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -156,11 +155,7 @@ export default function CommunityDesignPreviewDialog({
   const webSearchProvider = setup?.web_search_provider?.trim() || null;
   const referencePresentationIds = getCommunityReferenceIds(presentation);
   const setupProviders = Array.from(
-    new Set([
-      textProvider ?? CLOUD_PROVIDER,
-      imageProvider ?? CLOUD_PROVIDER,
-      webSearchProvider ?? CLOUD_PROVIDER,
-    ])
+    new Set([textProvider, imageProvider, webSearchProvider].filter((p) => p !== null))
   );
 
   return (

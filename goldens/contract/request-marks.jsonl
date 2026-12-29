@@ -9,7 +9,6 @@
 {"scenario":"43-images","llm":[0,2],"ext":[0,12]}
 {"scenario":"44-provider-discovery","llm":[2,2],"ext":[12,18]}
 {"scenario":"45-codex-auth","llm":[2,2],"ext":[18,21]}
-{"scenario":"46-cloud","llm":[2,2],"ext":[21,25]}
 {"scenario":"47-community","llm":[2,2],"ext":[25,29]}
 {"scenario":"48-auth-admin-extras","llm":[2,2],"ext":[29,29]}
 {"scenario":"50-outline-stream","llm":[2,3],"ext":[29,29]}

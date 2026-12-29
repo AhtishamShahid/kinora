@@ -1,4 +1,3 @@
-import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -38,11 +37,9 @@ import BedrockManualFields from "@/components/BedrockManualFields";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import { useTranslations } from "next-intl";
 import OllamaConfig from "@/components/OllamaConfig";
-import OnboardingCloudAccount from "@/components/OnBoarding/OnboardingCloudAccount";
 import Image from "next/image";
 import CreatableModelInput from "@/components/CreatableModelInput";
 import AdvancedTextProviderSettings from "@/components/AdvancedTextProviderSettings";
-import { syncStoreAfterCloudDisconnect } from "@/utils/storeHelpers";
 import { CodexModelCatalogProvider } from "@/components/CodexModelCatalog";
 import { filterOptions, shouldShowModelPicker } from "@/lib/provider-picker";
 
@@ -584,23 +581,13 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
             </div>
             <div
               className={`relative flex min-w-0 flex-col  justify-end ${
-                selectedProvider === CLOUD_PROVIDER
-                  ? "w-[440px] max-w-full shrink-0 items-stretch"
-                  : selectedProvider === "codex"
+                selectedProvider === "codex"
                   ? "items-end w-[262px]  max-w-full shrink-0"
                   : "items-end w-[282px]  shrink-0 max-w-full"
               }`}
             >
               <div className="flex flex-col justify-start w-full ">
-                {selectedProvider === CLOUD_PROVIDER ? (
-                  <OnboardingCloudAccount
-                    variant="settings"
-                    onDisconnect={() => {
-                      onInputChange("", "LLM");
-                      syncStoreAfterCloudDisconnect();
-                    }}
-                  />
-                ) : selectedProvider === "ollama" ? (
+                {selectedProvider === "ollama" ? (
                   <div className="w-full">
                     <OllamaConfig
                       ollamaModel={llmConfig.OLLAMA_MODEL || ""}
@@ -808,7 +795,6 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                 )}
               </div>
               {!isManualModelProvider &&
-                selectedProvider !== CLOUD_PROVIDER &&
                 selectedProvider !== "codex" &&
                 selectedProvider !== "ollama" &&
                 !modelsChecked && (
@@ -847,7 +833,6 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
           </div>
           {/* Remote discovery is advisory; users may always enter a model ID. */}
           {!isManualModelProvider &&
-          selectedProvider !== CLOUD_PROVIDER &&
           selectedProvider !== "codex" &&
           selectedProvider !== "ollama" &&
           showModelPicker ? (
@@ -865,8 +850,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       </div>
       {/* Show message if no models found */}
-      {selectedProvider !== CLOUD_PROVIDER &&
-        selectedProvider !== "ollama" &&
+      {selectedProvider !== "ollama" &&
         modelsChecked &&
         availableModels.length === 0 && (
         <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -876,12 +860,10 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       )}
 
-      {selectedProvider !== CLOUD_PROVIDER && (
-        <AdvancedTextProviderSettings
-          config={llmConfig}
-          onChange={onInputChange}
-        />
-      )}
+      <AdvancedTextProviderSettings
+        config={llmConfig}
+        onChange={onInputChange}
+      />
 
       {/* <div className="bg-white flex justify-between items-center p-10 rounded-[12px]">
                 <div className=' max-w-[290px]'>

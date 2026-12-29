@@ -103,13 +103,6 @@ fn normalize_community_ids(ids: &[i64]) -> ApiResult<Vec<i64>> {
     Ok(out)
 }
 
-fn community_enabled() -> bool {
-    match std::env::var("KINORA_COMMUNITY_ENABLED") {
-        Ok(v) if !v.trim().is_empty() => !matches!(v.trim().to_lowercase().as_str(), "0" | "false" | "no" | "off"),
-        _ => true,
-    }
-}
-
 async fn create(State(state): State<AppState>, owner: Owner, OptJsonBody(body): OptJsonBody) -> ApiResult<Json<Value>> {
     let mut f = Fields::new(&body);
     let content = f.string("content").get();
@@ -141,7 +134,7 @@ async fn create(State(state): State<AppState>, owner: Owner, OptJsonBody(body): 
         return Err(ApiError::http(400, "Number of slides cannot be less than 3 if table of contents is included"));
     }
     let community = normalize_community_ids(community.as_deref().unwrap_or_default())?;
-    if !community.is_empty() && !community_enabled() {
+    if !community.is_empty() && !crate::community::enabled() {
         return Err(ApiError::http(422, "Community references are disabled"));
     }
     if mode != "smart" && !community.is_empty() {
