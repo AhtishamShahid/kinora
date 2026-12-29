@@ -1,0 +1,108 @@
+diff --git a/crates/kinora-export/src/mapper/mod.rs b/crates/kinora-export/src/mapper/mod.rs
+index 2d130ef..9b74244 100644
+--- a/crates/kinora-export/src/mapper/mod.rs
++++ b/crates/kinora-export/src/mapper/mod.rs
+@@ -1390,3 +1390,8 @@ fn text_children(n: &Node) -> impl Iterator<Item = &crate::snapshot::TextNode> {
+         Child::Element(_) => None,
+     })
+ }
++
++#[cfg(test)]
++mod val_probe {
++    #[test] #[ignore] fn pct() { eprintln!("{}", super::percent_decode("<svg>50% \u{2013} x</svg>").len()); }
++}
+diff --git a/crates/kinora-llm/src/providers/anthropic.rs b/crates/kinora-llm/src/providers/anthropic.rs
+index d0a9b18..a75f97f 100644
+--- a/crates/kinora-llm/src/providers/anthropic.rs
++++ b/crates/kinora-llm/src/providers/anthropic.rs
+@@ -811,3 +811,11 @@ fn parse_partial_json(buf: &str) -> Value {
+     }
+     Value::Object(Map::new())
+ }
++
++#[cfg(test)]
++mod val_probe {
++    #[test] #[ignore] fn space() { eprintln!("{:?}", super::parse_partial_json(" ")); }
++    #[test] #[ignore] fn comma() { eprintln!("{:?}", super::parse_partial_json(",")); }
++    #[test] #[ignore] fn newline() { eprintln!("{:?}", super::parse_partial_json("\n,")); }
++    #[test] #[ignore] fn accent() { for s in ["\u{e9}", "\u{e9}{", "{\"a\": \u{e9}", "{\u{e9},", "[1, \u{e9}\u{e9}", "x"] { eprintln!("{s} {:?}", super::parse_partial_json(s)); } }
++}
+diff --git a/crates/kinora-llm/src/providers/google.rs b/crates/kinora-llm/src/providers/google.rs
+index cdd79ae..4404461 100644
+--- a/crates/kinora-llm/src/providers/google.rs
++++ b/crates/kinora-llm/src/providers/google.rs
+@@ -1156,3 +1156,9 @@ mod tests {
+         assert!(error.to_string().contains("Invalid service account private key."), "{error}");
+     }
+ }
++
++#[cfg(test)]
++mod val_probe {
++    #[test] #[ignore] fn uri() { let r = super::decode_data_uri("abcd\u{e9}", None); eprintln!("{:?}", r.is_ok()); }
++    #[test] #[ignore] fn uri_emptymime() { eprintln!("{:?}", super::decode_data_uri("data:;base64,AA==", None).is_ok()); }
++}
+diff --git a/crates/kinora-pptx/src/reader/pkg.rs b/crates/kinora-pptx/src/reader/pkg.rs
+index 36c1628..4d8b190 100644
+--- a/crates/kinora-pptx/src/reader/pkg.rs
++++ b/crates/kinora-pptx/src/reader/pkg.rs
+@@ -117,3 +117,8 @@ fn percent_decode(s: &str) -> String {
+     }
+     String::from_utf8_lossy(&out).into_owned()
+ }
++
++#[cfg(test)]
++mod val_probe {
++    #[test] #[ignore] fn pct() { eprintln!("{}", super::resolve_target("ppt/slides", "../media/5% \u{2013}x.png")); }
++}
+diff --git a/crates/kinora-server/src/chat/ui_edit.rs b/crates/kinora-server/src/chat/ui_edit.rs
+index 5041ae4..3dd60d3 100644
+--- a/crates/kinora-server/src/chat/ui_edit.rs
++++ b/crates/kinora-server/src/chat/ui_edit.rs
+@@ -2035,3 +2035,12 @@ pub fn ungrouped_components(component: &Obj, component_index: usize, used: &mut
+         })
+         .collect())
+ }
++
++#[cfg(test)]
++mod val_probe {
++    #[test] #[ignore] fn columns() {
++        let v = serde_json::json!({"type":"grid","columns":1e15,"children":[{"type":"text"}]});
++        let c = v["children"][0].as_object().unwrap().clone();
++        eprintln!("{}", super::layout_child_boxes(v.as_object().unwrap(), &[c], super::Box4 { x: 0.0, y: 0.0, width: 100.0, height: 100.0 }).len());
++    }
++}
+diff --git a/crates/kinora-server/src/generation/smart.rs b/crates/kinora-server/src/generation/smart.rs
+index 85a8bbf..686bd72 100644
+--- a/crates/kinora-server/src/generation/smart.rs
++++ b/crates/kinora-server/src/generation/smart.rs
+@@ -1586,3 +1586,30 @@ mod fixture_tests {
+         }
+     }
+ }
++
++/// Validation probes: run one at a time (`--ignored --exact`), N from the environment.
++#[cfg(test)]
++mod val_probe {
++    use super::*;
++    fn n(d: usize) -> usize { std::env::var("N").ok().and_then(|v| v.parse().ok()).unwrap_or(d) }
++    fn on2mb(f: impl FnOnce() + Send + 'static) {
++        let t = std::time::Instant::now();
++        std::thread::Builder::new().stack_size(2 << 20).spawn(f).unwrap().join().map_err(|e| format!("PANIC {:?}", e.downcast_ref::<String>())).unwrap();
++        eprintln!("probe done in {:?}", t.elapsed());
++    }
++    const ROOT: &str = "<section class=\"relative h-[720px] w-[1280px] overflow-hidden\">";
++    #[test] #[ignore] fn walk() { on2mb(|| { eprintln!("{}", layout::inspect(&("<div>".repeat(n(20_000)) + "x")).len()); }); }
++    #[test] #[ignore] fn size_chain() { on2mb(|| { eprintln!("{}", layout::inspect(&("<div class=\"absolute w-full h-full\">".repeat(n(22)) + "x")).len()); }); }
++    #[test] #[ignore] fn normalize_ws() { on2mb(|| { eprintln!("{:?}", normalize_slide_html(&format!("{ROOT}a{}b</section>", " ".repeat(n(1500)))).map(|h| h.len())); }); }
++    #[test] #[ignore] fn normalize_canvas() { on2mb(|| { eprintln!("{:?}", normalize_slide_html(&format!("{ROOT}{}</section>", "<canvas ".repeat(n(2000)))).map(|h| h.len())); }); }
++    #[test] #[ignore] fn dirty_array() { on2mb(|| { eprintln!("{:?}", crate::llm::utils::dirtyjson::loads(&"[".repeat(n(200_000))).is_some()); }); }
++    #[test] #[ignore] fn dirty_closed() { on2mb(|| { let k = n(200_000); let v = crate::llm::utils::extract_structured_content(&format!("{{\"a\":{}{}}}", "[".repeat(k), "]".repeat(k))); eprintln!("{}", v.is_some()); drop(v); }); }
++    #[test] #[ignore] fn chart_rows() { on2mb(|| { eprintln!("{}", crate::chat::repairs::chart_rows(&"x ".repeat(n(600_000))).len()); }); }
++    #[test] #[ignore] fn pyhtml_tag() { on2mb(|| { eprintln!("{}", super::super::pyhtml::Parser::feed(&format!("<a {}>", "b ".repeat(n(600_000)))).len()); }); }
++    #[test] #[ignore] fn hydrate_name() { on2mb(|| { let _ = std::hint::black_box(super::super::pyhtml::unescape(&"&".repeat(n(100_000)))); }); }
++    #[test] #[ignore] fn walk_attr() { on2mb(|| { eprintln!("{}", layout::inspect(&("<div a>".repeat(n(20_000)) + "x")).len()); }); }
++    #[test] #[ignore] fn feed_only() { on2mb(|| { eprintln!("{}", super::super::pyhtml::Parser::feed(&"<div>".repeat(n(4_000))).len()); }); }
++    #[test] #[ignore] fn restore() { on2mb(|| { let k = n(5_000); for t in ["# a. B c ", "| a | |---| b ", "a - b 1. c ", "#", "# ", "|---|", "- | a | |---| "] { eprintln!("{t} {}", super::super::outline_markdown::restore_flattened_markdown(&t.repeat(k)).len()); } }); }
++    #[test] #[ignore] fn normalize_indent() { on2mb(|| { let w: usize = std::env::var("W").unwrap().parse().unwrap(); eprintln!("{:?}", normalize_slide_html(&format!("{ROOT}{}</section>", format!("\n{}<i class=\"h-1 w-1\"></i>", " ".repeat(w)).repeat(n(500)))).map(|h| h.len())); }); }
++    #[test] #[ignore] fn restore_word() { on2mb(|| { eprintln!("{}", super::super::outline::normalize_outline_payload(json!({"slides":[{"content": "b|a||---|".repeat(n(5_000))}]}).as_object().unwrap(), 5).len()); }); }
++}
