@@ -29,6 +29,7 @@ mod shape;
 mod table;
 mod text;
 mod xml;
+pub use xml::MAX_DEPTH;
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Seek};

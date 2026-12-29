@@ -7,6 +7,10 @@
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
+/// Deepest nesting read from an Office file. Everything that walks such a tree calls itself for each
+/// level, so a file could end the program otherwise. Real files stay far below.
+pub const MAX_DEPTH: usize = 256;
+
 #[derive(Debug, Default, Clone)]
 pub struct Node {
     pub name: String,
@@ -169,6 +173,9 @@ pub fn parse(data: &[u8]) -> Option<Node> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
+                if stack.len() >= MAX_DEPTH {
+                    return None;
+                }
                 let n = open(&e, &mut scopes);
                 stack.push(n);
             }

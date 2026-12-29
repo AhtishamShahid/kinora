@@ -139,6 +139,8 @@ pub struct Extractor<'a> {
     view_box: [f64; 4],
     font_cache: HashMap<(u32, i32), Rc<Font>>,
     fallback_font: Option<Rc<Font>>,
+    /// What forms may still cost on this page.
+    form_budget: usize,
 }
 
 struct Item {
@@ -196,6 +198,14 @@ struct Run<'r, 'a> {
     seen: HashSet<(u32, i32)>,
 }
 
+/// Forms in forms: each level takes stack.
+const MAX_FORM_DEPTH: usize = 32;
+/// Bytes of forms read for one page. Forms that use others several times multiply: a few of them
+/// would keep the program busy for ever.
+const FORM_BUDGET: usize = 64 << 20;
+/// What a form costs besides its content.
+const FORM_COST: usize = 1024;
+
 const TRACKING_SPACE_FACTOR: f64 = 0.102;
 const NOT_A_SPACE_FACTOR: f64 = 0.03;
 const NEGATIVE_SPACE_FACTOR: f64 = -0.2;
@@ -221,7 +231,7 @@ fn key(r: ObjRef) -> (u32, i32) {
 impl<'a> Extractor<'a> {
     #[must_use]
     pub fn new(view_box: [f64; 4]) -> Self {
-        Self { items: Vec::new(), images: Vec::new(), view_box, font_cache: HashMap::new(), fallback_font: None }
+        Self { items: Vec::new(), images: Vec::new(), view_box, font_cache: HashMap::new(), fallback_font: None, form_budget: FORM_BUDGET }
     }
 
     /// Runs `getTextContent` over a page content stream.
@@ -691,7 +701,8 @@ impl<'r, 'a> Run<'r, 'a> {
             return;
         }
         let id = self.res.xobjects.get_ref(name).map(key);
-        if id.is_some_and(|id| self.seen.contains(&id)) {
+        // `seen` has the forms this one is in.
+        if id.is_some_and(|id| self.seen.contains(&id)) || self.seen.len() >= MAX_FORM_DEPTH {
             return;
         }
         let mut state = self.sm.state.clone();
@@ -700,6 +711,8 @@ impl<'r, 'a> Run<'r, 'a> {
         }
         let res = dict.get::<Dict<'_>>(b"Resources").map_or_else(|| self.res.clone(), |d| Res::from_dict(&d));
         let Ok(data) = stream.decoded() else { return };
+        let Some(left) = self.ex.form_budget.checked_sub(data.len() + FORM_COST) else { return };
+        self.ex.form_budget = left;
         let mut seen = self.seen.clone();
         if let Some(id) = id {
             seen.insert(id);
@@ -832,7 +845,7 @@ impl<'r, 'a> Run<'r, 'a> {
                 }
                 b"BMC" | b"BDC" | b"EMC" => self.flush(),
                 b"BI" if self.top_level => {
-                    let raster = all_args.iter().find_map(|o| if let Object::Stream(s) = o { super::pdf::decode_image(s, true) } else { None });
+                    let raster = all_args.iter().find_map(|o| if let Object::Stream(s) = o { super::pdf::decode_image(s, false) } else { None });
                     self.ex.images.push(PlacedImage { ctm: self.ts().ctm, src: ImageSrc::Inline(raster) });
                 }
                 _ => {}

@@ -16,6 +16,7 @@
 use std::collections::HashMap;
 use std::io::{Cursor, Read, Write};
 
+use kinora_pptx::reader::MAX_DEPTH;
 use quick_xml::events::{BytesEnd, BytesStart, Event};
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
@@ -150,6 +151,7 @@ impl Doc {
             let ns = ns_of(&resolved);
             match event {
                 Event::Eof => break,
+                Event::Start(_) if stack.len() >= MAX_DEPTH => return None,
                 Event::Start(e) => {
                     let local = String::from_utf8_lossy(e.local_name().as_ref()).into_owned();
                     stack.push(El { start: e.into_owned(), ns, local, children: Vec::new(), empty: false });

@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B6, B15, B16, C13**, and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B3, B4, B6, B15, B16, C13**, and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -29,8 +29,8 @@ edits. Where a limit is set, it must be above what real files and the recordings
 |---|---|---|---|---|
 | ~~**B1**~~ **Fixed** (`app_data::readable_file`). One path resolver that knows the owner and the allowed folders, used by template creation and both export engines | `slide_image_urls: ["/app_data/userConfig.json"]` sent the server's settings, with its secret and all provider keys, to the AI provider. Other users' pictures leak the same way and into exports. The original checks this, we lost it | 24, 21, new | run | M |
 | **B2** Clean the HTML that the web UI puts in the page (DOMPurify, already a dependency), and escape font names and text colours | A deck title, a chat answer, a font name or an `svg` element can run script. As admin, that script reads the provider keys. Outlines and five infographic types have the same hole | 19, 20, new | run (outlines: read) | S–M |
-| **B3** Depth limit of about 200 in all four XML parsers | A 3 KB `.docx` or 9 KB `.pptx` ends the server | 1 | run | S–M |
-| **B4** PDF: limit on nested forms **and** on total work per page; masks and colour spaces one level deep | A 600 KB PDF ends the server; a 4 KB one keeps a thread busy without end | 4, new | run | S |
+| ~~**B3**~~ **Fixed.** Depth limit of 256 in all four XML parsers | A 3 KB `.docx` or 9 KB `.pptx` ends the server | 1 | run | S–M |
+| ~~**B4**~~ **Fixed.** PDF: 32 nested forms, 64 MB of forms per page; masks and colour spaces one level deep. Text beyond that is left out | A 600 KB PDF ends the server; a 4 KB one keeps a thread busy without end | 4, new | run | S |
 | **B5** Check picture sizes before memory is taken: uploads, PDF pages for OCR, export, previews | A 66-byte PNG or a 411-byte PDF ends the server | 7, 8, new | run (from a slide: read) | S–M |
 | ~~**B6**~~ **Fixed** (`kinora_pptx::percent`). One safe percent-decoder instead of three copies | `%` before a non-ASCII letter in a `.pptx`, a picture link or an SVG crashes | 11, new | run | S |
 | **B7** Refuse or bound odd values: BMP and TIFF bit depths, planar TIFF, chart point counts, list start numbers, GIF frames outside the picture | Tiny files crash the server or fill its memory | 15 (raised from medium), new | run | S |

@@ -394,7 +394,7 @@ fn render_page(images: &[PlacedImage<'_>], vp: &Viewport, dpi: u32) -> Rgb {
     let (mut canvas, dev) = blank_page(vp, dpi);
     for im in images {
         let raster = match &im.src {
-            ImageSrc::XObject(s) => decode_image(s, false),
+            ImageSrc::XObject(s) => decode_image(s, true),
             ImageSrc::Inline(r) => r.clone(),
         };
         if let Some(r) = raster {
@@ -491,6 +491,11 @@ impl Cs {
 }
 
 fn color_space(o: &Object<'_>) -> Option<Cs> {
+    color_space_in(o, false)
+}
+
+/// The base of an indexed space cannot be one itself (PDF 32000-1, 8.6.6.3).
+fn color_space_in(o: &Object<'_>, indexed: bool) -> Option<Cs> {
     match o {
         Object::Name(n) => match n.as_ref() {
             b"DeviceGray" | b"G" | b"CalGray" => Some(Cs::Gray),
@@ -510,8 +515,8 @@ fn color_space(o: &Object<'_>) -> Option<Cs> {
                         _ => Some(Cs::Rgb),
                     }
                 }
-                b"Indexed" | b"I" => {
-                    let base = color_space(items.get(1)?)?;
+                b"Indexed" | b"I" if !indexed => {
+                    let base = color_space_in(items.get(1)?, true)?;
                     let lut = match items.get(3)? {
                         Object::String(s) => s.as_bytes().to_vec(),
                         Object::Stream(s) => s.decoded().ok()?.into_owned(),
@@ -531,7 +536,7 @@ fn color_space(o: &Object<'_>) -> Option<Cs> {
 /// Decodes an image XObject (or inline image) to RGB + alpha. Unsupported
 /// color spaces (Separation, DeviceN, resource-named spaces) are skipped.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-pub(crate) fn decode_image(s: &Stream<'_>, inline: bool) -> Option<Raster> {
+pub(crate) fn decode_image(s: &Stream<'_>, has_mask: bool) -> Option<Raster> {
     let d = s.dict();
     let width = usize::try_from(dict_get(d, b"Width", b"W").and_then(Object::into_i32)?).ok()?;
     let height = usize::try_from(dict_get(d, b"Height", b"H").and_then(Object::into_i32)?).ok()?;
@@ -605,8 +610,9 @@ pub(crate) fn decode_image(s: &Stream<'_>, inline: bool) -> Option<Raster> {
         }
     }
     let mut alpha = None;
-    if !inline
+    if has_mask
         && let Some(sm) = d.get::<Stream<'_>>(b"SMask")
+        // A mask has none itself.
         && let Some(m) = decode_image(&sm, false)
     {
         let mut a = Vec::with_capacity(width * height);

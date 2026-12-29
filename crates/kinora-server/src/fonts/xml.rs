@@ -2,6 +2,7 @@
 //! semantics the font scanner relies on (`find`, `findall`, `.//tag`,
 //! `.text`), built with quick-xml.
 
+use kinora_pptx::reader::MAX_DEPTH;
 use quick_xml::events::Event;
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
@@ -98,7 +99,7 @@ pub(crate) fn parse(data: &[u8]) -> Option<Element> {
         let (resolved, event) = reader.read_resolved_event().ok()?;
         match event {
             Event::Start(ref start) | Event::Empty(ref start) => {
-                if root.is_some() {
+                if root.is_some() || stack.len() >= MAX_DEPTH {
                     return None; // junk after document element
                 }
                 let ns = match resolved {

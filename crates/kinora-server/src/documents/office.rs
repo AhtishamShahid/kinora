@@ -4,6 +4,7 @@
 use std::io::Read;
 use std::path::Path;
 
+use kinora_pptx::reader::MAX_DEPTH;
 use quick_xml::events::Event;
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
@@ -352,7 +353,7 @@ fn parse_xml(data: &[u8]) -> Option<Node> {
         let (resolved, event) = reader.read_resolved_event().ok()?;
         match event {
             Event::Start(ref start) | Event::Empty(ref start) => {
-                if root.is_some() {
+                if root.is_some() || stack.len() >= MAX_DEPTH {
                     return None;
                 }
                 if matches!(resolved, ResolveResult::Unknown(_)) {
