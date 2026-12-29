@@ -94,6 +94,8 @@ impl Page {
         let page = Self { conn, session, target_id, loads, crashed, documents, timeout, closed: false, pump, _lease: lease };
         page.call("Page.enable", json!({})).await?;
         page.call("Runtime.enable", json!({})).await?;
+        // No policy covers these connections.
+        page.call("Page.addScriptToEvaluateOnNewDocument", json!({ "source": "delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;" })).await?;
         page.call("Fetch.enable", json!({ "patterns": [{ "urlPattern": "*", "requestStage": "Request" }] })).await?;
         page.call(
             "Emulation.setDeviceMetricsOverride",
@@ -295,28 +297,33 @@ async fn pump(
     }
 }
 
+/// No frames, plug-ins and web sockets, and no other windows (`sandbox`): they would pass by the loader.
+const DOCUMENT_POLICY: &str = "sandbox allow-scripts allow-same-origin; frame-src 'none'; object-src 'none'; connect-src http: https: data: blob:";
+
 async fn answer(conn: &Connection, session: &str, params: &Value, loader: &dyn ResourceLoader, document: Option<Resource>, timeout: Duration) {
     let Some(id) = params["requestId"].as_str() else { return };
     let url = params.pointer("/request/url").and_then(Value::as_str).unwrap_or("");
     let method = params.pointer("/request/method").and_then(Value::as_str).unwrap_or("GET");
+    let is_document = document.is_some();
     let decision = match document {
         Some(doc) => Intercept::Fulfill(doc),
+        // A page has one document: what a frame would show is not part of it.
+        None if params["resourceType"] == "Document" => Intercept::Fail,
         None => loader.load(url, method).await,
     };
     let (cmd, args) = match decision {
-        Intercept::Fulfill(res) => (
-            "Fetch.fulfillRequest",
-            json!({
-                "requestId": id,
-                "responseCode": res.status,
-                "responseHeaders": [
-                    { "name": "Content-Type", "value": res.content_type },
-                    { "name": "Access-Control-Allow-Origin", "value": "*" },
-                    { "name": "Cache-Control", "value": "no-store" },
-                ],
-                "body": base64::engine::general_purpose::STANDARD.encode(&res.body),
-            }),
-        ),
+        Intercept::Fulfill(res) => {
+            let mut headers = vec![
+                json!({ "name": "Content-Type", "value": res.content_type }),
+                json!({ "name": "Access-Control-Allow-Origin", "value": "*" }),
+                json!({ "name": "Cache-Control", "value": "no-store" }),
+            ];
+            if is_document {
+                headers.push(json!({ "name": "Content-Security-Policy", "value": DOCUMENT_POLICY }));
+            }
+            let body = base64::engine::general_purpose::STANDARD.encode(&res.body);
+            ("Fetch.fulfillRequest", json!({ "requestId": id, "responseCode": res.status, "responseHeaders": headers, "body": body }))
+        }
         Intercept::Continue => ("Fetch.continueRequest", json!({ "requestId": id })),
         Intercept::Fail => ("Fetch.failRequest", json!({ "requestId": id, "errorReason": "BlockedByClient" })),
     };

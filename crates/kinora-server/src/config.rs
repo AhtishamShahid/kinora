@@ -40,6 +40,11 @@ pub struct Config {
     #[arg(long, env = "KINORA_ALLOWED_HOSTS", value_delimiter = ',')]
     pub allowed_hosts: Vec<String>,
 
+    /// Hosts on this machine or a private network that pictures and webhooks may use, separated by
+    /// commas; `*` for all (`foreign`).
+    #[arg(long, env = "KINORA_PRIVATE_HOSTS", value_delimiter = ',')]
+    pub private_hosts: Vec<String>,
+
     /// Bundled default templates (`<name>/template.json` + `static/`).
     #[arg(long, env = "KINORA_TEMPLATES_DIR", default_value = "templates")]
     pub templates_dir: PathBuf,

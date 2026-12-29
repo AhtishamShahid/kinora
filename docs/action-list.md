@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: everything critical and high (A1 to A3, B1 to B16), C13**, and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: everything critical, high and medium (A1 to A3, B1 to B16, C1 to C13)**, D7 and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -50,18 +50,18 @@ large decks. Counts and depth are limited with B8 and B9.
 
 | Do | What is wrong | Findings | Checked | Size |
 |---|---|---|---|---|
-| **C1** One client for addresses that users give: time limit, checked redirects, no private addresses unless allowed; no frames in exports | Exports fetch internal addresses and can show their content; with Chromium also text, which is **high** on a cloud machine. Webhooks follow redirects and never time out | 22, 26 | run | M |
-| **C2** Replace slides in one transaction, one helper for all places | A failure halfway leaves the deck without slides | 38 | run (one place) | M |
-| **C3** Save only the columns that an operation changes | Notes and titles written while the AI works are overwritten | 36 | run | M |
-| **C4** Settings: refuse a save based on old values (409), as the original does. Chat memory and ChatGPT sign-in: `BEGIN IMMEDIATE` | 21 of 21 parallel saves answered 200, 7 were lost. "database is locked" under load | 44, 40 | run | S |
-| **C5** Backspace deletes a whole character | Half an emoji is left, and every later save of that slide fails | 35 | run | S |
-| **C6** Reset "streaming" when a generation page is left | The next deck cannot be edited or exported until a reload | 33 | run | S |
-| **C7** Drop `..` in names inside an uploaded `.pptx` | Files ending in `.fntdata` are written outside the temporary folder | 23 | run | S |
-| **C8** Limit unpacked size of `.docx` and `.pptx` parts | 70 KB unpacks to 1.2 GB of memory | new | run | S–M |
-| **C9** quick-xml 0.41 | 40,000 attributes: 2.2 s in a release build (not 36 s). **Risky:** in 0.41 `&amp;` and `&#233;` arrive separately and are easily lost; every parser needs a test for that | 42 | run | M |
-| **C10** MCP accepts keys that begin with `sk-presenton-` | They work in the API but not in MCP, though the docs promise it | 25 | run | S |
-| **C11** Log a warning when variables differ from saved settings; correct both READMEs | Variables count at the first start only, silently. The original does the same | 37 | run | S |
-| **C12** CI: also run `tsc`, `eslint`, the UI's unit tests and an advisory check | CI only builds the UI and runs the browser suite. `cargo fmt --check` would fail today: the code does not follow its defaults | 43 | read, fmt run | S |
+| ~~**C1**~~ **Fixed.** One client for addresses that users give: time limit, checked redirects, no private addresses unless allowed; no frames, plug-ins or web sockets in exports (`foreign.rs`; `KINORA_PRIVATE_HOSTS` allows) | Exports fetch internal addresses and can show their content; with Chromium also text, which is **high** on a cloud machine. Webhooks follow redirects and never time out | 22, 26 | run | M |
+| ~~**C2**~~ **Fixed.** Replace slides in one transaction, one helper for all places (`presentations::Change`) | A failure halfway leaves the deck without slides | 38 | run (one place) | M |
+| ~~**C3**~~ **Fixed.** Save only the columns that an operation changes. The row is read again when it is saved, and only the change is made to it | Notes and titles written while the AI works are overwritten | 36 | run | M |
+| ~~**C4**~~ **Fixed.** Settings: refuse a save based on old values (409), as the original does. Chat memory and ChatGPT sign-in: `BEGIN IMMEDIATE` | 21 of 21 parallel saves answered 200, 7 were lost. "database is locked" under load | 44, 40 | run | S |
+| ~~**C5**~~ **Fixed.** Backspace deletes a whole character (`lib/characters.ts`) | Half an emoji is left, and every later save of that slide fails | 35 | run | S |
+| ~~**C6**~~ **Fixed.** Reset "streaming" when a generation page is left | The next deck cannot be edited or exported until a reload | 33 | run | S |
+| ~~**C7**~~ **Fixed.** Drop `..` in names inside an uploaded `.pptx` | Files ending in `.fntdata` are written outside the temporary folder | 23 | run | S |
+| ~~**C8**~~ **Fixed.** Limit unpacked size of `.docx` and `.pptx` parts. At most 256 MB more than the file itself, and one million elements in a part (two million in documents) | 70 KB unpacks to 1.2 GB of memory | new | run | S–M |
+| ~~**C9**~~ **Fixed.** quick-xml 0.43. Each parser has a test with `&amp;` and `&#233;`, and one reads 40,000 attributes. `cargo audit` also reports zip 2, SQLite and rsa, all in parts that are not used here: `.cargo/audit.toml` has the reasons | 40,000 attributes: 2.2 s in a release build (not 36 s). **Risky:** in 0.41 `&amp;` and `&#233;` arrive separately and are easily lost; every parser needs a test for that | 42 | run | M |
+| ~~**C10**~~ **Fixed.** MCP accepts keys that begin with `sk-presenton-` | They work in the API but not in MCP, though the docs promise it | 25 | run | S |
+| ~~**C11**~~ **Fixed.** Log a warning when variables differ from saved settings; correct both READMEs | Variables count at the first start only, silently. The original does the same | 37 | run | S |
+| ~~**C12**~~ **Fixed.** CI: also run `tsc`, `eslint`, the UI's unit tests and an advisory check (`cargo audit` and `npm audit`) | CI only builds the UI and runs the browser suite. `cargo fmt --check` would fail today: the code does not follow its defaults | 43 | read, fmt run | S |
 | ~~**C13**~~ **Fixed.** Smart editor: follow the outlines only while something is hovered or selected ([details](#c13-the-smart-editor-is-never-idle)) | An open Smart deck that nobody touches took 8 to 9 % of a CPU core. Nothing looks wrong | reported separately | run | S |
 
 ## Low
@@ -74,6 +74,7 @@ large decks. Counts and depth are limited with B8 and B9.
 | **D4** Say that only SQLite is supported, and do not print the address | The docs say `DATABASE_URL` works as before. The error prints a Postgres address with its password | 45, new | read | S |
 | **D5** Remove U+FFFE and U+FFFF from exported text | They make the XML of the `.pptx` invalid | 48 | run | S |
 | **D6** Bring `parity/parity.toml` up to date | 222 entries say "todo", many of them done | 47 | counted | M |
+| ~~**D7**~~ **Fixed.** Regenerating a deck: drop a save that is still waiting | On a busy machine, the slides of the old version are saved while the new one is made. Seen in the browser suite under load, also before the fixes above | new | run | S |
 | None | `LLM=presenton` was treated differently with and without other variables. Solved: Presenton Cloud is gone and that setting is cleared | 46 | run | – |
 
 ## Details
@@ -98,10 +99,7 @@ opens and while zooming.
 
 ## Decisions needed
 
-- **C1:** pictures and webhooks on private addresses (a LAN picture server, n8n on the same host) are used legitimately. Proposal: refuse
-  them by default, with a setting to allow them.
+- **C1:** decided as proposed: private addresses are refused unless `KINORA_PRIVATE_HOSTS` names them. The desktop app allows all, as its
+  user owns the machine.
 - **All crashes:** unwinding instead of `panic = "abort"` would turn ordinary crashes into a 500 for one request, for a somewhat larger
   program. It does not help against stack overflow or full memory, so the fixes are needed anyway.
-
-The inputs and scripts that show the faults are in [`tools/review-probes/`](../tools/review-probes/README.md). They are meant to become tests
-with the fixes.

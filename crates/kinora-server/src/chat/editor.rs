@@ -13,7 +13,7 @@ use crate::chat::ui_edit::{self as ui, ContentUpdate, Obj};
 use crate::chat::{jsonschema, mem0, py};
 use crate::generation::assets;
 use crate::image_generation::{GeneratedImage, ImageError, ImageGenerator, ImagePrompt};
-use crate::presentations::{self, Presentation, Slide};
+use crate::presentations::{self, Change, Presentation, Slide};
 use crate::py::{py_len, py_prefix, py_str, py_strip, py_truthy};
 
 const PLACEHOLDER_ICON: &str = "/static/icons/placeholder.svg";
@@ -205,7 +205,7 @@ impl ChatMemory {
         let slides = self.slides().await?;
 
         if replace {
-            let Some(mut existing) = slides.iter().find(|s| s.index == target).cloned() else {
+            let Some(existing) = slides.iter().find(|s| s.index == target).cloned() else {
                 return Ok(json!({"saved": false, "message": format!("No existing slide found at index {target} to replace."), "validation_errors": []}));
             };
             let mut updated = content.clone();
@@ -222,18 +222,24 @@ impl ChatMemory {
             for w in &fetched.warnings {
                 tracing::warn!("Chat slide replacement image generation warning: slide_index={target} detail={}", w.get("detail").map(py_str).unwrap_or_default());
             }
-            let old_id = existing.id;
-            existing.id = uuid::Uuid::new_v4();
-            layout_id.clone_into(&mut existing.layout);
-            existing.layout_group = layout_group;
-            existing.ui = self.build_template_slide_ui(&p, layout_id, &updated).await?;
-            existing.speaker_note = Some(speaker_note(&updated));
-            existing.content = updated.clone();
-            presentations::delete_slide(db, old_id).await.map_err(|e| db_err(&e))?;
-            presentations::insert_slides(db, std::slice::from_ref(&existing)).await.map_err(|e| db_err(&e))?;
-            for a in &fetched.assets {
-                crate::images::insert(db, a).await.map_err(|e| db_err(&e))?;
-            }
+            let new_ui = self.build_template_slide_ui(&p, layout_id, &updated).await?;
+            let replaced = async {
+                let mut change = Change::begin(db).await?;
+                let slide = change
+                    .slide(existing.id, |s| {
+                        s.id = uuid::Uuid::new_v4();
+                        layout_id.clone_into(&mut s.layout);
+                        s.layout_group = layout_group;
+                        s.ui = new_ui;
+                        s.speaker_note = Some(speaker_note(&updated));
+                        s.content = updated.clone();
+                    })
+                    .await?;
+                change.pictures(&fetched.assets).await?;
+                change.commit().await?;
+                Ok(slide)
+            };
+            let existing = replaced.await.map_err(|e| db_err(&e))?;
             mem0::presentation_store_slide_edit(self.presentation_id, target, &format!("[chat_tool_save_slide_replace] layout_id={layout_id}"), &updated).await;
             return Ok(json!({
                 "saved": true,
@@ -254,7 +260,6 @@ impl ChatMemory {
             }));
         }
         let insert_index = slides.iter().map(|s| s.index).max().map_or(0, |m| target.min(m + 1));
-        let to_shift: Vec<Slide> = slides.iter().filter(|s| !slides.is_empty() && s.index >= insert_index).cloned().collect();
         let mut new_content = content.clone();
         let source_layout = self.template_raw_layout(&p, layout_id).await?.unwrap_or(Value::Null);
         let sizes = image_target_sizes(&source_layout, &new_content, self.app_data());
@@ -265,13 +270,7 @@ impl ChatMemory {
             tracing::warn!("Chat slide image generation warning: detail={}", w.get("detail").map(py_str).unwrap_or_default());
         }
         let ui_value = self.build_template_slide_ui(&p, layout_id, &new_content).await?;
-        let mut sorted = to_shift.clone();
-        sorted.sort_by_key(|s| std::cmp::Reverse(s.index));
-        for mut s in sorted {
-            s.index += 1;
-            presentations::save_slide(db, &s).await.map_err(|e| db_err(&e))?;
-        }
-        let slide = Slide {
+        let mut slide = Slide {
             id: uuid::Uuid::new_v4(),
             owner_id: self.owner.0,
             presentation: self.presentation_id,
@@ -284,10 +283,8 @@ impl ChatMemory {
             properties: Value::Null,
             ui: ui_value,
         };
-        presentations::insert_slides(db, std::slice::from_ref(&slide)).await.map_err(|e| db_err(&e))?;
-        for a in &fetched.assets {
-            crate::images::insert(db, a).await.map_err(|e| db_err(&e))?;
-        }
+        let shifted = self.insert_slide(&mut slide, false, &fetched.assets).await.map_err(|e| db_err(&e))?;
+        let insert_index = slide.index;
         mem0::presentation_store_slide_edit(self.presentation_id, insert_index, &format!("[chat_tool_save_slide_new] layout_id={layout_id}"), &new_content).await;
         Ok(json!({
             "saved": true,
@@ -295,13 +292,13 @@ impl ChatMemory {
             "message": format!("New slide saved at index {insert_index}."),
             "slide_id": slide.id.hyphenated().to_string(),
             "index": insert_index,
-            "shifted_slide_count": to_shift.len(),
+            "shifted_slide_count": shifted,
         }))
     }
 
     /// `save_html_slide`.
     pub async fn save_html_slide(&self, html: &str, index: i64, replace: bool, speaker: Option<&str>) -> ToolResult {
-        let Some(mut p) = self.presentation().await? else {
+        let Some(p) = self.presentation().await? else {
             return Ok(json!({"saved": false, "message": "Presentation not found.", "validation_errors": []}));
         };
         if p.generation_mode != "smart" {
@@ -320,21 +317,23 @@ impl ChatMemory {
         };
         let target = index.max(0);
         let title = crate::chat::memory::smart_slide_title(&normalized, target);
-        let db = &self.state.db;
         let slides = self.slides().await?;
         if replace {
-            let Some(mut slide) = slides.into_iter().find(|s| s.index == target) else {
+            let Some(slide) = slides.into_iter().find(|s| s.index == target) else {
                 return Ok(json!({"saved": false, "message": format!("No Smart slide found at index {target}."), "validation_errors": []}));
             };
-            "smart-html".clone_into(&mut slide.layout_group);
-            "smart-html".clone_into(&mut slide.layout);
-            slide.content = json!({"title": title});
-            slide.html_content = Some(normalized);
-            slide.ui = Value::Null;
-            if let Some(n) = speaker {
-                slide.speaker_note = Some(n.to_owned());
-            }
-            presentations::save_slide(db, &slide).await.map_err(|e| db_err(&e))?;
+            let slide = presentations::change_slide(&self.state.db, slide.id, |s| {
+                "smart-html".clone_into(&mut s.layout_group);
+                "smart-html".clone_into(&mut s.layout);
+                s.content = json!({"title": title});
+                s.html_content = Some(normalized);
+                s.ui = Value::Null;
+                if let Some(n) = speaker {
+                    s.speaker_note = Some(n.to_owned());
+                }
+            })
+            .await
+            .map_err(|e| db_err(&e))?;
             return Ok(json!({
                 "saved": true,
                 "action": "replaced",
@@ -353,13 +352,7 @@ impl ChatMemory {
         }
         let n = i64::try_from(slides.len()).unwrap_or(0);
         let at = target.min(n);
-        let mut shift: Vec<Slide> = slides.into_iter().filter(|s| s.index >= at).collect();
-        shift.sort_by_key(|s| std::cmp::Reverse(s.index));
-        for mut s in shift {
-            s.index += 1;
-            presentations::save_slide(db, &s).await.map_err(|e| db_err(&e))?;
-        }
-        let slide = Slide {
+        let mut slide = Slide {
             id: uuid::Uuid::new_v4(),
             owner_id: self.owner.0,
             presentation: self.presentation_id,
@@ -372,9 +365,8 @@ impl ChatMemory {
             properties: Value::Null,
             ui: Value::Null,
         };
-        p.n_slides = n + 1;
-        presentations::save(db, &mut p).await.map_err(|e| db_err(&e))?;
-        presentations::insert_slides(db, std::slice::from_ref(&slide)).await.map_err(|e| db_err(&e))?;
+        self.insert_slide(&mut slide, true, &[]).await.map_err(|e| db_err(&e))?;
+        let at = slide.index;
         Ok(json!({
             "saved": true,
             "action": "created",
@@ -402,8 +394,8 @@ impl ChatMemory {
                 c.shift_remove("size");
             }
         }
-        slide.ui = ui;
-        presentations::save_slide(&self.state.db, slide).await.map_err(|e| db_err(&e))
+        *slide = presentations::change_slide(&self.state.db, slide.id, |s| s.ui = ui).await.map_err(|e| db_err(&e))?;
+        Ok(())
     }
 
     /// `update_slide_ui_element`.
@@ -424,101 +416,117 @@ impl ChatMemory {
         let theme = self.current_theme().await?;
         let theme = theme.as_ref();
         let app_data = self.app_data().to_path_buf();
-        let element = ui::resolve_element_path_mut(&mut layout, element_path)?;
-        let mut element_type = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
-        let mut element_updated = false;
-        if let Some(patch) = element_patch {
-            if patch.contains_key("type") && !patch.get("type").is_some_and(Value::is_string) {
-                return Err("element.type must be a string when provided.".into());
-            }
-            ui::merge_ui_patch(element, patch);
-            let mut wrapped = Value::Object(std::mem::take(element));
-            ui::sync_ui_text_fields(&mut wrapped);
-            if let Value::Object(m) = wrapped {
-                *element = m;
-            }
-            ui::apply_element_style_patch(element, patch);
-            let t = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
-            if !t.is_empty() {
-                element_type = t;
-            }
-            if element_type == "chart" {
-                ui::normalize_chart_element(element, theme)?;
-            }
-            element_updated = true;
-        }
-        let requested = ui::content_update_requested(&element_type, update);
-        if requested {
-            match element_type.as_str() {
-                "text" => ui::update_text_element(element, update.text.ok_or("text is required for text elements.")?)?,
-                "math" => {
-                    let text = update.text.ok_or("text is required for math elements.")?;
-                    let mut n = py_strip(text).to_owned();
-                    let len = py_len(&n);
-                    if (n.starts_with("$$") && n.ends_with("$$") || n.starts_with("\\[") && n.ends_with("\\]")) && len > 4 {
-                        py_strip(&py::slice(&n, 2, len - 2)).clone_into(&mut n);
-                    }
-                    if n.is_empty() {
-                        return Err("Math expressions cannot be empty.".into());
-                    }
-                    element.insert("latex".into(), json!(py_prefix(&n, 4000)));
+        // The picture made for this element.
+        let mut made: Option<String> = None;
+        loop {
+            let element = ui::resolve_element_path_mut(&mut layout, element_path)?;
+            let mut element_type = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
+            let mut element_updated = false;
+            if let Some(patch) = element_patch {
+                if patch.contains_key("type") && !patch.get("type").is_some_and(Value::is_string) {
+                    return Err("element.type must be a string when provided.".into());
                 }
-                "text-list" => {
-                    let items = update.items.ok_or("items is required for text-list elements.")?;
-                    let items: Vec<String> = items.iter().map(|v| v.as_str().unwrap_or_default().to_owned()).collect();
-                    ui::update_text_list_element(element, &items)?;
+                ui::merge_ui_patch(element, patch);
+                let mut wrapped = Value::Object(std::mem::take(element));
+                ui::sync_ui_text_fields(&mut wrapped);
+                if let Value::Object(m) = wrapped {
+                    *element = m;
                 }
-                "table" => {
-                    if let Some(t) = update.table {
-                        ui::update_table_element(element, t)?;
-                    } else if let Some(c) = update.table_cell {
-                        ui::update_table_cell(element, c)?;
-                    } else {
-                        return Err("table or tableCell is required for table elements.".into());
-                    }
+                ui::apply_element_style_patch(element, patch);
+                let t = element.get("type").filter(|v| py_truthy(v)).map(py_str).unwrap_or_default();
+                if !t.is_empty() {
+                    element_type = t;
                 }
-                "chart" => ui::update_chart_element(element, update.chart.ok_or("chart is required for chart elements.")?, theme)?,
-                "vector" => ui::update_vector_element(element, update.vector.ok_or("vector is required for vector content updates.")?)?,
-                "infographic" => {
-                    ui::update_infographic_element(element, update.infographic.ok_or("infographic is required for infographic content updates.")?)?;
+                if element_type == "chart" {
+                    ui::normalize_chart_element(element, theme)?;
                 }
-                "image" => {
-                    let Some(payload) = ui::resolve_image_update_payload(update.text, update.items) else {
-                        return Err("Image/icon updates require `text` with a URL returned by generateAssets, generateImage, or generateIcon.".into());
-                    };
-                    match &payload {
-                        Value::String(s) if !ui::looks_like_asset_reference(s) => {
-                            let is_icon = element.get("is_icon") == Some(&json!(true));
-                            let url = if is_icon { self.generate_icon(s).await? } else { self.generate_image(s).await? };
-                            element.insert("data".into(), json!(url));
-                            element.insert("prompt".into(), json!(py_strip(s)));
+                element_updated = true;
+            }
+            let requested = ui::content_update_requested(&element_type, update);
+            if requested {
+                match element_type.as_str() {
+                    "text" => ui::update_text_element(element, update.text.ok_or("text is required for text elements.")?)?,
+                    "math" => {
+                        let text = update.text.ok_or("text is required for math elements.")?;
+                        let mut n = py_strip(text).to_owned();
+                        let len = py_len(&n);
+                        if (n.starts_with("$$") && n.ends_with("$$") || n.starts_with("\\[") && n.ends_with("\\]")) && len > 4 {
+                            py_strip(&py::slice(&n, 2, len - 2)).clone_into(&mut n);
                         }
-                        _ => ui::apply_image_element_value(element, &payload, &app_data)?,
+                        if n.is_empty() {
+                            return Err("Math expressions cannot be empty.".into());
+                        }
+                        element.insert("latex".into(), json!(py_prefix(&n, 4000)));
                     }
+                    "text-list" => {
+                        let items = update.items.ok_or("items is required for text-list elements.")?;
+                        let items: Vec<String> = items.iter().map(|v| v.as_str().unwrap_or_default().to_owned()).collect();
+                        ui::update_text_list_element(element, &items)?;
+                    }
+                    "table" => {
+                        if let Some(t) = update.table {
+                            ui::update_table_element(element, t)?;
+                        } else if let Some(c) = update.table_cell {
+                            ui::update_table_cell(element, c)?;
+                        } else {
+                            return Err("table or tableCell is required for table elements.".into());
+                        }
+                    }
+                    "chart" => ui::update_chart_element(element, update.chart.ok_or("chart is required for chart elements.")?, theme)?,
+                    "vector" => ui::update_vector_element(element, update.vector.ok_or("vector is required for vector content updates.")?)?,
+                    "infographic" => {
+                        ui::update_infographic_element(element, update.infographic.ok_or("infographic is required for infographic content updates.")?)?;
+                    }
+                    "image" => {
+                        let Some(payload) = ui::resolve_image_update_payload(update.text, update.items) else {
+                            return Err("Image/icon updates require `text` with a URL returned by generateAssets, generateImage, or generateIcon.".into());
+                        };
+                        match &payload {
+                            Value::String(s) if !ui::looks_like_asset_reference(s) => {
+                                let is_icon = element.get("is_icon") == Some(&json!(true));
+                                let Some(url) = made.take() else {
+                                    made = Some(if is_icon { self.generate_icon(s).await? } else { self.generate_image(s).await? });
+                                    // That takes long: do it all to the slide as it is now.
+                                    let before = slide.id;
+                                    (slide, layout) = match self.editable(index, "updated").await? {
+                                        Ok(v) => v,
+                                        Err(r) => return Ok(r),
+                                    };
+                                    if slide.id != before {
+                                        return Err("The slide was replaced in the meantime. Read it again.".into());
+                                    }
+                                    continue;
+                                };
+                                element.insert("data".into(), json!(url));
+                                element.insert("prompt".into(), json!(py_strip(s)));
+                            }
+                            _ => ui::apply_image_element_value(element, &payload, &app_data)?,
+                        }
+                    }
+                    other => return Err(format!("Element type '{other}' is not content-editable.")),
                 }
-                other => return Err(format!("Element type '{other}' is not content-editable.")),
             }
+            let geometry = ui::update_ui_element_box(element, position, size)?;
+            if !requested && !geometry && !element_updated {
+                return Err("No element content or geometry update was provided.".into());
+            }
+            ui::validate_current_element_model(element)?;
+            let position_v = element.get("position").cloned().unwrap_or(Value::Null);
+            let size_v = element.get("size").cloned().unwrap_or(Value::Null);
+            self.save_slide_ui(&mut slide, layout).await?;
+            let component_id = ui::component_id_for_path(&slide.ui, element_path);
+            return Ok(json!({
+                "updated": true,
+                "index": slide.index,
+                "slide_number": slide.index + 1,
+                "component_id": component_id,
+                "element_path": element_path,
+                "element_type": element_type,
+                "position": position_v,
+                "size": size_v,
+                "message": format!("Updated {element_type} content on slide {}.", slide.index + 1),
+            }));
         }
-        let geometry = ui::update_ui_element_box(element, position, size)?;
-        if !requested && !geometry && !element_updated {
-            return Err("No element content or geometry update was provided.".into());
-        }
-        ui::validate_current_element_model(element)?;
-        let position_v = element.get("position").cloned().unwrap_or(Value::Null);
-        let size_v = element.get("size").cloned().unwrap_or(Value::Null);
-        self.save_slide_ui(&mut slide, layout).await?;
-        let component_id = ui::component_id_for_path(&slide.ui, element_path);
-        Ok(json!({
-            "updated": true,
-            "index": slide.index,
-            "slide_number": slide.index + 1,
-            "component_id": component_id,
-            "element_path": element_path,
-            "element_type": element_type,
-            "position": position_v,
-            "size": size_v,
-            "message": format!("Updated {element_type} content on slide {}.", slide.index + 1),
-        }))
     }
 
     /// `update_slide_ui_component`.

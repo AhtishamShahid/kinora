@@ -1,5 +1,5 @@
 import path from "node:path";
-import { covers, expect, FIXTURES, test } from "../lib/harness";
+import { covers, expect, FIXTURES, isUpstream, test } from "../lib/harness";
 import { btn, frames, moveWithKeys, until } from "../lib/editor";
 import { choose, lands, notices, pick, visit } from "../lib/pages";
 
@@ -182,11 +182,19 @@ test("a generated deck can be regenerated", covers("ED-PAGE-06"), async ({ t }) 
   t.record("question", (await d.innerText()).split(/\n+/));
   await d.getByRole("button", { name: /Cancel/ }).click();
   await again.click();
+  // The new deck may be saved once it is there, but nothing of the old one until then.
+  let generating = true;
+  const early = [];
+  t.page.on("request", (r) => { if (generating && /\/presentation\/(slide_)?update/.test(r.url())) early.push(r.url()); });
+  // The page closes the stream itself, which the browser may report as a failure.
+  for (const end of ["requestfinished", "requestfailed"]) t.page.on(end, (r) => { if (/\/presentation\/stream\//.test(r.url())) generating = false; });
   await t.step("regenerate", async () => {
     await d.getByRole("button", { name: /Regenerate|Continue|Confirm|Yes/ }).last().click();
     await expect(d).toBeHidden();
     await until(t, t.page.getByRole("complementary", { name: "Presentation slides" }).getByRole("button", { name: /^3\b/ }), "three slides");
-  }, { reads: false });
+  }, { reads: false, savesFirst: true });
+  expect(generating, "the generation has ended").toBe(false);
+  if (!isUpstream) expect(early, "saves during the generation").toEqual([]);
 });
 
 test("a new prompt makes a new outline", covers("OUT-06"), async ({ t }) => {

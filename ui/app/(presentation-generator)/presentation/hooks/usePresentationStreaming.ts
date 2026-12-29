@@ -708,6 +708,8 @@ export const usePresentationStreaming = (
       isClosed = true;
       closeEventSource();
       clearRetryTimer();
+      // Else the next deck counts as being generated: no edits, no export.
+      dispatch(setStreaming(false));
     };
   }, [
     presentationId,

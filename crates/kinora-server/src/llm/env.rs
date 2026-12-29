@@ -116,7 +116,7 @@ pub const USER_CONFIG_KEYS: &[&str] = &[
 
 /// Keys `update_env_with_user_config` drops from the process environment
 /// when the persisted config does not contain them.
-const POPPED_WHEN_ABSENT: &[&str] = &[
+pub const POPPED_WHEN_ABSENT: &[&str] = &[
     "LLM_GENERATION_PROFILE",
     "LLM_MAX_OUTPUT_TOKENS",
     "LLM_REASONING_MODE",

@@ -17,6 +17,8 @@ pub struct Inner {
     pub user_config_path: PathBuf,
     /// Outbound HTTP (provider APIs, GitHub); one connection pool.
     pub http: reqwest::Client,
+    /// Requests to addresses that users and decks give.
+    pub foreign: crate::foreign::Client,
     /// Semantic icon search (model loaded on demand).
     pub icons: crate::icons::IconFinder,
 }

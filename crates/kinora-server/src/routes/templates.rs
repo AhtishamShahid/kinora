@@ -93,13 +93,12 @@ async fn detail(State(state): State<AppState>, owner: Owner, headers: HeaderMap,
 }
 
 async fn theme(State(state): State<AppState>, owner: Owner, Path(id): Path<String>) -> ApiResult<Json<Value>> {
-    let mut t = load(&state, owner, &id).await?;
+    let t = load(&state, owner, &id).await?;
     let mut theme = tpl::validate_theme(&t.theme);
     if theme.is_none() {
         theme = super::template_v2::derive_template_theme(&t);
         if let Some(derived) = &theme {
-            t.theme = derived.clone();
-            tpl::save(&state.db, &mut t).await?;
+            tpl::change(&state.db, &t.id, |t| t.theme = derived.clone()).await?;
         }
     }
     Ok(Json(json!({ "template_id": t.id, "theme": theme })))

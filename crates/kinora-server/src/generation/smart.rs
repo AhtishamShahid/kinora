@@ -1150,24 +1150,29 @@ async fn slide_at(state: &AppState, owner: Owner, presentation: uuid::Uuid, inde
 
 /// The checkpoint `emit_slide` writes before reporting a slide.
 async fn checkpoint(state: &AppState, owner: Owner, p: &Presentation, slide_count: i64, streamed: &mut Slide) -> GenResult<()> {
-    match slide_at(state, owner, p.id, usize::try_from(streamed.index).unwrap_or(0)).await? {
-        None => pres::insert_slides(&state.db, std::slice::from_ref(streamed)).await?,
-        Some(mut existing) => {
-            streamed.id = existing.id;
-            existing.layout_group = SMART_LAYOUT.into();
-            existing.layout = SMART_LAYOUT.into();
-            existing.content = streamed.content.clone();
-            existing.html_content.clone_from(&streamed.html_content);
-            existing.speaker_note = Some(String::new());
-            pres::save_slide(&state.db, &existing).await?;
-        }
+    let existing = slide_at(state, owner, p.id, usize::try_from(streamed.index).unwrap_or(0)).await?;
+    let mut change = pres::Change::begin(&state.db).await?;
+    if let Some(existing) = existing {
+        streamed.id = existing.id;
+        change
+            .slide(existing.id, |s| {
+                s.layout_group = SMART_LAYOUT.into();
+                s.layout = SMART_LAYOUT.into();
+                s.content = streamed.content.clone();
+                s.html_content.clone_from(&streamed.html_content);
+                s.speaker_note = Some(String::new());
+            })
+            .await?;
+    } else {
+        change.add(std::slice::from_ref(streamed)).await?;
     }
-    if let Some(mut cp) = pres::get(&state.db, owner, p.id).await? {
-        cp.n_slides = slide_count;
-        cp.fonts = p.fonts.clone();
-        pres::save(&state.db, &mut cp).await?;
-    }
-    Ok(())
+    change
+        .presentation(p.id, |stored| {
+            stored.n_slides = slide_count;
+            stored.fonts = p.fonts.clone();
+        })
+        .await?;
+    Ok(change.commit().await?)
 }
 
 /// The body of `stream_smart_presentation`; events go to `out` as JSON.
@@ -1231,11 +1236,14 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
             send(json!({"type": "slide_html", "index": s.index, "slide_id": s.id.hyphenated().to_string(), "html": s.html_content, "slide": s.model()}))?;
         }
         if existing.len() >= n {
-            if p.title.as_deref().is_none_or(str::is_empty) {
-                let t = existing[0].content.get("title").map(py_str).unwrap_or_default().trim().to_owned();
-                p.title = Some(if t.is_empty() { "Presentation".into() } else { t });
-            }
-            pres::save(&state.db, &mut p).await?;
+            let p = pres::change(&state.db, p.id, |p| {
+                p.n_slides = slide_count;
+                if p.title.as_deref().is_none_or(str::is_empty) {
+                    let t = existing[0].content.get("title").map(py_str).unwrap_or_default().trim().to_owned();
+                    p.title = Some(if t.is_empty() { "Presentation".into() } else { t });
+                }
+            })
+            .await?;
             send(json!({"type": "complete", "presentation": p.with_slides(&existing[..n])}))?;
             return Ok(());
         }
@@ -1267,7 +1275,11 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
     if !py_truthy(&p.fonts) {
         p.fonts = if reference_fonts.is_empty() { json!({"Inter": DEFAULT_FONTS}) } else { Value::Object(reference_fonts) };
     }
-    pres::save(&state.db, &mut p).await?;
+    pres::change(&state.db, p.id, |stored| {
+        stored.n_slides = slide_count;
+        stored.fonts = p.fonts.clone();
+    })
+    .await?;
     send(json!({"type": "fonts", "fonts": p.fonts}))?;
     send(status(if !existing.is_empty() {
         format!("Continuing from slide {}", existing.len() + 1)
@@ -1325,7 +1337,6 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
     let deck = task.await.map_err(|e| GenError::Http(ApiError::Internal(e.into())))??;
     drop(guard);
 
-    let mut fp = pres::get(&state.db, owner, p.id).await?.ok_or_else(|| ApiError::not_found("Presentation not found"))?;
     let mut slides = pres::slides(&state.db, owner, p.id).await?;
     let mut recovered = Vec::new();
     for (i, s) in deck.slides.iter().enumerate() {
@@ -1333,8 +1344,7 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
             recovered.push(new_smart_slide(owner, p.id, i, s));
         }
     }
-    pres::insert_slides(&state.db, &recovered).await?;
-    slides.extend(recovered);
+    slides.extend(recovered.iter().cloned());
     let mut ordered = Vec::new();
     for i in 0..n {
         match slides.iter().find(|s| s.index == i64::try_from(i).unwrap_or(-1)) {
@@ -1342,10 +1352,16 @@ async fn run_inner(state: &AppState, owner: Owner, mut p: Presentation, slide_co
             None => return Err(GenError::Http(ApiError::Internal(anyhow::anyhow!("missing Smart slide {i}")))),
         }
     }
-    fp.title = Some(deck.title);
-    fp.n_slides = slide_count;
-    fp.fonts = p.fonts.clone();
-    pres::save(&state.db, &mut fp).await?;
+    let mut change = pres::Change::begin(&state.db).await?;
+    change.add(&recovered).await?;
+    let fp = change
+        .presentation(p.id, |stored| {
+            stored.title = Some(deck.title);
+            stored.n_slides = slide_count;
+            stored.fonts = p.fonts.clone();
+        })
+        .await?;
+    change.commit().await?;
     send(json!({"type": "complete", "presentation": fp.with_slides(&ordered)}))?;
     Ok(())
 }

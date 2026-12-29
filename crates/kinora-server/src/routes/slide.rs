@@ -28,26 +28,13 @@ async fn load(state: &AppState, owner: Owner, id: uuid::Uuid) -> Result<(Slide, 
     Ok((slide, p))
 }
 
-/// Give a slide row a new id (`slide.id = uuid4(); commit()`).
-async fn save_with_new_id(state: &AppState, slide: &mut Slide) -> Result<(), GenError> {
-    let old = slide.id;
-    slide.id = uuid::Uuid::new_v4();
-    sqlx::query("UPDATE slides SET id = ? WHERE id = ?")
-        .bind(crate::db::uuid_db(slide.id))
-        .bind(crate::db::uuid_db(old))
-        .execute(&state.db)
-        .await?;
-    pres::save_slide(&state.db, slide).await?;
-    Ok(())
-}
-
 async fn edit(State(state): State<AppState>, owner: Owner, JsonBody(body): JsonBody) -> Result<Json<Value>, GenError> {
     let mut f = Fields::new(&body);
     let id = f.uuid("id");
     let prompt = f.string("prompt").get();
     f.finish()?;
     let (Some(id), Some(prompt)) = (id, prompt) else { return Err(ApiError::http(422, "invalid request").into()) };
-    let (mut slide, p) = load(&state, owner, id).await?;
+    let (slide, p) = load(&state, owner, id).await?;
     let memory = hooks::memory(p.id, hooks::Memory::RetrieveContext(&prompt)).await;
     let layout = stream_layout(&p.layout)?;
     let slide_layout = select_layout_on_edit(&state, &prompt, &layout, &slide.layout, &slide.content, &memory).await?;
@@ -68,17 +55,20 @@ async fn edit(State(state): State<AppState>, owner: Owner, JsonBody(body): JsonB
     for w in &fetched.warnings {
         tracing::warn!("Slide edit image generation warning: presentation_id={} detail={:?}", p.id, w.get("detail"));
     }
-    slide.content = edited.clone();
-    if slide.layout != slide_layout.id && is_template_payload(&p.layout) {
-        slide.ui = template_slide_ui(&p.layout, &slide_layout.id).unwrap_or(Value::Null);
-    }
-    slide.layout.clone_from(&slide_layout.id);
-    slide.ui = hydrate_slide_ui(&slide.ui, &slide.layout, &slide.content, &p.layout);
-    slide.speaker_note = Some(edited.get("__speaker_note__").map_or_else(String::new, py_str));
-    save_with_new_id(&state, &mut slide).await?;
-    for a in &fetched.assets {
-        crate::images::insert(&state.db, a).await?;
-    }
+    let new_layout = (slide.layout != slide_layout.id && is_template_payload(&p.layout)).then(|| template_slide_ui(&p.layout, &slide_layout.id).unwrap_or(Value::Null));
+    let mut change = pres::Change::begin(&state.db).await?;
+    let slide = change
+        .slide(slide.id, |s| {
+            s.id = uuid::Uuid::new_v4();
+            s.content = edited.clone();
+            s.layout.clone_from(&slide_layout.id);
+            // What was moved meanwhile stays, unless the layout is another one now.
+            s.ui = hydrate_slide_ui(new_layout.as_ref().unwrap_or(&s.ui), &slide_layout.id, &edited, &p.layout);
+            s.speaker_note = Some(edited.get("__speaker_note__").map_or_else(String::new, py_str));
+        })
+        .await?;
+    change.pictures(&fetched.assets).await?;
+    change.commit().await?;
     hooks::memory(p.id, hooks::Memory::StoreSlideEdit { index: slide.index, prompt: &prompt, content: &edited }).await;
     Ok(Json(slide.model()))
 }
@@ -90,13 +80,16 @@ async fn edit_html(State(state): State<AppState>, owner: Owner, JsonBody(body): 
     let html = f.string("html").optional().get();
     f.finish()?;
     let (Some(id), Some(prompt)) = (id, prompt) else { return Err(ApiError::http(422, "invalid request").into()) };
-    let (mut slide, p) = load(&state, owner, id).await?;
+    let (slide, p) = load(&state, owner, id).await?;
     let html = html.filter(|h| !h.is_empty()).or_else(|| slide.html_content.clone().filter(|h| !h.is_empty()));
     let Some(html) = html else { return Err(ApiError::http(400, "No HTML to edit").into()) };
     let memory = hooks::memory(p.id, hooks::Memory::RetrieveContext(&prompt)).await;
     let edited = edit_slide_html(&state, &prompt, &html, &memory).await?;
-    slide.html_content = Some(edited.clone());
-    save_with_new_id(&state, &mut slide).await?;
+    let slide = pres::change_slide(&state.db, slide.id, |s| {
+        s.id = uuid::Uuid::new_v4();
+        s.html_content = Some(edited.clone());
+    })
+    .await?;
     hooks::memory(p.id, hooks::Memory::StoreSlideEdit { index: slide.index, prompt: &prompt, content: &Value::String(edited) }).await;
     Ok(Json(slide.model()))
 }

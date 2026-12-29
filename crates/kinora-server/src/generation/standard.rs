@@ -1,7 +1,10 @@
 //! Standard (template) generation: `/prepare`, `/stream`, `/generate`
 //! (sync and async), `/edit` and `/derive` of `endpoints/presentation.py`.
 
-use axum::http::HeaderMap;
+use std::time::Duration;
+
+use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
+use axum::http::{HeaderMap, HeaderValue};
 use serde_json::{Map, Value, json};
 
 use super::assets::{self, ImageTargetSizes};
@@ -113,7 +116,7 @@ pub async fn prepare(state: &AppState, owner: Owner, id: uuid::Uuid, outlines: V
     if outlines.len() > MAX_SLIDES {
         return Err(ApiError::http(400, format!("Number of outlines cannot be greater than {MAX_NUMBER_OF_SLIDES}")).into());
     }
-    let mut p = pres::get(&state.db, owner, id).await?.ok_or_else(|| ApiError::not_found("Presentation not found"))?;
+    let p = pres::get(&state.db, owner, id).await?.ok_or_else(|| ApiError::not_found("Presentation not found"))?;
     let (payload, structure_layout, fonts) = layout::resolve_prepare_layout(state, owner, layout).await?;
     let total_layouts = layout::layout_count(&payload);
     if total_layouts < 1 {
@@ -135,15 +138,17 @@ pub async fn prepare(state: &AppState, owner: Owner, id: uuid::Uuid, outlines: V
             outline = outline_with_toc(&outline, n_toc, p.include_title_slide);
         }
     }
-    p.outlines = outline_dump(&outline);
-    if let Some(t) = title.filter(|t| !t.is_empty()) {
-        p.title = Some(t);
-    }
-    p.language = String::new();
-    p.layout = payload;
-    p.fonts = fonts;
-    p.structure = structure_value(&structure);
-    pres::save(&state.db, &mut p).await?;
+    let p = pres::change(&state.db, p.id, |p| {
+        p.outlines = outline_dump(&outline);
+        if let Some(t) = title.filter(|t| !t.is_empty()) {
+            p.title = Some(t);
+        }
+        p.language = String::new();
+        p.layout = payload;
+        p.fonts = fonts;
+        p.structure = structure_value(&structure);
+    })
+    .await?;
     hooks::memory(p.id, hooks::Memory::StoreOutlines(&p.outlines)).await;
     Ok(json!({"presentation_id": p.id.hyphenated().to_string()}))
 }
@@ -176,8 +181,7 @@ pub async fn plan_stream(state: &AppState, mut p: Presentation) -> GenResult<Str
     let normalized = normalize_structure(&structure, outline.len(), layout.slides.len());
     if normalized != structure {
         tracing::warn!("Repairing invalid prepared presentation structure: presentation_id={} old={structure:?} new={normalized:?}", p.id);
-        p.structure = structure_value(&normalized);
-        pres::save(&state.db, &mut p).await?;
+        p = pres::change(&state.db, p.id, |p| p.structure = structure_value(&normalized)).await?;
     }
     Ok(StreamPlan { presentation: p, layout, structure: normalized, outline })
 }
@@ -199,7 +203,7 @@ pub async fn stream(state: AppState, owner: Owner, plan: StreamPlan, sink: sse::
 }
 
 async fn stream_inner(state: &AppState, owner: Owner, plan: StreamPlan, sink: &sse::Sink) -> GenResult<()> {
-    let StreamPlan { presentation: mut p, layout, structure, outline } = plan;
+    let StreamPlan { presentation: p, layout, structure, outline } = plan;
     let images = ImageGenerator::from_settings(state, owner).await?;
     let images = std::sync::Arc::new(images);
     let image_urls = images_from_outline(&outline);
@@ -286,12 +290,12 @@ async fn stream_inner(state: &AppState, owner: Owner, plan: StreamPlan, sink: &s
     for s in &mut slides {
         s.ui = apply_content_to_ui(&s.ui, &s.content);
     }
-    pres::delete_slides(&state.db, owner, p.id).await?;
-    pres::save(&state.db, &mut p).await?;
-    pres::insert_slides(&state.db, &slides).await?;
-    for a in &generated_assets {
-        crate::images::insert(&state.db, a).await?;
-    }
+    let mut change = pres::Change::begin(&state.db).await?;
+    change.clear(owner, p.id).await?;
+    let p = change.presentation(p.id, |_| {}).await?;
+    change.add(&slides).await?;
+    change.pictures(&generated_assets).await?;
+    change.commit().await?;
     sink.send(sse::complete("presentation", presentation_with_generated_slides(&p, &slides))).await;
     Ok(())
 }
@@ -415,6 +419,8 @@ async fn save_task(state: &AppState, task: Option<&mut AsyncTask>, f: impl FnOnc
     Ok(())
 }
 
+const WEBHOOK_TIMEOUT: Duration = Duration::from_secs(30);
+
 /// `WebhookService.send_webhook` (fire and forget).
 pub fn send_webhook(state: &AppState, owner: Owner, event: &'static str, data: Value) {
     let state = state.clone();
@@ -427,20 +433,22 @@ pub fn send_webhook(state: &AppState, owner: Owner, event: &'static str, data: V
             }
         };
         let body = dumps(&data);
-        let sends = subs.into_iter().map(|s| {
-            let mut req = state
-                .http
-                .post(crate::outbound::url(&s.url).into_owned())
-                .header("Content-Type", "application/json")
-                .body(body.clone());
-            if let Some(secret) = s.secret.filter(|x| !x.is_empty()) {
-                req = req.header("Authorization", format!("Bearer {secret}"));
+        let sends = subs.into_iter().filter_map(|s| {
+            let mut headers = HeaderMap::from_iter([(CONTENT_TYPE, HeaderValue::from_static("application/json"))]);
+            let secret = s.secret.filter(|x| !x.is_empty());
+            if let Some(secret) = secret {
+                let Ok(value) = HeaderValue::from_str(&format!("Bearer {secret}")) else {
+                    tracing::warn!("Webhook {} is not sent: its secret has characters that a header cannot have", s.id);
+                    return None;
+                };
+                headers.insert(AUTHORIZATION, value);
             }
-            async move {
-                if let Err(e) = req.send().await {
+            let (foreign, body) = (state.foreign.clone(), body.clone());
+            Some(async move {
+                if let Err(e) = foreign.send(reqwest::Method::POST, &s.url, headers, body, WEBHOOK_TIMEOUT).await {
                     tracing::warn!("Error sending request to webhook {}: {e}", s.id);
                 }
-            }
+            })
         });
         futures::future::join_all(sends).await;
     });
@@ -843,11 +851,13 @@ pub async fn edit_or_derive(state: &AppState, owner: Owner, id: uuid::Uuid, upda
     if derive {
         pres::create(&state.db, &target, &new_slides).await?;
     } else {
+        let mut change = pres::Change::begin(&state.db).await?;
         for sid in to_delete {
             // Read with the owner above.
-            pres::delete_slide(&state.db, sid).await?;
+            change.delete(sid).await?;
         }
-        pres::insert_slides(&state.db, &new_slides).await?;
+        change.add(&new_slides).await?;
+        change.commit().await?;
     }
     let title = target.title.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
     let exported = hooks::export_presentation(state, owner, target.id, &title, export_as, cookie).await?;

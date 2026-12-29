@@ -1,12 +1,10 @@
 //! OPC package access: parts by name, relationships, target resolution.
 
 use std::collections::HashMap;
-use std::io::{Read, Seek};
+use std::io::{Read, Seek, SeekFrom};
 
+use super::unpack::Budget;
 use super::xml::{self, Node};
-
-/// Total inflated size accepted for one package.
-const MAX_INFLATED: u64 = 1 << 30;
 
 pub struct Package {
     parts: HashMap<String, Vec<u8>>,
@@ -23,20 +21,17 @@ pub struct Rel {
 }
 
 impl Package {
-    pub fn open<R: Read + Seek>(reader: R) -> Result<Self, super::Error> {
+    pub fn open<R: Read + Seek>(mut reader: R) -> Result<Self, super::Error> {
+        let mut budget = Budget::new(reader.seek(SeekFrom::End(0))?);
         let mut zip = zip::ZipArchive::new(reader)?;
         let mut parts = HashMap::new();
-        // Bound the inflated size (zip bombs); real decks are far below this.
-        let mut budget = MAX_INFLATED;
         for i in 0..zip.len() {
             let f = zip.by_index(i)?;
             if f.is_dir() {
                 continue;
             }
             let name = f.name().trim_start_matches('/').to_owned();
-            let mut data = Vec::new();
-            f.take(budget + 1).read_to_end(&mut data)?;
-            budget = budget.checked_sub(data.len() as u64).ok_or_else(|| super::Error::Invalid("package too large".into()))?;
+            let data = budget.read(f)?;
             parts.insert(name, data);
         }
         Ok(Self { parts })

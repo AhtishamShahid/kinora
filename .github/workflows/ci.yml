@@ -39,6 +39,26 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
 
+  # Known faults in what Kinora is built from. What does not matter here, and why: .cargo/audit.toml.
+  advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-0
+      - run: command -v cargo-audit || cargo install cargo-audit --locked
+      - run: cargo audit
+      - name: Desktop app
+        if: ${{ !cancelled() }}
+        run: cargo audit --file crates/kinora-desktop/Cargo.lock
+      - name: Web UI
+        if: ${{ !cancelled() }}
+        run: npm audit --package-lock-only --audit-level=high
+        working-directory: ui
+
   parity:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -84,9 +104,20 @@ jobs:
       - name: Build the web UI
         run: npm ci && npm run build
         working-directory: ui
+      - name: Types, lints and unit tests of the web UI
+        run: npx tsc --noEmit && npx eslint . && npm test
+        working-directory: ui
+        env:
+          KINORA_NEXTJS_PUBLIC_DIR: ${{ runner.temp }}/upstream/servers/nextjs/public
       - name: Playwright and its Chromium
         run: npm ci && npx playwright install --with-deps chromium
         working-directory: tools/ui-suite
+      - name: The web UI's own tests in a browser
+        run: npm run test:browser
+        working-directory: ui
+        env:
+          KINORA_NEXTJS_PUBLIC_DIR: ${{ runner.temp }}/upstream/servers/nextjs/public
+          PLAYWRIGHT_FROM: ${{ github.workspace }}/tools/ui-suite/package.json
       - name: Browser suite
         run: node tools/ui-suite/run.js --work "$RUNNER_TEMP/ui-suite"
       - uses: actions/upload-artifact@v4

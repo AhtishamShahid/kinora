@@ -168,7 +168,7 @@ pub async fn append_turn(
     assistant_message: &str,
     tool_calls: &[String],
 ) -> sqlx::Result<()> {
-    let mut tx = db.begin().await?;
+    let mut tx = crate::db::begin_write(db).await?;
     let max: Option<i64> = sqlx::query_scalar(&format!(
         "SELECT MAX(position) FROM chat_history_messages WHERE {} AND conversation_id = ? AND {OWNER}",
         resource.clause()

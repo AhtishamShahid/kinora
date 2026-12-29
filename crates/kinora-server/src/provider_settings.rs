@@ -119,7 +119,7 @@ fn as_int(v: Option<&Value>) -> i64 {
     }
 }
 
-async fn load_row(db: &Db) -> Result<Option<Settings>> {
+async fn load_row(db: impl sqlx::SqliteExecutor<'_>) -> Result<Option<Settings>> {
     let row = sqlx::query("SELECT config FROM provider_settings WHERE id = 1").fetch_optional(db).await?;
     Ok(match row {
         Some(r) => Some(serde_json::from_str::<Value>(&r.try_get::<String, _>("config")?)?.as_object().cloned().unwrap_or_default()),
@@ -127,7 +127,7 @@ async fn load_row(db: &Db) -> Result<Option<Settings>> {
     })
 }
 
-async fn store(db: &Db, config: &Settings, insert: bool) -> Result<()> {
+async fn store(db: impl sqlx::SqliteExecutor<'_>, config: &Settings, insert: bool) -> Result<()> {
     let json = serde_json::to_string(config)?;
     let now = time::to_db(time::now());
     let sql = if insert {
@@ -218,7 +218,8 @@ pub async fn save_checked(
     let mut incoming = incoming.clone();
     incoming.shift_remove(REVISION_KEY);
     incoming.shift_remove(CONFIG_REVISION_KEY);
-    let latest = load_row(db).await?;
+    let mut tx = crate::db::begin_write(db).await?;
+    let latest = load_row(&mut *tx).await?;
     let base = latest.clone().unwrap_or_default();
     if let Some(expected) = expected {
         let ignored = |k: &String| {
@@ -241,7 +242,8 @@ pub async fn save_checked(
     }
     let mut config = merge(&base, &incoming);
     config.insert(CONFIG_REVISION_KEY.into(), Value::from(as_int(base.get(CONFIG_REVISION_KEY)) + 1));
-    store(db, &config, latest.is_none()).await?;
+    store(&mut *tx, &config, latest.is_none()).await?;
+    tx.commit().await?;
     let (path, c) = (config_path.to_path_buf(), config.clone());
     tokio::task::spawn_blocking(move || mirror_to_file(&path, &c)).await.map_err(anyhow::Error::from)??;
     Ok(config)

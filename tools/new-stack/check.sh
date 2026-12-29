@@ -62,7 +62,7 @@ for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mk
   --script parity/mock/llm-script.json --ext parity/mock/ext-routes.json >"$WD/mock.log" 2>&1 &
 MOCK_PID=$!
 # Same environment as tools/old-stack/start-full.sh.
-SERVER_ENV=(APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" KINORA_LISTEN="127.0.0.1:$PORT"
+SERVER_ENV=(APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" KINORA_LISTEN="127.0.0.1:$PORT" KINORA_PRIVATE_HOSTS=127.0.0.1
   USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true MEM0_ENABLED="${MEM0_ENABLED:-false}"
   KINORA_COMMUNITY_ENABLED=true KINORA_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community"
   NEXT_PUBLIC_URL="http://127.0.0.1:$PORT"

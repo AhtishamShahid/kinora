@@ -261,13 +261,13 @@ fn sniff_extension(b: &[u8]) -> Option<String> {
 fn sniff_zip(b: &[u8]) -> Option<String> {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(b)).ok()?;
     for i in 0..zip.len() {
-        let mut entry = zip.by_index(i).ok()?;
+        let entry = zip.by_index(i).ok()?;
         let name = entry.name().to_owned();
         if name != "mimetype" && name != "[Content_Types].xml" {
             continue;
         }
         let mut text = String::new();
-        std::io::Read::read_to_string(&mut entry, &mut text).ok()?;
+        std::io::Read::read_to_string(&mut std::io::Read::take(entry, 1 << 20), &mut text).ok()?;
         let mime = if name == "mimetype" {
             text.trim().to_lowercase()
         } else {

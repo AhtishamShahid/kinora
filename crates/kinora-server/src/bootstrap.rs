@@ -83,6 +83,36 @@ pub fn read_user_config_env(env: &dyn Fn(&str) -> Option<String>) -> Map<String,
         .collect()
 }
 
+/// Saved settings win over variables, so say which of these do not count (any more).
+pub fn warn_about_ignored(saved: &Map<String, Value>, env: &dyn Fn(&str) -> Option<String>) {
+    if !env("KINORA_USER_CONFIG_FROM_ENV").is_some_and(|v| crate::config::is_truthy(&v)) {
+        return;
+    }
+    let ignored = ignored_variables(saved, read_user_config_env(env));
+    if !ignored.is_empty() {
+        tracing::warn!("these variables do not count, as other values are saved; change them on the settings page: {}", ignored.join(", "));
+    }
+}
+
+/// The variables that a different saved value hides. Without a saved value most count. Sign-in data changes by itself and is left out.
+fn ignored_variables(saved: &Map<String, Value>, from_env: Map<String, Value>) -> Vec<&'static str> {
+    let text = |v: &Value| v.as_str().map_or_else(|| v.to_string(), str::to_owned);
+    let given: Vec<&str> = USER_CONFIG_ENV_KEYS.iter().copied().filter(|k| from_env.contains_key(*k)).collect();
+    let wanted = build_user_config(Map::new(), from_env);
+    // Saved by itself at a first start without a picture provider.
+    let no_pictures = [saved, &wanted].map(|c| c.get("DISABLE_IMAGE_GENERATION") == Some(&Value::Bool(true))) == [true, false];
+    given
+        .into_iter()
+        .filter(|k| !k.starts_with("CODEX_") || *k == "CODEX_MODEL")
+        // Without those that were replaced by newer ones.
+        .filter(|k| wanted.get(*k).is_some_and(|v| match saved.get(*k).filter(|s| !s.is_null() && s.as_str() != Some("")) {
+            Some(s) => text(s) != text(v),
+            None => *k == "LLM" || crate::llm::env::POPPED_WHEN_ABSENT.contains(k) || no_pictures && matches!(*k, "IMAGE_PROVIDER" | "PEXELS_API_KEY" | "PIXABAY_API_KEY"),
+        }))
+        .collect()
+}
+
+
 /// `parseBooleanLike`.
 fn parse_boolean_like(v: &Value) -> Option<bool> {
     match v {
@@ -233,6 +263,19 @@ mod tests {
             json!({"OLLAMA_URL": "http://x", "LLM_MAX_OUTPUT_TOKENS": 4096, "OPENROUTER_PROVIDER_ORDER": ["a", "b", "c"],
                    "DISABLE_IMAGE_GENERATION": true})
         );
+    }
+
+    #[test]
+    fn variables_that_do_not_count() {
+        let given = &[("LLM", "openai"), ("OPENAI_API_KEY", "new"), ("PEXELS_API_KEY", "p"), ("WEB_GROUNDING", "yes"), ("CODEX_ACCESS_TOKEN", "old"), ("DALL_E_3_QUALITY", "hd"), ("LLM_REASONING_EFFORT", "high")];
+        let saved = json!({"LLM": "openai", "OPENAI_API_KEY": "first", "WEB_GROUNDING": true, "CODEX_ACCESS_TOKEN": "newer"});
+        let saved = saved.as_object().expect("object");
+        assert_eq!(ignored_variables(saved, env(given)), ["OPENAI_API_KEY", "LLM_REASONING_EFFORT"]);
+        assert_eq!(ignored_variables(&Map::new(), env(given)), ["LLM", "LLM_REASONING_EFFORT"]);
+        let without = build_user_config(Map::new(), env(&[("LLM", "anthropic")]));
+        assert_eq!(ignored_variables(&without, env(&[("LLM", "anthropic"), ("PEXELS_API_KEY", "p")])), ["PEXELS_API_KEY"]);
+        let first = build_user_config(Map::new(), env(given));
+        assert_eq!(ignored_variables(&first, env(given)), [""; 0]);
     }
 
     #[test]

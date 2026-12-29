@@ -79,7 +79,11 @@ export const useAutoSave = ({
     }, [readStore, saver]);
 
     useEffect(() => {
-        if (!presentationData) return;
+        if (!presentationData) {
+            // Generated anew: a save that waits would send the slides that go away.
+            if (isStreaming) saver.abandon();
+            return;
+        }
 
         if (hydrating) {
             hydratedRef.current = true;
@@ -108,7 +112,7 @@ export const useAutoSave = ({
         // Upstream took edits made during a chat answer for saved; here they wait.
         if (enabled) saver.schedule(debounceMs);
         else saver.pause();
-    }, [presentationData, hydrating, enabled, debounceMs, dispatch, saver]);
+    }, [presentationData, hydrating, isStreaming, enabled, debounceMs, dispatch, saver]);
 
     useEffect(() => {
         saver.closed = false;

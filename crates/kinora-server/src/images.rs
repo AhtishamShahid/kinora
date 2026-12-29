@@ -76,7 +76,7 @@ pub fn app_data_url(path_or_url: &str, app_data: &Path) -> String {
     }
 }
 
-pub async fn insert(db: &Db, a: &ImageAsset) -> sqlx::Result<()> {
+pub async fn insert(db: impl sqlx::SqliteExecutor<'_>, a: &ImageAsset) -> sqlx::Result<()> {
     sqlx::query("INSERT INTO imageasset (id, created_at, is_uploaded, path, extras, owner_id) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(uuid_db(a.id))
         .bind(time::to_db(a.created_at))

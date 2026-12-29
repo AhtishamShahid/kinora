@@ -1246,18 +1246,20 @@ async fn generate_blocks(State(state): State<AppState>, owner: Owner, JsonBody(b
         return Err(ApiError::Validation(errors));
     }
     let template_id = template_id.unwrap_or_default();
-    let mut t = load(&state, owner, &template_id).await?;
+    let t = load(&state, owner, &template_id).await?;
     require_private(&t)?;
     if t.layouts.is_null() {
         return Err(http(400, "Template layouts are unavailable"));
     }
     let layouts = coerce_slide_layouts(&t.layouts).map_err(|_| http(500, "Template layouts are invalid"))?;
     let (merged, generated_theme) = merge_and_theme(&state, &layouts, &t.fonts()).await;
-    t.merged_components = merged;
-    if !generated_theme.is_null() {
-        t.theme = generated_theme;
-    }
-    tpl::save(&state.db, &mut t).await?;
+    let t = tpl::change(&state.db, &t.id, |t| {
+        t.merged_components = merged;
+        if !generated_theme.is_null() {
+            t.theme = generated_theme;
+        }
+    })
+    .await?;
     Ok(Json(template_model_response(&t)))
 }
 
@@ -1363,7 +1365,7 @@ async fn patch_layouts(State(state): State<AppState>, owner: Owner, Path(id): Pa
 
     let lock = patch_lock(&id);
     let _guard = lock.lock().await;
-    let mut t = load(&state, owner, &id).await?;
+    let t = load(&state, owner, &id).await?;
     require_private(&t)?;
     // `_merge_template_layout_items`.
     let existing: Option<Vec<Value>> = if t.layouts.is_null() {
@@ -1392,9 +1394,11 @@ async fn patch_layouts(State(state): State<AppState>, owner: Owner, Path(id): Pa
     let mut assets = t.assets.as_object().cloned().unwrap_or_default();
     assets.insert("layout_indexes".into(), json!(ordered));
     set_icon_type_asset(&mut assets, &updated);
-    t.layouts = updated;
-    t.assets = Value::Object(assets);
-    tpl::save(&state.db, &mut t).await?;
+    let t = tpl::change(&state.db, &t.id, |t| {
+        t.layouts = updated;
+        t.assets = Value::Object(assets);
+    })
+    .await?;
     Ok(Json(template_model_response(&t)))
 }
 
@@ -1443,6 +1447,8 @@ async fn patch_metadata(State(state): State<AppState>, owner: Owner, Path(id): P
     if body_id.as_ref().is_some_and(|b| *b != id) {
         return Err(http(400, "Template ID in path does not match request body ID"));
     }
+    let lock = patch_lock(&id);
+    let _guard = lock.lock().await;
     let mut t = load(&state, owner, &id).await?;
     require_private(&t)?;
     let mut has_updates = false;
@@ -1509,7 +1515,29 @@ async fn patch_metadata(State(state): State<AppState>, owner: Owner, Path(id): P
         has_updates = true;
     }
     if has_updates {
-        tpl::save(&state.db, &mut t).await?;
+        let new = t;
+        let has = |k: &str| body.contains_key(k);
+        t = tpl::change(&state.db, &id, |t| {
+            if has("name") {
+                t.name = new.name;
+            }
+            if has("description") {
+                t.description = new.description;
+            }
+            if has("merged_components") {
+                t.merged_components = new.merged_components;
+            }
+            if has("layouts") {
+                t.layouts = new.layouts;
+            }
+            if has("theme") {
+                t.theme = new.theme;
+            }
+            if ["layouts", "thumbnail", "fonts", "icon_type"].into_iter().any(has) {
+                t.assets = new.assets;
+            }
+        })
+        .await?;
     }
     Ok(Json(template_model_response(&t)))
 }

@@ -77,6 +77,7 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
         .and_then(crate::dml::try_parse_color)
         .map_or_else(|| "000000".to_owned(), |c| c.hex);
     let mut reader = Reader::from_str(svg);
+    reader.config_mut().allow_dangling_amp = true;
     let mut stack: Vec<Style> = Vec::new();
     let mut view: Option<[f64; 4]> = None;
     let mut fills: Vec<Cmd> = Vec::new();
@@ -99,7 +100,7 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
             Event::Empty(e) => (e, true),
             Event::End(e) => {
                 let name = e.local_name();
-                if matches!(name.as_ref(), b"defs" | b"title" | b"desc" | b"metadata") {
+                if matches!(name.as_ref(), "defs" | "title" | "desc" | "metadata") {
                     defs_depth = defs_depth.saturating_sub(1);
                 } else if defs_depth == 0 {
                     stack.pop();
@@ -108,7 +109,13 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
             }
             Event::Eof => break,
             Event::Text(t) if defs_depth == 0 && !stack.is_empty() => {
-                if !t.unescape().ok()?.trim().is_empty() {
+                if !t.trim().is_empty() {
+                    return None;
+                }
+                continue;
+            }
+            Event::GeneralRef(r) if defs_depth == 0 && !stack.is_empty() => {
+                if !crate::reader::reference(r)?.trim().is_empty() {
                     return None;
                 }
                 continue;
@@ -116,7 +123,7 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
             _ => continue,
         };
         let local = e.local_name();
-        let name = std::str::from_utf8(local.as_ref()).ok()?.to_owned();
+        let name = local.as_ref().to_owned();
         if matches!(name.as_str(), "defs" | "title" | "desc" | "metadata") {
             if !empty {
                 defs_depth += 1;
@@ -129,10 +136,8 @@ pub fn convert(svg: &str, color: Option<&str>) -> Option<Icon> {
         let mut attrs = std::collections::HashMap::new();
         for a in e.attributes() {
             let a = a.ok()?;
-            let k = std::str::from_utf8(a.key.local_name().as_ref())
-                .ok()?
-                .to_owned();
-            attrs.insert(k, a.unescape_value().ok()?.into_owned());
+            let k = a.key.local_name().as_ref().to_owned();
+            attrs.insert(k, crate::reader::attribute(&a)?);
         }
         // Inline `style="fill:..;stroke:.."` declarations override attributes.
         if let Some(style) = attrs.get("style").cloned() {
@@ -807,6 +812,13 @@ mod tests {
     fn phosphor_fill_arc_counts() {
         let d = "M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z";
         assert_eq!(parse_path(d).map(|v| v.len()), Some(26));
+    }
+
+    #[test]
+    fn references_are_text() {
+        let icon = |inner: &str| convert(&format!("<svg viewBox=\"0 0 10 10\"><title>a & R&amp;D</title><rect width=\"1&#48;\" height=\"10\"/>{inner}</svg>"), None);
+        assert!(icon("&#10;").is_some());
+        assert!(icon("&#233;").is_none() && icon("&other;").is_none() && icon("a").is_none());
     }
 
     #[test]

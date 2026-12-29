@@ -76,11 +76,13 @@ async fn update_outline(State(state): State<AppState>, owner: Owner, Path(id): P
     let slides = outline_list(&mut f, "slides", true);
     f.finish()?;
     let slides = slides.unwrap_or_default();
-    let mut p = pres::get(&state.db, owner, id).await?.ok_or_else(|| ApiError::not_found("Presentation not found"))?;
-    p.outlines = outline_dump(&slides);
-    p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
-    p.title = Some(title_from_outline(&slides));
-    pres::save(&state.db, &mut p).await?;
+    let p = pres::get(&state.db, owner, id).await?.ok_or_else(|| ApiError::not_found("Presentation not found"))?;
+    let p = pres::change(&state.db, p.id, |p| {
+        p.outlines = outline_dump(&slides);
+        p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
+        p.title = Some(title_from_outline(&slides));
+    })
+    .await?;
     hooks::memory(p.id, hooks::Memory::StoreOutlines(&p.outlines)).await;
     Ok(Json(outline_dump(&slides)))
 }
@@ -102,7 +104,7 @@ async fn stream_outlines(State(state): State<AppState>, owner: Owner, Path(id): 
     }))
 }
 
-async fn outline_stream(state: &AppState, owner: Owner, mut p: Presentation, sink: &sse::Sink) -> Result<(), GenError> {
+async fn outline_stream(state: &AppState, owner: Owner, p: Presentation, sink: &sse::Sink) -> Result<(), GenError> {
     if sink.closed() {
         return Ok(());
     }
@@ -188,12 +190,14 @@ async fn outline_stream(state: &AppState, owner: Owner, mut p: Presentation, sin
         }
         slides.truncate(n);
     }
-    if p.n_slides <= 0 {
-        p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
-    }
-    p.outlines = outline_dump(&slides);
-    p.title = Some(title_from_outline(&slides));
-    pres::save(&state.db, &mut p).await?;
+    let p = pres::change(&state.db, p.id, |p| {
+        if p.n_slides <= 0 {
+            p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
+        }
+        p.outlines = outline_dump(&slides);
+        p.title = Some(title_from_outline(&slides));
+    })
+    .await?;
     hooks::memory(p.id, hooks::Memory::StoreOutlines(&p.outlines)).await;
     sink.send(sse::complete("presentation", p.model())).await;
     Ok(())

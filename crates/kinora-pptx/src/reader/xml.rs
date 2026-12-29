@@ -5,7 +5,11 @@
 //! reader can match `a:off` regardless of how the producer declared it.
 
 use quick_xml::Reader;
-use quick_xml::events::{BytesStart, Event};
+use quick_xml::escape::unescape;
+use quick_xml::events::attributes::Attribute;
+use quick_xml::events::{BytesRef, BytesStart, Event};
+
+use super::unpack::MAX_ELEMENTS;
 
 /// Deepest nesting read from an Office file. Everything that walks such a tree calls itself for each
 /// level, so a file could end the program otherwise. Real files stay far below.
@@ -146,8 +150,8 @@ fn open(e: &BytesStart<'_>, scopes: &mut Vec<Scope>) -> Node {
     let mut map = Vec::new();
     let mut raw_attrs = Vec::new();
     for a in e.attributes().with_checks(false).flatten() {
-        let key = String::from_utf8_lossy(a.key.as_ref()).into_owned();
-        let value = a.unescape_value().map_or_else(|_| String::from_utf8_lossy(&a.value).into_owned(), std::borrow::Cow::into_owned);
+        let key = a.key.as_ref().to_owned();
+        let value = attribute(&a).unwrap_or_else(|| a.value.clone().into_owned());
         if key == "xmlns" {
             map.push((String::new(), canonical(&value).map_or_else(String::new, str::to_owned)));
         } else if let Some(p) = key.strip_prefix("xmlns:") {
@@ -157,21 +161,42 @@ fn open(e: &BytesStart<'_>, scopes: &mut Vec<Scope>) -> Node {
         }
     }
     scopes.push(Scope { map });
-    let name = qualify(scopes, &String::from_utf8_lossy(e.name().as_ref()), false);
+    let name = qualify(scopes, e.name().as_ref(), false);
     let attrs = raw_attrs.into_iter().map(|(k, v)| (qualify(scopes, &k, true), v)).collect();
     Node { name, attrs, children: Vec::new(), text: String::new() }
+}
+
+/// The text that a reference in it (`&amp;`, `&#233;`) stands for: these come separately from the text around them.
+#[must_use]
+pub fn reference(r: &BytesRef<'_>) -> Option<String> {
+    unescape(&format!("&{};", &**r)).ok().map(std::borrow::Cow::into_owned)
+}
+
+/// The value of an attribute, with its spaces and line breaks as they are.
+#[must_use]
+pub fn attribute(a: &Attribute<'_>) -> Option<String> {
+    unescape(&a.value).ok().map(std::borrow::Cow::into_owned)
 }
 
 /// Parse a document; returns the root element (an empty node on failure).
 #[must_use]
 pub fn parse(data: &[u8]) -> Option<Node> {
-    let mut reader = Reader::from_reader(data);
+    let data = String::from_utf8_lossy(data);
+    let mut reader = Reader::from_str(&data);
+    reader.config_mut().allow_dangling_amp = true;
     let mut stack: Vec<Node> = Vec::new();
     let mut scopes: Vec<Scope> = Vec::new();
     let mut root = None;
-    let mut buf = Vec::new();
+    let mut elements = 0;
     loop {
-        match reader.read_event_into(&mut buf) {
+        let event = reader.read_event();
+        if let Ok(Event::Start(e) | Event::Empty(e)) = &event {
+            elements += 1 + e.attributes().with_checks(false).count();
+            if elements > MAX_ELEMENTS {
+                return None;
+            }
+        }
+        match event {
             Ok(Event::Start(e)) => {
                 if stack.len() >= MAX_DEPTH {
                     return None;
@@ -197,20 +222,38 @@ pub fn parse(data: &[u8]) -> Option<Node> {
             }
             Ok(Event::Text(t)) => {
                 if let Some(top) = stack.last_mut() {
-                    let s = t.unescape().map_or_else(|_| String::from_utf8_lossy(&t).into_owned(), std::borrow::Cow::into_owned);
-                    top.text.push_str(&s);
+                    top.text.push_str(&t);
+                }
+            }
+            Ok(Event::GeneralRef(r)) => {
+                if let Some(top) = stack.last_mut() {
+                    top.text.push_str(&reference(&r).unwrap_or_else(|| format!("&{};", &*r)));
                 }
             }
             Ok(Event::CData(t)) => {
                 if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&String::from_utf8_lossy(&t));
+                    top.text.push_str(&t);
                 }
             }
             Ok(Event::Eof) => break,
             Err(_) => return root.or_else(|| stack.into_iter().next()),
             Ok(_) => {}
         }
-        buf.clear();
     }
     root
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn references_in_text_and_attributes() {
+        let node = parse(b"<a t=\"&lt;R&amp;D&#233;&gt;\"> R&amp;D &#x20AC;&#233;<b/>&lt;x&gt; </a>").expect("root");
+        assert_eq!(node.attrs, [("t".to_owned(), "<R&D\u{e9}>".to_owned())]);
+        assert_eq!(node.text, " R&D \u{20ac}\u{e9}<x> ");
+        // What is not XML stays as it is.
+        assert_eq!(parse(b"<a>a & b &other; c&amp;d</a>").expect("root").text, "a & b &other; c&d");
+        assert_eq!(parse(b"\xef\xbb\xbf<a>caf\xe9</a>").expect("root").text, "caf\u{fffd}");
+    }
 }

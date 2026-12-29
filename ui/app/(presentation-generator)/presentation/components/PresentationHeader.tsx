@@ -38,6 +38,7 @@ import {
   clearChatHtmlSelection,
   clearPresentationData,
   setEnableHtmlSelector,
+  setStreaming,
   updateTitle,
 } from "@/store/slices/presentationGeneration";
 import { clearHistory } from "@/store/slices/undoRedoSlice";
@@ -298,6 +299,8 @@ const PresentationHeader = ({
         await PresentationGenerationApi.regenerateSmartPresentation(presentation_id);
       }
       setIsRegenerateConfirmOpen(false);
+      // From here on, a save that waits is dropped instead of sent.
+      dispatch(setStreaming(true));
       dispatch(clearPresentationData());
       dispatch(clearHistory());
       trackEvent(MixpanelEvent.Presentation_Regenerated, {
@@ -320,6 +323,7 @@ const PresentationHeader = ({
         }`
       );
     } catch (error) {
+      dispatch(setStreaming(false));
       notify.error(
         t("header.regenerateFailed"),
         error instanceof Error ? error.message : t("header.tryAgain")

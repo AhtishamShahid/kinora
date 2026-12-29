@@ -391,3 +391,19 @@ async fn transport_matches_fastmcp() {
     }
     assert!(checked > 60, "{checked}");
 }
+
+#[tokio::test]
+async fn keys_of_before_the_new_name() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let d = dir.path().display().to_string();
+    let config = <crate::config::Config as clap::Parser>::parse_from(["kinora", "--app-data-dir", &d, "--temp-dir", &d]);
+    let state = crate::build_state(config).await.expect("state");
+    let new = crate::users::NewUser { username: "somebody", hashed_password: "x", is_superuser: false, admin_slot: None };
+    let user = crate::users::create(&state.db, new).await.expect("user").expect("created");
+    let (_, token) = crate::auth::api_keys::issue(&state.db, &state.auth_secret, user.id, user.id, "mcp", 30).await.expect("key");
+    let older = token.replace(crate::auth::api_keys::PREFIX, crate::upstream::API_KEY_PREFIX);
+    for (key, known) in [(token, true), (older.clone(), true), (older.replace("sk-", "pk-"), false)] {
+        let headers = axum::http::HeaderMap::from_iter([(axum::http::header::AUTHORIZATION, axum::http::HeaderValue::from_str(&format!("Bearer {key}")).expect("header"))]);
+        assert_eq!(matches!(crate::mcp::authenticate(&state, &headers).await, crate::mcp::Auth::Ok(_)), known);
+    }
+}

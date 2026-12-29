@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
 
+use kinora_pptx::reader::Budget;
 use serde_json::{Value, json};
 use zip::ZipArchive;
 
@@ -217,16 +218,17 @@ fn font_info_entry(font_name: &str, url: Option<&str>, variant: &'static str, or
 type Archive<'a> = ZipArchive<Cursor<&'a [u8]>>;
 
 /// `_validate_pptx_package`: a readable zip whose members all pass their
-/// CRC, with `[Content_Types].xml`, `ppt/presentation.xml` and a slide.
+/// CRC and are not too large, with `[Content_Types].xml`, `ppt/presentation.xml` and a slide.
 fn validate_pptx_package(bytes: &[u8]) -> Result<Archive<'_>, FontCheckError> {
     const INVALID: FontCheckError = FontCheckError { status: 400, detail: INVALID_PPTX_UPLOAD_ERROR };
     let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|_| INVALID)?;
+    let mut budget = Budget::new(bytes.len() as u64);
     let mut has_content_types = false;
     let mut has_presentation = false;
     let mut has_slide = false;
     for index in 0..archive.len() {
         let mut member = archive.by_index(index).map_err(|_| INVALID)?;
-        std::io::copy(&mut member, &mut std::io::sink()).map_err(|_| INVALID)?;
+        budget.skip(&mut member).map_err(|_| INVALID)?;
         let name = member.name();
         has_content_types |= name == "[Content_Types].xml";
         has_presentation |= name == "ppt/presentation.xml";
@@ -269,7 +271,7 @@ struct ThemeFonts {
 
 fn read_bytes(archive: &mut Archive<'_>, path: &str) -> Option<Vec<u8>> {
     let mut file = archive.by_name(path).ok()?;
-    let mut data = Vec::with_capacity(usize::try_from(file.size()).unwrap_or(0).min(64 << 20));
+    let mut data = Vec::new();
     file.read_to_end(&mut data).ok()?;
     Some(data)
 }

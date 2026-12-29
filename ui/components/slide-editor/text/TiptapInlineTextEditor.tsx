@@ -27,6 +27,7 @@ import {
   type TextSelectionRange,
 } from "@/components/slide-editor/text/text-runs";
 import { cssFontFamilyStack } from "@/components/slide-editor/text/css-text";
+import { lengthAfter, lengthBefore } from "@/lib/characters";
 import { COMMIT_EDITS_EVENT } from "@/lib/commit-edits";
 import { normalizeMathLatex } from "@/lib/math";
 
@@ -740,18 +741,23 @@ function applyDeleteBeforeInput(view: Editor["view"], inputType: string) {
     if (cursor.parentOffset <= 0) {
       return true;
     }
-    return dispatchManualDelete(view, selection.from - 1, selection.from);
+    const before = cursor.parent.textBetween(0, cursor.parentOffset, undefined, LEAF);
+    return dispatchManualDelete(view, selection.from - lengthBefore(before), selection.from);
   }
 
   if (isForward) {
     if (cursor.parentOffset >= cursor.parent.content.size) {
       return true;
     }
-    return dispatchManualDelete(view, selection.from, selection.from + 1);
+    const after = cursor.parent.textBetween(cursor.parentOffset, cursor.parent.content.size, undefined, LEAF);
+    return dispatchManualDelete(view, selection.from, selection.from + lengthAfter(after));
   }
 
   return false;
 }
+
+/** Stands for a line break or a formula, which take one position too. */
+const LEAF = "\uFFFC";
 
 function dispatchManualDelete(view: Editor["view"], from: number, to: number) {
   if (from === to) return true;

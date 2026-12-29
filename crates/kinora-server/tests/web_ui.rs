@@ -22,6 +22,10 @@ fn write(root: &Path, files: &[(&str, &str)]) {
 }
 
 async fn state(root: &Path, disable_auth: bool) -> AppState {
+    state_with(root, if disable_auth { &["--disable-auth"] } else { &[] }).await
+}
+
+async fn state_with(root: &Path, more: &[&str]) -> AppState {
     write(
         root,
         &[
@@ -43,7 +47,7 @@ async fn state(root: &Path, disable_auth: bool) -> AppState {
         format!("--public-dir={}", dir("public")),
         format!("--ui-dir={}", dir("ui")),
     ];
-    let args = args.into_iter().chain(disable_auth.then(|| "--disable-auth".to_owned()));
+    let args = args.into_iter().chain(more.iter().map(|&a| a.to_owned()));
     build_state(Config::try_parse_from(args).expect("config")).await.expect("state")
 }
 
@@ -244,6 +248,27 @@ async fn other_web_sites_are_refused() {
         assert_eq!((status, body.as_str()), (403, r#"{"detail":"Forbidden Origin"}"#));
         assert_eq!(post(state, "/api/v1/auth/logout", &[HERE, ("origin", "http://localhost:5050")], "").await.0, 200);
         assert_eq!(post(state, "/api/v1/auth/logout", &[HERE], "").await.0, 200);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn private_addresses_are_refused() {
+    let app = axum::Router::new().route("/a.png", axum::routing::get(|| async { "picture" }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("listener");
+    // Not `127.0.0.1`, which in an export stands for this server.
+    let picture = format!("http://2130706433:{}/a.png", listener.local_addr().expect("address").port());
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    for (more, found, subscribed) in [(&["--disable-auth"][..], None, 400), (&["--disable-auth", "--private-hosts=nas.lan,127.0.0.1"], Some("picture"), 201)] {
+        let root = tempfile::tempdir().expect("directory");
+        let state = state_with(root.path(), more).await;
+        let resources = NativeResources::new(&state, Owner(None));
+        let url = picture.clone();
+        let bytes = tokio::task::spawn_blocking(move || resources.get(&url)).await.expect("fetch");
+        assert_eq!(bytes.as_deref().map(Vec::as_slice), found.map(str::as_bytes));
+        let body = format!(r#"{{"url":"{picture}","event":"presentation.generation.failed"}}"#);
+        let (status, body) = post(&state, "/api/v1/webhook/subscribe", &[("content-type", "application/json")], body).await;
+        assert_eq!(status, subscribed, "{body}");
+        assert_eq!(body.contains("KINORA_PRIVATE_HOSTS"), subscribed == 400, "{body}");
     }
 }
 

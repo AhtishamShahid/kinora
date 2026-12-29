@@ -93,7 +93,7 @@ export async function startStack(opts) {
     PRESENTATION_GENERATION_MODE: "both", ...opts.env,
   };
   const server = { ...baseEnv(), ...shared,
-    KINORA_LISTEN: `127.0.0.1:${apiPort}`, MEM0_ENABLED: "false",
+    KINORA_LISTEN: `127.0.0.1:${apiPort}`, KINORA_PRIVATE_HOSTS: "127.0.0.1", MEM0_ENABLED: "false",
     KINORA_COMMUNITY_API_URL: `${mock}/_ext/community`, PARITY_EXT_BASE: `${mock}/_ext`,
     PARITY_EXT_HOSTS: "api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com,fonts.googleapis.com",
     KINORA_TEMPLATES_DIR: path.join(up, "templates"), KINORA_STATIC_DIR: path.join(up, "servers/fastapi/static"),

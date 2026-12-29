@@ -55,6 +55,15 @@ async fn migrate(pool: &Db, path: &std::path::Path) -> Result<()> {
     Ok(())
 }
 
+/// A transaction that reads before it writes. It takes the write lock at once: one that asks for it
+/// after reading fails with "database is locked" as soon as somebody else has written.
+pub async fn begin_write(db: &Db) -> sqlx::Result<sqlx::Transaction<'static, sqlx::Sqlite>> {
+    let db = db.clone();
+    // Its own task runs to the end: given up halfway (the client is gone), sqlx would put the
+    // connection back with the transaction open. Finished, it is rolled back when nobody takes it.
+    tokio::spawn(async move { db.begin_with("BEGIN IMMEDIATE").await }).await.map_err(|_| sqlx::Error::WorkerCrashed)?
+}
+
 /// `uuid.UUID` as SQLAlchemy stores it on SQLite.
 #[must_use]
 pub fn uuid_db(u: uuid::Uuid) -> String {

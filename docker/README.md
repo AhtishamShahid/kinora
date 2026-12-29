@@ -17,8 +17,9 @@ docker run -d --name kinora -p 5000:80 -v ./app_data:/app_data \
 
 Every environment variable the old image read for settings (`LLM`, `OPENAI_API_KEY`,
 `*_MODEL`, `IMAGE_PROVIDER`, `PEXELS_API_KEY`, `WEB_GROUNDING`, ... — the list in
-`crates/kinora-server/src/bootstrap.rs`) is still merged into `/app_data/userConfig.json`
-at start, as `start.js` did. `DISABLE_AUTH`, `PRESENTATION_GENERATION_MODE`
+`crates/kinora-server/src/bootstrap.rs`) is still read. As before, the
+values are **saved at the first start, and later a saved value wins**: change it on the settings page. The log names the
+variables that do not count. `DISABLE_AUTH`, `PRESENTATION_GENERATION_MODE`
 and `DATABASE_URL` work as before (the schema is always migrated at start).
 
 Variables that began with `PRESENTON_` begin with `KINORA_` now; the log names those still set under the
@@ -30,6 +31,11 @@ Without login (`DISABLE_AUTH=true`), the server answers only to `localhost`, IP 
 and the names in `KINORA_ALLOWED_HOSTS` (separated by commas; `*` for any), because a web site could otherwise reach
 it through the browser of someone who can. Behind a reverse proxy, let it pass on `Host` or set `X-Forwarded-Host`
 or `KINORA_PUBLIC_URL`: changes that come from pages of another address are refused.
+
+Pictures in decks and webhooks on private addresses are refused, because whoever writes a deck could otherwise read what
+only the server can reach. If n8n runs next to Kinora or pictures lie on a machine in your network, name them:
+`KINORA_PRIVATE_HOSTS=n8n,192.168.1.20` (`*` allows all). If the server reaches the internet through `HTTP_PROXY` or
+`HTTPS_PROXY`, names are looked up by that proxy, which then has to refuse your internal names itself.
 
 ### User and permissions
 

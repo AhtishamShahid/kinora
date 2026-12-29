@@ -70,6 +70,12 @@ fn fernet(secret: &str) -> fernet::Fernet {
     fernet::Fernet::new(&key).expect("32-byte key")
 }
 
+/// Whether `token` looks like a key of ours, or of before the new name.
+#[must_use]
+pub fn is_key(token: &str) -> bool {
+    [PREFIX, crate::upstream::API_KEY_PREFIX].iter().any(|p| token.starts_with(p))
+}
+
 /// `(id, secret)` of a well-formed token.
 #[must_use]
 pub fn parse(token: &str) -> Option<(&str, &str)> {

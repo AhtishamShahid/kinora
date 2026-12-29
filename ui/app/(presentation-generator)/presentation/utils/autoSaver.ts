@@ -164,6 +164,7 @@ export class AutoSaver {
           );
         }
         for (const slide of changes.changedSlides) {
+          if (!this.data) break; // abandoned
           await attempt(
             () => this.api.updatePresentationSlide(slide),
             () => ({

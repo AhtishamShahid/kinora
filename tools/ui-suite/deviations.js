@@ -18,7 +18,7 @@ export const DEVIATIONS = {
   "failed-save-shown": "A failed autosave is shown and tried again, and leaving with unsaved changes warns; upstream only logs it.",
   "cancelled-export-silent": "A cancelled export is not reported as an error.",
   "smart-scripts-sandboxed": "Smart slides are always drawn in sandboxed frames; upstream's editor draws them in the page, where text without a font of its own takes the app's (Syne). Ours has the system font, as upstream's thumbnails.",
-  "saves-on-leave": "Changes are saved when the editor is left, and before presenting and chat messages; upstream waits for its timer.",
+  "saves-on-leave": "Changes are saved when the editor is left, and before presenting and chat messages, but not while it is generated anew; upstream waits for its timer.",
   "title-saved-after-enter": "A title edit that ends by clicking elsewhere is saved, also after one that ended with Enter or Escape; upstream ignores it.",
   "own-fixes": "Edits and typed text survive the assistant, a change of slide and a reload; Stop stops the assistant; HTML in slides, titles and answers is cleaned. `own-fixes.spec.js` tests this for ours only.",
   "no-telemetry-switch": "Settings have no usage analytics switch, onboarding has no analytics toggle.",

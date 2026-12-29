@@ -55,7 +55,6 @@ pub struct Assets {
     static_dir: PathBuf,
     public_dir: PathBuf,
     owner: Owner,
-    http: reqwest::Client,
 }
 
 impl Assets {
@@ -66,7 +65,6 @@ impl Assets {
             static_dir: crate::temp_files::abspath(&state.config.static_dir),
             public_dir: state.config.public_dir(),
             owner,
-            http: state.http.clone(),
         }
     }
 
@@ -107,8 +105,14 @@ impl Assets {
         if std::env::var_os("PARITY_EXT_BASE").is_some() && crate::outbound::url(url) == url {
             return Intercept::Fail;
         }
-        let target = crate::outbound::url(url).into_owned();
-        let Ok(mut resp) = self.http.get(&target).timeout(Duration::from_secs(20)).send().await else { return Intercept::Fail };
+        let mut resp = match self.state.foreign.get(url, Duration::from_secs(20)).await {
+            Ok(resp) => resp,
+            Err(e) => {
+                let host = url.split('/').nth(2).unwrap_or_default();
+                tracing::warn!("export: nothing from {host}: {e}");
+                return Intercept::Fail;
+            }
+        };
         let status = resp.status().as_u16();
         let content_type = resp.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("application/octet-stream").to_owned();
         let mut body = Vec::new();

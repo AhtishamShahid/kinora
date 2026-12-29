@@ -15,6 +15,7 @@ pub mod error;
 pub mod export;
 pub mod font_uploads;
 pub mod fonts;
+pub mod foreign;
 pub mod generation;
 pub mod icons;
 pub mod image_generation;
@@ -57,7 +58,9 @@ use crate::state::{AppState, Inner};
 pub async fn start(config: Config, env: impl Fn(&str) -> Option<String>) -> Result<AppState> {
     let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
     bootstrap::run(&config.app_data_dir, &user_config_path, &env)?;
-    build_state(config).await
+    let state = build_state(config).await?;
+    bootstrap::warn_about_ignored(&provider_settings::raw(&state.db).await?, &env);
+    Ok(state)
 }
 
 /// Answer requests on `listener` until `shutdown` completes.
@@ -80,6 +83,8 @@ pub async fn build_state(config: Config) -> Result<AppState> {
     provider_settings::leave_former_service(&db, &user_config_path).await?;
     templates::import_defaults(&db, &config.templates_dir, &config.app_data_dir).await?;
     let http = reqwest::Client::builder().build()?;
+    // The desktop app is used by who owns the machine.
+    let foreign = foreign::Client::new(&if config.desktop { vec!["*".to_owned()] } else { config.private_hosts.clone() })?;
     let icons = icons::IconFinder::new(&config.icon_store, &config.icon_model_dir);
-    Ok(AppState::new(Inner { config, db, auth_secret, user_config_path, http, icons }))
+    Ok(AppState::new(Inner { config, db, auth_secret, user_config_path, http, foreign, icons }))
 }

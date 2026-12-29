@@ -123,6 +123,12 @@ async fn subscribe(State(state): State<AppState>, owner: Owner, JsonBody(body): 
     };
     f.finish()?;
     let (Some(url), Some(event)) = (url, event) else { return Err(ApiError::http(422, "invalid body")) };
+    // Other faults of the address show when it is used, as they always did.
+    if let Ok(target) = url.parse()
+        && let Err(e @ crate::foreign::Refused::Private(_)) = state.foreign.check(&target).await
+    {
+        return Err(ApiError::http(400, format!("Webhook address refused: {e}")));
+    }
     let id = webhooks::subscribe(&state.db, owner, &url, secret.as_deref(), &event).await?;
     Ok((StatusCode::CREATED, Json(json!({ "id": id }))).into_response())
 }

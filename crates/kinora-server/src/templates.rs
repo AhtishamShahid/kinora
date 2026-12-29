@@ -242,8 +242,13 @@ pub async fn insert(db: &Db, t: &Template) -> sqlx::Result<()> {
     Ok(())
 }
 
-/// Save every mutable column, bumping `updated_at`.
-pub async fn save(db: &Db, t: &mut Template) -> sqlx::Result<()> {
+/// Changes a template as it is stored now, and bumps `updated_at`: set only what the operation is
+/// about (as [`crate::presentations::Change`]). It is an error if the template is gone.
+pub async fn change(db: &Db, id: &str, change: impl FnOnce(&mut Template)) -> sqlx::Result<Template> {
+    let mut tx = crate::db::begin_write(db).await?;
+    let row = sqlx::query("SELECT * FROM template_v2 WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
+    let mut t = Template::from_row(&row).ok_or(sqlx::Error::RowNotFound)?;
+    change(&mut t);
     t.updated_at = time::now();
     sqlx::query(
         "UPDATE template_v2 SET name = ?, description = ?, raw_layouts = ?, components = ?, layouts = ?, assets = ?, \
@@ -259,10 +264,11 @@ pub async fn save(db: &Db, t: &mut Template) -> sqlx::Result<()> {
     .bind(json_bind(&t.merged_components))
     .bind(t.is_default)
     .bind(json_bind(&t.theme))
-    .bind(&t.id)
-    .execute(db)
+    .bind(id)
+    .execute(&mut *tx)
     .await?;
-    Ok(())
+    tx.commit().await?;
+    Ok(t)
 }
 
 pub async fn delete(db: &Db, id: &str) -> sqlx::Result<()> {
@@ -471,7 +477,7 @@ pub async fn import_defaults(db: &Db, root: &Path, app_data: &Path) -> Result<()
         imported.push(t.id.clone());
         let existing = sqlx::query("SELECT * FROM template_v2 WHERE id = ?").bind(&t.id).fetch_optional(db).await?;
         match existing.as_ref().and_then(Template::from_row) {
-            Some(mut e) => {
+            Some(e) => {
                 let updated = Template {
                     id: e.id.clone(),
                     owner_id: e.owner_id.clone(),
@@ -480,8 +486,7 @@ pub async fn import_defaults(db: &Db, root: &Path, app_data: &Path) -> Result<()
                     ..t
                 };
                 if updated != e {
-                    e = updated;
-                    save(db, &mut e).await?;
+                    change(db, &e.id, |stored| *stored = updated).await?;
                 }
             }
             None => insert(db, &t).await?,

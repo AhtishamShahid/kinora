@@ -12,7 +12,7 @@ use serde_json::{Map, Value, json};
 
 use crate::auth::principal::Owner;
 use crate::chat::{py, slide_ui};
-use crate::presentations::{self, Presentation, Slide};
+use crate::presentations::{self, Change, Presentation, Slide};
 use crate::py::{collapse_ws, py_isspace, py_len, py_prefix, py_str, py_strip, py_truthy};
 use crate::pyjson::dumps_unicode;
 use crate::state::AppState;
@@ -581,11 +581,22 @@ impl ChatMemory {
             .collect()
     }
 
-    async fn save_outline_slides(&self, mut p: Presentation, slides: &[String]) -> Result<(), String> {
-        p.outlines = crate::generation::outline::outline_dump(slides);
-        p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
-        p.title = Some(crate::generation::outline::title_from_outline(slides));
-        presentations::save(&self.state.db, &mut p).await.map_err(|e| db_err(&e))?;
+    async fn save_outline_slides(&self, p: Presentation, slides: &[String]) -> Result<(), String> {
+        let before = p.outlines;
+        let mut same = false;
+        let p = presentations::change(&self.state.db, p.id, |p| {
+            same = p.outlines == before;
+            if same {
+                p.outlines = crate::generation::outline::outline_dump(slides);
+                p.n_slides = i64::try_from(slides.len()).unwrap_or(0);
+                p.title = Some(crate::generation::outline::title_from_outline(slides));
+            }
+        })
+        .await
+        .map_err(|e| db_err(&e))?;
+        if !same {
+            return Err("The outline was changed in the meantime. Read it again.".into());
+        }
         crate::chat::mem0::presentation_store_outlines(p.id, &p.outlines).await;
         Ok(())
     }
@@ -719,9 +730,34 @@ impl ChatMemory {
         }
     }
 
+    /// Adds `slide` at its index and moves the ones after it; returns how many moved. `count` also
+    /// updates the deck's number of slides.
+    pub(crate) async fn insert_slide(&self, slide: &mut Slide, count: bool, pictures: &[crate::images::ImageAsset]) -> sqlx::Result<u64> {
+        let mut change = Change::begin(&self.state.db).await?;
+        let moved = change.insert(self.owner, slide).await?;
+        if count {
+            change.count(self.presentation_id).await?;
+        }
+        change.pictures(pictures).await?;
+        change.commit().await?;
+        Ok(moved)
+    }
+
+    /// Deletes `slide` and adds `fallback`; returns how many moved.
+    async fn remove_slide(&self, slide: &Slide, count: bool, fallback: Option<&Slide>) -> sqlx::Result<u64> {
+        let mut change = Change::begin(&self.state.db).await?;
+        let moved = change.remove(self.owner, slide).await?;
+        change.add(fallback.map(std::slice::from_ref).unwrap_or_default()).await?;
+        if count {
+            change.count(self.presentation_id).await?;
+        }
+        change.commit().await?;
+        Ok(moved)
+    }
+
     /// `add_blank_slide`.
     pub async fn add_blank_slide(&self, index: Option<i64>) -> ToolResult {
-        let Some(mut p) = self.presentation().await? else { return Ok(json!({"added": false, "message": "Presentation not found."})) };
+        let Some(p) = self.presentation().await? else { return Ok(json!({"added": false, "message": "Presentation not found."})) };
         let slides = self.slides().await?;
         if slides.len() >= MAX_NUMBER_OF_SLIDES {
             return Ok(json!({
@@ -733,21 +769,14 @@ impl ChatMemory {
         }
         let n = i64::try_from(slides.len()).unwrap_or(0);
         let at = index.map_or(n, |i| i.max(0).min(n));
-        let db = &self.state.db;
-        for mut s in slides.into_iter().filter(|s| s.index >= at).rev() {
-            s.index += 1;
-            presentations::save_slide(db, &s).await.map_err(|e| db_err(&e))?;
-        }
-        p.n_slides = n + 1;
-        presentations::save(db, &mut p).await.map_err(|e| db_err(&e))?;
-        let slide = self.new_slide(Self::resolve_layout_group(&p), at);
-        presentations::insert_slides(db, std::slice::from_ref(&slide)).await.map_err(|e| db_err(&e))?;
+        let mut slide = self.new_slide(Self::resolve_layout_group(&p), at);
+        self.insert_slide(&mut slide, true, &[]).await.map_err(|e| db_err(&e))?;
         Ok(json!({
             "added": true,
-            "message": format!("Blank slide added at index {at}."),
+            "message": format!("Blank slide added at index {}.", slide.index),
             "slide_id": slide.id.hyphenated().to_string(),
-            "index": at,
-            "slide_number": at + 1,
+            "index": slide.index,
+            "slide_number": slide.index + 1,
         }))
     }
 
@@ -759,7 +788,6 @@ impl ChatMemory {
             return Ok(json!({"deleted": false, "message": format!("No slide found at index {target}."), "index": target}));
         };
         let presentation = self.presentation().await?;
-        let db = &self.state.db;
         let deleted_id = slide.id.hyphenated().to_string();
         if slides.len() <= 1 {
             let fallback = if self.presentation_type == "smart" {
@@ -793,12 +821,7 @@ impl ChatMemory {
                 }
                 self.new_slide(group, 0)
             };
-            presentations::delete_slide(db, slide.id).await.map_err(|e| db_err(&e))?;
-            if let Some(mut p) = presentation {
-                p.n_slides = 1;
-                presentations::save(db, &mut p).await.map_err(|e| db_err(&e))?;
-            }
-            presentations::insert_slides(db, std::slice::from_ref(&fallback)).await.map_err(|e| db_err(&e))?;
+            self.remove_slide(&slide, presentation.is_some(), Some(&fallback)).await.map_err(|e| db_err(&e))?;
             return Ok(json!({
                 "deleted": true,
                 "message": "Deleted the final slide and added a blank fallback slide.",
@@ -810,22 +833,7 @@ impl ChatMemory {
                 "blank_fallback": true,
             }));
         }
-        presentations::delete_slide(db, slide.id).await.map_err(|e| db_err(&e))?;
-        let remaining: Vec<Slide> = slides.into_iter().filter(|s| s.id != slide.id).collect();
-        let mut shifted = 0;
-        for s in &remaining {
-            if s.index <= target {
-                continue;
-            }
-            let mut s = s.clone();
-            s.index -= 1;
-            presentations::save_slide(db, &s).await.map_err(|e| db_err(&e))?;
-            shifted += 1;
-        }
-        if let Some(mut p) = presentation {
-            p.n_slides = i64::try_from(remaining.len()).unwrap_or(0);
-            presentations::save(db, &mut p).await.map_err(|e| db_err(&e))?;
-        }
+        let shifted = self.remove_slide(&slide, presentation.is_some(), None).await.map_err(|e| db_err(&e))?;
         Ok(json!({
             "deleted": true,
             "message": format!("Slide at index {target} was deleted successfully."),

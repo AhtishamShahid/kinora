@@ -82,22 +82,24 @@ async fn slide_update(State(state): State<AppState>, owner: Owner, JsonBody(body
     let (Some(slide_id), Some(presentation_id)) = (as_uuid("id"), as_uuid("presentation")) else {
         return Err(ApiError::http(422, "Slide and presentation IDs must be valid UUIDs"));
     };
-    let mut stored = pres::get_slide(&state.db, owner, slide_id).await?.ok_or_else(|| ApiError::not_found("Slide not found"))?;
+    let stored = pres::get_slide(&state.db, owner, slide_id).await?.ok_or_else(|| ApiError::not_found("Slide not found"))?;
     if stored.presentation != presentation_id {
         return Err(ApiError::http(400, "Slide does not belong to the supplied presentation"));
     }
-    if let Some(Value::String(s)) = slide.get("layout_group") {
-        stored.layout_group.clone_from(s);
-    }
-    if let Some(Value::String(s)) = slide.get("layout") {
-        stored.layout.clone_from(s);
-    }
-    stored.content = slide.get("content").cloned().unwrap_or(Value::Null);
-    stored.html_content = slide.get("html_content").and_then(Value::as_str).map(str::to_owned);
-    stored.speaker_note = slide.get("speaker_note").and_then(Value::as_str).map(str::to_owned);
-    stored.properties = slide.get("properties").cloned().unwrap_or(Value::Null);
-    stored.ui = slide.get("ui").cloned().unwrap_or(Value::Null);
-    pres::save_slide(&state.db, &stored).await?;
+    let stored = pres::change_slide(&state.db, slide_id, |stored| {
+        if let Some(Value::String(s)) = slide.get("layout_group") {
+            stored.layout_group.clone_from(s);
+        }
+        if let Some(Value::String(s)) = slide.get("layout") {
+            stored.layout.clone_from(s);
+        }
+        stored.content = slide.get("content").cloned().unwrap_or(Value::Null);
+        stored.html_content = slide.get("html_content").and_then(Value::as_str).map(str::to_owned);
+        stored.speaker_note = slide.get("speaker_note").and_then(Value::as_str).map(str::to_owned);
+        stored.properties = slide.get("properties").cloned().unwrap_or(Value::Null);
+        stored.ui = slide.get("ui").cloned().unwrap_or(Value::Null);
+    })
+    .await?;
     Ok(Json(stored.model()))
 }
 

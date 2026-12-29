@@ -366,3 +366,56 @@ fn numbers_of_lists_and_charts() {
         assert!(chart(count).contains("first category"), "{count} points");
     }
 }
+
+#[test]
+fn files_that_unpack_to_much_more() {
+    let word = |inner: &str| zip(&[("word/document.xml", &format!("<w:document xmlns:w=\"urn:w\"><w:p>{inner}</w:p></w:document>"))]);
+    let text = word(&format!("<w:t>{}</w:t>", "a".repeat(260 << 20)));
+    assert!(text.len() < 1 << 20);
+    let error = text_of("a.docx", &text).expect_err("too large");
+    assert!(error.contains("too large"), "{error}");
+    assert!(text_of("a.docx", &word(&"<w:b/>".repeat(2_100_000))).is_err());
+    assert_eq!(text_of("a.docx", &word(&format!("{}<w:t>end</w:t>", "<w:b/>".repeat(100_000)))).expect("text"), "end");
+    drop(text);
+
+    let same = zip(&pptx_files(&format!("<p:x{}/>", " a=\"\"".repeat(1_100_000))).iter().map(|(n, t)| (n.as_str(), t.as_str())).collect::<Vec<_>>());
+    let slide = finishes("many attributes", move || kinora_pptx::reader::convert(Cursor::new(same)));
+    assert!(slide.is_err() || slide.is_ok_and(|s| s.document["slides"].as_array().is_none_or(Vec::is_empty)));
+
+    let mut files = pptx_files(&"<p:x/>".repeat(1_100_000));
+    let deck = |files: &[(String, String)]| zip(&files.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect::<Vec<_>>());
+    let many = deck(&files);
+    finishes("many elements", move || {
+        let _ = analyze_pptx(&many);
+        let _ = replace_fonts_in_pptx(&many, &[("A".into(), "B".into())], &std::collections::HashMap::new());
+        let _ = kinora_pptx::reader::convert(Cursor::new(many));
+    });
+    files[4].1 = " ".repeat(260 << 20);
+    let large = deck(&files);
+    finishes("large part", move || {
+        assert!(analyze_pptx(&large).is_err());
+        assert!(replace_fonts_in_pptx(&large, &[], &std::collections::HashMap::new()).is_err());
+        assert!(kinora_pptx::reader::convert(Cursor::new(large)).is_err());
+    });
+}
+
+#[test]
+fn elements_with_many_attributes() {
+    let attributes = |of: &str| (0..40_000).fold(String::new(), |mut s, i| {
+        write!(s, " {of}{i}=\"x\"").expect("text");
+        s
+    });
+    let document = zip(&[("word/document.xml", &format!("<w:document xmlns:w=\"urn:w\"><w:p{}><w:t>end</w:t></w:p></w:document>", attributes("a")))]);
+    let started = std::time::Instant::now();
+    assert_eq!(text_of("a.docx", &document).expect("text"), "end");
+    let decks = ["a", "xmlns:a"].map(|of| pptx_files(&format!("<p:sp{}/>", attributes(of)))).map(|f| zip(&f.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect::<Vec<_>>()));
+    finishes("attributes", move || {
+        for deck in decks {
+            let _ = analyze_pptx(&deck);
+            let _ = replace_fonts_in_pptx(&deck, &[("A".into(), "B".into())], &std::collections::HashMap::new());
+            let _ = kinora_pptx::reader::convert(Cursor::new(deck));
+        }
+    });
+    // Comparing each with all others takes minutes in a debug build.
+    assert!(started.elapsed() < Duration::from_secs(20), "{:?}", started.elapsed());
+}

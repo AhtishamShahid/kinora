@@ -1,7 +1,7 @@
 // Faults of upstream's UI that ours does not have: there is nothing to compare here.
 import http from "node:http";
 import { deviates, expect, test } from "../lib/harness";
-import { at, block, slide, TITLED, words } from "../lib/decks";
+import { at, block, makeDeck, slide, TITLED, words } from "../lib/decks";
 import { ask, btn, openDeck, openText, retype, until } from "../lib/editor";
 import { providerSettings } from "../lib/seed";
 
@@ -147,4 +147,50 @@ test("slides, titles and answers run no scripts", async ({ t }) => {
   await expect(t.page.getByText(/^Deck/).first()).toBeVisible({ timeout: 20000 });
   await settle(t);
   expect(await ran(), "dashboard").toBe(0);
+});
+
+test("Backspace and Delete take whole characters", async ({ t }) => {
+  const id = await openDeck(t, DECK());
+  const write = async (...keys) => {
+    await openText(t, ...TITLE);
+    await t.page.keyboard.press("End");
+    for (const key of keys) {
+      if (/^\w+$/.test(key)) await t.page.keyboard.press(key);
+      else await t.page.keyboard.insertText(key);
+      await t.page.clock.runFor(200);
+    }
+    await t.slide.click(...AWAY);
+    await settle(t);
+    return (await titles(t, id))[0];
+  };
+  const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+  expect(await write(" \u{1F600}", "Backspace")).toBe("One ");
+  expect(await write("\u{1F600}!", "Backspace", "Backspace", family, "Backspace", "?")).toBe("One ?");
+  expect(await write(`${family}\u{1F600}`, "Home", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "Delete")).toBe("One ?\u{1F600}");
+});
+
+test("a deck opened after leaving a generation can be edited", async ({ t }) => {
+  const id = await makeDeck(t.api, "Other deck", DECK());
+  const generated = await makeDeck(t.api, "Generated deck", DECK());
+  const other = t.page.getByText("Other deck").first();
+  // The generation never ends.
+  await t.page.route(/\/presentation\/stream\//, () => {});
+  await t.page.goto(`${t.stack.base}/dashboard`);
+  await until(t, other, "the dashboard");
+  await t.page.evaluate((url) => {
+    window.sameDocument = true;
+    window.history.pushState({}, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate", { state: {} }));
+  }, `/presentation?id=${generated}&stream=true`);
+  await until(t, t.page.getByText("Creating your presentation"), "the generation");
+  await t.page.goBack();
+  await until(t, other, "the dashboard again");
+  await other.click();
+  await expect(t.page).toHaveURL(new RegExp(id));
+  await expect.poll(async () => { await t.skipTime(1000); return btn(t, "Export").isEnabled().catch(() => false); }, { timeout: 20000 }).toBe(true);
+  expect(await t.page.evaluate(() => window.sameDocument), "no reload in between").toBe(true);
+  await retype(t, ...TITLE, "Edited");
+  await t.slide.click(...AWAY);
+  await settle(t);
+  expect(await titles(t, id)).toEqual(["Edited", "Two", "Three"]);
 });

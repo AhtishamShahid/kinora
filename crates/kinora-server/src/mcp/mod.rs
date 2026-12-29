@@ -453,7 +453,7 @@ async fn authenticate(state: &AppState, h: &HeaderMap) -> Auth {
         return Auth::Missing;
     }
     let token = String::from_utf8_lossy(&value[7..]).into_owned();
-    if !token.starts_with(crate::auth::api_keys::PREFIX) {
+    if !crate::auth::api_keys::is_key(&token) {
         return Auth::Invalid;
     }
     let Ok(Some((_, user_id))) = crate::auth::api_keys::verify(&state.db, &token).await else {

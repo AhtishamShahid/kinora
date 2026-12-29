@@ -118,7 +118,6 @@ pub const LEAN_FLAGS: &[&str] = &[
     "--disable-client-side-phishing-detection",
     "--disable-hang-monitor",
     "--disable-ipc-flooding-protection",
-    "--disable-popup-blocking",
     "--disable-prompt-on-repost",
     "--disable-domain-reliability",
     "--disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,AcceptCHFrame,InterestFeedContentSuggestions,CalculateNativeWinOcclusion,DialMediaRouteProvider",

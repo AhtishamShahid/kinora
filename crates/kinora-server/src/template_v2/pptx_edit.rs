@@ -14,18 +14,18 @@
 #![allow(clippy::case_sensitive_file_extension_comparisons)]
 
 use std::collections::HashMap;
-use std::io::{Cursor, Read, Write};
+use std::io::{Cursor, Write};
 
-use kinora_pptx::reader::MAX_DEPTH;
+use kinora_pptx::reader::{Budget, MAX_DEPTH, MAX_ELEMENTS, attribute};
 use quick_xml::events::{BytesEnd, BytesStart, Event};
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
 
-const NS_A: &[u8] = b"http://schemas.openxmlformats.org/drawingml/2006/main";
-const NS_P: &[u8] = b"http://schemas.openxmlformats.org/presentationml/2006/main";
+const NS_A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const NS_P: &str = "http://schemas.openxmlformats.org/presentationml/2006/main";
 const NS_R: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-const NS_REL: &[u8] = b"http://schemas.openxmlformats.org/package/2006/relationships";
-const NS_CT: &[u8] = b"http://schemas.openxmlformats.org/package/2006/content-types";
+const NS_REL: &str = "http://schemas.openxmlformats.org/package/2006/relationships";
+const NS_CT: &str = "http://schemas.openxmlformats.org/package/2006/content-types";
 
 const TEXT_STYLE_TAGS: [&str; 3] = ["rPr", "defRPr", "endParaRPr"];
 const FONT_TAGS: [&str; 3] = ["latin", "ea", "cs"];
@@ -64,29 +64,29 @@ impl El {
         self.start
             .attributes()
             .flatten()
-            .find(|a| a.key.as_ref() == key.as_bytes())
-            .and_then(|a| a.unescape_value().ok().map(std::borrow::Cow::into_owned))
+            .find(|a| a.key.as_ref() == key)
+            .and_then(|a| attribute(&a))
     }
 
     /// An attribute in namespace `ns` (any prefix), via the element's
     /// declarations and the inherited `prefixes`.
     fn attr_ns(&self, prefixes: &HashMap<String, String>, ns: &str, local: &str) -> Option<String> {
         self.start.attributes().flatten().find_map(|a| {
-            let key = std::str::from_utf8(a.key.as_ref()).ok()?;
+            let key = a.key.as_ref();
             let (prefix, name) = key.split_once(':')?;
-            (name == local && prefixes.get(prefix).is_some_and(|u| u == ns)).then(|| a.unescape_value().ok().map(std::borrow::Cow::into_owned)).flatten()
+            (name == local && prefixes.get(prefix).is_some_and(|u| u == ns)).then(|| attribute(&a)).flatten()
         })
     }
 
     fn set_attr(&mut self, key: &str, value: &str) {
-        let name = String::from_utf8_lossy(self.start.name().as_ref()).into_owned();
-        let attrs: Vec<(Vec<u8>, Vec<u8>)> = self
+        let name = self.start.name().as_ref().to_owned();
+        let attrs: Vec<(String, String)> = self
             .start
             .attributes()
             .flatten()
-            .map(|a| if a.key.as_ref() == key.as_bytes() { (a.key.as_ref().to_vec(), escape(value).into_bytes()) } else { (a.key.as_ref().to_vec(), a.value.to_vec()) })
+            .map(|a| if a.key.as_ref() == key { (a.key.as_ref().to_owned(), escape(value)) } else { (a.key.as_ref().to_owned(), a.value.into_owned()) })
             .collect();
-        let found = attrs.iter().any(|(k, _)| k == key.as_bytes());
+        let found = attrs.iter().any(|(k, _)| k == key);
         let mut start = BytesStart::new(name);
         for (k, v) in &attrs {
             start.push_attribute(quick_xml::events::attributes::Attribute { key: quick_xml::name::QName(k), value: std::borrow::Cow::Borrowed(v) });
@@ -98,7 +98,7 @@ impl El {
     }
 
     fn prefix(&self) -> Option<String> {
-        let name = String::from_utf8_lossy(self.start.name().as_ref()).into_owned();
+        let name = self.start.name().as_ref().to_owned();
         name.split_once(':').map(|(p, _)| p.to_owned())
     }
 
@@ -141,23 +141,28 @@ struct Doc {
 
 impl Doc {
     fn parse(data: &[u8]) -> Option<Self> {
-        let mut reader = NsReader::from_reader(data);
+        let mut reader = NsReader::from_str(std::str::from_utf8(data).ok()?);
         reader.config_mut().trim_text(false);
+        reader.config_mut().allow_dangling_amp = true;
         let mut stack: Vec<El> = Vec::new();
         let mut top: Vec<Node> = Vec::new();
-        let mut buf = Vec::new();
+        let mut nodes = 0;
         loop {
-            let (resolved, event) = reader.read_resolved_event_into(&mut buf).ok()?;
+            nodes += 1;
+            if nodes > 2 * MAX_ELEMENTS {
+                return None;
+            }
+            let (resolved, event) = reader.read_resolved_event().ok()?;
             let ns = ns_of(&resolved);
             match event {
                 Event::Eof => break,
                 Event::Start(_) if stack.len() >= MAX_DEPTH => return None,
                 Event::Start(e) => {
-                    let local = String::from_utf8_lossy(e.local_name().as_ref()).into_owned();
+                    let local = e.local_name().as_ref().to_owned();
                     stack.push(El { start: e.into_owned(), ns, local, children: Vec::new(), empty: false });
                 }
                 Event::Empty(e) => {
-                    let local = String::from_utf8_lossy(e.local_name().as_ref()).into_owned();
+                    let local = e.local_name().as_ref().to_owned();
                     let el = El { start: e.into_owned(), ns, local, children: Vec::new(), empty: true };
                     match stack.last_mut() {
                         Some(parent) => parent.children.push(Node::El(el)),
@@ -179,7 +184,6 @@ impl Doc {
                     }
                 }
             }
-            buf.clear();
         }
         stack.is_empty().then_some(Self { nodes: top })
     }
@@ -202,7 +206,7 @@ impl Doc {
                         for c in &el.children {
                             write_node(w, c);
                         }
-                        let _ = w.write_event(Event::End(BytesEnd::new(String::from_utf8_lossy(el.start.name().as_ref()).into_owned())));
+                        let _ = w.write_event(Event::End(BytesEnd::new(el.start.name().as_ref().to_owned())));
                     }
                 }
             }
@@ -309,11 +313,11 @@ fn replace_fonts_in_root(root: &mut El, mapping: &[(String, String)], variants: 
 
 fn zip_entries(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| e.to_string())?;
+    let mut budget = Budget::new(bytes.len() as u64);
     let mut out = Vec::with_capacity(archive.len());
     for i in 0..archive.len() {
         let mut f = archive.by_index(i).map_err(|e| e.to_string())?;
-        let mut data = Vec::new();
-        f.read_to_end(&mut data).map_err(|e| e.to_string())?;
+        let data = budget.read(&mut f).map_err(|e| e.to_string())?;
         out.push((f.name().to_owned(), data));
     }
     Ok(out)
@@ -380,9 +384,9 @@ pub fn trim_pptx_to_max_slides(bytes: &[u8], max_slides: usize) -> Result<Option
         .attributes()
         .flatten()
         .filter_map(|a| {
-            let key = std::str::from_utf8(a.key.as_ref()).ok()?;
+            let key = a.key.as_ref();
             let prefix = key.strip_prefix("xmlns:")?;
-            Some((prefix.to_owned(), a.unescape_value().ok()?.into_owned()))
+            Some((prefix.to_owned(), attribute(&a)?))
         })
         .collect();
     let list_i = pres_root.first_child_index(Ns::P, "sldIdLst").ok_or("PPTX presentation is missing slide references")?;
@@ -466,6 +470,18 @@ pub fn preview_dimensions(bytes: &[u8]) -> (i64, i64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_not_changed_is_written_as_it_was() {
+        let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<p:x xmlns:p=\"urn:p\" t=\"R&amp;D &quot;&#233;&#10;\"><a> R&amp;D &#233;&#x20AC; &lt;b&gt; </a><!-- & --><![CDATA[a & b]]><b/><c></c>a & b &other;</p:x>";
+        let mut doc = Doc::parse(xml.as_bytes()).expect("xml");
+        assert_eq!(String::from_utf8(doc.write()).expect("text"), xml);
+        let root = doc.root_mut().expect("root");
+        assert_eq!(root.attr("t").as_deref(), Some("R&D \"\u{e9}\n"));
+        root.set_attr("u", "Q&A");
+        let text = String::from_utf8(doc.write()).expect("text");
+        assert!(text.contains("t=\"R&amp;D &quot;&#233;&#10;\" u=\"Q&amp;A\""), "{text}");
+    }
 
     #[test]
     fn replaces_style_typefaces_and_keeps_markup() {

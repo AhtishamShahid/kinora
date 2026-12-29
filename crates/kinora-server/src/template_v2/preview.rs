@@ -359,6 +359,12 @@ pub async fn upload_fonts_and_preview(state: &AppState, owner: Owner, req: &Prev
     Ok(result)
 }
 
+/// Where the part `name` of a deck is unpacked: always inside `dir`, as `ZipFile.extract` does it.
+fn part_path(dir: &Path, name: &str) -> PathBuf {
+    let parts = name.split(['/', '\\']).filter(|p| !matches!(*p, "" | "." | ".."));
+    dir.join(parts.map(|p| p.replace(':', "_")).collect::<PathBuf>())
+}
+
 /// `upload_fonts_and_fix_fonts_in_pptx`.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 async fn fix_fonts(
@@ -376,7 +382,7 @@ async fn fix_fonts(
     let mut emb_details = Vec::new();
     let mut emb_paths = Vec::new();
     for (name, data, detail) in &scan.embedded {
-        let path = temp_dir.join(name);
+        let path = part_path(temp_dir, name);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(internal)?;
         }
@@ -1108,6 +1114,15 @@ async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parts_stay_in_their_folder() {
+        let dir = Path::new("/tmp/x");
+        for name in ["ppt/fonts/a.fntdata", "ppt/fonts/../../../ppt/./fonts//a.fntdata", "ppt\\..\\fonts/a.fntdata"] {
+            let path = part_path(dir, name);
+            assert!(path.starts_with(dir) && path.ends_with("fonts/a.fntdata") && !path.to_string_lossy().contains(".."), "{path:?}");
+        }
+    }
 
     #[test]
     fn modified_filenames() {

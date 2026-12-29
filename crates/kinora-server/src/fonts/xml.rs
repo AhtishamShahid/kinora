@@ -2,7 +2,7 @@
 //! semantics the font scanner relies on (`find`, `findall`, `.//tag`,
 //! `.text`), built with quick-xml.
 
-use kinora_pptx::reader::MAX_DEPTH;
+use kinora_pptx::reader::{MAX_DEPTH, MAX_ELEMENTS, attribute, reference};
 use quick_xml::events::Event;
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
@@ -24,12 +24,12 @@ pub(crate) enum Ns {
 }
 
 impl Ns {
-    fn from_uri(uri: &[u8]) -> Self {
+    fn from_uri(uri: &str) -> Self {
         match uri {
-            u if u == NS_A.as_bytes() => Self::A,
-            u if u == NS_P.as_bytes() => Self::P,
-            u if u == NS_R.as_bytes() => Self::R,
-            u if u == NS_REL.as_bytes() => Self::Rel,
+            NS_A => Self::A,
+            NS_P => Self::P,
+            NS_R => Self::R,
+            NS_REL => Self::Rel,
             _ => Self::Other,
         }
     }
@@ -87,7 +87,7 @@ impl Element {
 
 /// `ET.fromstring(data)`; `None` where expat would raise.
 pub(crate) fn parse(data: &[u8]) -> Option<Element> {
-    let mut reader = NsReader::from_reader(data);
+    let mut reader = NsReader::from_str(std::str::from_utf8(data).ok()?);
     let config = reader.config_mut();
     config.check_end_names = true;
     config.expand_empty_elements = false;
@@ -95,11 +95,13 @@ pub(crate) fn parse(data: &[u8]) -> Option<Element> {
     // Open elements; each tracks whether it has seen a child yet.
     let mut stack: Vec<(Element, bool)> = Vec::new();
     let mut root: Option<Element> = None;
+    let mut elements = 0;
     loop {
         let (resolved, event) = reader.read_resolved_event().ok()?;
         match event {
             Event::Start(ref start) | Event::Empty(ref start) => {
-                if root.is_some() || stack.len() >= MAX_DEPTH {
+                elements += 1;
+                if root.is_some() || stack.len() >= MAX_DEPTH || elements > MAX_ELEMENTS {
                     return None; // junk after document element
                 }
                 let ns = match resolved {
@@ -107,22 +109,26 @@ pub(crate) fn parse(data: &[u8]) -> Option<Element> {
                     ResolveResult::Bound(uri) => Ns::from_uri(uri.into_inner()),
                     ResolveResult::Unknown(_) => return None,
                 };
-                let local = std::str::from_utf8(start.local_name().into_inner()).ok()?.into();
+                let local = start.local_name().into_inner().into();
                 let mut attrs = Vec::new();
                 for attr in start.attributes() {
                     let attr = attr.ok()?;
+                    elements += 1;
+                    if elements > MAX_ELEMENTS {
+                        return None;
+                    }
                     let key = attr.key.into_inner();
-                    if key == b"xmlns" || key.starts_with(b"xmlns:") {
+                    if key == "xmlns" || key.starts_with("xmlns:") {
                         continue;
                     }
-                    let (attr_ns, attr_local) = reader.resolve_attribute(attr.key);
+                    let (attr_ns, attr_local) = reader.resolver().resolve_attribute(attr.key);
                     let attr_ns = match attr_ns {
                         ResolveResult::Unbound => Ns::None,
                         ResolveResult::Bound(uri) => Ns::from_uri(uri.into_inner()),
                         ResolveResult::Unknown(_) => return None,
                     };
-                    let name: Box<str> = std::str::from_utf8(attr_local.into_inner()).ok()?.into();
-                    let value: Box<str> = attr.unescape_value().ok()?.into();
+                    let name: Box<str> = attr_local.into_inner().into();
+                    let value: Box<str> = attribute(&attr)?.into();
                     attrs.push((attr_ns, name, value));
                 }
                 if let Some((_, seen_child)) = stack.last_mut() {
@@ -145,8 +151,12 @@ pub(crate) fn parse(data: &[u8]) -> Option<Element> {
                     root = Some(element);
                 }
             }
-            Event::Text(text) => {
-                let unescaped = text.unescape().ok()?;
+            Event::Text(_) | Event::GeneralRef(_) => {
+                let unescaped = match event {
+                    Event::GeneralRef(r) => reference(&r)?,
+                    Event::Text(t) => t.into_inner().into_owned(),
+                    _ => String::new(),
+                };
                 match stack.last_mut() {
                     Some((element, seen_child)) => {
                         if !*seen_child && !unescaped.is_empty() {
@@ -181,6 +191,16 @@ pub(crate) fn parse(data: &[u8]) -> Option<Element> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn references_are_text() {
+        assert!(parse(b"<a>&#233;</a>").expect("xml").has_text);
+        assert!(!parse(b"<a><b/>&amp;</a>").expect("xml").has_text);
+        assert_eq!(&*parse(b"<a t=\"R&amp;D\"/>").expect("xml").attrs[0].2, "R&D");
+        for bad in [&b"<a/>&amp;"[..], b"<a>&other;</a>", b"<a>a & b</a>"] {
+            assert!(parse(bad).is_none());
+        }
+    }
 
     #[test]
     fn parses_namespaces_and_text() {

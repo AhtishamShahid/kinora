@@ -94,3 +94,45 @@ async fn pages_are_bounded() {
     tokio::time::timeout(Duration::from_secs(20), second).await.expect("released").expect("join").expect("second page");
     browser.shutdown().await;
 }
+
+/// Counts what is asked for.
+#[derive(Default)]
+struct Asked(std::sync::Mutex<Vec<String>>);
+
+impl ResourceLoader for Asked {
+    fn load<'a>(&'a self, url: &'a str, _method: &'a str) -> std::pin::Pin<Box<dyn std::future::Future<Output = Intercept> + Send + 'a>> {
+        self.0.lock().expect("lock").push(url.to_owned());
+        Box::pin(async { Intercept::Fulfill(Resource { status: 200, content_type: "text/html".into(), body: b"<h1>secret</h1>".to_vec() }) })
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn no_frames_and_sockets() {
+    let Some(cfg) = config() else {
+        eprintln!("no Chromium found; skipping");
+        return;
+    };
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+    listener.set_nonblocking(true).expect("nonblocking");
+    let port = listener.local_addr().expect("address").port();
+    let html = format!(
+        r#"<iframe src="http://inside.example/frame"></iframe><object data="http://inside.example/object"></object><embed src="http://inside.example/embed">
+        <img src="http://inside.example/image"><script>try {{ new WebSocket("ws://127.0.0.1:{port}/") }} catch {{}}
+        const f = document.createElement("iframe"); f.srcdoc = '<iframe src="http://inside.example/inner"></iframe>'; document.body.append(f);
+        window.open("http://127.0.0.1:{port}/window");
+        const a = document.createElement("a"); a.href = "http://127.0.0.1:{port}/link"; a.target = "_blank"; document.body.append(a); a.click();
+        const e = document.createElement("iframe"); document.body.append(e);
+        document.title = [window, e.contentWindow].map((w) => w && typeof w.RTCPeerConnection).join();</script>"#
+    );
+    let browser = Browser::new(cfg);
+    let asked = Arc::new(Asked::default());
+    let mut page = browser.new_page(asked.clone(), (1280, 720)).await.expect("page");
+    page.set_content("http://kinora.export/deck", html).await.expect("load");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let inside: Vec<String> = asked.0.lock().expect("lock").iter().filter(|u| u.contains("inside")).cloned().collect();
+    assert_eq!(inside, ["http://inside.example/image"]);
+    assert!(listener.accept().is_err(), "no connection past the loader");
+    let title = page.call("Runtime.evaluate", serde_json::json!({ "expression": "document.title" })).await.expect("title");
+    assert!(!title.to_string().contains("function"), "WebRTC: {title}");
+    page.close().await;
+}

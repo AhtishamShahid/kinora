@@ -105,9 +105,9 @@ The original's behaviour was recorded first, and every change is tested against 
 | Check | Extent |
 |---|---|
 | API answers, and requests sent to AI providers | 24 scenarios, compared with recordings of Presenton |
-| Web pages in a real browser | 262 tests, comparing what is seen, asked of the server and saved |
+| Web pages in a real browser | 264 tests, comparing what is seen, asked of the server and saved |
 | Smart slides against Chromium | 99.7–100 % of boxes within half a pixel, over 207 test slides |
-| Unit and integration tests | 389 in Rust, 224 for the web UI |
+| Unit and integration tests | 415 in Rust, 227 for the web UI |
 
 Differences made on purpose are listed in [parity/deviations.toml](parity/deviations.toml).
 
@@ -145,7 +145,9 @@ Presenton Cloud is not supported: who used it chooses another text provider at t
 
 ## Configuration
 
-Everything can be set on the settings page. For unattended installs, pass variables instead:
+Everything can be set on the settings page. For unattended installs, pass variables instead. AI, picture and web search
+variables are saved at the first start, and later a saved value wins: change it on the settings page. The log names the
+variables that do not count.
 
 ```bash
 docker run -d --name kinora -p 5050:80 -v kinora-data:/app_data \
@@ -164,6 +166,7 @@ docker run -d --name kinora -p 5050:80 -v kinora-data:/app_data \
 | `WEB_GROUNDING`, `WEB_SEARCH_PROVIDER` | Let the model search the web |
 | `DISABLE_AUTH` | `true`: no login. Only for a machine nobody else can reach |
 | `KINORA_ALLOWED_HOSTS` | Only with `DISABLE_AUTH`: names the server is opened by, such as `kinora.lan`, separated by commas. `localhost` and IP addresses always work |
+| `KINORA_PRIVATE_HOSTS` | Pictures in decks and webhooks on private addresses are refused, as decks could otherwise show pages of your network. Names or addresses to allow, such as `n8n,192.168.1.20`, separated by commas; `*` for all. The desktop app allows all |
 | `KINORA_COMMUNITY_ENABLED` | `true`: show Presenton's public gallery of decks. Off by default, as it asks their server |
 
 The provider variables are listed in [`bootstrap.rs`](crates/kinora-server/src/bootstrap.rs); permissions, memory

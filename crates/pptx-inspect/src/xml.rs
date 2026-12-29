@@ -1,7 +1,7 @@
 //! A tiny owned XML element tree, good enough for reading OOXML parts.
 
 use anyhow::Result;
-use quick_xml::{Reader, events::Event};
+use quick_xml::{Reader, escape::unescape, events::Event};
 
 #[derive(Debug, Default, Clone)]
 pub struct El {
@@ -79,12 +79,17 @@ pub fn parse(xml: &str) -> Result<El> {
             }
             Event::Text(t) => {
                 if let Some(el) = stack.last_mut() {
-                    el.text.push_str(&t.unescape()?);
+                    el.text.push_str(&t);
+                }
+            }
+            Event::GeneralRef(r) => {
+                if let Some(el) = stack.last_mut() {
+                    el.text.push_str(&unescape(&format!("&{};", &*r))?);
                 }
             }
             Event::CData(t) => {
                 if let Some(el) = stack.last_mut() {
-                    el.text.push_str(&String::from_utf8_lossy(&t));
+                    el.text.push_str(&t);
                 }
             }
             Event::Eof => break,
@@ -96,13 +101,24 @@ pub fn parse(xml: &str) -> Result<El> {
 }
 
 fn element(e: &quick_xml::events::BytesStart<'_>) -> Result<El> {
-    let mut el = El { name: String::from_utf8_lossy(e.name().as_ref()).into_owned(), ..El::default() };
+    let mut el = El { name: e.name().as_ref().to_owned(), ..El::default() };
     for a in e.attributes() {
         let a = a?;
         el.attrs.push((
-            String::from_utf8_lossy(a.key.as_ref()).into_owned(),
-            a.unescape_value()?.into_owned(),
+            a.key.as_ref().to_owned(),
+            unescape(&a.value)?.into_owned(),
         ));
     }
     Ok(el)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn references() {
+        let el = parse("<a t=\"R&amp;D\">caf&#233; &lt;b&gt;</a>").expect("xml");
+        assert_eq!((el.attr("t"), el.text.as_str()), (Some("R&D"), "caf\u{e9} <b>"));
+    }
 }

@@ -28,8 +28,10 @@ mod pkg;
 mod shape;
 mod table;
 mod text;
+mod unpack;
 mod xml;
-pub use xml::MAX_DEPTH;
+pub use unpack::{Budget, MAX_ELEMENTS};
+pub use xml::{MAX_DEPTH, attribute, reference};
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Seek};

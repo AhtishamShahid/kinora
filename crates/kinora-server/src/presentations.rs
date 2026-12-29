@@ -438,54 +438,9 @@ pub async fn delete(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<bool>
     Ok(r.rows_affected() > 0)
 }
 
-/// Write every column of `p` (`session.add(presentation); commit()`),
-/// bumping `updated_at`.
-pub async fn save(db: &Db, p: &mut Presentation) -> sqlx::Result<()> {
-    p.updated_at = time::now();
-    sqlx::query(
-        "UPDATE presentations SET content = ?, n_slides = ?, language = ?, title = ?, file_paths = ?, outlines = ?, \
-         updated_at = ?, layout = ?, structure = ?, instructions = ?, tone = ?, verbosity = ?, \
-         include_table_of_contents = ?, include_title_slide = ?, web_search = ?, theme = ?, version = ?, fonts = ?, \
-         generation_mode = ?, community_design_ids = ? WHERE id = ?",
-    )
-    .bind(&p.content)
-    .bind(p.n_slides)
-    .bind(&p.language)
-    .bind(&p.title)
-    .bind(json_bind(&p.file_paths))
-    .bind(json_bind(&p.outlines))
-    .bind(time::to_db(p.updated_at))
-    .bind(json_bind(&p.layout))
-    .bind(json_bind(&p.structure))
-    .bind(&p.instructions)
-    .bind(&p.tone)
-    .bind(&p.verbosity)
-    .bind(p.include_table_of_contents)
-    .bind(p.include_title_slide)
-    .bind(p.web_search)
-    .bind(json_bind(&p.theme))
-    .bind(&p.version)
-    .bind(json_bind(&p.fonts))
-    .bind(&p.generation_mode)
-    .bind(json_bind(&p.community_design_ids))
-    .bind(uuid_db(p.id))
-    .execute(db)
-    .await?;
-    Ok(())
-}
-
 /// Insert a new presentation row without slides.
 pub async fn insert(db: &Db, p: &Presentation) -> sqlx::Result<()> {
     create(db, p, &[]).await
-}
-
-/// Insert slides.
-pub async fn insert_slides(db: &Db, slides: &[Slide]) -> sqlx::Result<()> {
-    let mut tx = db.begin().await?;
-    for s in slides {
-        insert_slide(&mut tx, s).await?;
-    }
-    tx.commit().await
 }
 
 /// One slide by id (owner-scoped).
@@ -499,27 +454,6 @@ pub async fn get_slide(db: &Db, owner: Owner, id: uuid::Uuid) -> sqlx::Result<Op
     Ok(row.as_ref().and_then(Slide::from_row))
 }
 
-/// Write every column of a slide row.
-pub async fn save_slide(db: &Db, s: &Slide) -> sqlx::Result<()> {
-    sqlx::query(
-        "UPDATE slides SET presentation = ?, layout_group = ?, layout = ?, \"index\" = ?, content = ?, html_content = ?, \
-         speaker_note = ?, properties = ?, ui = ? WHERE id = ?",
-    )
-    .bind(uuid_db(s.presentation))
-    .bind(&s.layout_group)
-    .bind(&s.layout)
-    .bind(s.index)
-    .bind(json_bind(&s.content))
-    .bind(&s.html_content)
-    .bind(&s.speaker_note)
-    .bind(json_bind(&s.properties))
-    .bind(json_bind(&s.ui))
-    .bind(uuid_db(s.id))
-    .execute(db)
-    .await?;
-    Ok(())
-}
-
 /// Delete the slides of a presentation that [`slides`] reads.
 pub async fn delete_slides(db: impl sqlx::SqliteExecutor<'_>, owner: Owner, presentation: uuid::Uuid) -> sqlx::Result<()> {
     sqlx::query(&format!("DELETE FROM slides WHERE presentation = ? AND {OWNER}"))
@@ -531,8 +465,160 @@ pub async fn delete_slides(db: impl sqlx::SqliteExecutor<'_>, owner: Owner, pres
     Ok(())
 }
 
-/// Delete one slide row.
-pub async fn delete_slide(db: &Db, id: uuid::Uuid) -> sqlx::Result<()> {
-    sqlx::query("DELETE FROM slides WHERE id = ?").bind(uuid_db(id)).execute(db).await?;
-    Ok(())
+/// Changes to decks that are made together or not at all.
+///
+/// A row is changed as it is stored now: one that was read before a long call to a model may lack
+/// what the user wrote meanwhile. So set only what the operation is about.
+pub struct Change(sqlx::Transaction<'static, sqlx::Sqlite>);
+
+impl Change {
+    pub async fn begin(db: &Db) -> sqlx::Result<Self> {
+        Ok(Self(crate::db::begin_write(db).await?))
+    }
+
+    pub async fn commit(self) -> sqlx::Result<()> {
+        self.0.commit().await
+    }
+
+    /// Changes a slide, also its id. It is an error if the slide is gone.
+    pub async fn slide(&mut self, id: uuid::Uuid, change: impl FnOnce(&mut Slide)) -> sqlx::Result<Slide> {
+        let row = sqlx::query("SELECT * FROM slides WHERE id = ?").bind(uuid_db(id)).fetch_one(&mut *self.0).await?;
+        let mut s = Slide::from_row(&row).ok_or(sqlx::Error::RowNotFound)?;
+        change(&mut s);
+        sqlx::query(
+            "UPDATE slides SET id = ?, layout_group = ?, layout = ?, \"index\" = ?, content = ?, html_content = ?, \
+             speaker_note = ?, properties = ?, ui = ? WHERE id = ?",
+        )
+        .bind(uuid_db(s.id))
+        .bind(&s.layout_group)
+        .bind(&s.layout)
+        .bind(s.index)
+        .bind(json_bind(&s.content))
+        .bind(&s.html_content)
+        .bind(&s.speaker_note)
+        .bind(json_bind(&s.properties))
+        .bind(json_bind(&s.ui))
+        .bind(uuid_db(id))
+        .execute(&mut *self.0)
+        .await?;
+        Ok(s)
+    }
+
+    /// Changes a deck and bumps `updated_at`. It is an error if the deck is gone.
+    pub async fn presentation(&mut self, id: uuid::Uuid, change: impl FnOnce(&mut Presentation)) -> sqlx::Result<Presentation> {
+        let row = sqlx::query("SELECT * FROM presentations WHERE id = ?").bind(uuid_db(id)).fetch_one(&mut *self.0).await?;
+        let mut p = Presentation::from_row(&row).ok_or(sqlx::Error::RowNotFound)?;
+        change(&mut p);
+        p.updated_at = time::now();
+        sqlx::query(
+            "UPDATE presentations SET content = ?, n_slides = ?, language = ?, title = ?, file_paths = ?, outlines = ?, \
+             updated_at = ?, layout = ?, structure = ?, instructions = ?, tone = ?, verbosity = ?, \
+             include_table_of_contents = ?, include_title_slide = ?, web_search = ?, theme = ?, version = ?, fonts = ?, \
+             generation_mode = ?, community_design_ids = ? WHERE id = ?",
+        )
+        .bind(&p.content)
+        .bind(p.n_slides)
+        .bind(&p.language)
+        .bind(&p.title)
+        .bind(json_bind(&p.file_paths))
+        .bind(json_bind(&p.outlines))
+        .bind(time::to_db(p.updated_at))
+        .bind(json_bind(&p.layout))
+        .bind(json_bind(&p.structure))
+        .bind(&p.instructions)
+        .bind(&p.tone)
+        .bind(&p.verbosity)
+        .bind(p.include_table_of_contents)
+        .bind(p.include_title_slide)
+        .bind(p.web_search)
+        .bind(json_bind(&p.theme))
+        .bind(&p.version)
+        .bind(json_bind(&p.fonts))
+        .bind(&p.generation_mode)
+        .bind(json_bind(&p.community_design_ids))
+        .bind(uuid_db(id))
+        .execute(&mut *self.0)
+        .await?;
+        Ok(p)
+    }
+
+    pub async fn add(&mut self, slides: &[Slide]) -> sqlx::Result<()> {
+        for s in slides {
+            insert_slide(&mut self.0, s).await?;
+        }
+        Ok(())
+    }
+
+    /// Adds a slide at its index, or at the end if the deck has become shorter; those from there on
+    /// move back. Returns how many did.
+    pub async fn insert(&mut self, owner: Owner, slide: &mut Slide) -> sqlx::Result<u64> {
+        let end: Option<i64> = sqlx::query_scalar(&format!("SELECT MAX(\"index\") + 1 FROM slides WHERE presentation = ? AND {OWNER}"))
+            .bind(uuid_db(slide.presentation))
+            .bind(owner.db())
+            .bind(owner.db())
+            .fetch_one(&mut *self.0)
+            .await?;
+        slide.index = slide.index.min(end.unwrap_or(0));
+        let moved = self.shift(owner, slide.presentation, slide.index, 1).await?;
+        insert_slide(&mut self.0, slide).await?;
+        Ok(moved)
+    }
+
+    /// Returns the index that the slide had. It is an error if it is gone.
+    pub async fn delete(&mut self, id: uuid::Uuid) -> sqlx::Result<i64> {
+        sqlx::query_scalar("DELETE FROM slides WHERE id = ? RETURNING \"index\"").bind(uuid_db(id)).fetch_one(&mut *self.0).await
+    }
+
+    /// Sets the deck's number of slides to what it has.
+    pub async fn count(&mut self, id: uuid::Uuid) -> sqlx::Result<()> {
+        let count = sqlx::query_scalar("SELECT COUNT(*) FROM slides WHERE presentation = ?").bind(uuid_db(id)).fetch_one(&mut *self.0).await?;
+        self.presentation(id, |p| p.n_slides = count).await.map(drop)
+    }
+
+    /// Deletes a slide and closes the gap. Returns how many slides moved.
+    pub async fn remove(&mut self, owner: Owner, slide: &Slide) -> sqlx::Result<u64> {
+        let index = self.delete(slide.id).await?;
+        self.shift(owner, slide.presentation, index + 1, -1).await
+    }
+
+    /// Deletes the slides of a deck that [`slides`] reads.
+    pub async fn clear(&mut self, owner: Owner, presentation: uuid::Uuid) -> sqlx::Result<()> {
+        delete_slides(&mut *self.0, owner, presentation).await
+    }
+
+    /// The pictures made for the slides.
+    pub async fn pictures(&mut self, pictures: &[crate::images::ImageAsset]) -> sqlx::Result<()> {
+        for a in pictures {
+            crate::images::insert(&mut *self.0, a).await?;
+        }
+        Ok(())
+    }
+
+    async fn shift(&mut self, owner: Owner, presentation: uuid::Uuid, from: i64, by: i64) -> sqlx::Result<u64> {
+        let done = sqlx::query(&format!("UPDATE slides SET \"index\" = \"index\" + ? WHERE presentation = ? AND \"index\" >= ? AND {OWNER}"))
+            .bind(by)
+            .bind(uuid_db(presentation))
+            .bind(from)
+            .bind(owner.db())
+            .bind(owner.db())
+            .execute(&mut *self.0)
+            .await?;
+        Ok(done.rows_affected())
+    }
+}
+
+/// [`Change::slide`] alone.
+pub async fn change_slide(db: &Db, id: uuid::Uuid, change: impl FnOnce(&mut Slide)) -> sqlx::Result<Slide> {
+    let mut all = Change::begin(db).await?;
+    let slide = all.slide(id, change).await?;
+    all.commit().await?;
+    Ok(slide)
+}
+
+/// [`Change::presentation`] alone.
+pub async fn change(db: &Db, id: uuid::Uuid, change: impl FnOnce(&mut Presentation)) -> sqlx::Result<Presentation> {
+    let mut all = Change::begin(db).await?;
+    let p = all.presentation(id, change).await?;
+    all.commit().await?;
+    Ok(p)
 }

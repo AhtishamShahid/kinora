@@ -120,7 +120,7 @@ pub async fn ensure_current(state: &AppState, snapshot: &CredentialSnapshot) -> 
 /// revisions and mirrors the result to `userConfig.json`.
 async fn commit(state: &AppState, expected: &CredentialSnapshot, updates: &Map<String, Value>) -> ApiResult<CredentialSnapshot> {
     for _ in 0..3 {
-        let mut tx = state.db.begin().await?;
+        let mut tx = crate::db::begin_write(&state.db).await?;
         let row = read_row(&mut tx).await?;
         let (config, updated_at) = match &row {
             Some((c, u)) => (c.clone(), Some(u.clone())),

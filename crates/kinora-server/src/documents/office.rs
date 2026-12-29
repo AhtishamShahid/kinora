@@ -1,18 +1,14 @@
 //! `services/office_document_service.py`: plain-text extraction from
 //! OOXML / OpenDocument packages (no LibreOffice), with ElementTree semantics.
 
-use std::io::Read;
 use std::path::Path;
 
-use kinora_pptx::reader::MAX_DEPTH;
+use kinora_pptx::reader::{Budget, MAX_DEPTH, MAX_ELEMENTS, attribute, reference};
 use quick_xml::events::Event;
 use quick_xml::name::ResolveResult;
 use quick_xml::reader::NsReader;
 
 use crate::py::{py_decimal, py_int_from_str, py_strip};
-
-
-
 
 
 /// `OfficeDocumentError` (its message is the HTTP 400 detail).
@@ -113,8 +109,18 @@ pub fn extract_office_document_text(path: &Path) -> Result<String, OfficeDocumen
     };
     let damaged = || OfficeDocumentError(unreadable_document_message(path));
     let file = std::fs::File::open(path).map_err(|e| OfficeDocumentError(e.to_string()))?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|_| damaged())?;
-    extract(&mut archive, kind).ok_or_else(damaged)
+    let budget = Budget::new(file.metadata().map_or(0, |m| m.len()));
+    let archive = zip::ZipArchive::new(file).map_err(|_| damaged())?;
+    let mut archive = Archive { zip: archive, budget };
+    extract(&mut archive, kind).ok_or_else(|| {
+        if archive.budget.exceeded() { OfficeDocumentError(format!("Couldn't read {}: its contents are too large.", basename(path))) } else { damaged() }
+    })
+}
+
+/// A document, and what may still be unpacked from it.
+struct Archive {
+    zip: zip::ZipArchive<std::fs::File>,
+    budget: Budget,
 }
 
 #[derive(Clone, Copy)]
@@ -125,13 +131,13 @@ enum Kind {
     Odf,
 }
 
-fn extract<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>, kind: Kind) -> Option<String> {
+fn extract(archive: &mut Archive, kind: Kind) -> Option<String> {
     match kind {
         Kind::Docx => {
             let root = read_xml(archive, "word/document.xml")?;
             let mut paragraphs = Vec::new();
             root.walk(&mut |el| {
-                if &*el.local == "p" {
+                if el.local == "p" {
                     let text = text_nodes(el).join(" ");
                     if !text.is_empty() {
                         paragraphs.push(text);
@@ -157,7 +163,7 @@ fn extract<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>, k
             let root = read_xml(archive, "content.xml")?;
             let mut values = Vec::new();
             root.walk(&mut |el| {
-                if matches!(&*el.local, "p" | "h") {
+                if matches!(el.local, "p" | "h") {
                     let mut parts = Vec::new();
                     el.itertext(&mut |t| {
                         let t = py_strip(t);
@@ -176,12 +182,12 @@ fn extract<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>, k
     }
 }
 
-fn extract_xlsx<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>) -> Option<String> {
-    let shared: Vec<String> = if archive.file_names().any(|n| n == "xl/sharedStrings.xml") {
+fn extract_xlsx(archive: &mut Archive) -> Option<String> {
+    let shared: Vec<String> = if archive.zip.file_names().any(|n| n == "xl/sharedStrings.xml") {
         let root = read_xml(archive, "xl/sharedStrings.xml")?;
         let mut out = Vec::new();
         root.walk(&mut |el| {
-            if &*el.local == "si" {
+            if el.local == "si" {
                 out.push(text_nodes(el).join(" "));
             }
         });
@@ -194,16 +200,16 @@ fn extract_xlsx<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<
         let root = read_xml(archive, &member)?;
         let mut rows = Vec::new();
         root.walk(&mut |row| {
-            if &*row.local != "row" {
+            if row.local != "row" {
                 return;
             }
             let mut values = Vec::new();
-            for cell in row.children.iter().filter(|c| &*c.local == "c") {
-                let cell_type = cell.attr("t");
+            for cell in row.children.iter().filter(|c| c.local == "c") {
+                let cell_type = cell.cell_type.as_deref();
                 let value = if cell_type == Some("inlineStr") {
                     text_nodes(cell).join(" ")
                 } else {
-                    let raw = cell.children.iter().find(|e| &*e.local == "v").map(|v| py_strip(&v.text).to_owned()).unwrap_or_default();
+                    let raw = cell.children.iter().find(|e| e.local == "v").map(|v| py_strip(&v.text).to_owned()).unwrap_or_default();
                     if cell_type == Some("s") && py_isdigit(&raw) {
                         match py_int_from_str(&raw).and_then(|i| shared.get(usize::try_from(i).ok()?)) {
                             Some(s) => s.clone(),
@@ -234,8 +240,9 @@ fn py_isdigit(s: &str) -> bool {
 }
 
 /// Members matching `<prefix>\d+\.xml`, in `_natural_key` order.
-fn sorted_members<R: std::io::Read + std::io::Seek>(archive: &zip::ZipArchive<R>, prefix: &str) -> Vec<String> {
+fn sorted_members(archive: &Archive, prefix: &str) -> Vec<String> {
     let mut names: Vec<String> = archive
+        .zip
         .file_names()
         .filter(|n| {
             n.strip_prefix(prefix)
@@ -287,7 +294,7 @@ fn natural_key(s: &str) -> Vec<KeyPart> {
 fn text_nodes(root: &Node) -> Vec<String> {
     let mut out = Vec::new();
     root.walk(&mut |el| {
-        if &*el.local == "t" {
+        if el.local == "t" {
             let v = py_strip(&el.text);
             if !v.is_empty() {
                 out.push(v.to_owned());
@@ -297,11 +304,15 @@ fn text_nodes(root: &Node) -> Vec<String> {
     out
 }
 
-/// An ElementTree element: local name, un-namespaced attributes, `.text`, `.tail`.
+/// The names of elements that matter here.
+const NAMES: [&str; 8] = ["c", "h", "p", "row", "si", "t", "v", ""];
+
+/// An ElementTree element: local name, un-namespaced attribute `t`, `.text`, `.tail`.
 #[derive(Debug, Default)]
 struct Node {
-    local: Box<str>,
-    attrs: Vec<(Box<str>, Box<str>)>,
+    /// One of [`NAMES`]; empty for all others.
+    local: &'static str,
+    cell_type: Option<Box<str>>,
     text: String,
     tail: String,
     children: Vec<Node>,
@@ -328,56 +339,55 @@ impl Node {
             }
         }
     }
-
-    fn attr(&self, name: &str) -> Option<&str> {
-        self.attrs.iter().find(|(k, _)| &**k == name).map(|(_, v)| &**v)
-    }
 }
 
 /// `_read_xml`: `None` for a missing member or XML expat would reject.
-fn read_xml<R: std::io::Read + std::io::Seek>(archive: &mut zip::ZipArchive<R>, member: &str) -> Option<Node> {
-    let mut entry = archive.by_name(member).ok()?;
-    let mut data = Vec::with_capacity(usize::try_from(entry.size()).unwrap_or(0).min(64 << 20));
-    entry.read_to_end(&mut data).ok()?;
+fn read_xml(archive: &mut Archive, member: &str) -> Option<Node> {
+    let data = archive.budget.read(archive.zip.by_name(member).ok()?).ok()?;
     parse_xml(&data)
 }
 
 fn parse_xml(data: &[u8]) -> Option<Node> {
-    let mut reader = NsReader::from_reader(data);
+    let mut reader = NsReader::from_str(std::str::from_utf8(data).ok()?);
     let config = reader.config_mut();
     config.check_end_names = true;
     config.trim_text(false);
     let mut stack: Vec<Node> = Vec::new();
     let mut root: Option<Node> = None;
+    let mut elements = 0;
     loop {
         let (resolved, event) = reader.read_resolved_event().ok()?;
         match event {
             Event::Start(ref start) | Event::Empty(ref start) => {
-                if root.is_some() || stack.len() >= MAX_DEPTH {
+                elements += 1;
+                if root.is_some() || stack.len() >= MAX_DEPTH || elements > 2 * MAX_ELEMENTS {
                     return None;
                 }
                 if matches!(resolved, ResolveResult::Unknown(_)) {
                     return None; // unbound prefix
                 }
-                let local: Box<str> = std::str::from_utf8(start.local_name().into_inner()).ok()?.into();
-                let mut attrs = Vec::new();
+                let local = start.local_name().into_inner();
+                let local = NAMES.into_iter().find(|n| *n == local).unwrap_or_default();
+                let mut cell_type = None;
                 for attr in start.attributes() {
                     let attr = attr.ok()?;
                     let key = attr.key.into_inner();
-                    if key == b"xmlns" || key.starts_with(b"xmlns:") {
+                    if key == "xmlns" || key.starts_with("xmlns:") {
                         continue;
                     }
-                    let (ns, attr_local) = reader.resolve_attribute(attr.key);
-                    let value = attr.unescape_value().ok()?;
+                    let (ns, attr_local) = reader.resolver().resolve_attribute(attr.key);
+                    let value = attribute(&attr)?;
                     match ns {
                         ResolveResult::Unbound => {
-                            attrs.push((std::str::from_utf8(attr_local.into_inner()).ok()?.into(), value.as_ref().into()));
+                            if attr_local.into_inner() == "t" {
+                                cell_type = Some(value.into());
+                            }
                         }
                         ResolveResult::Bound(_) => {}
                         ResolveResult::Unknown(_) => return None,
                     }
                 }
-                let node = Node { local, attrs, ..Node::default() };
+                let node = Node { local, cell_type, ..Node::default() };
                 if matches!(event, Event::Start(_)) {
                     stack.push(node);
                 } else if let Some(parent) = stack.last_mut() {
@@ -394,14 +404,9 @@ fn parse_xml(data: &[u8]) -> Option<Node> {
                     root = Some(node);
                 }
             }
-            Event::Text(t) => {
-                let text = t.unescape().ok()?;
-                push_text(&mut stack, &text)?;
-            }
-            Event::CData(c) => {
-                let text = std::str::from_utf8(&c).ok()?.to_owned();
-                push_text(&mut stack, &text)?;
-            }
+            Event::Text(t) => push_text(&mut stack, &t)?,
+            Event::GeneralRef(r) => push_text(&mut stack, &reference(&r)?)?,
+            Event::CData(c) => push_text(&mut stack, &c)?,
             Event::Eof => break,
             Event::Decl(_) | Event::PI(_) | Event::Comment(_) | Event::DocType(_) => {}
         }
@@ -427,6 +432,15 @@ fn push_text(stack: &mut [Node], text: &str) -> Option<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn references_in_text() {
+        let root = parse_xml(b"<p>caf&#233; R&amp;D<b/>&lt;x&gt; y</p>").expect("xml");
+        assert_eq!((root.text.as_str(), root.children[0].tail.as_str()), ("caf\u{e9} R&D", "<x> y"));
+        for bad in [&b"<p>a & b</p>"[..], b"<p>&other;</p>", b"<p/>&amp;"] {
+            assert!(parse_xml(bad).is_none());
+        }
+    }
 
     #[test]
     fn natural_order() {
