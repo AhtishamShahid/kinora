@@ -117,7 +117,7 @@ You need [Docker](https://docs.docker.com/get-docker/) and Git. There is no read
 allow some time and several gigabytes of disk for that.
 
 ```bash
-git clone https://github.com/AhtishamShahid/presenton-rs.git kinora
+git clone https://github.com/AhtishamShahid/kinora.git
 ```
 
 ```bash
@@ -253,7 +253,7 @@ flowchart LR
 | [`tools/ui-suite/`](tools/ui-suite/README.md) | The browser tests |
 | [`docs/`](docs) | Design notes and measurements |
 
-Found a problem? [Open an issue](https://github.com/AhtishamShahid/presenton-rs/issues). For a change, please run the
+Found a problem? [Open an issue](https://github.com/AhtishamShahid/kinora/issues). For a change, please run the
 commands above first, and say so if it makes Kinora behave differently from the original.
 
 ## Licence and credits
