@@ -15,7 +15,7 @@ test("decks of version 1 can only be deleted", covers("DASH-08"), async ({ t }) 
   await visit(t, "/dashboard");
   const table = t.page.getByRole("region", { name: /.+/ }).filter({ hasText: "Old deck 1" }).last();
   await expect(table).toBeVisible();
-  await t.shot("table", { of: table });
+  await t.shot("table", { of: table, own: "own-brand" });
   t.record("text", (await table.innerText()).split(/\n+/));
   t.record("links", await table.getByRole("link").evaluateAll((a) => a.map((e) => e.href)));
   await table.getByRole("button").first().click();

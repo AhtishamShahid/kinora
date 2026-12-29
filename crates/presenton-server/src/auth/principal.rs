@@ -144,7 +144,7 @@ pub async fn gate(State(state): State<AppState>, mut req: Request, next: Next) -
     }
     let path = req.uri().path().to_owned();
     if req.method() != Method::OPTIONS && takes_no_api_keys(&path) && has_api_key(req.headers()) {
-        return ApiError::raw(403, json!({ "detail": "API keys are only accepted by the Presenton API" })).into_response();
+        return ApiError::raw(403, json!({ "detail": "API keys are only accepted by the Kinora API" })).into_response();
     }
     if req.method() == Method::OPTIONS || !requires_auth(&path) || PUBLIC_AUTH_PATHS.contains(&path.as_str()) {
         return next.run(req).await;

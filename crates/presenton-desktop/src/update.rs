@@ -34,7 +34,7 @@ pub struct Update {
 pub async fn newer_version(app: AppHandle, server: State<'_, Server>) -> Result<Option<Update>, String> {
     let Some(url) = RELEASE_URL.filter(|url| !url.is_empty()) else { return Ok(None) };
     // GitHub refuses requests without a user agent. Nothing about the user or the installed version is sent.
-    let request = server.state.http.get(url).header("user-agent", "Presenton").timeout(TIMEOUT);
+    let request = server.state.http.get(url).header("user-agent", "Kinora").timeout(TIMEOUT);
     let answer = async { request.send().await?.error_for_status()?.json::<Release>().await }.await;
     match answer {
         Ok(release) => Ok(newer(&app.package_info().version, release)),

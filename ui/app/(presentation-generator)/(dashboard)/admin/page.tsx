@@ -2,7 +2,7 @@ import { RequireAdmin } from "@/utils/clientRuntime";
 import AdminPanel from "./AdminPanel";
 
 export const metadata = {
-  title: "Admin | Presenton",
+  title: "Admin | Kinora",
 };
 
 export default function AdminPage() {

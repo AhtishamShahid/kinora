@@ -113,3 +113,6 @@ the same slide with another font 0.77–0.83.
 `parity-harness similarity <a.png> <b.png>` prints the score.
 Other scenarios, other downloads and every other request field are compared
 exactly as before (unit tests in `preview.rs` and `reqs.rs`).
+
+The recordings are of upstream, but have our product's name in them, so that they can be compared as they
+are. After recording again, run `python3 tools/goldens/rename.py`.

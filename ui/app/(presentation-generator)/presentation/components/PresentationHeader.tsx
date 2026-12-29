@@ -1,4 +1,5 @@
 "use client";
+import { APP_MARK } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import {
   Play,
@@ -462,7 +463,8 @@ const PresentationHeader = ({
             onClick={() => {
               router.push("/dashboard");
             }}
-            src="/logo-with-bg.png"
+            src={APP_MARK}
+            data-brand
             alt=""
             className="w-10 h-10 cursor-pointer object-contain"
           />

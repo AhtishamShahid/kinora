@@ -956,7 +956,7 @@ const PresentonMode = ({
                 <div className="space-y-4">
                     {selectedWebProvider.value === "auto" && (
                         <div className="rounded-lg border border-[#D9D6FE] bg-[#F4F3FF] p-3 text-xs leading-5 text-[#5146E5]">
-                            Presenton will use model-native web grounding when available. If the selected text model does not support it, web search stays off until you choose an external provider.
+                            Kinora will use model-native web grounding when available. If the selected text model does not support it, web search stays off until you choose an external provider.
                         </div>
                     )}
 
@@ -1100,7 +1100,7 @@ const PresentonMode = ({
     return (
         <CodexModelCatalogProvider>
         <div className='w-full max-w-[660px] font-syne pb-10'>
-            <p className='px-2.5 py-0.5 w-fit text-[#7A5AF8] rounded-[50px]  border border-[#EDEEEF] text-[10px] font-medium mb-5 font-syne'>PRESENTON</p>
+            <p className='px-2.5 py-0.5 w-fit text-[#7A5AF8] rounded-[50px]  border border-[#EDEEEF] text-[10px] font-medium mb-5 font-syne'>KINORA</p>
             <div className=''>
 
                 <h2 className='mb-4 text-black text-[26px] font-normal font-syne '>
@@ -1110,7 +1110,7 @@ const PresentonMode = ({
                     {providerStep === 1
                         ? "Use your Presenton account, or configure your own AI providers."
                         : providerStep === 2
-                            ? "Choose how Presenton creates visuals, or continue without image generation."
+                            ? "Choose how Kinora creates visuals, or continue without image generation."
                             : "Add current web context to presentations, or continue with web search disabled."}
                 </p>
             </div>

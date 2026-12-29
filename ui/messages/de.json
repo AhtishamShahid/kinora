@@ -2,7 +2,7 @@
   "common": {
     "signingOut": "Abmeldung läuft...",
     "close": "Schließen",
-    "updateTitle": "Presenton {version} ist verfügbar",
+    "updateTitle": "Kinora {version} ist verfügbar",
     "updateText": "Lade die neue Version von der Release-Seite herunter und installiere sie über diese.",
     "updateAction": "Download-Seite öffnen"
   },
@@ -21,7 +21,7 @@
   },
   "admin": {
     "heading": "Verwaltung",
-    "description": "Lege fest, wer sich anmelden darf und welche Clients sich mit Presenton verbinden können.",
+    "description": "Lege fest, wer sich anmelden darf und welche Clients sich mit Kinora verbinden können.",
     "addUser": "Benutzer hinzufügen",
     "cancel": "Abbrechen",
     "generateApiKey": "API-Schlüssel erstellen",
@@ -129,7 +129,7 @@
       "noKeysFiltered": "Keine API-Schlüssel entsprechen deinen Filtern",
       "noKeys": "Noch keine API-Schlüssel",
       "filteredBody": "Suche nach einem anderen Begriff oder setze die Filter zurück, um alle Ergebnisse anzuzeigen.",
-      "usersBody": "Füge einen Benutzer hinzu, um ihm einen eigenen privaten Presenton-Arbeitsbereich zu geben.",
+      "usersBody": "Füge einen Benutzer hinzu, um ihm einen eigenen privaten Kinora-Arbeitsbereich zu geben.",
       "keysBody": "Erstelle einen Schlüssel, um einen REST-API- oder MCP-Client mit einem Arbeitsbereich zu verbinden.",
       "clear": "Filter zurücksetzen"
     },
@@ -319,10 +319,10 @@
     "heroSubtitle": "Erstelle mit KI Präsentationen aus Prompts oder Dokumenten",
     "communityDesign": "Community-Design",
     "header": {
-      "dashboardAria": "Presenton-Dashboard",
+      "dashboardAria": "Kinora-Dashboard",
       "configureAria": "KI-Anbieter konfigurieren",
-      "starAria": "Presenton auf GitHub einen Stern geben",
-      "discordAria": "Presenton auf Discord beitreten",
+      "starAria": "Kinora auf GitHub einen Stern geben",
+      "discordAria": "Kinora auf Discord beitreten",
       "star": "Stern geben",
       "byok": "Eigener API-Schlüssel",
       "presenton": "Presenton"
@@ -491,7 +491,7 @@
   },
   "loading": {
     "workspace": "Dein Arbeitsbereich wird vorbereitet...",
-    "app": "Presenton wird geladen...",
+    "app": "Kinora wird geladen...",
     "aria": "Wird geladen",
     "generic": "Wird geladen...",
     "presentation": "Präsentation wird geladen",
@@ -508,7 +508,7 @@
   "editor": {
     "autosave": {
       "failed": "Deine Änderungen sind nicht gespeichert",
-      "failedHint": "Presenton versucht es weiter. Schließe diese Seite erst, wenn die Änderungen gespeichert sind.",
+      "failedHint": "Kinora versucht es weiter. Schließe diese Seite erst, wenn die Änderungen gespeichert sind.",
       "saved": "Deine Änderungen sind gespeichert",
       "notSaved": "Nicht gespeichert",
       "exportNeedsSave": "Deine letzten Änderungen konnten nicht gespeichert werden, die Datei wäre veraltet. Bitte versuche es erneut.",
@@ -808,7 +808,6 @@
   "dashboard": {
     "heading": "Dashboard",
     "joinDiscord": "Discord beitreten",
-    "updateApp": "Presenton aktualisieren",
     "actions": "Aktionen",
     "createNew": "Neue Präsentation erstellen",
     "createNewAria": "Neue Präsentation erstellen",
@@ -846,7 +845,7 @@
     "card": {
       "unsupportedTitle": "Präsentation wird nicht unterstützt",
       "unsupportedBody": "Diese Präsentation wurde mit einer älteren Version von Presenton erstellt. Verwende eine kompatible Version, um sie zu öffnen.",
-      "unsupportedHint": "Diese Presenton-Version unterstützt die Präsentation nicht",
+      "unsupportedHint": "Diese Kinora-Version unterstützt die Präsentation nicht",
       "previewUnavailable": "Vorschau nicht verfügbar",
       "duplicate": "Duplizieren",
       "duplicating": "Wird dupliziert...",
@@ -870,7 +869,7 @@
     "legacy": {
       "title": "Präsentation im alten Format",
       "deleteAll": "Alle Präsentationen im alten Format löschen",
-      "notice": "Diese Präsentationen wurden in einem älteren Format erstellt und lassen sich in Presenton 0.9.2-beta nicht öffnen.",
+      "notice": "Diese Präsentationen wurden in einem älteren Format erstellt und lassen sich in Kinora nicht öffnen.",
       "download": "Lade Presenton v0.8.10-beta herunter, um sie zu öffnen",
       "name": "Name",
       "createdOn": "Erstellt am",
@@ -912,7 +911,7 @@
     },
     "privacy": {
       "title": "Nutzungsanalyse",
-      "body": "Teile anonyme Nutzungsdaten, damit wir Presenton verbessern können. Wir erfassen weder personenbezogene Daten noch Präsentationsinhalte.",
+      "body": "Teile anonyme Nutzungsdaten, damit wir Kinora verbessern können. Wir erfassen weder personenbezogene Daten noch Präsentationsinhalte.",
       "toggle": "Anonyme Nutzungsdaten teilen",
       "on": "Anonyme Nutzungsdaten werden geteilt.",
       "off": "Anonyme Nutzungsdaten werden nicht geteilt"

@@ -140,6 +140,7 @@ const end = Date.now() + 30_000;
   /** Records any other observable, such as the fields a dialog offers. */
   record(name, value) {
     if (this.steps[name]) throw new Error(`two steps named "${name}"`);
+    if (deviates("own-brand") && this.recording?.[name]) this.recording[name] = ownBrand(this.recording[name]);
     this.#check(name, { value: clean(value, this.names) });
   }
 
@@ -177,6 +178,13 @@ const end = Date.now() + 30_000;
    * Compares a picture of the slide, a locator, or the page.
    * opts: { of: "slide"|"page"|locator, mask: [locators], own: id of a deviation that changes the picture, allow: share of 8x8 blocks that may differ }
    */
+  /** Where our name and logo are in a picture, in parts of its size. */
+  async #brand(of) {
+    const area = of === "slide" ? await this.slide.box() : of === "page" ? { x: 0, y: 0, ...this.page.viewportSize() } : await of.boundingBox();
+    const boxes = await this.page.locator('[data-brand], img[src*="/cloud"]').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON()));
+    return boxes.filter((b) => b.width).map((b) => [(b.x - area.x) / area.width, (b.y - area.y) / area.height, (b.right - area.x) / area.width, (b.bottom - area.y) / area.height]);
+  }
+
   async shot(name, { of = "slide", mask = [], allow = 0.004, own } = {}) {
     if (OPT.browser !== "chromium") return; // references are Chromium's
     const page = this.page;
@@ -200,7 +208,8 @@ const end = Date.now() + 30_000;
     await expect.poll(async () => { const next = await take(); const same = next.equals(png); png = next; return same; },
       { message: `${name}: the picture stands still`, intervals: [100], timeout: 10_000 }).toBe(true);
     const ref = record || !fs.existsSync(file) ? undefined : fs.readFileSync(file);
-    const r = await shrinkAndCompare(this.scratch, png, ref);
+    const brand = deviates("own-brand") ? await this.#brand(of) : [];
+    const r = await shrinkAndCompare(this.scratch, png, ref, brand);
     if (record) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, r.webp);
@@ -227,6 +236,12 @@ const end = Date.now() + 30_000;
   }
 }
 
+/** What upstream's recording says, with our name and without the links we do not have. */
+function ownBrand(v) {
+  if (Array.isArray(v)) return v.filter((x) => !/discord\.com\/invite|github\.com\/presenton\/presenton$/.test(x)).map(ownBrand);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ownBrand(x)]));
+  return typeof v === "string" ? v.replace("Presenton dashboard", "Kinora dashboard").replace("opened in Presenton 0.9.2-beta", "opened in Kinora") : v;
+}
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
 /** One line per step, so that recordings stay small and their changes readable. */

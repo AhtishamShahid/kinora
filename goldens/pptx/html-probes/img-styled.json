@@ -14,7 +14,7 @@
       "shapes": [
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 1",
+          "name": "Kinora Raster Image 1",
           "descr": "",
           "xfrm": {
             "x": 10.0,
@@ -32,7 +32,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 2",
+          "name": "Kinora Raster Image 2",
           "descr": "",
           "xfrm": {
             "x": 350.0,
@@ -50,7 +50,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 3",
+          "name": "Kinora Raster Image 3",
           "descr": "",
           "xfrm": {
             "x": 700.0,
@@ -68,7 +68,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 4",
+          "name": "Kinora Native Image 4",
           "descr": "",
           "xfrm": {
             "x": 0.0,
@@ -86,7 +86,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 5",
+          "name": "Kinora Native Image 5",
           "descr": "",
           "xfrm": {
             "x": 350.0,
@@ -104,7 +104,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 6",
+          "name": "Kinora Raster Image 6",
           "descr": "",
           "xfrm": {
             "x": 700.0,
@@ -122,7 +122,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 7",
+          "name": "Kinora Native Image 7",
           "descr": "",
           "xfrm": {
             "x": 950.0,
@@ -140,7 +140,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 8",
+          "name": "Kinora Native Image 8",
           "descr": "",
           "xfrm": {
             "x": 926.0,
@@ -158,7 +158,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 9",
+          "name": "Kinora Native Image 9",
           "descr": "",
           "xfrm": {
             "x": 10.0,

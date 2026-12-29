@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUD_ICON } from "@/lib/brand";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -345,7 +346,8 @@ export default function OnboardingPresentonAccount({
             }`}
           >
             <Image
-              src="/providers/presenton.png"
+              data-brand
+              src={CLOUD_ICON}
               alt=""
               width={39}
               height={39}

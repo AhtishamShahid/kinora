@@ -16,7 +16,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=Q3+%26+AI+%C3%A9t%C3%A9+%22quoted%22+it's+50%25+%2Bplus+a/b?c:d@e!f$g(h)*i,j%3Bk%3Dl%26m%23n%3Co%3Ep%5Bq%5Dr%7Bs%7Dt%7Cu%5Ev%60w~x%5Cy+%E4%B8%AD%E6%96%87+%F0%9F%98%80&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -59,7 +59,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=short+query&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -91,7 +91,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -118,7 +118,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -144,7 +144,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -170,7 +170,7 @@
      "method": "GET",
      "path": "/searx.local/base/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -213,7 +213,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -258,7 +258,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -292,7 +292,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -321,7 +321,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -349,7 +349,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -377,7 +377,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -422,7 +422,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -467,7 +467,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -501,7 +501,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -530,7 +530,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -558,7 +558,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -586,7 +586,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "exa-key"
      },
@@ -631,7 +631,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=Q3+%26+AI+%C3%A9t%C3%A9+%22quoted%22+it's+50%25+%2Bplus+a/b?c:d@e!f$g(h)*i,j%3Bk%3Dl%26m%23n%3Co%3Ep%5Bq%5Dr%7Bs%7Dt%7Cu%5Ev%60w~x%5Cy+%E4%B8%AD%E6%96%87+%F0%9F%98%80&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -675,7 +675,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=short+query&count=3",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -708,7 +708,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -736,7 +736,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -763,7 +763,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -790,7 +790,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -833,9 +833,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"Q3 & AI \\u00e9t\\u00e9 \\\"quoted\\\" it's 50% +plus a/b?c:d@e!f$g(h)*i,j;k=l&m#n<o>p[q]r{s}t|u^v`w~x\\\\y \\u4e2d\\u6587 \\ud83d\\ude00\", \"max_results\": 5}"
     }
@@ -877,9 +877,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"short query\", \"max_results\": 3}"
     }
@@ -910,9 +910,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -938,9 +938,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -965,9 +965,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -992,9 +992,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -1019,9 +1019,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -1047,7 +1047,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1092,7 +1092,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1126,7 +1126,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1155,7 +1155,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1183,7 +1183,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1211,7 +1211,7 @@
      "method": "POST",
      "path": "/google.serper.dev/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "serper-key"
      },
@@ -1256,7 +1256,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1301,7 +1301,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1335,7 +1335,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1364,7 +1364,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1392,7 +1392,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1420,7 +1420,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -1465,7 +1465,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=Q3+%26+AI+%C3%A9t%C3%A9+%22quoted%22+it's+50%25+%2Bplus+a/b?c:d@e!f$g(h)*i,j%3Bk%3Dl%26m%23n%3Co%3Ep%5Bq%5Dr%7Bs%7Dt%7Cu%5Ev%60w~x%5Cy+%E4%B8%AD%E6%96%87+%F0%9F%98%80",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1510,7 +1510,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=short+query",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1544,7 +1544,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=q",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1573,7 +1573,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=q",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1601,7 +1601,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=q",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1629,7 +1629,7 @@
      "method": "GET",
      "path": "/api.search.tinyfish.ai?query=q",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-api-key": "tf-key",
       "x-tf-client-name": "presenton"
      },
@@ -1674,7 +1674,7 @@
      "method": "POST",
      "path": "/api.exa.ai/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "k"
      },
@@ -1722,9 +1722,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -1761,7 +1761,7 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "x-api-key": "kn-key"
      },
@@ -1803,9 +1803,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton",
+      "x-keenable-title": "Kinora",
       "x-keenable-session-id": "123e4567-e89b-12d3-a456-426614174000",
       "x-keenable-client-model": "mock-model"
      },
@@ -1847,9 +1847,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -1889,9 +1889,9 @@
      "method": "POST",
      "path": "/api.keenable.ai/v1/search/public",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
-      "x-keenable-title": "Presenton"
+      "x-keenable-title": "Kinora"
      },
      "body": "{\"query\": \"q\", \"max_results\": 5}"
     }
@@ -1928,7 +1928,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -1955,7 +1955,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -1982,7 +1982,7 @@
      "method": "GET",
      "path": "/api.search.brave.com/res/v1/web/search?q=q&count=5",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "x-subscription-token": "brave-key"
      },
      "body": ""
@@ -2009,7 +2009,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -2037,7 +2037,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -2065,7 +2065,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -2093,7 +2093,7 @@
      "method": "POST",
      "path": "/api.tavily.com/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer tv-key"
      },
@@ -2147,7 +2147,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -2175,7 +2175,7 @@
      "method": "POST",
      "path": "/api.firecrawl.dev/v2/search",
      "headers": {
-      "user-agent": "Presenton/1.0",
+      "user-agent": "Kinora/1.0",
       "content-type": "application/json",
       "authorization": "Bearer fc-key"
      },
@@ -2338,7 +2338,7 @@
      "method": "GET",
      "path": "/searx.local/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -2364,7 +2364,7 @@
      "method": "GET",
      "path": "/searx.local/a;b/c/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -2390,7 +2390,7 @@
      "method": "GET",
      "path": "/searx.local/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }
@@ -2416,7 +2416,7 @@
      "method": "GET",
      "path": "/searx.local/search?q=q&format=json",
      "headers": {
-      "user-agent": "Presenton/1.0"
+      "user-agent": "Kinora/1.0"
      },
      "body": ""
     }

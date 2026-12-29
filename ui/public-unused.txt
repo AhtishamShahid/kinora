@@ -15,3 +15,8 @@ discord.png
 figma-assets/configuration-status-icon.svg
 dashboard-body/sort.svg
 figma/presentation-actions/image-placeholder.png
+Logo.png
+logo-with-bg.png
+providers/presenton.png
+dashboard-header/update-arrow.svg
+dashboard-header/update-badge.svg

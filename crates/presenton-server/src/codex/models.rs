@@ -128,7 +128,7 @@ pub async fn fetch_catalog(access_token: &str, account_id: Option<&str>) -> ApiR
         .get(outbound::url(&url).as_ref())
         .timeout(Duration::from_secs(15))
         .header("Authorization", format!("Bearer {access_token}"))
-        .header("User-Agent", "Presenton");
+        .header("User-Agent", "Kinora");
     if let Some(id) = account_id.filter(|a| !a.is_empty()) {
         req = req.header("ChatGPT-Account-ID", id);
     }

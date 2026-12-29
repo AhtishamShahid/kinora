@@ -104,13 +104,13 @@ mod tests {
     #[test]
     fn charts_and_tolerance_only() {
         let mut g = step(&json!([
-            { "kind": "pic", "name": "Presenton Native Image 1", "xfrm": { "x": 1.0, "y": 2.0, "w": 3.0, "h": 4.0 } },
-            { "kind": "pic", "name": "Presenton Native Image 2", "xfrm": { "x": 10.0, "y": 0.0, "w": 5.0, "h": 5.0 } },
+            { "kind": "pic", "name": "Kinora Native Image 1", "xfrm": { "x": 1.0, "y": 2.0, "w": 3.0, "h": 4.0 } },
+            { "kind": "pic", "name": "Kinora Native Image 2", "xfrm": { "x": 10.0, "y": 0.0, "w": 5.0, "h": 5.0 } },
             { "kind": "sp", "name": "Shape 3", "xfrm": { "x": 0.0, "y": 0.0, "w": 9.0, "h": 9.0 } }
         ]));
         let a = step(&json!([
             { "kind": "graphicFrame", "chart": {}, "name": "Chart 2048", "xfrm": { "x": 1.2, "y": 2.0, "w": 3.0, "h": 4.0 } },
-            { "kind": "pic", "name": "Presenton Native Image 1", "xfrm": { "x": 10.4, "y": 0.0, "w": 5.0, "h": 5.0 } },
+            { "kind": "pic", "name": "Kinora Native Image 1", "xfrm": { "x": 10.4, "y": 0.0, "w": 5.0, "h": 5.0 } },
             { "kind": "sp", "name": "Shape 3", "xfrm": { "x": 0.0, "y": 0.0, "w": 9.6, "h": 9.0 } }
         ]));
         assert!(accept(&mut g, &a));

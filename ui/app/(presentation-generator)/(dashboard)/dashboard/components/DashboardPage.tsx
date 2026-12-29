@@ -1,5 +1,6 @@
 "use client";
 
+import { COMMUNITY_CHAT_URL, REPOSITORY_URL } from "@/lib/brand";
 import React, {
   useState,
   useEffect,
@@ -30,9 +31,6 @@ import { IMAGE_PROVIDERS, LLM_PROVIDERS } from "@/utils/providerConstants";
 import { BlankPresentationDialog } from "./BlankPresentationDialog";
 import styles from "./dashboardMotion.module.css";
 
-const GITHUB_REPOSITORY_URL = "https://github.com/presenton/presenton";
-const DISCORD_INVITE_URL = "https://discord.com/invite/9ZsKKxudNE";
-const APP_UPDATE_URL = "https://presenton.ai/download";
 
 const actionCardBase =
   "absolute aspect-[16/9] h-[46.238px] w-[82.201px] rounded-[4.474px] border border-white/50 bg-cover bg-center bg-no-repeat shadow-[0_8px_18px_rgba(16,24,40,0.18)]";
@@ -229,7 +227,6 @@ function DashboardHeader() {
   const llmConfig = useSelector(
     (state: RootState) => state.userConfig.llm_config,
   );
-  const [isElectronApp, setIsElectronApp] = useState(false);
 
   const textProvider = LLM_PROVIDERS[llmConfig.LLM || "openai"];
   const imageProvider = llmConfig.DISABLE_IMAGE_GENERATION
@@ -241,8 +238,6 @@ function DashboardHeader() {
   );
 
   useEffect(() => {
-    setIsElectronApp(Boolean(window.electron));
-
     let isMounted = true;
 
     return () => {
@@ -251,7 +246,7 @@ function DashboardHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 ms-7 me-[9px] flex h-[105px] items-center justify-between border-b border-[#EDEEEF] bg-white px-1 max-lg:h-auto max-lg:min-h-[105px] max-lg:flex-col max-lg:items-start max-lg:gap-4 max-lg:py-5">
+    <header data-brand className="sticky top-0 z-50 ms-7 me-[9px] flex h-[105px] items-center justify-between border-b border-[#EDEEEF] bg-white px-1 max-lg:h-auto max-lg:min-h-[105px] max-lg:flex-col max-lg:items-start max-lg:gap-4 max-lg:py-5">
       <div className="flex w-[504.392px] max-w-full shrink-0 items-center gap-3.5 max-xl:w-auto">
         <h1 className="whitespace-nowrap font-syne text-[22px] font-medium leading-normal tracking-[-0.66px] text-[#101323]">
           {t("heading")}
@@ -301,17 +296,18 @@ function DashboardHeader() {
               </span>
             </Link>
 
+            {COMMUNITY_CHAT_URL && <>
             <DashboardHeaderDivider />
 
             <Link
-              href={DISCORD_INVITE_URL}
+              href={COMMUNITY_CHAT_URL}
               target="_blank"
               rel="noreferrer"
               className={`${dashboardHeaderPill} h-[29.6px] gap-[8.8px] p-1.5`}
               onClick={() =>
                 trackEvent(MixpanelEvent.Navigation, {
                   from: pathname,
-                  to: DISCORD_INVITE_URL,
+                  to: COMMUNITY_CHAT_URL,
                   source: "dashboard_header_discord",
                 })
               }
@@ -328,16 +324,18 @@ function DashboardHeader() {
                 {t("joinDiscord")}
               </span>
             </Link>
+            </>}
+            {REPOSITORY_URL && <>
             <DashboardHeaderDivider />
             <Link
-              href={GITHUB_REPOSITORY_URL}
+              href={REPOSITORY_URL}
               target="_blank"
               rel="noreferrer"
               className={`${dashboardHeaderPill} h-[29.6px] gap-[8.8px] p-1.5`}
               onClick={() =>
                 trackEvent(MixpanelEvent.Navigation, {
                   from: pathname,
-                  to: GITHUB_REPOSITORY_URL,
+                  to: REPOSITORY_URL,
                   source: "dashboard_header_github",
                 })
               }
@@ -351,43 +349,8 @@ function DashboardHeader() {
                 className="h-[17.6px] w-[17.6px] shrink-0"
               />
             </Link>
+            </>}
           </div>
-
-          {isElectronApp && (
-            <Link
-              href={APP_UPDATE_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t("updateApp")}
-              title={t("updateApp")}
-              className="relative flex h-[42.24px] w-[42.24px] shrink-0 items-center justify-center rounded-full border-[1.32px] border-[#D9D6FE] bg-[#FAFAFF] transition-colors hover:bg-[#F3F0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] focus-visible:ring-offset-2"
-              onClick={() =>
-                trackEvent(MixpanelEvent.Navigation, {
-                  from: pathname,
-                  to: APP_UPDATE_URL,
-                  source: "dashboard_header_update_app",
-                  app_version: window.env?.APP_VERSION,
-                })
-              }
-            >
-              <Image
-                src={dashboardHeaderAsset("update-arrow.svg")}
-                alt=""
-                aria-hidden="true"
-                width={16}
-                height={16}
-                className="h-4 w-4 -rotate-90"
-              />
-              <Image
-                src={dashboardHeaderAsset("update-badge.svg")}
-                alt=""
-                aria-hidden="true"
-                width={14}
-                height={14}
-                className="absolute left-[26.44px] top-[-2.32px] h-[13.2px] w-[13.2px]"
-              />
-            </Link>
-          )}
         </div>
       </div>
     </header>

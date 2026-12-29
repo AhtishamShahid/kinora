@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MARK } from "@/lib/brand";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -22,7 +23,8 @@ const OutlineStandardHeader = ({
           className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/30"
         >
           <Image
-            src="/logo-with-bg.png"
+            src={APP_MARK}
+            data-brand
             alt=""
             width={32}
             height={33}

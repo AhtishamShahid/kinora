@@ -2,7 +2,7 @@
   "common": {
     "signingOut": "جارٍ تسجيل الخروج...",
     "close": "إغلاق",
-    "updateTitle": "يتوفر الإصدار {version} من Presenton",
+    "updateTitle": "يتوفر الإصدار {version} من Kinora",
     "updateText": "نزّل الإصدار الجديد من صفحة الإصدارات وثبّته فوق الإصدار الحالي.",
     "updateAction": "فتح صفحة التنزيل"
   },
@@ -21,7 +21,7 @@
   },
   "admin": {
     "heading": "الإدارة",
-    "description": "تحكّم في من يمكنه تسجيل الدخول وفي العملاء الذين يمكنهم الاتصال بـ Presenton.",
+    "description": "تحكّم في من يمكنه تسجيل الدخول وفي العملاء الذين يمكنهم الاتصال بـ Kinora.",
     "addUser": "إضافة مستخدم",
     "cancel": "إلغاء",
     "generateApiKey": "إنشاء مفتاح API",
@@ -129,7 +129,7 @@
       "noKeysFiltered": "لا توجد مفاتيح API تطابق عوامل التصفية",
       "noKeys": "لا توجد مفاتيح API بعد",
       "filteredBody": "جرّب بحثًا آخر أو امسح عوامل التصفية لعرض كل النتائج.",
-      "usersBody": "أضف مستخدمًا ليمنحه مساحة عمل Presenton خاصة به.",
+      "usersBody": "أضف مستخدمًا ليمنحه مساحة عمل Kinora خاصة به.",
       "keysBody": "أنشئ مفتاحًا لربط عميل REST API أو MCP بمساحة عمل مستخدم.",
       "clear": "مسح عوامل التصفية"
     },
@@ -319,10 +319,10 @@
     "heroSubtitle": "حوّل الأوامر أو المستندات إلى عروض تقديمية بالذكاء الاصطناعي",
     "communityDesign": "تصميم من المجتمع",
     "header": {
-      "dashboardAria": "لوحة تحكم Presenton",
+      "dashboardAria": "لوحة تحكم Kinora",
       "configureAria": "إعداد مزوّدي الذكاء الاصطناعي",
-      "starAria": "أضف نجمة إلى Presenton على GitHub",
-      "discordAria": "انضم إلى Presenton على Discord",
+      "starAria": "أضف نجمة إلى Kinora على GitHub",
+      "discordAria": "انضم إلى Kinora على Discord",
       "star": "نجمة",
       "byok": "BYOK",
       "presenton": "Presenton"
@@ -492,7 +492,7 @@
   },
   "loading": {
     "workspace": "جارٍ تجهيز مساحة عملك...",
-    "app": "جارٍ تحميل Presenton...",
+    "app": "جارٍ تحميل Kinora...",
     "aria": "جارٍ التحميل",
     "generic": "جارٍ التحميل...",
     "presentation": "جارٍ تحميل العرض التقديمي",
@@ -509,7 +509,7 @@
   "editor": {
     "autosave": {
       "failed": "لم يتم حفظ تغييراتك",
-      "failedHint": "يواصل Presenton المحاولة. لا تغلق هذه الصفحة حتى يتم حفظ التغييرات.",
+      "failedHint": "يواصل Kinora المحاولة. لا تغلق هذه الصفحة حتى يتم حفظ التغييرات.",
       "saved": "تم حفظ تغييراتك",
       "notSaved": "غير محفوظ",
       "exportNeedsSave": "تعذر حفظ آخر تغييراتك، لذا سيكون الملف قديمًا. يرجى المحاولة مرة أخرى.",
@@ -809,7 +809,6 @@
   "dashboard": {
     "heading": "لوحة التحكم",
     "joinDiscord": "انضم إلى Discord",
-    "updateApp": "تحديث Presenton",
     "actions": "إجراءات",
     "createNew": "إنشاء عرض تقديمي جديد",
     "createNewAria": "إنشاء عرض تقديمي جديد",
@@ -847,7 +846,7 @@
     "card": {
       "unsupportedTitle": "عرض تقديمي غير مدعوم",
       "unsupportedBody": "أُنشئ هذا العرض في إصدار أقدم من Presenton. رجّع الإصدار إلى إصدار متوافق لفتحه.",
-      "unsupportedHint": "غير مدعوم في هذا الإصدار من Presenton",
+      "unsupportedHint": "غير مدعوم في هذا الإصدار من Kinora",
       "previewUnavailable": "المعاينة غير متاحة",
       "duplicate": "نسخ",
       "duplicating": "جارٍ النسخ...",
@@ -871,7 +870,7 @@
     "legacy": {
       "title": "عروض تقديمية قديمة",
       "deleteAll": "حذف جميع العروض التقديمية القديمة",
-      "notice": "أُنشئت هذه العروض التقديمية بتنسيق أقدم ولا يمكن فتحها في Presenton 0.9.2-beta.",
+      "notice": "أُنشئت هذه العروض التقديمية بتنسيق أقدم ولا يمكن فتحها في Kinora.",
       "download": "نزّل Presenton v0.8.10-beta للوصول إليها",
       "name": "الاسم",
       "createdOn": "تاريخ الإنشاء",
@@ -913,7 +912,7 @@
     },
     "privacy": {
       "title": "تحليلات الاستخدام",
-      "body": "شارك بيانات استخدام مجهولة لمساعدتنا في تحسين Presenton. لا تُجمع أي معلومات شخصية أو محتوى عروض تقديمية.",
+      "body": "شارك بيانات استخدام مجهولة لمساعدتنا في تحسين Kinora. لا تُجمع أي معلومات شخصية أو محتوى عروض تقديمية.",
       "toggle": "شارك بيانات الاستخدام المجهولة",
       "on": "يتم مشاركة بيانات الاستخدام المجهولة.",
       "off": "لا يتم مشاركة بيانات الاستخدام المجهولة."

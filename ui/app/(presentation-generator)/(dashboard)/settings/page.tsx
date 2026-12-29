@@ -1,7 +1,7 @@
 import SettingsView from './SettingsView'
 
 export const metadata = {
-  title: 'Settings | Presenton',
+  title: 'Settings | Kinora',
   description: 'Settings page',
 }
 

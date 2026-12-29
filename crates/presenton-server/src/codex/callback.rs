@@ -71,7 +71,7 @@ fn query_value(query: &str, key: &str) -> Option<String> {
 }
 
 async fn respond(stream: &mut TcpStream, status: &str, content_type: Option<&str>, body: &str) {
-    let mut head = format!("HTTP/1.0 {status}\r\nServer: Presenton\r\n");
+    let mut head = format!("HTTP/1.0 {status}\r\nServer: Kinora\r\n");
     if let Some(ct) = content_type {
         head = head + "Content-Type: " + ct + "\r\n";
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MARK, APP_NAME } from "@/lib/brand";
 import React from "react";
 import { LayoutDashboard, Star, Brain, Settings, HelpCircle, UsersRound } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -44,8 +45,8 @@ const DashboardSidebar = ({
             <div>
 
                 <Link href={`/dashboard`} className="flex items-center  pb-6 border-b border-[#E1E1E5]   gap-2    ">
-                    <div className="bg-[#7C51F8] rounded-full cursor-pointer p-1 flex justify-center items-center mx-auto">
-                        <img src="/logo-with-bg.png" alt="Presenton logo" className="h-[40px] object-contain w-full" />
+                    <div data-brand className="cursor-pointer flex justify-center items-center mx-auto">
+                        <img src={APP_MARK} alt={APP_NAME} className="h-[48px] w-[48px]" />
                     </div>
                 </Link>
                 <nav className="pt-6 font-syne" aria-label={t("sidebar.navLabel")}>

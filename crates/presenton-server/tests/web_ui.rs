@@ -110,7 +110,7 @@ async fn the_ui_api_takes_no_api_keys() {
     for path in ["/api/user-config", "/api/runtime-config", "/api/has-required-key"] {
         let (status, body, _) = get(&state, path, &key).await;
         assert_eq!(status, 403, "{path}");
-        assert_eq!(body, "{\"detail\":\"API keys are only accepted by the Presenton API\"}");
+        assert_eq!(body, "{\"detail\":\"API keys are only accepted by the Kinora API\"}");
     }
     assert_eq!(get(&state, "/api/update-svg?url=/static/icons/bold/a.svg", &key).await.0, 200);
 }

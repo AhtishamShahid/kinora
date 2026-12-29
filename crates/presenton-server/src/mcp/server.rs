@@ -9,7 +9,7 @@ use super::tools::{self, Caller, Mode};
 use crate::py::py_repr_str;
 use crate::state::AppState;
 
-pub const SERVER_NAME: &str = "Presenton API (OpenAPI)";
+pub const SERVER_NAME: &str = "Kinora API (OpenAPI)";
 /// fastmcp's version, which it reports as the server version.
 pub const SERVER_VERSION: &str = "4.1.2";
 
@@ -250,9 +250,9 @@ pub fn instructions(mode: Mode) -> String {
         Mode::Smart => ("Smart generation", "start_smart_presentation"),
     };
     let mut s = format!(
-        "# Presenton MCP
+        "# Kinora MCP
 
-Create and export presentations with Presenton. Enabled workflows: {enabled}.
+Create and export presentations with Kinora. Enabled workflows: {enabled}.
 Follow the workflows below exactly. Tool results from the current run are the only
 source of truth for IDs, paths, URLs, job state, and generated assets.
 
@@ -262,13 +262,13 @@ source of truth for IDs, paths, URLs, job state, and generated assets.
 2. Never invent, shorten, edit, decode, or reconstruct an ID, path, or URL returned by
    a tool. Copy returned values exactly into the next tool call.
 3. A client attachment ID, OpenWebUI UUID, filename, browser blob URL, and local client
-   path are not uploaded Presenton files. If binary bytes are unavailable, stop and
+   path are not uploaded Kinora files. If binary bytes are unavailable, stop and
    explain that the attachment cannot be uploaded.
 4. For every upload, send standard base64 of the raw file bytes only. Do not send a
    data-URI prefix, Markdown, a filename in place of bytes, or base64 of an attachment ID.
 5. Start one asynchronous job for one requested result. Do not start a duplicate job
    merely because the first job is still pending.
-6. Never ask the user to paste a Presenton API key into chat.
+6. Never ask the user to paste a Kinora API key into chat.
 
 # Choose the workflow
 

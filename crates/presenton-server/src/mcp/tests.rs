@@ -224,7 +224,7 @@ fn tool_results_match_fastmcp() {
             if let Some(s) = structured {
                 v["structuredContent"] = s;
             }
-            v["_meta"] = json!({"io.modelcontextprotocol/serverInfo": {"name": "Presenton API (OpenAPI)", "version": "4.1.2"}});
+            v["_meta"] = json!({"io.modelcontextprotocol/serverInfo": {"name": "Kinora API (OpenAPI)", "version": "4.1.2"}});
             let env = json!({"jsonrpc": "2.0", "id": req["id"], "result": v});
             assert_eq!(dumps_compact(&env), resp, "{}", case["name"]);
         } else {

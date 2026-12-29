@@ -1,6 +1,6 @@
 # Web UI
 
-Presenton's web UI as static files, built with Vite and served by the `presenton` binary.
+The web UI as static files, built with Vite and served by the `presenton` binary.
 Node.js is needed only to build it.
 
 ```sh
@@ -34,6 +34,10 @@ all server code (the `presenton` binary does that work).
 
 Deliberate changes of behaviour:
 
+- **Name and logo.** The app is called Kinora. `lib/brand.ts` has its name, logo and header links
+  (none yet: GitHub and chat links stay hidden), `app/brand` its artwork, `messages/` its texts.
+  "Presenton" is left where it means upstream: its cloud service and account, its gallery's authors and
+  its older versions. So are `PRESENTON_*` variables, `X-Presenton-*` headers and `sk-presenton-` keys.
 - **No analytics.** Mixpanel, its settings page, its consent and `/api/telemetry-status` are gone.
   `utils/mixpanel.ts` is an empty stand-in, so that calls in upstream's files can stay.
 - **Start.** The splash screen stays as long as loading takes, not at least 3 seconds. Only the chosen

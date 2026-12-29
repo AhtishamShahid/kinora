@@ -5,7 +5,7 @@ import { communityEnabled } from "@/utils/clientRuntime";
 import CommunityPage from "./components/CommunityPage";
 
 export const metadata: Metadata = {
-  title: "Community | Presenton",
+  title: "Community | Kinora",
 };
 
 export default function Page() {

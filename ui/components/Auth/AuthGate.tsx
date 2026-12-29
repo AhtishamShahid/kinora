@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MARK } from "@/lib/brand";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { getApiUrl } from "@/utils/api";
@@ -329,7 +330,8 @@ export default function AuthGate() {
           <div className="flex items-center gap-4">
             <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[4px] bg-[#F4F3FF] p-3">
               <Image
-                src="/logo-with-bg.png"
+                src={APP_MARK}
+            data-brand
                 alt=""
                 width={161}
                 height={166}

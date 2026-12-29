@@ -107,7 +107,7 @@ pub async fn check_llm_and_image_provider_api_or_model_availability(env: &LlmEnv
             let Some(model) = env.non_empty("OLLAMA_MODEL") else { return Err("OLLAMA_MODEL must be provided".into()) };
             let available = list_available_ollama_models(env, None).await.map_err(|e| e.to_string())?;
             if !available.iter().any(|m| m.name == model) {
-                return Err(format!("Model {model} is not available in Ollama. Pull it in Ollama, then check models in Presenton."));
+                return Err(format!("Model {model} is not available in Ollama. Pull it in Ollama, then check models in Kinora."));
             }
         }
         LlmProvider::Custom => {

@@ -2,7 +2,7 @@
   "common": {
     "signingOut": "Signing out...",
     "close": "Close",
-    "updateTitle": "Presenton {version} is available",
+    "updateTitle": "Kinora {version} is available",
     "updateText": "Download it from the release page and install it over this version.",
     "updateAction": "Open download page"
   },
@@ -21,7 +21,7 @@
   },
   "admin": {
     "heading": "Administration",
-    "description": "Manage who can sign in and which clients can connect to Presenton.",
+    "description": "Manage who can sign in and which clients can connect to Kinora.",
     "addUser": "Add user",
     "cancel": "Cancel",
     "generateApiKey": "Generate API key",
@@ -129,7 +129,7 @@
       "noKeysFiltered": "No API keys match your filters",
       "noKeys": "No API keys yet",
       "filteredBody": "Try another search or clear the filters to see all results.",
-      "usersBody": "Add a user to give them their own private Presenton workspace.",
+      "usersBody": "Add a user to give them their own private Kinora workspace.",
       "keysBody": "Generate a key to connect a REST API or MCP client to a user’s workspace.",
       "clear": "Clear filters"
     },
@@ -319,10 +319,10 @@
     "heroSubtitle": "Turn prompts or documents into presentations with AI",
     "communityDesign": "Community design",
     "header": {
-      "dashboardAria": "Presenton dashboard",
+      "dashboardAria": "Kinora dashboard",
       "configureAria": "Configure AI providers",
-      "starAria": "Star Presenton on GitHub",
-      "discordAria": "Join Presenton on Discord",
+      "starAria": "Star Kinora on GitHub",
+      "discordAria": "Join Kinora on Discord",
       "star": "Star",
       "byok": "BYOK",
       "presenton": "Presenton"
@@ -492,7 +492,7 @@
   },
   "loading": {
     "workspace": "Preparing your workspace...",
-    "app": "Loading Presenton...",
+    "app": "Loading Kinora...",
     "aria": "Loading",
     "generic": "Loading...",
     "presentation": "Loading presentation",
@@ -509,7 +509,7 @@
   "editor": {
     "autosave": {
       "failed": "Your changes are not saved",
-      "failedHint": "Presenton keeps trying. Do not close this page until the changes are saved.",
+      "failedHint": "Kinora keeps trying. Do not close this page until the changes are saved.",
       "saved": "Your changes are saved",
       "notSaved": "Not saved",
       "exportNeedsSave": "Your latest changes could not be saved, so the file would be out of date. Please try again.",
@@ -809,7 +809,6 @@
   "dashboard": {
     "heading": "Dashboard",
     "joinDiscord": "Join Discord",
-    "updateApp": "Update Presenton",
     "actions": "Actions",
     "createNew": "Create new Presentation",
     "createNewAria": "Create new presentation",
@@ -847,7 +846,7 @@
     "card": {
       "unsupportedTitle": "Unsupported presentation",
       "unsupportedBody": "This deck was created in an older Presenton version. Downgrade to a compatible version to open it.",
-      "unsupportedHint": "Unsupported in this version of Presenton",
+      "unsupportedHint": "Unsupported in this version of Kinora",
       "previewUnavailable": "Preview unavailable",
       "duplicate": "Duplicate",
       "duplicating": "Duplicating...",
@@ -871,7 +870,7 @@
     "legacy": {
       "title": "Legacy Presentation",
       "deleteAll": "Delete all legacy presentations",
-      "notice": "These presentations were created in an older format and can't be opened in Presenton 0.9.2-beta.",
+      "notice": "These presentations were created in an older format and can't be opened in Kinora.",
       "download": "Download Presenton v0.8.10-beta to access them",
       "name": "Name",
       "createdOn": "Created on",
@@ -913,7 +912,7 @@
     },
     "privacy": {
       "title": "Usage analytics",
-      "body": "Share anonymous usage data to help us improve Presenton. No personal information or presentation content is collected.",
+      "body": "Share anonymous usage data to help us improve Kinora. No personal information or presentation content is collected.",
       "toggle": "Share anonymous usage data",
       "on": "Anonymous usage data is being shared.",
       "off": "Anonymous usage data is not being shared"

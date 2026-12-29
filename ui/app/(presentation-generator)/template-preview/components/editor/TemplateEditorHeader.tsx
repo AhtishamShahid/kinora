@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MARK, APP_NAME } from "@/lib/brand";
 import React, { useRef } from "react";
 import {
   ArrowRight,
@@ -86,8 +87,9 @@ export function TemplateEditorHeader({
       <div className="flex h-full min-w-0 flex-1 items-center gap-[12px] px-5 text-left sm:w-[347px] sm:flex-none sm:px-[24px]">
         <button onClick={onBack} aria-label="Dashboard" type="button">
           <img
-            src="/logo-with-bg.png"
-            alt="Presenton"
+            src={APP_MARK}
+            data-brand
+            alt={APP_NAME}
             className="h-10 w-10 cursor-pointer object-contain"
           />
         </button>

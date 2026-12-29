@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MARK } from "@/lib/brand";
 import Wrapper from "@/components/Wrapper";
 import React from "react";
 import Link from "next/link";
@@ -45,7 +46,8 @@ const Header = () => {
           <div className="flex items-center gap-3">
             <Link href="/dashboard" onClick={() => trackEvent(MixpanelEvent.Navigation, { from: pathname, to: "/dashboard" })}>
               <img
-                src="/logo-with-bg.png"
+                src={APP_MARK}
+            data-brand
                 alt="Presentation logo"
                 className="h-[40px] w-[40px]"
               />

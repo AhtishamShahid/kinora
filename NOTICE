@@ -1,8 +1,9 @@
-presenton-rs
-Copyright 2025-2026 Presenton contributors
+Kinora (presenton-rs)
+Copyright 2025-2026 Kinora and Presenton contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
-It is a Rust rewrite of Presenton and contains code translated from, and data
+It is a Rust rewrite of Presenton, is not affiliated with it or endorsed by its
+authors, and contains code translated from, and data
 taken from, the projects below. Translated code was changed to fit this project.
 
 Presenton (https://github.com/presenton/presenton)

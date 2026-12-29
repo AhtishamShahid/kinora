@@ -2,6 +2,7 @@
  * The file routes of `app/`: every `page.tsx`, inside the `layout.tsx` files above it. While a
  * page's code loads, the nearest `loading.tsx` shows.
  */
+import { APP_TITLE } from "@/lib/brand";
 import { Component, useEffect, useReducer, type ComponentType, type ReactNode } from "react";
 import { ConfigurationLoadingScreen } from "@/app/ConfigurationInitializer";
 import NotFound, { metadata as notFoundMetadata } from "@/app/not-found";
@@ -103,7 +104,7 @@ export function Router() {
   const page = route?.parts.at(-1);
   useEffect(() => {
     const metadata = route ? page?.module?.metadata : notFoundMetadata;
-    document.title = metadata?.title ?? "Presenton - Open Source AI presentation generator";
+    document.title = metadata?.title ?? APP_TITLE;
   }, [route, page, loaded]);
 
   if (!route || !page) return <NotFound />;

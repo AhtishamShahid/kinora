@@ -186,9 +186,9 @@
  },
  {
   "name": "unknown_future_revision",
-  "description": "revision from a newer Presenton",
+  "description": "revision from a newer Kinora",
   "expect": "refuse",
-  "python_error": "migrations.UnknownDatabaseRevisionError: The database is at migration revision 'fedcba987654', which this version of Presenton does not recognize. It was most likely upgraded by a newer Presenton release. The database has not been modified. Update Presenton to the latest version to keep using this data, or point this version at a different database (DATABASE_URL / app data directory)."
+  "python_error": "migrations.UnknownDatabaseRevisionError: The database is at migration revision 'fedcba987654', which this version of Kinora does not recognize. It was most likely upgraded by a newer Kinora release. The database has not been modified. Update Kinora to the latest version to keep using this data, or point this version at a different database (DATABASE_URL / app data directory)."
  },
  {
   "name": "legacy_create_all_head_models",

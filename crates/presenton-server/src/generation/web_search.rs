@@ -27,7 +27,7 @@ use crate::state::AppState;
 const DEFAULT_MAX_RESULTS: i64 = 5;
 const MAX_LINKED_PAGES: usize = 3;
 const KEENABLE_MAX_OBJECTIVE_CHARS: usize = 1000;
-const USER_AGENT: &str = "Presenton/1.0";
+const USER_AGENT: &str = "Kinora/1.0";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 // ------------------------------------------------------------------ providers and routing
@@ -604,7 +604,7 @@ impl<'a> Searcher<'a> {
     async fn keenable(&self, query: &str, limit: usize, inputs: &KeenableInputs) -> SearchResult<Vec<WebSearchResult>> {
         let key = py_strip(self.keenable_api_key.as_deref().unwrap_or(""));
         let (url, mut headers) = if key.is_empty() {
-            ("https://api.keenable.ai/v1/search/public", vec![("X-Keenable-Title", "Presenton".to_owned())])
+            ("https://api.keenable.ai/v1/search/public", vec![("X-Keenable-Title", "Kinora".to_owned())])
         } else {
             ("https://api.keenable.ai/v1/search", vec![("X-API-Key", key.to_owned())])
         };

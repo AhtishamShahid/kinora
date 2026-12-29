@@ -89,9 +89,9 @@ const SCHEMA: &str = include_str!("../schema/sqlite.sql");
 /// `migrations.UnknownDatabaseRevisionError`.
 #[derive(Debug, thiserror::Error)]
 #[error(
-    "The database is at migration revision {}, which this version of Presenton does not recognize. \
-     It was most likely upgraded by a newer Presenton release. The database has not been modified. \
-     Update Presenton to the latest version to keep using this data, or point this version at a \
+    "The database is at migration revision {}, which this version of Kinora does not recognize. \
+     It was most likely upgraded by a newer Kinora release. The database has not been modified. \
+     Update Kinora to the latest version to keep using this data, or point this version at a \
      different database (DATABASE_URL / app data directory).",
     .revisions.iter().map(|r| format!("'{r}'")).collect::<Vec<_>>().join(", ")
 )]

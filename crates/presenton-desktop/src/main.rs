@@ -92,7 +92,7 @@ fn fail(app: &AppHandle, error: &anyhow::Error) {
     let exit = app.clone();
     app.dialog()
         .message(format!("{error:#}"))
-        .title("Presenton Could Not Start")
+        .title("Kinora Could Not Start")
         .kind(MessageDialogKind::Error)
         .show(move |_| exit.exit(1));
 }

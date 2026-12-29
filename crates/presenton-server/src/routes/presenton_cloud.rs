@@ -111,7 +111,7 @@ async fn device_start(State(state): State<AppState>, headers: HeaderMap, body: R
     let mut f = Fields::new(&body);
     let device_name = f.string("device_name").optional().max(120).get();
     f.finish()?;
-    let name: String = device_name.filter(|n| !n.is_empty()).unwrap_or_else(|| "Presenton self-hosted".into()).chars().take(120).collect();
+    let name: String = device_name.filter(|n| !n.is_empty()).unwrap_or_else(|| "Kinora self-hosted".into()).chars().take(120).collect();
     let resp = form_post("/oauth/device_authorization", &[("client_id", CLIENT_ID), ("device_name", &name)]).await?;
     let (code, payload) = provider_json(resp).await;
     if !(200..300).contains(&code) {

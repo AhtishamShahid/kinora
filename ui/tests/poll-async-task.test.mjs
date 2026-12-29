@@ -130,7 +130,7 @@ test("error status without a detail falls back to the task message", async () =>
 test("a transient poll failure is retried", async () => {
   const { getTask, calls } = scripted([
     task("pending"),
-    new Error("Could not reach Presenton."),
+    new Error("Could not reach Kinora."),
     new Error("Bad gateway"),
     task("completed", { data: PREVIEW_DATA }),
   ]);

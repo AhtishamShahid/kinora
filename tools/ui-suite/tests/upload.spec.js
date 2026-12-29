@@ -1,5 +1,5 @@
 import path from "node:path";
-import { covers, expect, FIXTURES, test } from "../lib/harness";
+import { covers, deviates, expect, FIXTURES, test } from "../lib/harness";
 import { btn, frames, moveWithKeys, until } from "../lib/editor";
 import { choose, lands, notices, pick, visit } from "../lib/pages";
 
@@ -24,7 +24,8 @@ const outline = async (t, text = "Report on renewable energy") => {
 
 test("the page and its options", covers("RT-07", "UP-01", "UP-04", "UP-05", "UP-12"), async ({ t }) => {
   await visit(t, "/upload");
-  await expect(t.page.getByRole("link", { name: "Star Presenton on GitHub" })).toContainText("4.2");
+  if (deviates("own-brand")) await expect(t.page.getByRole("link", { name: /GitHub|Discord/ })).toHaveCount(0);
+  else await expect(t.page.getByRole("link", { name: "Star Presenton on GitHub" })).toContainText("4.2");
   t.record("header links", await t.page.getByRole("banner").getByRole("link").evaluateAll((a) => a.map((e) => `${e.getAttribute("aria-label")}: ${e.getAttribute("href")}`)));
   await t.shot("page", { of: "page" });
   await boxes(t).nth(0).click();

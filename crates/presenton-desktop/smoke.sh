@@ -3,13 +3,13 @@
 # Without a screen: xvfb-run -a dbus-run-session bash smoke.sh
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
-app=$root/target/release/presenton-desktop
+app=$root/target/release/kinora
 case $(uname -s) in
   Linux) data=${XDG_CONFIG_HOME:-$HOME/.config} ;;
   Darwin) data="$HOME/Library/Application Support" ;;
   *) data=$APPDATA ;;
 esac
-port_file="$data/Presenton Open Source/desktop-port"
+port_file="$data/Kinora/desktop-port"
 "$app" &
 pid=$!
 trap 'kill $pid 2>/dev/null || true' EXIT

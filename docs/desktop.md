@@ -1,7 +1,7 @@
 # Desktop app
 
 `crates/presenton-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
-window of the system's web view on the Presenton server, which runs in the same process. CI
+window of the system's web view on the Kinora server, which runs in the same process. CI
 (`desktop.yml`, started by hand) builds, tests, packages and starts it on Windows, macOS (Apple silicon) and Linux
 (x86-64, arm64). Nobody has used it by hand on Windows or macOS yet.
 
@@ -17,7 +17,7 @@ window of the system's web view on the Presenton server, which runs in the same 
 | D06 | `window.electron.readFile` | Not needed: the UI falls back to `/api/read-file` |
 | D07 | `window.env` | Kept |
 | D08 | Links open in the browser (http/https only) | Kept |
-| D09 | Data in `<app data>/Presenton Open Source` | Kept: same directory, database and `userConfig.json`, opened in place |
+| D09 | Data in `<app data>/Presenton Open Source` | Kept: if that directory exists, it is opened in place with its database and `userConfig.json`. Otherwise the app makes `<app data>/Kinora` |
 | D10 | Private directory, settings taken from the environment | Kept |
 | D11 | No login unless `DISABLE_AUTH=false` | Kept |
 | D12 | MCP off | Kept |
@@ -186,8 +186,10 @@ address never asks. To publish a version: raise `version` in `crates/presenton-d
 
 ## Decisions
 
-1. Name and identifier. "Presenton" and its logo are upstream's; `rs.presenton.desktop` is a
-   placeholder and cannot change after a release without losing the web view's stored settings.
+1. Name and identifier: Kinora (after the Kinora, a viewer of the 1890s that flips through picture
+   cards), `app.kinora.desktop`. The identifier cannot change after a release without losing the web
+   view's stored settings. The name was only looked up on the web and in package registries: check
+   trademarks before a public release.
 2. Which stores, and whether to buy certificates (Apple's helps most).
 3. Whether to look for the data of the Store versions and offer to copy it.
 4. Updates: a notice only (decided). Tauri's updater stays possible.

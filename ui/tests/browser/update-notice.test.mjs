@@ -27,7 +27,7 @@ async function open(answers) {
   }, answers);
   await page.goto(`${site.origin}/dashboard`);
   await page.getByRole("complementary").first().waitFor();
-  return { page, context, notice: page.getByText("Presenton 9.1.0 is available") };
+  return { page, context, notice: page.getByText("Kinora 9.1.0 is available") };
 }
 const UPDATE = { version: "9.1.0", url: "https://example.com/releases/9.1.0" };
 

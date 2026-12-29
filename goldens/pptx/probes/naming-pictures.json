@@ -9,7 +9,7 @@
       "shapes": [
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 1",
+          "name": "Kinora Native Icon 1",
           "xfrm": {
             "x": 100.0,
             "y": 100.0,
@@ -40,7 +40,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 1",
+          "name": "Kinora Native Image 1",
           "descr": "",
           "xfrm": {
             "x": 100.0,
@@ -58,7 +58,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 2",
+          "name": "Kinora Native Icon 2",
           "xfrm": {
             "x": 300.0,
             "y": 100.0,
@@ -89,7 +89,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 2",
+          "name": "Kinora Raster Image 2",
           "descr": "",
           "xfrm": {
             "x": 100.0,
@@ -107,7 +107,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 3",
+          "name": "Kinora Native Image 3",
           "descr": "",
           "xfrm": {
             "x": 100.0,
@@ -130,7 +130,7 @@
       "shapes": [
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 3",
+          "name": "Kinora Native Icon 3",
           "xfrm": {
             "x": 500.0,
             "y": 100.0,
@@ -161,7 +161,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 4",
+          "name": "Kinora Raster Image 4",
           "descr": "",
           "xfrm": {
             "x": 100.0,

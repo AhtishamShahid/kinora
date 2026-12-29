@@ -93,7 +93,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             .author
             .map(str::trim)
             .filter(|a| !a.is_empty())
-            .unwrap_or("Presenton")
+            .unwrap_or("Kinora")
             .to_owned();
         Self {
             zip: ZipWriter::new(out),
@@ -182,7 +182,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
             &package::slide_layout_rels(),
         )?;
-        self.part("ppt/theme/theme1.xml", &package::theme("Presenton"))?;
+        self.part("ppt/theme/theme1.xml", &package::theme("Kinora"))?;
         if has_notes {
             self.part(
                 "ppt/notesMasters/notesMaster1.xml",
@@ -192,7 +192,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
                 "ppt/notesMasters/_rels/notesMaster1.xml.rels",
                 &package::notes_master_rels(),
             )?;
-            self.part("ppt/theme/theme2.xml", &package::theme("Presenton Notes"))?;
+            self.part("ppt/theme/theme2.xml", &package::theme("Kinora Notes"))?;
             self.overrides.push((
                 "/ppt/notesMasters/notesMaster1.xml".into(),
                 "application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml",
@@ -249,10 +249,10 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         self.names.sp += 1;
         if shadow {
             self.names.shadow += 1;
-            format!("Presenton Shadow Shape {}", self.names.shadow)
+            format!("Kinora Shadow Shape {}", self.names.shadow)
         } else if outline {
             self.names.vector += 1;
-            format!("Presenton Outline Shape {}", self.names.vector)
+            format!("Kinora Outline Shape {}", self.names.vector)
         } else {
             format!("Shape {n}")
         }
@@ -355,7 +355,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         let translucent = c.opacity.unwrap_or(1.0) * dml::parse_color(&c.color).alpha < 1.0;
         let name = if translucent {
             self.names.vector += 1;
-            format!("Presenton Outline Shape {}", self.names.vector)
+            format!("Kinora Outline Shape {}", self.names.vector)
         } else {
             format!("Connector {n}")
         };
@@ -636,7 +636,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         let media = if let Some(m) = self.media.get(&path) {
             m.clone()
         } else {
-            let m = format!("Presenton_Native_Image_{k}.{media_ext}");
+            let m = format!("Kinora_Native_Image_{k}.{media_ext}");
             reader.rewind()?;
             self.zip
                 .start_file(format!("ppt/media/{m}"), stored_opts())?;
@@ -683,7 +683,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         }
         Self::pic_xml(
             ctx,
-            &format!("Presenton Native Image {k}"),
+            &format!("Kinora Native Image {k}"),
             &format!(r#"<a:blip r:embed="{rid}"/>{src_rect}"#),
             (x, y, w, h),
         );
@@ -739,14 +739,14 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         let out = raster::render(img, cw, ch, fit, &fx);
         self.names.image += 1;
         let k = self.names.image;
-        let media = format!("Presenton_Raster_Image_{k}.png");
+        let media = format!("Kinora_Raster_Image_{k}.png");
         self.zip
             .start_file(format!("ppt/media/{media}"), stored_opts())?;
         raster::encode_png(&out, &mut self.zip)?;
         let rid = ctx.rel("image", format!("../media/{media}"));
         Self::pic_xml(
             ctx,
-            &format!("Presenton Raster Image {k}"),
+            &format!("Kinora Raster Image {k}"),
             &format!(r#"<a:blip r:embed="{rid}"/>"#),
             (pos.left, pos.top, pos.width, pos.height),
         );
@@ -784,7 +784,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
             let (x, y) = (pos.left + (bw - w) / 2.0, pos.top + (bh - h) / 2.0);
             self.names.sp += 1;
             self.names.vector += 1;
-            let name = format!("Presenton Native Icon {}", self.names.vector);
+            let name = format!("Kinora Native Icon {}", self.names.vector);
             Self::sp_open(ctx, &name, false);
             dml::xfrm(&mut ctx.xml, "a:xfrm", x, y, w, h, p.rotation);
             let _ = write!(
@@ -815,7 +815,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         // Not convertible: embed the (recoloured) SVG as an image.
         self.names.image += 1;
         let k = self.names.image;
-        let media = format!("Presenton_Native_SVG_Image_{k}.svg");
+        let media = format!("Kinora_Native_SVG_Image_{k}.svg");
         self.zip
             .start_file(format!("ppt/media/{media}"), xml_opts())?;
         self.zip.write_all(svg::recolor(&text, color).as_bytes())?;
@@ -825,7 +825,7 @@ impl<'a, W: Write + Seek> Writer<'a, W> {
         );
         Self::pic_xml(
             ctx,
-            &format!("Presenton Native SVG Image {k}"),
+            &format!("Kinora Native SVG Image {k}"),
             &blip,
             (pos.left, pos.top, pos.width, pos.height),
         );

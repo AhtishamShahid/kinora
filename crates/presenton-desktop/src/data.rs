@@ -1,16 +1,19 @@
-//! Where the app keeps the user's data: the directory of the Electron app, so that its decks,
-//! settings and database open unchanged.
+//! Where the app keeps the user's data: a directory of its own, or that of Presenton's Electron app
+//! if there is one, so that its decks, settings and database open unchanged.
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
+const NAME: &str = "Kinora";
 /// The Electron app's `productName`, which Electron names the directory after.
-const NAME: &str = "Presenton Open Source";
+const ELECTRON_NAME: &str = "Presenton Open Source";
 
 /// The data directory in the user's directory for application data, made private.
 pub fn directory(config_dir: &Path) -> Result<PathBuf> {
-    let dir = config_dir.join(NAME);
+    let own = config_dir.join(NAME);
+    let electron = config_dir.join(ELECTRON_NAME);
+    let dir = if !own.exists() && electron.exists() { electron } else { own };
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     // Fails for a directory of another user. On Windows the profile is private already.
     #[cfg(unix)]
@@ -49,6 +52,10 @@ mod tests {
     fn the_directory_is_private_and_the_port_kept() {
         let root = std::env::temp_dir().join(format!("presenton-desktop-{}", std::process::id()));
         let dir = directory(&root).expect("directory");
+        assert_eq!(dir, root.join("Kinora"));
+        let electron = root.join("old").join("Presenton Open Source");
+        std::fs::create_dir_all(&electron).expect("directory");
+        assert_eq!(directory(&root.join("old")).expect("directory"), electron);
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;

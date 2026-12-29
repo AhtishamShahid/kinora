@@ -1,3 +1,4 @@
+import { CLOUD_ICON } from "@/lib/brand";
 export interface ModelOption {
   value: string;
   label: string;
@@ -126,7 +127,7 @@ export const IMAGE_PROVIDERS: Record<string, ImageProviderOption> = {
     requiresApiKey: true,
     apiKeyField: "PEXELS_API_KEY",
     apiKeyFieldLabel: "Pexels API Key",
-    getApiKeyUrl: "https://docs.presenton.ai/help/get-api-keys/get-pexels-api-key",
+    getApiKeyUrl: "https://www.pexels.com/api/",
   },
   pixabay: {
     value: "pixabay",
@@ -136,7 +137,7 @@ export const IMAGE_PROVIDERS: Record<string, ImageProviderOption> = {
     requiresApiKey: true,
     apiKeyField: "PIXABAY_API_KEY",
     apiKeyFieldLabel: "Pixabay API Key",
-    getApiKeyUrl: "https://docs.presenton.ai/help/get-api-keys/get-pixabay-api-key",
+    getApiKeyUrl: "https://pixabay.com/api/docs/",
   },
   "gpt-image-2": {
     value: "gpt-image-2",
@@ -223,7 +224,7 @@ export const LLM_PROVIDERS: Record<string, LLMProviderOption> = {
     value: "presenton",
     label: "Presenton",
     description: "Generate with your connected Presenton Cloud account",
-    icon: "/providers/presenton.png",
+    icon: CLOUD_ICON,
   },
   codex: {
     value: "codex",

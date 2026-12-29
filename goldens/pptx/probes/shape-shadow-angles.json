@@ -9,7 +9,7 @@
       "shapes": [
         {
           "kind": "sp",
-          "name": "Presenton Shadow Shape 1",
+          "name": "Kinora Shadow Shape 1",
           "xfrm": {
             "x": 40.0,
             "y": 200.0,
@@ -45,7 +45,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Shadow Shape 2",
+          "name": "Kinora Shadow Shape 2",
           "xfrm": {
             "x": 340.0,
             "y": 200.0,
@@ -81,7 +81,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Shadow Shape 3",
+          "name": "Kinora Shadow Shape 3",
           "xfrm": {
             "x": 640.0,
             "y": 200.0,
@@ -117,7 +117,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Shadow Shape 4",
+          "name": "Kinora Shadow Shape 4",
           "xfrm": {
             "x": 940.0,
             "y": 200.0,

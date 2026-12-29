@@ -14,7 +14,7 @@
       "shapes": [
         {
           "kind": "pic",
-          "name": "Presenton Raster Image 1",
+          "name": "Kinora Raster Image 1",
           "descr": "",
           "xfrm": {
             "x": 10.0,
@@ -32,7 +32,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 2",
+          "name": "Kinora Native Image 2",
           "descr": "",
           "xfrm": {
             "x": 350.0,
@@ -73,7 +73,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native Image 3",
+          "name": "Kinora Native Image 3",
           "descr": "",
           "xfrm": {
             "x": 800.0,

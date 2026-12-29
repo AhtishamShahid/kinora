@@ -9,6 +9,7 @@ export const AMBIENT_READS = [
 ];
 
 export const DEVIATIONS = {
+  "own-brand": "Kinora has a name and a logo of its own, and no links to upstream's repository and chat. Pictures are not compared where our UI marks an element with `data-brand`.",
   "no-mixpanel": "No analytics: the harness fails any test in which our UI asks for a mixpanel.com host. Requests to all outside hosts are blocked on both sides and listed per run.",
   "no-minimum-splash": "The start-up splash is shown only as long as the checks take (upstream: at least 3 s).",
   "session-checked-in-page": "The page itself asks for the session first (upstream: its Node server), one more GET auth/status.",

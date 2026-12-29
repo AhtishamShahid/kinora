@@ -28,7 +28,7 @@ pub fn open(app: &App, server: &Server) -> Result<()> {
     let handle = app.handle().clone();
     let new_window = handle.clone();
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(format!("{origin}{first}").parse()?))
-        .title("Presenton")
+        .title("Kinora")
         .inner_size(1280.0, 720.0)
         .min_inner_size(800.0, 500.0)
         .background_color(BACKGROUND)

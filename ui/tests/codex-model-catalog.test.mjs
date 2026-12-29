@@ -9,6 +9,7 @@ const compiled = await build({
     loader: "ts",
   },
   bundle: true, platform: "node", format: "esm", write: false, logLevel: "silent",
+  define: { "import.meta.url": JSON.stringify(import.meta.url) }, // of no use in a data: URL
 });
 const {
   parseCodexModelCatalog, getCodexReasoningEfforts,

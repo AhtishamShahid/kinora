@@ -9,7 +9,7 @@ use clap::Parser;
 pub const DEFAULT_DATA_DIR: &str = "/tmp/presenton";
 
 #[derive(Debug, Clone, Parser)]
-#[command(name = "presenton", version, about = "Presenton server")]
+#[command(name = "presenton", version, about = "Kinora server")]
 pub struct Config {
     /// Address to listen on.
     #[arg(long, env = "PRESENTON_LISTEN", default_value = "127.0.0.1:5001")]

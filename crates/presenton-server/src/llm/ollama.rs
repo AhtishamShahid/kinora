@@ -225,7 +225,7 @@ fn unreachable_error(env: &LlmEnv, ollama_url: Option<&str>) -> ApiError {
         Ok(url) => ApiError::http(
             503,
             format!(
-                "Could not connect to Ollama at {url}. Make sure Ollama is running and reachable from Presenton. When Presenton runs in Docker, use host.docker.internal instead of localhost."
+                "Could not connect to Ollama at {url}. Make sure Ollama is running and reachable from Kinora. When Kinora runs in Docker, use host.docker.internal instead of localhost."
             ),
         ),
         Err(e) => e,

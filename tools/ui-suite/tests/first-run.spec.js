@@ -62,7 +62,7 @@ test("set up the account and the providers", covers("AUTH-02", "AUTH-03", "AUTH-
   await pick(t, t.page.getByRole("combobox").nth(1), /mock-model/);
   await btn(t, "Continue to image provider").click();
   await until(t, t.page.getByRole("heading", { name: "Image Generation Settings" }), "the image step");
-  await t.shot("images", { of: "page" });
+  await t.shot("images", { of: "page", own: "own-brand" });
   await btn(t, "1 Text Provider").click();
   await expect(t.page.getByRole("heading", { name: "Text Generation Settings" })).toBeVisible();
   await btn(t, "Continue to image provider").click();

@@ -14,7 +14,7 @@
       "shapes": [
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 1",
+          "name": "Kinora Native Icon 1",
           "xfrm": {
             "x": 10.0,
             "y": 10.0,
@@ -45,7 +45,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 2",
+          "name": "Kinora Native Icon 2",
           "xfrm": {
             "x": 150.0,
             "y": 10.0,
@@ -76,7 +76,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 3",
+          "name": "Kinora Native Icon 3",
           "xfrm": {
             "x": 300.0,
             "y": 10.0,
@@ -102,7 +102,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 4",
+          "name": "Kinora Native Icon 4",
           "xfrm": {
             "x": 450.0,
             "y": 10.0,
@@ -133,7 +133,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 5",
+          "name": "Kinora Native Icon 5",
           "xfrm": {
             "x": 600.0,
             "y": 10.0,
@@ -159,7 +159,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 6",
+          "name": "Kinora Native Icon 6",
           "xfrm": {
             "x": 750.0,
             "y": 10.0,
@@ -185,7 +185,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 7",
+          "name": "Kinora Native Icon 7",
           "xfrm": {
             "x": 900.0,
             "y": 10.0,
@@ -212,7 +212,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 8",
+          "name": "Kinora Native Icon 8",
           "xfrm": {
             "x": 10.0,
             "y": 200.0,
@@ -238,7 +238,7 @@
         },
         {
           "kind": "pic",
-          "name": "Presenton Native SVG Image 1",
+          "name": "Kinora Native SVG Image 1",
           "descr": "",
           "xfrm": {
             "x": 300.0,
@@ -278,7 +278,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 9",
+          "name": "Kinora Native Icon 9",
           "xfrm": {
             "x": 450.0,
             "y": 200.0,
@@ -304,7 +304,7 @@
         },
         {
           "kind": "sp",
-          "name": "Presenton Native Icon 10",
+          "name": "Kinora Native Icon 10",
           "xfrm": {
             "x": 600.0,
             "y": 200.0,
