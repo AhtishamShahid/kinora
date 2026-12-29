@@ -19,7 +19,7 @@
 //!
 //! Safety: before the first write the database is copied with `VACUUM INTO`
 //! to `<db>.bak-<revision>` (`<db>.bak-unversioned` for a legacy database;
-//! `.1`, `.2`, ... is appended if that name is taken). All steps then run in
+//! `.1`, `.2`, ... is appended if that name is taken by a copy that differs). All steps then run in
 //! one transaction with foreign-key enforcement off (as alembic runs them;
 //! with it on, `DROP TABLE` during a rebuild would cascade-delete child
 //! rows). `alembic_version` is updated after every step inside that
@@ -304,19 +304,49 @@ async fn backup(conn: &mut SqliteConnection, db: &Path, revision: Option<&str>) 
     let label = revision.unwrap_or("unversioned");
     let base = format!("{}.bak-{label}", db.display());
     let mut path = PathBuf::from(&base);
+    let mut earlier = Vec::new();
     let mut n = 0;
     while path.exists() {
         n += 1;
+        earlier.push(path);
         path = PathBuf::from(format!("{base}.{n}"));
     }
     let target = path.to_str().context("backup path is not valid UTF-8")?;
-    sqlx::query("VACUUM INTO ?")
-        .bind(target)
-        .execute(&mut *conn)
-        .await
-        .with_context(|| format!("writing backup {}", path.display()))?;
+    if let Err(e) = sqlx::query("VACUUM INTO ?").bind(target).execute(&mut *conn).await {
+        // Half a copy, for example of a full disk.
+        let _ = std::fs::remove_file(&path);
+        return Err(e).with_context(|| format!("writing backup {}", path.display()));
+    }
+    // Each start after a migration that failed makes the same copy again.
+    for old in earlier {
+        if same_content(&old, &path).unwrap_or(false) {
+            std::fs::remove_file(&path)?;
+            tracing::info!(backup = %old.display(), "the database is backed up already");
+            return Ok(old);
+        }
+    }
     tracing::info!(backup = %path.display(), "backed up database before migrating");
     Ok(path)
+}
+
+fn same_content(one: &Path, other: &Path) -> std::io::Result<bool> {
+    use std::io::{BufRead, BufReader};
+    if std::fs::metadata(one)?.len() != std::fs::metadata(other)?.len() {
+        return Ok(false);
+    }
+    let [mut one, mut other] = [BufReader::new(std::fs::File::open(one)?), BufReader::new(std::fs::File::open(other)?)];
+    loop {
+        let (left, right) = (one.fill_buf()?, other.fill_buf()?);
+        let n = left.len().min(right.len());
+        if n == 0 {
+            return Ok(left.len() == right.len());
+        }
+        if left[..n] != right[..n] {
+            return Ok(false);
+        }
+        one.consume(n);
+        other.consume(n);
+    }
 }
 
 // ---------------------------------------------------------------------------

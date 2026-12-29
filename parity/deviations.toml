@@ -90,6 +90,7 @@ area = "static"
 old = "a missing /static or /app_data file gets nginx's HTML error page ('404 Not Found ... nginx/1.24.0 (Ubuntu)')"
 new = "same status (404, or 401/403 for protected app_data), empty body; there is no nginx any more"
 goldens = ["goldens/contract/70-icons-fonts.json#step4"]
+override = "goldens/new-stack/70-icons-fonts.json"
 status = "approved"
 
 [[deviation]]

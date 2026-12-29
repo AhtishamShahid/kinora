@@ -105,9 +105,10 @@ async fn setup(State(state): State<AppState>, JsonBody(body): JsonBody) -> ApiRe
     let Some(user) = users::create(&state.db, new).await? else {
         return Err(ApiError::http(409, "Credentials already configured"));
     };
+    let _ = state.config.admin.set(user.id);
     let path = state.user_config_path.clone();
     let (name, h) = (user.username.clone(), hash.clone());
-    tokio::task::spawn_blocking(move || auth::persist_admin_credentials(&path, &name, &h))
+    tokio::task::spawn_blocking(move || auth::persist_admin_credentials(&path, &name, &h, false))
         .await
         .map_err(anyhow::Error::from)??;
     Ok(Json(json!({ "configured": true, "authenticated": false, "username": user.username, "role": "admin" })))

@@ -34,6 +34,9 @@ fn decode(content_type: Option<&str>, bytes: &Bytes) -> Result<Value, ApiError> 
             "model_attributes_type",
         )]));
     }
+    if too_many_values(bytes) {
+        return Err(ApiError::raw(413, json!({ "detail": "Request body too large" })));
+    }
     serde_json::from_slice(bytes).map_err(|e| {
         let text = String::from_utf8_lossy(bytes);
         let pos = char_offset(&text, e.line(), e.column());
@@ -118,6 +121,25 @@ pub fn too_large() -> ApiError {
 
 /// Largest JSON body: whole decks, but no files. Parsed, JSON can take 60 times as much memory.
 const MAX_JSON_BYTES: usize = 16 * 1024 * 1024;
+
+/// Most values in a JSON body. 16 MB of a real deck have about as many, so this stops only bodies made of
+/// tiny ones, such as `[0,0,…]`: each value takes up to some hundred bytes of memory, however short its text.
+const MAX_JSON_VALUES: usize = 1_000_000;
+
+/// Whether a JSON text has more than [`MAX_JSON_VALUES`] values, without parsing it.
+#[must_use]
+pub fn too_many_values(json: &[u8]) -> bool {
+    let (mut values, mut text, mut escaped) = (0, false, false);
+    for &b in json {
+        if text {
+            (escaped, text) = (b == b'\\' && !escaped, b != b'"' || escaped);
+        } else {
+            text = b == b'"';
+            values += usize::from(matches!(b, b',' | b'[' | b'{'));
+        }
+    }
+    values > MAX_JSON_VALUES
+}
 
 /// Largest body of settings and other short requests.
 pub const MAX_SETTINGS_BYTES: usize = 1024 * 1024;
@@ -647,6 +669,18 @@ impl IntRule<'_, '_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A few bytes a value must not become a gigabyte of memory.
+    #[test]
+    fn values_are_counted() {
+        let text = format!("[\"{}\\\"{}\"]", "[,{".repeat(MAX_JSON_VALUES), ",".repeat(9));
+        assert!(!too_many_values(text.as_bytes()), "inside a text they are no values");
+        assert!(!too_many_values(format!("[0{}]", ",0".repeat(MAX_JSON_VALUES - 1)).as_bytes()));
+        for (one, times) in [("0,", 1), ("[],", 1), ("{\"\":0},", 1), ("\"\\\\\",", 1)] {
+            let body = Bytes::from(format!("[{}0]", one.repeat(MAX_JSON_VALUES * times)));
+            assert!(matches!(decode(Some("application/json"), &body), Err(ApiError::Raw { .. })), "{one}");
+        }
+    }
 
     #[test]
     fn reports_like_pydantic() {

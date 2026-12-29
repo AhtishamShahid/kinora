@@ -58,7 +58,9 @@ use crate::state::{AppState, Inner};
 pub async fn start(config: Config, env: impl Fn(&str) -> Option<String>) -> Result<AppState> {
     let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
     bootstrap::run(&config.app_data_dir, &user_config_path, &env)?;
-    let state = build_state(config).await?;
+    // The desktop app has no accounts, and the environment may be another program's.
+    let login = if config.desktop { auth::admin::Login::default() } else { auth::admin::Login::of(&env) };
+    let state = open(config, login).await?;
     bootstrap::warn_about_ignored(&provider_settings::raw(&state.db).await?, &env);
     Ok(state)
 }
@@ -70,12 +72,20 @@ pub async fn serve(listener: TcpListener, app: Router, shutdown: impl Future<Out
 
 /// Open storage and build the application state.
 pub async fn build_state(config: Config) -> Result<AppState> {
+    open(config, auth::admin::Login::default()).await
+}
+
+/// [`build_state`] with the administrator's login of the environment.
+pub async fn open(config: Config, login: auth::admin::Login) -> Result<AppState> {
     std::fs::create_dir_all(&config.app_data_dir)
         .with_context(|| format!("creating {}", config.app_data_dir.display()))?;
     memory::init(&config.app_data_dir);
     export::native::set_font_dirs(config.font_dirs.clone().unwrap_or_default().0);
     let db = db::connect(&config.database_url()).await?;
     let user_config_path = config.user_config_path.clone().unwrap_or_else(|| config.app_data_dir.join("userConfig.json"));
+    if let Some(admin) = auth::admin::prepare(&db, &user_config_path, login).await? {
+        let _ = config.admin.set(admin);
+    }
     let secret_path = user_config_path.clone();
     let auth_secret = tokio::task::spawn_blocking(move || auth::get_or_create_secret(&secret_path)).await??;
     async_tasks::fail_interrupted(&db).await?;

@@ -1,5 +1,6 @@
 //! Accounts, sessions and API keys.
 
+pub mod admin;
 pub mod api_keys;
 pub mod desktop;
 pub mod guard;
@@ -49,12 +50,12 @@ pub fn get_or_create_secret(config_path: &Path) -> Result<String> {
     Ok(created)
 }
 
-/// Keep the recovery copy of the primary admin credential in `userConfig.json`.
-pub fn persist_admin_credentials(config_path: &Path, username: &str, password_hash: &str) -> Result<()> {
+/// Keep the recovery copy of the primary admin credential in `userConfig.json`. A new secret ends all sessions.
+pub fn persist_admin_credentials(config_path: &Path, username: &str, password_hash: &str, new_secret: bool) -> Result<()> {
     user_config::update(config_path, |mut c| {
         c.insert("AUTH_USERNAME".into(), Value::String(username.trim().to_owned()));
         c.insert("AUTH_PASSWORD_HASH".into(), Value::String(password_hash.to_owned()));
-        if c.get("AUTH_SECRET_KEY").and_then(Value::as_str).is_none_or(str::is_empty) {
+        if new_secret || c.get("AUTH_SECRET_KEY").and_then(Value::as_str).is_none_or(str::is_empty) {
             c.insert("AUTH_SECRET_KEY".into(), Value::String(random_b64url(32)));
         }
         c

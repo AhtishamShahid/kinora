@@ -107,10 +107,11 @@ pub fn is_authorized(path_or_uri: &str, app_data_dir: &Path, user_id: uuid::Uuid
 }
 
 /// Whether a request of `owner` may use this file of the app data directory: a shared one or one of
-/// their own. Without accounts, everything but the server's own files (settings, database).
-fn is_readable(parts: &[String], owner: Owner) -> bool {
+/// their own, for the administrator also what was made before there were accounts. Without accounts,
+/// everything but the server's own files (settings, database).
+fn is_readable(config: &Config, parts: &[String], owner: Owner) -> bool {
     match owner.0 {
-        Some(user) => namespace_authorized(parts, user, false),
+        Some(user) => namespace_authorized(parts, user, config.admin.get() == Some(&user)),
         None => parts.len() > 1 && (SHARED_ROOTS.contains(&parts[0].as_str()) || PRIVATE_ROOTS.contains(&parts[0].as_str())),
     }
 }
@@ -132,7 +133,7 @@ pub fn readable_file(config: &Config, owner: Owner, path: &Path) -> Option<PathB
     }
     if let Ok(relative) = file.strip_prefix(&app_data) {
         let parts: Vec<String> = relative.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
-        return is_readable(&parts, owner).then_some(file);
+        return is_readable(config, &parts, owner).then_some(file);
     }
     real(&config.static_dir).is_some_and(|dir| file.starts_with(dir)).then_some(file)
 }
@@ -140,7 +141,7 @@ pub fn readable_file(config: &Config, owner: Owner, path: &Path) -> Option<PathB
 /// The file behind `/app_data/...`, if a request of `owner` may use it.
 #[must_use]
 pub fn readable_asset(config: &Config, owner: Owner, url: &str) -> Option<PathBuf> {
-    let parts = normalized_parts(url).filter(|parts| is_readable(parts, owner))?;
+    let parts = normalized_parts(url).filter(|parts| is_readable(config, parts, owner))?;
     let file = readable_file(config, owner, &parts.iter().fold(config.app_data_dir.clone(), |dir, part| dir.join(part)))?;
     // A link must not lead from one kind of files to another.
     let root = crate::temp_files::canonicalize(config.app_data_dir.join(&parts[0])).ok()?;

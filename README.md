@@ -107,7 +107,7 @@ The original's behaviour was recorded first, and every change is tested against 
 | API answers, and requests sent to AI providers | 24 scenarios, compared with recordings of Presenton |
 | Web pages in a real browser | 264 tests, comparing what is seen, asked of the server and saved |
 | Smart slides against Chromium | 99.7–100 % of boxes within half a pixel, over 207 test slides |
-| Unit and integration tests | 415 in Rust, 227 for the web UI |
+| Unit and integration tests | 424 in Rust, 227 for the web UI |
 
 Differences made on purpose are listed in [parity/deviations.toml](parity/deviations.toml).
 
@@ -165,6 +165,8 @@ docker run -d --name kinora -p 5050:80 -v kinora-data:/app_data \
 | `DISABLE_IMAGE_GENERATION` | `true`: slides without new pictures |
 | `WEB_GROUNDING`, `WEB_SEARCH_PROVIDER` | Let the model search the web |
 | `DISABLE_AUTH` | `true`: no login. Only for a machine nobody else can reach |
+| `AUTH_USERNAME`, `AUTH_PASSWORD` | Make the administrator's account at the first start, without the set-up page. The password needs 8 characters |
+| `RESET_AUTH` | `true` for one start: give the administrator the login above, for example after a lost password. Decks and settings stay; everybody signs in again, and API keys end. `AUTH_OVERRIDE_FROM_ENV` does the same |
 | `KINORA_ALLOWED_HOSTS` | Only with `DISABLE_AUTH`: names the server is opened by, such as `kinora.lan`, separated by commas. `localhost` and IP addresses always work |
 | `KINORA_PRIVATE_HOSTS` | Pictures in decks and webhooks on private addresses are refused, as decks could otherwise show pages of your network. Names or addresses to allow, such as `n8n,192.168.1.20`, separated by commas; `*` for all. The desktop app allows all |
 | `KINORA_COMMUNITY_ENABLED` | `true`: show Presenton's public gallery of decks. Off by default, as it asks their server |

@@ -206,3 +206,44 @@ fn lenient_input() {
     let v = pptx_inspect::inspect(Cursor::new(bytes)).unwrap();
     assert_eq!(v["slides"][0]["shapes"].as_array().unwrap().len(), 2);
 }
+
+/// Characters that XML cannot carry, in every text of every probe.
+#[test]
+fn forbidden_characters_are_left_out() {
+    fn mark(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(m) => {
+                for (k, v) in m.iter_mut() {
+                    match v {
+                        serde_json::Value::String(s) if matches!(k.as_str(), "text" | "title" | "name" | "note" | "label") => {
+                            s.push_str("\u{1}\u{fffe}\u{ffff}\u{fffd}\u{1f600}");
+                        }
+                        v => mark(v),
+                    }
+                }
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(mark),
+            _ => {}
+        }
+    }
+    let mut kept = 0;
+    for (name, input) in probes() {
+        let mut deck = serde_json::from_str(&std::fs::read_to_string(input).unwrap()).unwrap();
+        mark(&mut deck);
+        let deck: Presentation = serde_json::from_value(deck).unwrap();
+        let opts = Options { resolve_picture: Some(&resolve), ..Options::default() };
+        let bytes = kinora_pptx::write_with(&deck, Cursor::new(Vec::new()), &opts).unwrap().into_inner();
+        let mut zip = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap();
+        for i in 0..zip.len() {
+            let mut part = zip.by_index(i).unwrap();
+            if Path::new(part.name()).extension().is_none_or(|e| e != "xml") {
+                continue;
+            }
+            let mut text = String::new();
+            part.read_to_string(&mut text).unwrap();
+            assert!(!text.contains(['\u{1}', '\u{fffe}', '\u{ffff}']), "{name}: {}", part.name());
+            kept += text.matches("\u{fffd}\u{1f600}").count();
+        }
+    }
+    assert!(kept > 50, "the texts are in the files: {kept}");
+}

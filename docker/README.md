@@ -19,8 +19,9 @@ Every environment variable the old image read for settings (`LLM`, `OPENAI_API_K
 `*_MODEL`, `IMAGE_PROVIDER`, `PEXELS_API_KEY`, `WEB_GROUNDING`, ... — the list in
 `crates/kinora-server/src/bootstrap.rs`) is still read. As before, the
 values are **saved at the first start, and later a saved value wins**: change it on the settings page. The log names the
-variables that do not count. `DISABLE_AUTH`, `PRESENTATION_GENERATION_MODE`
-and `DATABASE_URL` work as before (the schema is always migrated at start).
+variables that do not count. `DISABLE_AUTH`, `PRESENTATION_GENERATION_MODE`,
+`AUTH_USERNAME`, `AUTH_PASSWORD`, `RESET_AUTH` and `AUTH_OVERRIDE_FROM_ENV` work as before. `DATABASE_URL` takes `sqlite://` addresses only: PostgreSQL and MySQL are not supported. The schema is
+always migrated at start.
 
 Variables that began with `PRESENTON_` begin with `KINORA_` now; the log names those still set under the
 old name. Data, settings and API keys made before keep working, but not `LLM=presenton`: Presenton Cloud

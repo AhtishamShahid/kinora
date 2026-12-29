@@ -228,6 +228,41 @@ async fn upgrades_match_the_old_stack() {
     assert!(failures.is_empty(), "{} of {} cases failed:\n\n{}", failures.len(), manifest.len(), failures.join("\n\n"));
 }
 
+/// Starting again after a migration that failed must not fill the disk with copies.
+#[tokio::test]
+async fn one_backup_per_failed_migration() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = unpack("rev_03_95b5127e93cd", dir.path());
+    let url = format!("sqlite://{}", path.display());
+    let run = async |sql: &str| {
+        let mut conn = open(&path).await;
+        sqlx::raw_sql(sql).execute(&mut conn).await.expect("sql");
+        conn.close().await.expect("close");
+    };
+    run("CREATE TRIGGER fail BEFORE UPDATE ON alembic_version BEGIN SELECT RAISE(ABORT, 'broken'); END").await;
+    for _ in 0..3 {
+        let error = format!("{:#}", db::connect(&url).await.expect_err("fails"));
+        assert!(error.contains(".bak-95b5127e93cd)"), "{error}");
+        assert_eq!(backups(dir.path()).len(), 1);
+    }
+    // Another content is another backup.
+    run("CREATE TABLE something (id INTEGER)").await;
+    for _ in 0..2 {
+        assert!(db::connect(&url).await.is_err());
+        assert_eq!(backups(dir.path()).len(), 2);
+    }
+    run("DROP TRIGGER fail").await;
+    db::connect(&url).await.expect("upgraded").close().await;
+}
+
+#[tokio::test]
+async fn other_databases_are_refused_without_their_password() {
+    for url in ["postgresql://me:secret@host/db", "mysql://me:secret@host/db", "me:secret@host"] {
+        let error = format!("{:#}", db::connect(url).await.expect_err("refused"));
+        assert!(error.contains("sqlite://") && !error.contains("secret"), "{error}");
+    }
+}
+
 /// Every historical revision has a fixture.
 #[test]
 fn every_revision_is_covered() {

@@ -40,14 +40,10 @@ pub fn angle(deg: f64) -> i64 {
 /// Escape text for XML content and attribute values.
 #[must_use]
 pub fn esc(s: &str) -> std::borrow::Cow<'_, str> {
-    // Strip characters XML 1.0 cannot carry (C0 controls other than tab/LF/CR).
-    if s.chars()
-        .any(|c| (c as u32) < 0x20 && !matches!(c, '\t' | '\n' | '\r'))
-    {
-        let cleaned: String = s
-            .chars()
-            .filter(|&c| (c as u32) >= 0x20 || matches!(c, '\t' | '\n' | '\r'))
-            .collect();
+    // Characters that XML 1.0 cannot carry are left out.
+    let allowed = |c: char| matches!(c, '\t' | '\n' | '\r' | ' '..='\u{fffd}' | '\u{10000}'..);
+    if !s.chars().all(allowed) {
+        let cleaned: String = s.chars().filter(|&c| allowed(c)).collect();
         return std::borrow::Cow::Owned(quick_xml::escape::escape(cleaned.as_str()).into_owned());
     }
     quick_xml::escape::escape(s)

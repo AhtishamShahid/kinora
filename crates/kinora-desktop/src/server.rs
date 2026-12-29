@@ -78,6 +78,7 @@ fn config(resources: &Path, data: &Path) -> Config {
         user_config_path: None,
         database_url: None,
         disable_auth: login_disabled(),
+        admin: Arc::default(),
         allowed_hosts: Vec::new(),
         private_hosts: Vec::new(),
         templates_dir: resources.join("templates"),

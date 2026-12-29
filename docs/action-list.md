@@ -3,7 +3,8 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: everything critical, high and medium (A1 to A3, B1 to B16, C1 to C13)**, D7 and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: everything critical, high and medium (A1 to A3, B1 to B16, C1 to C13), and
+all low items (D1 to D11)**. 46 needed nothing.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -68,13 +69,17 @@ large decks. Counts and depth are limited with B8 and B9.
 
 | Do | What is wrong | Findings | Checked | Size |
 |---|---|---|---|---|
-| **D1** Send the Open WebUI key only to its own server | If its answer names another host, that host gets the key. The original does the same | 27 (was medium) | run | S |
-| **D2** Chat history: check the deck's owner | Who knows both random ids of somebody's chat can read it. The original does the same | 41 | run | S |
-| **D3** Keep one backup per failed migration | Each failed start leaves a full copy of the database | 39 | run | S |
-| **D4** Say that only SQLite is supported, and do not print the address | The docs say `DATABASE_URL` works as before. The error prints a Postgres address with its password | 45, new | read | S |
-| **D5** Remove U+FFFE and U+FFFF from exported text | They make the XML of the `.pptx` invalid | 48 | run | S |
-| **D6** Bring `parity/parity.toml` up to date | 222 entries say "todo", many of them done | 47 | counted | M |
+| ~~**D1**~~ **Fixed.** Send the Open WebUI key only to its own server | If its answer names another host, that host gets the key. The original does the same | 27 (was medium) | run | S |
+| ~~**D2**~~ **Fixed.** Chat history: check the deck's owner | Who knows both random ids of somebody's chat can read it. The original does the same | 41 | run | S |
+| ~~**D3**~~ **Fixed.** Keep one backup per failed migration; a database that changed since gets another | Each failed start leaves a full copy of the database | 39 | run | S |
+| ~~**D4**~~ **Fixed.** Say that only SQLite is supported, and do not print the address | The docs say `DATABASE_URL` works as before. The error prints a Postgres address with its password | 45, new | read | S |
+| ~~**D5**~~ **Fixed.** Remove U+FFFE and U+FFFF from exported text | They make the XML of the `.pptx` invalid | 48 | run | S |
+| ~~**D6**~~ **Fixed.** Bring `parity/parity.toml` up to date. `tools/inventory/link_scenarios.py` derives it from the tests now: 264 verified against the old stack, 117 ported without such a test, 21 dropped with a reason | 222 entries say "todo", many of them done | 47 | counted | M |
 | ~~**D7**~~ **Fixed.** Regenerating a deck: drop a save that is still waiting | On a busy machine, the slides of the old version are saved while the new one is made. Seen in the browser suite under load, also before the fixes above | new | run | S |
+| ~~**D8**~~ **Fixed.** `AUTH_USERNAME`, `AUTH_PASSWORD`, `RESET_AUTH` and `AUTH_OVERRIDE_FROM_ENV`, and the login of installations from before accounts | They did nothing: no unattended set-up, no way back after a lost password, and old installations had to begin with a new account that did not own their decks. Found through D6 | new | run | M |
+| ~~**D9**~~ **Fixed.** Exports of the administrator: use pictures from before accounts | They were left out, though the page shows them | new | read | S |
+| ~~**D10**~~ **Fixed.** At most one million values in a JSON request. A full 16 MB deck has about as many | 16 MB of tiny values took about 1 GB of memory; now at most 280 MB | new | run | S |
+| ~~**D11**~~ **Fixed.** `--help` does not print the value of `DATABASE_URL` | It may have a password | new | read | S |
 | None | `LLM=presenton` was treated differently with and without other variables. Solved: Presenton Cloud is gone and that setting is cleared | 46 | run | – |
 
 ## Details

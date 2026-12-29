@@ -39,6 +39,9 @@ pub struct Rejection {
 
 /// Parse and validate a POST body.
 pub fn parse(body: &[u8]) -> Result<Message, Rejection> {
+    if crate::validate::too_many_values(body) {
+        return Err(Rejection { code: PARSE_ERROR, message: "Parse error: too many values".into() });
+    }
     let raw: Value = serde_json::from_slice(body).map_err(|e| Rejection {
         code: PARSE_ERROR,
         message: format!("Parse error: {}", parse_error_text(&e, body)),

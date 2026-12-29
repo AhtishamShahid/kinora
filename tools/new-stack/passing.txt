@@ -19,12 +19,15 @@
 56-chat
 57-template-create
 58-mcp
+59-next-static
 60-templates
+70-icons-fonts
 80-tasks-webhooks
 90-logout
 # 57-template-create / 58-mcp: template previews are rendered natively and
 # compared under the approved deviation export-preview-raster (dimensions +
 # perceptual similarity, see crates/parity-harness/src/preview.rs); 58 needs 57.
-# 70-icons-fonts: identical except step 4, deviation static-404-body (proposed).
+# 59-next-static: without the fields of deviation no-cloud-account; 70-icons-fonts: step 4 is deviation
+# static-404-body (override goldens in goldens/new-stack).
 # 43-images: step 7 is deviation image-delete-missing-500 (override golden
 # goldens/new-stack/43-images.json).

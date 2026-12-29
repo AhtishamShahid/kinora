@@ -22,7 +22,9 @@ pub const ALEMBIC_HEAD: &str = "026c0ba8b35c";
 /// Open (creating if needed) and bring the database to the current schema.
 pub async fn connect(url: &str) -> Result<Db> {
     let Some(path) = url.strip_prefix("sqlite://") else {
-        bail!("unsupported DATABASE_URL scheme (only sqlite:// is supported so far): {url}");
+        // Without the address: it may have a password.
+        let scheme = url.split_once("://").map_or("no scheme", |(scheme, _)| scheme);
+        bail!("DATABASE_URL must begin with sqlite://, the only database that Kinora supports (found: {scheme})");
     };
     let path = path.trim_start_matches('/');
     // On Windows an absolute path starts with a drive instead of a slash.

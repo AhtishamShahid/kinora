@@ -27,9 +27,14 @@ pub struct Config {
     #[arg(long, env = "USER_CONFIG_PATH")]
     pub user_config_path: Option<PathBuf>,
 
-    /// Database URL; defaults to SQLite at `<app data>/fastapi.db`.
-    #[arg(long, env = "DATABASE_URL")]
+    /// Address of the database, `sqlite:///path/to/file.db`: only `SQLite` is supported.
+    /// Defaults to `<app data>/fastapi.db`.
+    #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
     pub database_url: Option<String>,
+
+    /// The administrator's account, once there is one.
+    #[arg(skip)]
+    pub admin: std::sync::Arc<std::sync::OnceLock<uuid::Uuid>>,
 
     /// Single-user mode without login (desktop).
     #[arg(long, env = "DISABLE_AUTH", value_parser = parse_truthy, default_value = "false")]

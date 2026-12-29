@@ -287,6 +287,11 @@ fn origin(url: &str) -> String {
     }
 }
 
+/// Whether scheme, host and port are the same.
+fn same_server(a: &str, b: &str) -> bool {
+    matches!((reqwest::Url::parse(a), reqwest::Url::parse(b)), (Ok(a), Ok(b)) if a.origin() == b.origin())
+}
+
 fn generic(msg: impl Into<String>) -> ImageError {
     errors::normalize(&Failure::message(msg), "image provider", "image generation")
 }
@@ -703,7 +708,8 @@ impl ImageGenerator {
         } else if let Some(url) = item.get("url").and_then(Value::as_str).filter(|s| !s.is_empty()) {
             let url = if url.starts_with('/') { format!("{origin}{url}") } else { url.to_owned() };
             let mut req = self.http.get(outbound::url(&url).as_ref()).timeout(Duration::from_mins(2));
-            if !key.is_empty() {
+            // The key is for this server only, not for another one that its answer names.
+            if !key.is_empty() && same_server(&url, &base) {
                 req = req.bearer_auth(&key);
             }
             let resp = req.send().await.map_err(|e| transport(&e, "image provider"))?;
@@ -812,6 +818,44 @@ mod tests {
         for c in f["open_webui"].as_array().expect("owui") {
             assert_eq!(resolve_open_webui_api_base(c["input"].as_str().unwrap_or_default()), c["expected"].as_str().unwrap_or_default());
         }
+    }
+
+    /// The key for Open `WebUI` goes to its own server, not to another one that its answer names.
+    #[tokio::test]
+    async fn open_webui_key_stays_with_its_server() {
+        use axum::http::HeaderMap;
+        type Seen = std::sync::Arc<std::sync::Mutex<Vec<(String, bool)>>>;
+        async fn server(name: &'static str, picture: Option<String>, seen: Seen) -> String {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("listener");
+            let own = format!("http://{}", listener.local_addr().expect("address"));
+            let url = picture.unwrap_or_else(|| "/picture.png".into());
+            let app = axum::Router::new().fallback(move |uri: axum::http::Uri, headers: HeaderMap| {
+                seen.lock().expect("lock").push((format!("{name}{}", uri.path()), headers.contains_key("authorization")));
+                let url = url.clone();
+                async move { axum::Json(json!([{ "url": url }])) }
+            });
+            tokio::spawn(async move { axum::serve(listener, app).await });
+            own
+        }
+        let seen = Seen::default();
+        let dir = tempfile::tempdir().expect("directory");
+        let other = server("other", None, Seen::clone(&seen)).await;
+        for picture in [None, Some(format!("{other}/picture.png"))] {
+            let base = server("own", picture, Seen::clone(&seen)).await;
+            let settings = json!({"OPEN_WEBUI_IMAGE_URL": base, "OPEN_WEBUI_IMAGE_API_KEY": "secret"});
+            let images = ImageGenerator {
+                http: reqwest::Client::new(),
+                output_dir: dir.path().into(),
+                owner: Owner(None),
+                settings: ImageSettings::explicit(settings.as_object().cloned().unwrap_or_default()),
+            };
+            images.open_webui("a lake").await.expect("picture");
+        }
+        let post = ("own/api/v1/images/generations".to_owned(), true);
+        let expected = [post.clone(), ("own/picture.png".into(), true), post, ("other/picture.png".into(), false)];
+        assert_eq!(*seen.lock().expect("lock"), expected);
+        assert!(same_server("https://a.example/x", "https://a.example:443/api"));
+        assert!(!same_server("http://a.example/x", "https://a.example/x") && !same_server("https://a.example.evil/x", "https://a.example/x"));
     }
 
     #[test]

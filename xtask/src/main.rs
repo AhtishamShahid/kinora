@@ -42,8 +42,8 @@ struct Item {
 enum Status {
     #[default]
     Todo,
-    Harness,
     Ported,
+    Dropped,
     Verified,
 }
 
@@ -62,18 +62,18 @@ fn parity(strict: bool) -> Result<()> {
     for it in &inv.item {
         *by_area.entry(&it.area).or_default().entry(it.status).or_default() += 1;
     }
-    println!("{:<14} {:>6} {:>8} {:>7} {:>9} {:>6}", "area", "todo", "harness", "ported", "verified", "total");
+    println!("{:<14} {:>6} {:>8} {:>7} {:>9} {:>6}", "area", "todo", "dropped", "ported", "verified", "total");
     for (area, counts) in &by_area {
         let get = |s| counts.get(&s).copied().unwrap_or(0);
         let total: usize = counts.values().sum();
         println!(
             "{area:<14} {:>6} {:>8} {:>7} {:>9} {total:>6}",
-            get(Status::Todo), get(Status::Harness), get(Status::Ported), get(Status::Verified)
+            get(Status::Todo), get(Status::Dropped), get(Status::Ported), get(Status::Verified)
         );
     }
     println!("total items: {}", inv.item.len());
 
-    let untested: Vec<_> = inv.item.iter().filter(|i| i.tests.is_empty()).map(|i| i.id.as_str()).collect();
+    let untested: Vec<_> = inv.item.iter().filter(|i| i.tests.is_empty() && i.status != Status::Dropped).map(|i| i.id.as_str()).collect();
     if strict && !untested.is_empty() {
         bail!("{} items have no tests attached (first: {})", untested.len(), untested[0]);
     }

@@ -243,6 +243,10 @@ pub async fn load_history(
         return Ok(messages);
     }
     let Resource::Presentation(presentation_id) = resource else { return Ok(Vec::new()) };
+    // The memory store does not know owners.
+    if crate::presentations::get(db, owner, *presentation_id).await?.is_none() {
+        return Ok(Vec::new());
+    }
     let legacy = crate::chat::mem0::chat_load_history(*presentation_id, conversation_id).await;
     if !legacy.is_empty() {
         replace_messages(db, owner, resource, conversation_id, &legacy).await?;

@@ -1,0 +1,108 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/ppt/icons/search?query=growth%20chart&limit=10",
+    "status": 200,
+    "body": [
+      "/static/icons/bold/chart-bar-horizontal-bold.svg",
+      "/static/icons/bold/chart-pie-slice-bold.svg",
+      "/static/icons/bold/chart-bar-bold.svg",
+      "/static/icons/bold/trend-up-bold.svg",
+      "/static/icons/bold/chart-line-up-bold.svg",
+      "/static/icons/bold/chart-pie-bold.svg",
+      "/static/icons/bold/trend-down-bold.svg",
+      "/static/icons/bold/chart-scatter-bold.svg",
+      "/static/icons/bold/chart-line-down-bold.svg",
+      "/static/icons/bold/presentation-chart-bold.svg"
+    ]
+  },
+  {
+    "step": 1,
+    "method": "GET",
+    "path": "/api/v1/ppt/icons/search?query=coffee&limit=5&icon_weight=fill",
+    "status": 200,
+    "body": [
+      "/static/icons/fill/coffee-bean-fill.svg",
+      "/static/icons/fill/coffee-fill.svg",
+      "/static/icons/fill/tea-bag-fill.svg",
+      "/static/icons/fill/martini-fill.svg",
+      "/static/icons/fill/pint-glass-fill.svg"
+    ]
+  },
+  {
+    "step": 2,
+    "method": "GET",
+    "path": "/api/v1/ppt/fonts/list",
+    "status": 200,
+    "body": {
+      "fonts": [
+        {
+          "family_name": "Liberation Serif",
+          "file_size": 393692,
+          "filename": "ParityDisplay-Regular_<hex8>.ttf",
+          "font_name": "Liberation Serif",
+          "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_<hex8>.ttf",
+          "font_type": "font/ttf",
+          "font_url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf",
+          "format": "TrueType",
+          "full_name": "Liberation Serif",
+          "id": "<uuid>",
+          "normalized_family_name": "Liberation Serif",
+          "original_name": "ParityDisplay-Regular.ttf",
+          "postscript_name": "LiberationSerif",
+          "subfamily_name": "Regular",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "family_name": "Liberation Serif",
+          "file_size": 393692,
+          "filename": "ParityDisplay-Regular_<hex8>.ttf",
+          "font_name": "Liberation Serif",
+          "font_path": "<APPDATA>/fonts/ParityDisplay-Regular_<hex8>.ttf",
+          "font_type": "font/ttf",
+          "font_url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf",
+          "format": "TrueType",
+          "full_name": "Liberation Serif",
+          "id": "<uuid>",
+          "normalized_family_name": "Liberation Serif",
+          "original_name": "ParityDisplay-Regular.ttf",
+          "postscript_name": "LiberationSerif",
+          "subfamily_name": "Regular",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ],
+      "message": "Found 2 font files",
+      "success": true
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/ppt/fonts/uploaded",
+    "status": 200,
+    "body": {
+      "fonts": [
+        {
+          "id": "<uuid>",
+          "name": "Liberation Serif",
+          "url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf"
+        },
+        {
+          "id": "<uuid>",
+          "name": "Liberation Serif",
+          "url": "/app_data/fonts/ParityDisplay-Regular_<hex8>.ttf"
+        }
+      ]
+    }
+  },
+  {
+    "step": 4,
+    "method": "GET",
+    "path": "/static/icons/regular/does-not-exist.svg",
+    "status": 404,
+    "body": ""
+  }
+]
