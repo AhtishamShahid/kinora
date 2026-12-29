@@ -1,3 +1,4 @@
+import { GALLERY_AUTHOR } from "@/lib/upstream";
 import { ApiResponseError, ApiResponseHandler } from "./api-error-handler";
 import { getHeader } from "./header";
 import { getApiUrl } from "@/utils/api";
@@ -144,7 +145,7 @@ export function getCommunityPresentationTitle(
 export function getCommunityPresentationAuthor(
   presentation: CommunityPresentation
 ) {
-  return presentation.created_by?.trim() || "Presenton";
+  return presentation.created_by?.trim() || GALLERY_AUTHOR;
 }
 
 export function getCommunityReferenceIds(

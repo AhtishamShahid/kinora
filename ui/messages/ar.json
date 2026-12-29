@@ -203,7 +203,7 @@
     "viewsAria": "{count} مشاهدة",
     "likesAria": "{count} إعجاب",
     "aiSetup": "إعداد الذكاء الاصطناعي",
-    "managed": "تديرها Presenton",
+    "managed": "تديرها Presenton Cloud",
     "promptHeading": "الأمر",
     "promptHint": "الصقه في حقل الأمر.",
     "copyPromptAria": "نسخ الأمر النموذجي",
@@ -325,7 +325,7 @@
       "discordAria": "انضم إلى Kinora على Discord",
       "star": "نجمة",
       "byok": "BYOK",
-      "presenton": "Presenton"
+      "cloud": "Presenton Cloud"
     },
     "mode": {
       "label": "وضع العرض",
@@ -845,7 +845,7 @@
     },
     "card": {
       "unsupportedTitle": "عرض تقديمي غير مدعوم",
-      "unsupportedBody": "أُنشئ هذا العرض في إصدار أقدم من Presenton. رجّع الإصدار إلى إصدار متوافق لفتحه.",
+      "unsupportedBody": "أُنشئ هذا العرض في إصدار أقدم. رجّع الإصدار إلى إصدار متوافق لفتحه.",
       "unsupportedHint": "غير مدعوم في هذا الإصدار من Kinora",
       "previewUnavailable": "المعاينة غير متاحة",
       "duplicate": "نسخ",

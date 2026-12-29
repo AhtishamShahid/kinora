@@ -1,7 +1,7 @@
 //! Deterministic LLM mock for parity testing.
 //!
 //! Speaks the `OpenAI` Chat Completions and Responses wire formats (streaming and
-//! non-streaming), which is what Presenton uses for the `custom`/`openai`
+//! non-streaming), which is what Kinora uses for the `custom`/`openai`
 //! providers. Point both the old and the new stack at it and they receive the
 //! exact same replies.
 //!

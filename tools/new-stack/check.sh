@@ -31,16 +31,16 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 PORT=${PORT:-5001}
 [ -d "${TEMPLATES_DIR:-}" ] || { echo "TEMPLATES_DIR must point at the upstream templates/ directory" >&2; exit 2; }
-if [ "${PRESENTON_CHECK_NETNS:-0}" != 1 ]; then
+if [ "${KINORA_CHECK_NETNS:-0}" != 1 ]; then
   build=(-p parity-harness -p parity-mock-llm)
-  [ -n "${DOCKER_IMAGE:-}" ] || build+=(-p presenton-server)
+  [ -n "${DOCKER_IMAGE:-}" ] || build+=(-p kinora-server)
   cargo build -q "${build[@]}"
   if [ "${NO_NETNS:-0}" != 1 ] && [ -z "${DOCKER_IMAGE:-}" ] && unshare -n true 2>/dev/null; then
-    exec unshare -n env PRESENTON_CHECK_NETNS=1 bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
+    exec unshare -n env KINORA_CHECK_NETNS=1 bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
   fi
 fi
 UPSTREAM=$(cd "$TEMPLATES_DIR/.." && pwd)  # bundled static assets: $UPSTREAM/servers/fastapi/static
-WD=$(mktemp -d "${TMPDIR:-/tmp}/presenton-check.XXXXXX")
+WD=$(mktemp -d "${TMPDIR:-/tmp}/kinora-check.XXXXXX")
 SCENARIOS=parity/scenarios GOLDENS=goldens/contract PASSING=tools/new-stack/passing.txt
 if [ "${SINGLE_USER:-0}" = 1 ]; then
   SCENARIOS=parity/scenarios-single-user GOLDENS=goldens/single-user PASSING=tools/new-stack/passing-single-user.txt
@@ -62,33 +62,33 @@ for d in exports images uploads fonts templates pptx-to-html pptx-to-json; do mk
   --script parity/mock/llm-script.json --ext parity/mock/ext-routes.json >"$WD/mock.log" 2>&1 &
 MOCK_PID=$!
 # Same environment as tools/old-stack/start-full.sh.
-SERVER_ENV=(APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT"
+SERVER_ENV=(APP_DATA_DIRECTORY="$WD/appdata" TEMP_DIRECTORY="$WD/tmp" KINORA_LISTEN="127.0.0.1:$PORT"
   USER_CONFIG_PATH="$WD/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true MEM0_ENABLED="${MEM0_ENABLED:-false}"
-  PRESENTON_COMMUNITY_ENABLED=true PRESENTON_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community"
+  KINORA_COMMUNITY_ENABLED=true KINORA_COMMUNITY_API_URL="http://127.0.0.1:11999/_ext/community"
   NEXT_PUBLIC_URL="http://127.0.0.1:$PORT"
   PARITY_EXT_BASE="http://127.0.0.1:11999/_ext"
   PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com")
 [ -n "${DISABLE_AUTH:-}" ] && SERVER_ENV+=(DISABLE_AUTH="$DISABLE_AUTH")
-for v in MEM0_FASTEMBED_CACHE MEM0_SPACY_SITE_PACKAGES FASTEMBED_CACHE_PATH PRESENTON_SPACY_MODEL_DIR MEM0_SPACY_MODEL; do
+for v in MEM0_FASTEMBED_CACHE MEM0_SPACY_SITE_PACKAGES FASTEMBED_CACHE_PATH KINORA_SPACY_MODEL_DIR MEM0_SPACY_MODEL; do
   [ -n "${!v:-}" ] && SERVER_ENV+=("$v=${!v}")
 done
 if [ -n "${DOCKER_IMAGE:-}" ]; then
   denv=(); for e in "${SERVER_ENV[@]}"; do denv+=(-e "$e"); done
   chmod 755 "$WD"  # the image's unprivileged user must reach the mounted app data
-  docker run --rm --name "presenton-check-$$" --network host -v "$WD:$WD" -v "$ROOT/parity/fixtures:$ROOT/parity/fixtures:ro" \
-    -e PRESENTON_USER_CONFIG_FROM_ENV=false "${denv[@]}" "$DOCKER_IMAGE" >"$WD/server.log" 2>&1 &
+  docker run --rm --name "kinora-check-$$" --network host -v "$WD:$WD" -v "$ROOT/parity/fixtures:$ROOT/parity/fixtures:ro" \
+    -e KINORA_USER_CONFIG_FROM_ENV=false "${denv[@]}" "$DOCKER_IMAGE" >"$WD/server.log" 2>&1 &
 else
   env "${SERVER_ENV[@]}" \
-    PRESENTON_TEMPLATES_DIR="$TEMPLATES_DIR" PRESENTON_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
-    PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
+    KINORA_TEMPLATES_DIR="$TEMPLATES_DIR" KINORA_STATIC_DIR="$UPSTREAM/servers/fastapi/static" \
+    KINORA_ICON_STORE="$ROOT/crates/kinora-server/data/icons/icons-vectorstore.bin" \
+    KINORA_FASTEMBED_ICON_CACHE_DIR="$UPSTREAM/servers/fastapi/fastembed_cache" \
     PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/opt/pw-browsers/chromium}" \
-    ./target/debug/presenton >"$WD/server.log" 2>&1 &
+    ./target/debug/kinora >"$WD/server.log" 2>&1 &
 fi
 SERVER_PID=$!
 cleanup() {
   if [ "${KEEP:-0}" != 1 ]; then
-    [ -n "${DOCKER_IMAGE:-}" ] && docker stop -t 5 "presenton-check-$$" >/dev/null 2>&1
+    [ -n "${DOCKER_IMAGE:-}" ] && docker stop -t 5 "kinora-check-$$" >/dev/null 2>&1
     kill "$SERVER_PID" "$MOCK_PID" 2>/dev/null || true
     # The container's files belong to its own user: let a container delete them.
     [ -n "${DOCKER_IMAGE:-}" ] && docker run --rm --user 0 --entrypoint find -v "$WD:$WD" "$DOCKER_IMAGE" "$WD" -mindepth 1 -delete

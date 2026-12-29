@@ -19,7 +19,7 @@ from flatten import flatten
 
 
 def static(html, css, charts):
-    m = re.search(r"<script>window\.__PRESENTON_DECK__=(.*?);</script>", html, re.S)
+    m = re.search(r"<script>window\.__KINORA_DECK__=(.*?);</script>", html, re.S)
     deck = json.loads(m[1])
     slides = deck["smart"]
     assert len(slides) == len(charts)
@@ -33,7 +33,7 @@ def static(html, css, charts):
         assert n == 1, slide["instanceId"]
     deck.update(smart=[], tailwind=None)
     config = json.dumps(deck, ensure_ascii=False).replace("<", "\\u003c")
-    html = html.replace(m[0], f"<script>window.__PRESENTON_DECK__={config};</script>")
+    html = html.replace(m[0], f"<script>window.__KINORA_DECK__={config};</script>")
     head, sep, rest = html.partition("</head>")
     return f"{head}<style>{css}</style>{sep}{rest}"
 

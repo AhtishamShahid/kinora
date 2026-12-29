@@ -5,7 +5,7 @@
 // For every input HTML (a deck following the export DOM contract:
 // #presentation-slides-wrapper > one child per slide, notes in data-speaker-note):
 //   <out>/<name>.json           pptx-inspect --no-parts of export-core's html-to-any PPTX
-//   <out>/<name>.snapshot.json  BoxSnapshot from crates/presenton-export/assets/snapshot.js
+//   <out>/<name>.snapshot.json  BoxSnapshot from crates/kinora-export/assets/snapshot.js
 // Asset URLs (/static, /vendor, /app_data/templates, Google Fonts) are served offline by
 // tools/export-design/serve-assets.mjs; the random local origin is written as
 // http://127.0.0.1:5001 in the snapshot so recordings are stable.
@@ -109,10 +109,10 @@ async function exportOne(file) {
 }
 
 // ---- snapshot in the same Chromium ------------------------------------------
-const snapshotJs = await fs.readFile(path.join(here, "../../../crates/presenton-export/assets/snapshot.js"), "utf8");
+const snapshotJs = await fs.readFile(path.join(here, "../../../crates/kinora-export/assets/snapshot.js"), "utf8");
 export async function settle(page, deck = false) {
-  // presenton-scene deck documents flag readiness (fonts loaded, text fitted, charts drawn).
-  if (deck) await page.waitForFunction(() => document.documentElement.dataset.presentonDeck === "ready", null, { timeout: 30000 });
+  // kinora-scene deck documents flag readiness (fonts loaded, text fitted, charts drawn).
+  if (deck) await page.waitForFunction(() => document.documentElement.dataset.kinoraDeck === "ready", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const imgs = Array.from(document.images);
     await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
@@ -144,7 +144,7 @@ async function snapshotAll(files) {
     try {
       const html = await fs.readFile(file, "utf8");
       await page.setContent(absolutize(html), { waitUntil: "load", timeout: 60000 });
-      await settle(page, html.includes("presentonDeck"));
+      await settle(page, html.includes("kinoraDeck"));
       const snap = await page.evaluate(`(${snapshotJs})({})`);
       const text = JSON.stringify(snap).replaceAll(origin, STABLE_ORIGIN);
       await fs.writeFile(path.join(out, `${name}.snapshot.json`), `${text}\n`);

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Differential fuzzing of presenton-scene::html against upstream's renderer.
+// Differential fuzzing of kinora-scene::html against upstream's renderer.
 //
 //   node tools/scene/fuzz.mjs --nextjs <upstream>/servers/nextjs [--seed N] [--count N] [--out DIR]
 //
 // Generates synthetic Template V2 slides (every element type, every infographic and chart kind,
 // odd values) plus mutated copies of the golden corpus inputs, renders them with
 // tools/scene/reference.mjs (upstream TypeScript) and with the `scene-render` example of
-// presenton-scene, and reports the cases whose HTML differs. KaTeX output inside math spans is
+// kinora-scene, and reports the cases whose HTML differs. KaTeX output inside math spans is
 // ignored (the Rust renderer delegates it to a hook).
 import fs from "node:fs";
 import path from "node:path";
@@ -210,7 +210,7 @@ function mutate(v, p) {
   return v;
 }
 
-const corpus = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(repo, "crates/presenton-scene/tests/fixtures/template-inputs.json.gz"))).toString("utf8"));
+const corpus = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(repo, "crates/kinora-scene/tests/fixtures/template-inputs.json.gz"))).toString("utf8"));
 const cases = [];
 for (let i = 0; i < count; i++) {
   if (chance(0.3)) {
@@ -225,7 +225,7 @@ for (let i = 0; i < count; i++) {
 const casesPath = path.join(outDir, "cases.json");
 fs.writeFileSync(casesPath, JSON.stringify(cases));
 execFileSync("node", [path.join(here, "reference.mjs"), "--nextjs", nextjs, "render", casesPath, path.join(outDir, "upstream.json")], { stdio: "inherit" });
-execFileSync("cargo", ["run", "-q", "-p", "presenton-scene", "--example", "scene-render", "--", casesPath, path.join(outDir, "rust.json")], { cwd: repo, stdio: "inherit" });
+execFileSync("cargo", ["run", "-q", "-p", "kinora-scene", "--example", "scene-render", "--", casesPath, path.join(outDir, "rust.json")], { cwd: repo, stdio: "inherit" });
 const up = JSON.parse(fs.readFileSync(path.join(outDir, "upstream.json"), "utf8"));
 const rs = JSON.parse(fs.readFileSync(path.join(outDir, "rust.json"), "utf8"));
 // Lone surrogates (an emoji split by slice/split upstream) cannot exist in a Rust String; as

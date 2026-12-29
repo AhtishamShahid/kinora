@@ -6,10 +6,10 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
-const publicDirectory = process.env.PRESENTON_NEXTJS_PUBLIC_DIR; // upstream's public/
+const publicDirectory = process.env.KINORA_NEXTJS_PUBLIC_DIR; // upstream's public/
 
 test("inserted image frames and collages use a scalable vector placeholder", { skip: !publicDirectory }, async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "presenton-image-placeholder-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "kinora-image-placeholder-"));
   try {
     const output = path.join(directory, "insert-elements.mjs");
     await build({

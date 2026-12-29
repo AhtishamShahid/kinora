@@ -1,0 +1,76 @@
+{
+ "name": "openai_empty_choices",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "x",
+    "object": "chat.completion",
+    "created": 1,
+    "model": "m",
+    "choices": []
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMError",
+   "status_code": 400,
+   "message": "No content returned from LLM",
+   "provider": "openai",
+   "kinora": {
+    "status": 400,
+    "detail": "The AI provider rejected the request. Check the selected model and provider settings, or try a smaller request.",
+    "code": "provider_request_rejected",
+    "retryable": false
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "max_completion_tokens": 8192
+    }
+   }
+  ]
+ }
+}

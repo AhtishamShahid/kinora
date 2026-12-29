@@ -1,3 +1,4 @@
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { DEFAULT_OPENAI_IMAGE_PROVIDER } from "@/utils/providerConstants";
 import { setLLMConfig } from "@/store/slices/userConfig";
 import { store } from "@/store/store";
@@ -114,7 +115,7 @@ export const getLLMConfigValidationError = (
   }
 
   const llm = llmConfig.LLM;
-  if (llm === "presenton") {
+  if (llm === CLOUD_PROVIDER) {
     return null;
   }
 
@@ -412,8 +413,8 @@ export function syncStoreAfterCodexSignOut(): void {
   );
 }
 
-/** Clear the stale cloud selection immediately after Presenton is disconnected. */
-export function syncStoreAfterPresentonDisconnect(): void {
+/** Clear the stale cloud selection immediately after the cloud account is disconnected. */
+export function syncStoreAfterCloudDisconnect(): void {
   const prev = store.getState().userConfig.llm_config;
   store.dispatch(
     setLLMConfig({

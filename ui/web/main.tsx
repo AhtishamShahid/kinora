@@ -7,10 +7,11 @@ import TailwindBrowserRuntime from "@/components/runtime/TailwindBrowserRuntime"
 import UpdateNotice from "@/components/runtime/UpdateNotice";
 import { Toaster } from "@/components/ui/sonner";
 import { ClientIntl, loadLocale } from "@/i18n/ClientIntl";
+import { renameStoredKeys } from "@/lib/upstream";
 import { prefetchAuthStatus } from "@/utils/clientRuntime";
 import { Router, loadRoute } from "./router";
 
-const RELOADED = "presenton:reloaded-for-update";
+const RELOADED = "kinora:reloaded-for-update";
 // After an update of the server, an open page asks for code files that no longer exist.
 window.addEventListener("vite:preloadError", (event) => {
   if (sessionStorage.getItem(RELOADED)) return;
@@ -21,6 +22,7 @@ window.addEventListener("vite:preloadError", (event) => {
 
 const TOAST_TOP_OFFSET = { top: 76 }; // below the page headers
 
+renameStoredKeys(localStorage);
 prefetchAuthStatus();
 const page = loadRoute(location.pathname).catch(() => {}); // the router reports it
 const locale = await loadLocale();

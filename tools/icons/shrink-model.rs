@@ -13,7 +13,7 @@
 //! `X_quantized` (INT16) and `X_scale`, and `Cast` + `Mul` nodes at the start
 //! of the graph recompute `X`. `icons/embedder.rs` reads the two initializers
 //! directly. Why int16 and not f16 or int8: see docker/README.md.
-//! `crates/presenton-server/tests/icons.rs` includes this file and checks the
+//! `crates/kinora-server/tests/icons.rs` includes this file and checks the
 //! converted model against the Python search results.
 
 use std::collections::HashSet;

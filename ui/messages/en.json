@@ -203,7 +203,7 @@
     "viewsAria": "{count} views",
     "likesAria": "{count} likes",
     "aiSetup": "AI Setup",
-    "managed": "Presenton managed",
+    "managed": "Managed by Presenton Cloud",
     "promptHeading": "Prompt",
     "promptHint": "Paste into the prompt field.",
     "copyPromptAria": "Copy example prompt",
@@ -325,7 +325,7 @@
       "discordAria": "Join Kinora on Discord",
       "star": "Star",
       "byok": "BYOK",
-      "presenton": "Presenton"
+      "cloud": "Presenton Cloud"
     },
     "mode": {
       "label": "Presentation Mode",
@@ -845,7 +845,7 @@
     },
     "card": {
       "unsupportedTitle": "Unsupported presentation",
-      "unsupportedBody": "This deck was created in an older Presenton version. Downgrade to a compatible version to open it.",
+      "unsupportedBody": "This deck was created in an older version. Downgrade to a compatible version to open it.",
       "unsupportedHint": "Unsupported in this version of Kinora",
       "previewUnavailable": "Preview unavailable",
       "duplicate": "Duplicate",

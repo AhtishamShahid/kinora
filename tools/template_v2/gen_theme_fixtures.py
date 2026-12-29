@@ -3,7 +3,7 @@ bundled template (compared by sha256 of the JSON dump).
 
     cd <upstream>/servers/fastapi && <venv>/bin/python -I \
         <repo>/tools/template_v2/gen_theme_fixtures.py <upstream>/templates \
-        > <repo>/crates/presenton-server/tests/fixtures/template_v2_theme.json
+        > <repo>/crates/kinora-server/tests/fixtures/template_v2_theme.json
 """
 import json
 import os

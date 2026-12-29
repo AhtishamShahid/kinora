@@ -18,7 +18,7 @@ Also records the pure helpers (markdown titles, snippets, URL matching, error pa
 ``_is_public_url`` on literal addresses) over a list of inputs.
 
 Usage: <python3.11 venv> -I tools/webrouter/capture.py <upstream servers/fastapi dir>
-Writes crates/presenton-server/tests/fixtures/webrouter.json.
+Writes crates/kinora-server/tests/fixtures/webrouter.json.
 """
 import asyncio
 import json
@@ -402,7 +402,7 @@ async def main():
         cases.append(await run_extract(name, urls, rules, EXTRACT_ARGS.get(name, {})))
     fixture = {"cases": cases, "helpers": await helpers(), "skip_headers": sorted(SKIP_HEADERS)}
     await runner.cleanup()
-    target = ROOT / "crates/presenton-server/tests/fixtures/webrouter.json"
+    target = ROOT / "crates/kinora-server/tests/fixtures/webrouter.json"
     target.write_text(json.dumps(fixture, indent=1, ensure_ascii=False) + "\n")
     for case in cases:
         print(case["name"], case["op"], json.dumps(case["outcome"])[:100], len(case["requests"]), case["hops"])

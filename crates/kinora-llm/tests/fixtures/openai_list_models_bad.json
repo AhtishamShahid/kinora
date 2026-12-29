@@ -1,0 +1,42 @@
+{
+ "name": "openai_list_models_bad",
+ "provider": "openai",
+ "request": null,
+ "responses": [
+  {
+   "json": {
+    "nope": 1
+   }
+  }
+ ],
+ "op": "list_models",
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMError",
+   "status_code": 502,
+   "message": "OpenAI returned an invalid model-list response.",
+   "provider": "openai",
+   "kinora": {
+    "status": 502,
+    "detail": "The AI provider is temporarily unavailable. Try again shortly or check the provider's status.",
+    "code": "provider_unavailable",
+    "retryable": true
+   }
+  },
+  "requests": [
+   {
+    "method": "GET",
+    "url": "http://mock.local/v1/models",
+    "headers": {
+     "accept": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": null
+   }
+  ]
+ }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -249,7 +250,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
   );
 
   useEffect(() => {
-    if (!config.LLM || config.LLM === "presenton" || codex) return;
+    if (!config.LLM || config.LLM === CLOUD_PROVIDER || codex) return;
 
     const controller = new AbortController();
     fetch(getApiUrl("/api/v1/ppt/generation/defaults"), {
@@ -370,7 +371,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
     setProviderPickerOpen(false);
   };
 
-  if (!config.LLM || config.LLM === "presenton") {
+  if (!config.LLM || config.LLM === CLOUD_PROVIDER) {
     return null;
   }
 

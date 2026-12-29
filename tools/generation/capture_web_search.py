@@ -11,7 +11,7 @@ cleaning, linked URLs, SearXNG URLs, result limits, Keenable context) are record
 No third-party host is contacted.
 
 Usage: <python3.11 venv> -I tools/generation/capture_web_search.py <upstream servers/fastapi dir>
-Writes crates/presenton-server/tests/fixtures/web_search.json.
+Writes crates/kinora-server/tests/fixtures/web_search.json.
 """
 import asyncio
 import json
@@ -286,7 +286,7 @@ async def main():
             helpers["max_results"].append([value, ws._get_max_results()])
 
     fixture = {"cases": out_cases, "helpers": helpers}
-    target = ROOT / "crates/presenton-server/tests/fixtures/web_search.json"
+    target = ROOT / "crates/kinora-server/tests/fixtures/web_search.json"
     target.write_text(json.dumps(fixture, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {target} ({len(out_cases)} cases)")
 

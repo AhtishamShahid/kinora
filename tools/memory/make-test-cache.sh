@@ -29,5 +29,5 @@ echo '{}' > "$B/snapshots/$brev/config.json"
 for lang in arabic danish dutch finnish french german greek hungarian italian norwegian portuguese romanian russian spanish swedish turkish; do
   : > "$B/snapshots/$brev/$lang.txt"
 done
-cp "$ROOT/crates/presenton-server/tests/fixtures/memory/bm25-english.txt" "$B/snapshots/$brev/english.txt"
+cp "$ROOT/crates/kinora-server/tests/fixtures/memory/bm25-english.txt" "$B/snapshots/$brev/english.txt"
 echo "$OUT"

@@ -10,8 +10,8 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "crates/presenton-server/src/mcp")
-FIX = os.path.join(ROOT, "crates/presenton-server/tests/fixtures/mcp")
+SRC = os.path.join(ROOT, "crates/kinora-server/src/mcp")
+FIX = os.path.join(ROOT, "crates/kinora-server/tests/fixtures/mcp")
 
 
 def main():

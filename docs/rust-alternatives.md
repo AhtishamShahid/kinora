@@ -1,4 +1,4 @@
-# Rust alternatives for presenton-rs's third-party runtime parts (2026-12-23)
+# Rust alternatives for kinora's third-party runtime parts (2026-12-23)
 
 Discovery only. "Measured" = run here. "Docs" = the repo's docs/resources.md.
 "Claimed" = someone else's figure. "Untested" = not run.
@@ -6,7 +6,7 @@ Discovery only. "Measured" = run here. "Docs" = the repo's docs/resources.md.
 ## Conditions
 - x86_64, 4 vCPU, 15 GB RAM, Linux 6.18.44, cargo 1.97.1. Release, fat LTO, 1 CGU, stripped, `-j4`.
 - Final timings: median of 5 runs at load about 1 (`scripts/time5.py`). Earlier engine micro-timings: one run at load about 4.
-- gz = `gzip -9` of a standalone test binary. A shared-dependency saving inside `presenton` was not measured,
+- gz = `gzip -9` of a standalone test binary. A shared-dependency saving inside `kinora` was not measured,
   so Blitz/anydoc sizes are upper bounds.
 - **Corpus limit:** the existing decks contain one real Smart deck (smart-54, 2 slides). The other 12 are synthetic
   slides I wrote from the prompt rules in `generation/smart.rs`. 340 boxes, 152 text nodes. Percentages on it are

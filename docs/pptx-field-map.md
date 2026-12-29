@@ -1,6 +1,6 @@
 # PPTX field map: what the current exporter writes
 
-This is the black-box spec for `presenton-pptx`. It is derived **only** from export-core's public interface (`index.d.ts`, README) and from its output on the probe corpus. Its implementation was not read; it is obfuscated and unlicensed.
+This is the black-box spec for `kinora-pptx`. It is derived **only** from export-core's public interface (`index.d.ts`, README) and from its output on the probe corpus. Its implementation was not read; it is obfuscated and unlicensed.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ This is the black-box spec for `presenton-pptx`. It is derived **only** from exp
 | Normalised outputs | `goldens/pptx/probes/*.json`, produced by `pptx-inspect --no-parts`, so lengths are in CSS px |
 | Assets the probes use | `goldens/pptx/assets/` (copies of upstream `servers/fastapi/static` files; the inputs keep the absolute paths they were recorded with, and tests map `…/static/<x>` to `goldens/pptx/assets/<x>`) |
 | Regenerate | `node tools/goldens/export-core/probe.mjs --export-core <dir> --assets <upstream>/servers/fastapi/static --out <dir> [--only a,b]`, then `pptx-inspect --no-parts <x>.pptx > <x>.json` |
-| Verified by | `cargo test -p presenton-pptx` (every probe must normalise identically) |
+| Verified by | `cargo test -p kinora-pptx` (every probe must normalise identically) |
 
 The output is deterministic per input. Some of export-core's name counters are **process-global** (the first recording ran every probe in one process, so names depended on probe order); `probe.mjs` therefore runs each probe in a fresh child process.
 
@@ -23,7 +23,7 @@ The output is deterministic per input. Some of export-core's name counters are *
   - charts: `ppt/charts/chartN.xml` + an embedded `.xlsx` (relationship type `package`)
 - Slide size is 1280 × 720 px, so **1 px = 9,525 EMU**.
 - Deck-level `shapes` (`PptxPresentationModel.shapes`) are drawn on **every** slide, before the slide's own shapes, each copy named like a fresh shape.
-- `name` → `dc:title`; the task's `author` → `dc:creator` (blank → `Presenton`).
+- `name` → `dc:title`; the task's `author` → `dc:creator` (blank → `Kinora`).
 
 ### Shape names
 Names are cosmetic but pinned by the goldens. Counters run across the whole deck:
@@ -31,11 +31,11 @@ Names are cosmetic but pinned by the goldens. Counters run across the whole deck
 | Shape | Name |
 |---|---|
 | text box / auto shape | `Shape N`, N from a counter starting at **2** shared by text boxes, auto shapes and native icons |
-| … with a `shadow` | `Presenton Shadow Shape K` (own counter from 1); still consumes a `Shape` number |
-| … with a translucent stroke (stroke opacity < 1) | `Presenton Outline Shape K` (counter shared with native icons); still consumes a `Shape` number |
-| connector | `Connector N`, own counter starting at 2; with opacity < 1 `Presenton Outline Shape K` (still consumes N) |
-| native icon (converted SVG) | `Presenton Native Icon K` (outline/icon counter); consumes a `Shape` number |
-| picture | `Presenton Native Image K` / `Presenton Raster Image K` / `Presenton Native SVG Image K`, one counter from 1 |
+| … with a `shadow` | `Kinora Shadow Shape K` (own counter from 1); still consumes a `Shape` number |
+| … with a translucent stroke (stroke opacity < 1) | `Kinora Outline Shape K` (counter shared with native icons); still consumes a `Shape` number |
+| connector | `Connector N`, own counter starting at 2; with opacity < 1 `Kinora Outline Shape K` (still consumes N) |
+| native icon (converted SVG) | `Kinora Native Icon K` (outline/icon counter); consumes a `Shape` number |
+| picture | `Kinora Native Image K` / `Kinora Raster Image K` / `Kinora Native SVG Image K`, one counter from 1 |
 | table | `Table 1024+i` |
 | chart | `Chart 2048+i` |
 
@@ -88,11 +88,11 @@ The picture file is `picture.path` (local paths; network pictures are fetched by
 
 There are two raster paths, chosen by whether the picture is styled.
 
-1. **Native**, when it has no effects: the original image bytes go in as `p:pic` with `stretch`, `descr=""`, media `Presenton_Native_Image_K.<ext>` (`png`; JPEG keeps `jpg`/`jpeg` from the file name). The same source file used twice is stored once.
+1. **Native**, when it has no effects: the original image bytes go in as `p:pic` with `stretch`, `descr=""`, media `Kinora_Native_Image_K.<ext>` (`png`; JPEG keeps `jpg`/`jpeg` from the file name). The same source file used twice is stored once.
    - `object_fit.fit` defaults to **`cover`** (correction: not stated before): a symmetric `a:srcRect` crop (`t/b` or `l/r`, thousandths of a percent). `focus` is **ignored** in this edition (always centred).
    - `contain` shrinks and centres the `xfrm` box to the image's aspect ratio. No `srcRect`.
    - `fill` stretches the image to the box.
-2. **Raster**, when it has border radius > 0, opacity < 1, invert, brightness ≠ 1, a stroke, a shadow, a clip-path or a rotation: the picture is re-rendered at **2× the box size** into `Presenton_Raster_Image_K.png` and placed as a plain `p:pic` at the box (no `srcRect`, no `rot`).
+2. **Raster**, when it has border radius > 0, opacity < 1, invert, brightness ≠ 1, a stroke, a shadow, a clip-path or a rotation: the picture is re-rendered at **2× the box size** into `Kinora_Raster_Image_K.png` and placed as a plain `p:pic` at the box (no `srcRect`, no `rot`).
    - Baked in: the object fit (cover by default), brightness, invert, opacity, anti-aliased rounded corners (radius × 2), and the stroke drawn inside the edge.
    - **Not** applied (correction): `rotation` (the picture is placed unrotated), `clip_path` (the bitmap is not clipped) and the shadow (nothing outside the box). They only force the raster path.
 
@@ -100,7 +100,7 @@ There are two raster paths, chosen by whether the picture is styled.
 - Stroked icons: path `fill=none`, shape `noFill` + `a:ln cap=rnd` (for round caps) with `w` = stroke-width / viewBox width × placed width, `a:round` join.
 - Filled icons: path `stroke=false`, shape `solidFill`.
 - Colour: `currentColor` becomes `svg_color` (black when unset). Other colours are kept: **filled Phosphor icons have no `currentColor` and stay black even with `svg_color`** (correction).
-- SVGs the converter does not handle (here: an element with `opacity`, i.e. duotone icons) are embedded as an SVG picture: `p:pic` named `Presenton Native SVG Image K` whose `a:blip` has only the `asvg:svgBlip` extension (no PNG fallback, no `r:embed`), media = the SVG with `currentColor` replaced.
+- SVGs the converter does not handle (here: an element with `opacity`, i.e. duotone icons) are embedded as an SVG picture: `p:pic` named `Kinora Native SVG Image K` whose `a:blip` has only the `asvg:svgBlip` extension (no PNG fallback, no `r:embed`), media = the SVG with `currentColor` replaced.
 
 ## Connectors (`shape_type: "connector"`)
 - `p:cxnSp`, `prstGeom line`, `a:ln w` = thickness in px, colour with alpha.

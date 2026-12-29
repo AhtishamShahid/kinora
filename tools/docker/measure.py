@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resource measurement of the Presenton container image (docs/resources.md).
+"""Resource measurement of the Kinora container image (docs/resources.md).
 
 Starts the parity mock LLM and the image (host network, like
 `DOCKER_IMAGE=... tools/new-stack/check.sh`), samples the memory of every
@@ -8,9 +8,9 @@ parity-harness with a few scenarios cut into phases (generation, template
 export, OCR, Smart export, ...), so each phase gets its own peak.
 
 Usage (from the repo root, after `cargo build -p parity-harness -p parity-mock-llm`):
-    python3 tools/docker/measure.py --image presenton-rs:latest --out <result.json>
+    python3 tools/docker/measure.py --image kinora:latest --out <result.json>
 
-`--binary target/release/presenton` measures a binary on the host instead (no
+`--binary target/release/kinora` measures a binary on the host instead (no
 container; allocators, desktop builds). It needs TEMPLATES_DIR like check.sh.
 In a private network namespace several runs fit on one machine:
     unshare -n sh -c 'ip link set lo up; exec python3 tools/docker/measure.py --binary ...'
@@ -48,7 +48,7 @@ PHASES = {
 }
 SCENARIOS = ["00-setup", "05-fresh-state", "10-provider-settings", "20-admin-users", "30-api-keys", "40-presentations",
              "41-files-documents", "42-fonts", "43-images", "44-provider-discovery", "45-codex-auth",
-             "46-presenton-cloud", "47-community", "48-auth-admin-extras", "50-outline-stream",
+             "46-cloud", "47-community", "48-auth-admin-extras", "50-outline-stream",
              "51-generate-ui-standard", "52-generate-api-sync", "53-generate-api-async-webhooks", "54-generate-smart",
              "56-chat", "57-template-create", "58-mcp", "60-templates", "70-icons-fonts", "80-tasks-webhooks",
              "90-logout"]
@@ -140,13 +140,13 @@ def main() -> None:
     what.add_argument("--image")
     what.add_argument("--binary")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--ui-idle", default="60", help="PRESENTON_UI_IDLE_SECONDS for the run")
+    ap.add_argument("--ui-idle", default="60", help="KINORA_UI_IDLE_SECONDS for the run")
     ap.add_argument("--settle", type=int, default=0,
                     help="then wait this many seconds (icon model unload: 600) and sample again")
     ap.add_argument("--env", action="append", default=[], help="extra KEY=VALUE for the container")
     args = ap.parse_args()
 
-    wd = Path(tempfile.mkdtemp(prefix="presenton-measure."))
+    wd = Path(tempfile.mkdtemp(prefix="kinora-measure."))
     os.chmod(wd, 0o755)
     for d in ["appdata", "tmp", "out", "rec", "sc"]:
         (wd / d).mkdir()
@@ -155,17 +155,17 @@ def main() -> None:
                              str(wd / "rec"), "--script", "parity/mock/llm-script.json", "--ext",
                              "parity/mock/ext-routes.json"], cwd=ROOT, stdout=open(wd / "mock.log", "w"),
                             stderr=subprocess.STDOUT)
-    name = f"presenton-measure-{os.getpid()}"
+    name = f"kinora-measure-{os.getpid()}"
     env = {"APP_DATA_DIRECTORY": f"{wd}/appdata", "TEMP_DIRECTORY": f"{wd}/tmp",
-           "PRESENTON_LISTEN": f"127.0.0.1:{PORT}", "DISABLE_ANONYMOUS_TRACKING": "true",
-           "PRESENTON_COMMUNITY_ENABLED": "true",
-           "PRESENTON_COMMUNITY_API_URL": f"http://127.0.0.1:{MOCK}/_ext/community",
+           "KINORA_LISTEN": f"127.0.0.1:{PORT}", "DISABLE_ANONYMOUS_TRACKING": "true",
+           "KINORA_COMMUNITY_ENABLED": "true",
+           "KINORA_COMMUNITY_API_URL": f"http://127.0.0.1:{MOCK}/_ext/community",
            "NEXT_PUBLIC_URL": f"http://127.0.0.1:{PORT}", "PARITY_EXT_BASE": f"http://127.0.0.1:{MOCK}/_ext",
            "PARITY_EXT_HOSTS": "api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,"
                                "auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com",
-           "PRESENTON_UI_IDLE_SECONDS": args.ui_idle,
+           "KINORA_UI_IDLE_SECONDS": args.ui_idle,
            # As in the recordings (and check.sh): no userConfig seeding from the env.
-           "PRESENTON_USER_CONFIG_FROM_ENV": "false"}
+           "KINORA_USER_CONFIG_FROM_ENV": "false"}
     cmd = ["docker", "run", "-d", "--rm", "--name", name, "--network", "host", "-v", f"{wd}:{wd}"]
     for k, v in env.items():
         cmd += ["-e", f"{k}={v}"]
@@ -178,10 +178,10 @@ def main() -> None:
         subprocess.run(cmd + [args.image], check=True, stdout=subprocess.DEVNULL)
     else:
         upstream = Path(os.environ["TEMPLATES_DIR"]).resolve().parent
-        assets = {"PRESENTON_TEMPLATES_DIR": f"{upstream}/templates",
-                  "PRESENTON_STATIC_DIR": f"{upstream}/servers/fastapi/static",
-                  "PRESENTON_ICON_STORE": f"{ROOT}/crates/presenton-server/data/icons/icons-vectorstore.bin",
-                  "PRESENTON_FASTEMBED_ICON_CACHE_DIR": f"{upstream}/servers/fastapi/fastembed_cache",
+        assets = {"KINORA_TEMPLATES_DIR": f"{upstream}/templates",
+                  "KINORA_STATIC_DIR": f"{upstream}/servers/fastapi/static",
+                  "KINORA_ICON_STORE": f"{ROOT}/crates/kinora-server/data/icons/icons-vectorstore.bin",
+                  "KINORA_FASTEMBED_ICON_CACHE_DIR": f"{upstream}/servers/fastapi/fastembed_cache",
                   "MEM0_ENABLED": "false"}
         server = subprocess.Popen([args.binary], env={**os.environ, **assets, **env, **dict(kv.split("=", 1) for kv in args.env)},
                                   stdout=open(Path(args.out).with_suffix(".server.log"), "w"), stderr=subprocess.STDOUT)
@@ -226,7 +226,7 @@ def main() -> None:
         harness.wait()
         result["phases"] = phases
         result["after_suite"] = sampler.now()
-        # Chromium stops after PRESENTON_CHROMIUM_IDLE_SECONDS (60), Node after --ui-idle.
+        # Chromium stops after KINORA_CHROMIUM_IDLE_SECONDS (60), Node after --ui-idle.
         t0 = time.time()
         while time.time() - t0 < 75 and any(k.startswith("chrome") for k in sampler.now()["by_mb"]):
             time.sleep(1)

@@ -6,7 +6,7 @@ on); the semantic payload, the compiled layout and the merged/deduplicated compo
 
     cd <upstream>/servers/fastapi && <venv>/bin/python -I \
         <repo>/tools/template_v2/gen_certified_fixtures.py <upstream>/templates \
-        > <repo>/crates/presenton-server/tests/fixtures/template_v2_certified.json
+        > <repo>/crates/kinora-server/tests/fixtures/template_v2_certified.json
 
 Set FULL=1 to also write the payloads and compiled layouts (for debugging).
 """

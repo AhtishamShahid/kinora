@@ -1,3 +1,4 @@
+import { MANUAL_POSITION } from "@/lib/upstream";
 type RawRecord = Record<string, any>;
 
 export type TemplateV2UngroupBox = {
@@ -237,7 +238,7 @@ function ungroupedElement(
       : {}),
     position: { x: 0, y: 0 },
     size: { width: sourceBox.width, height: sourceBox.height },
-    __presenton_manual_position: true,
+    [MANUAL_POSITION]: true,
   };
 }
 

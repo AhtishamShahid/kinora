@@ -224,7 +224,7 @@ test("hostile: a slide cannot take its frame to another site", async (t) => {
 
 test("hostile: forged messages do not edit, select or open anything", async (t) => {
   const { page, saved } = await attack(t, `
-    const send = (m) => parent.postMessage(m, "*"); const own = document.getElementById("secret").getAttribute("data-presenton-node");
+    const send = (m) => parent.postMessage(m, "*"); const own = document.getElementById("secret").getAttribute("data-kinora-node");
     send({ type: "text", node: own, html: "forged" }); send({ type: "blur" });
     send({ type: "media", node: own }); send({ type: "select", node: own }); send({ type: "key", key: "z", ctrlKey: true });
     send({ type: "text", node: "9".repeat(50), html: "x" }); send({ type: "__proto__" }); send(null); send("text");
@@ -237,7 +237,7 @@ test("hostile: forged messages do not edit, select or open anything", async (t) 
 
 test("hostile: what a slide makes of the user's edit is only text", async (t) => {
   const { page, frame, saved } = await attack(t, `
-    document.addEventListener("input", () => { const node = document.getElementById("secret").getAttribute("data-presenton-node");
+    document.addEventListener("input", () => { const node = document.getElementById("secret").getAttribute("data-kinora-node");
       parent.postMessage({ type: "text", node, html: "ok<img src=x onerror=alert(1)><script>alert(1)<\\/script><b onclick='alert(1)' style='color:red'>bold</b><iframe srcdoc=x></iframe>" }, "*");
       parent.postMessage({ type: "text", node, html: "<b>" + "x".repeat(200000) }, "*"); })`);
   const scripts = saved().match(/<script/g).length;

@@ -9,7 +9,7 @@
 
 },
 "decks of version 1 can only be deleted": {
-  "text": {"value":["Legacy Presentation","These presentations were created in an older format and can't be opened in Presenton 0.9.2-beta. Download Presenton v0.8.10-beta to access them.","Name","Created on","Format","Old deck 1","1/2/2025","Not Accessible","Old deck 2","1/2/2025","Not Accessible"]},
+  "text": {"value":["Legacy Presentation","These presentations were created in an older format and can't be opened in Kinora 0.9.2-beta. Download Presenton v0.8.10-beta to access them.","Name","Created on","Format","Old deck 1","1/2/2025","Not Accessible","Old deck 2","1/2/2025","Not Accessible"]},
   "links": {"value":["https://presenton.ai/download"]},
   "delete all": {"writes":[{"call":"DELETE /api/v1/ppt/presentation/<id>"},{"call":"DELETE /api/v1/ppt/presentation/<id>"}]}
 },

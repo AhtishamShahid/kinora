@@ -203,7 +203,7 @@
     "viewsAria": "{count} Aufrufe",
     "likesAria": "{count} Likes",
     "aiSetup": "KI-Einrichtung",
-    "managed": "Von Presenton verwaltet",
+    "managed": "Von Presenton Cloud verwaltet",
     "promptHeading": "Prompt",
     "promptHint": "In das Prompt-Feld einfügen.",
     "copyPromptAria": "Beispiel-Prompt kopieren",
@@ -325,7 +325,7 @@
       "discordAria": "Kinora auf Discord beitreten",
       "star": "Stern geben",
       "byok": "Eigener API-Schlüssel",
-      "presenton": "Presenton"
+      "cloud": "Presenton Cloud"
     },
     "mode": {
       "label": "Präsentationsmodus",
@@ -844,7 +844,7 @@
     },
     "card": {
       "unsupportedTitle": "Präsentation wird nicht unterstützt",
-      "unsupportedBody": "Diese Präsentation wurde mit einer älteren Version von Presenton erstellt. Verwende eine kompatible Version, um sie zu öffnen.",
+      "unsupportedBody": "Diese Präsentation wurde mit einer älteren Version erstellt. Verwende eine kompatible Version, um sie zu öffnen.",
       "unsupportedHint": "Diese Kinora-Version unterstützt die Präsentation nicht",
       "previewUnavailable": "Vorschau nicht verfügbar",
       "duplicate": "Duplizieren",

@@ -9,10 +9,10 @@ runs:
       run: |
         up="$RUNNER_TEMP/upstream"
         git init -q "$up"
-        git -C "$up" fetch -q --depth 1 https://github.com/presenton/presenton.git "$(sed -n 's/^commit=//p' UPSTREAM)"
+        git -C "$up" fetch -q --depth 1 "$(sed -n 's/^repo=//p' UPSTREAM)" "$(sed -n 's/^commit=//p' UPSTREAM)"
         git -C "$up" checkout -q FETCH_HEAD
         echo "TEMPLATES_DIR=$up/templates" >> "$GITHUB_ENV"
-        echo "PRESENTON_ICON_MODEL_DIR=$up/servers/fastapi/fastembed_cache" >> "$GITHUB_ENV"
+        echo "KINORA_ICON_MODEL_DIR=$up/servers/fastapi/fastembed_cache" >> "$GITHUB_ENV"
     - name: Fonts and tesseract
       shell: bash
       run: |

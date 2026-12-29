@@ -247,7 +247,7 @@ export function APIKeysList({
                       <span className={styles.name} title={apiKey.label}>{apiKey.label}</span>
                       <span className={expired ? styles.expired : styles.active}>{expired ? t("expired") : t("active")}</span>
                     </div>
-                    <code className={styles.token}>{visible && token ? token : `sk-presenton-••••••••${apiKey.id.slice(-4)}`}</code>
+                    <code className={styles.token}>{visible && token ? token : `sk-kinora-••••••••${apiKey.id.slice(-4)}`}</code>
                     <span className={styles.mobileMeta}>{t("expiresOn", { owner, date: expires, lastUsed: apiKey.last_used_at ? t("lastUsedOn", { date: lastUsed }) : lastUsed })}</span>
                   </div>
                 </td>

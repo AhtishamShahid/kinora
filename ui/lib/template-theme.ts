@@ -123,7 +123,7 @@ export function resolvePresentationTheme(value: unknown): TemplateTheme {
 
 // Layout groups that do not name a stored template, so they have no theme
 // endpoint: "smart-html" and "cloud" are set by the backend for Smart and
-// Presenton Cloud slides.
+// cloud slides.
 const NON_TEMPLATE_LAYOUT_GROUPS = new Set([
   "no",
   "blank",

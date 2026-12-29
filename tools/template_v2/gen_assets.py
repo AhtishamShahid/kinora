@@ -3,7 +3,7 @@
 Run from the upstream FastAPI directory with the old stack's venv:
 
     cd <upstream>/servers/fastapi && <venv>/bin/python -I \
-        <repo>/tools/template_v2/gen_assets.py <repo>/crates/presenton-server/src/template_v2/assets
+        <repo>/tools/template_v2/gen_assets.py <repo>/crates/kinora-server/src/template_v2/assets
 
 Writes:
   llm_schemas.json  JSON schemas sent to the LLM and used for validation

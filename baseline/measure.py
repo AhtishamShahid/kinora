@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible resource baseline of the upstream (Python/Node) Presenton stack.
+"""Reproducible resource baseline of the upstream (Python/Node) Kinora stack.
 
 Produces one JSON document with:
   image   compressed layer sizes of the published container image (registry manifest only,
@@ -175,7 +175,7 @@ def main() -> None:
     ap.add_argument("--node-dir", action="append", default=[], metavar="NAME=PATH")
     ap.add_argument("--image", default="ghcr.io/presenton/presenton:latest")
     ap.add_argument("--skip", default="")
-    ap.add_argument("--workdir", type=Path, default=Path("/tmp/presenton-baseline"))
+    ap.add_argument("--workdir", type=Path, default=Path("/tmp/kinora-baseline"))
     ap.add_argument("--port", type=int, default=8790)
     ap.add_argument("--mcp-port", type=int, default=8791)
     ap.add_argument("--out", type=Path, required=True)

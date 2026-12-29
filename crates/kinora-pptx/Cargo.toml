@@ -1,0 +1,31 @@
+[package]
+name = "kinora-pptx"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Native PPTX writer for Kinora's JSON presentation model"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+quick-xml.workspace = true
+# Deflate via flate2's pure-Rust backend only (no zopfli).
+zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+imagesize = "0.15"
+# Decoding for the raster picture path, PNG encoding of its output.
+png = "0.18"
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+# Content hashes in extracted file names (pptx-to-json reader).
+sha1 = "0.10"
+
+[dev-dependencies]
+sha2 = "0.10"
+pptx-inspect = { path = "../pptx-inspect" }
+zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }

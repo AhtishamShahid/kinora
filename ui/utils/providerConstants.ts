@@ -1,3 +1,4 @@
+import { CLOUD_NAME, CLOUD_PROVIDER } from "@/lib/upstream";
 import { CLOUD_ICON } from "@/lib/brand";
 export interface ModelOption {
   value: string;
@@ -220,10 +221,10 @@ export const IMAGE_PROVIDERS: Record<string, ImageProviderOption> = {
 };
 
 export const LLM_PROVIDERS: Record<string, LLMProviderOption> = {
-  presenton: {
-    value: "presenton",
-    label: "Presenton",
-    description: "Generate with your connected Presenton Cloud account",
+  [CLOUD_PROVIDER]: {
+    value: CLOUD_PROVIDER,
+    label: CLOUD_NAME,
+    description: `Generate with your connected ${CLOUD_NAME} account`,
     icon: CLOUD_ICON,
   },
   codex: {

@@ -24,11 +24,6 @@
   },
   {
    "method": "GET",
-   "path": "/api/github-stars",
-   "status_only": true
-  },
-  {
-   "method": "GET",
    "path": "/api/user-config",
    "expect_status": 200
   },

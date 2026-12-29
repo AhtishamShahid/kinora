@@ -3,9 +3,9 @@
 
     <old-stack venv>/bin/python tools/auth/gen_jwt.py
 
-Writes crates/presenton-server/tests/fixtures/session_tokens.json (HS256
+Writes crates/kinora-server/tests/fixtures/session_tokens.json (HS256
 session tokens as FastAPI Users issues them) and
-crates/presenton-llm/tests/jwt_data/rs256.json (a service-account assertion
+crates/kinora-llm/tests/jwt_data/rs256.json (a service-account assertion
 signed with a throwaway key generated here; stored without PEM headers).
 """
 import base64
@@ -44,7 +44,7 @@ tokens = {
     "tampered": f"{h}.{p[:-2]}AA.{s}",
     "truncated": f"{h}.{p}",
 }
-(ROOT / "crates/presenton-server/tests/fixtures/session_tokens.json").write_text(
+(ROOT / "crates/kinora-server/tests/fixtures/session_tokens.json").write_text(
     json.dumps({"secret": SECRET, "user": USER, "version": 3, "tokens": tokens}, indent=1) + "\n")
 
 key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -57,7 +57,7 @@ claims = {"iss": "svc@example.iam.gserviceaccount.com", "scope": "https://www.go
 signed = f"{b64(header.encode())}.{b64(json.dumps(claims, separators=(',', ':')).encode())}"
 token = f"{signed}.{b64(key.sign(signed.encode(), padding.PKCS1v15(), hashes.SHA256()))}"
 jwt.decode(token, key.public_key(), algorithms=["RS256"], audience=claims["aud"], options={"verify_exp": False})
-out = ROOT / "crates/presenton-llm/tests/jwt_data"
+out = ROOT / "crates/kinora-llm/tests/jwt_data"
 out.mkdir(exist_ok=True)
 (out / "rs256.json").write_text(json.dumps({
     "pkcs8": body(enc.PrivateFormat.PKCS8), "pkcs1": body(enc.PrivateFormat.TraditionalOpenSSL), "key_id": "key-1",

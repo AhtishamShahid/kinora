@@ -36,12 +36,12 @@ its README and its outputs were used.
     stays a later, gated optimisation.
 - **One mapping layer for both paths.** Both the native layout and the browser produce the
   same **box snapshot** (boxes, computed styles, text lines). A single clean-room Rust mapper
-  turns a snapshot into `presenton_pptx::Presentation`, which the existing `presenton-pptx`
+  turns a snapshot into `kinora_pptx::Presentation`, which the existing `kinora-pptx`
   writer serialises. The mapper's rules are derived from black-box `html-to-any` probes (E6).
   The browser path is therefore also the oracle for the native path.
 - **The other export-core tasks need no browser in the new design.**
   - `pptx-to-json` uses no browser even today (Node only, 0.5 s).
-  - It becomes a native reader in `presenton-pptx`.
+  - It becomes a native reader in `kinora-pptx`.
   - `json-to-image(s)` (template previews and the PreviewSlide tool) becomes the native scene
     renderer with a CPU rasteriser.
 - **Runtime after Phase 3b.**
@@ -99,7 +99,7 @@ Observations that matter for parity (black box):
 
 - **PPTX output of the open-source edition:**
   - Charts (`<canvas>`) and `<img>` icons become **PNG pictures**, not native charts.
-  - Divs with backgrounds and SVGs become `custGeom` "Presenton Native Icon" shapes.
+  - Divs with backgrounds and SVGs become `custGeom` "Kinora Native Icon" shapes.
   - Text becomes text boxes:
     - geometry is the element's rendered rect, with the width + 2 px;
     - `wrap=none` when the text is on a single line, `square` otherwise;
@@ -278,7 +278,7 @@ gave rules like these:
 | single-line text in a 600 px box | `w = text width + 2`, `wrap=none` |
 | wrapped text | `w = box + 2`, `wrap=square` |
 | text in a flex-centred span | the span's own rect (806.64, 188.5) |
-| `<svg>` | "Presenton Native Icon" `custGeom` |
+| `<svg>` | "Kinora Native Icon" `custGeom` |
 | `<ul>` | `buChar •` paragraphs |
 
 This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-json`.
@@ -305,10 +305,10 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
          ┌─────────────────┴──────────────────┐
   v2 slide (ui JSON)                    Smart slide (html_content)        PPTX upload
          │                                     │                               │
-  presenton-scene::html  (port of the TS       │                       presenton-pptx::reader
+  kinora-scene::html  (port of the TS       │                       kinora-pptx::reader
   renderer, exact HTML = goldens/templates)    │                       (pptx-to-json, native,
          │                                     │                        exact JSON)
-  presenton-scene::layout (native)      presenton-browser (lazy CDP)          │
+  kinora-scene::layout (native)      kinora-browser (lazy CDP)          │
   renderer arithmetic + flex/grid subset  ─ export page = /pdf-maker DOM     ▼
   + parley text + autofit port              contract built by Rust      raw layouts → scene
          │                                  ─ injected snapshot.js             │
@@ -319,12 +319,12 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
                         │                                                      │
          ┌──────────────┼───────────────────────────┐                          │
          ▼              ▼                           ▼                          ▼
-  snapshot→PPTX mapper  presenton-render::pdf  presenton-render::raster ◄── template previews
+  snapshot→PPTX mapper  kinora-render::pdf  kinora-render::raster ◄── template previews
   (clean-room rules     (krilla; vector text,  (vello_cpu/tiny-skia +      (json-to-image(s)),
    from html-to-any     subset fonts)          resvg; PNG pictures,        PreviewSlide tool
    probes)              or CDP printToPDF      chart PNGs, previews)
          ▼              for browser slides
-  presenton-pptx::write (existing)
+  kinora-pptx::write (existing)
 ```
 
 ### 5.1 The key decision: `BoxSnapshot` as the single intermediate
@@ -336,9 +336,9 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
   Its schema is ours.
 - **Two producers:**
   1. `snapshot.js` in Chromium. This is our own clean-room script, not export-core's.
-  2. `presenton-scene::layout` (native).
+  2. `kinora-scene::layout` (native).
 - **One consumer chain.** The Rust mapper (rules from E6-style probes) feeds the existing
-  `presenton-pptx` writer.
+  `kinora-pptx` writer.
 - **The browser path becomes the oracle.** For any slide, native and browser snapshots can be
   diffed box by box, at 0.01 px, with no export-core involved. Native coverage can grow
   safely: a slide is exported natively only if its feature set is covered. Otherwise it goes
@@ -365,18 +365,18 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
 
 ### 5.3 Raster (template previews, PreviewSlide tool, PNG pictures in PPTX)
 
-- `presenton-render::raster`, using `vello_cpu` (already in the workspace's registry cache)
+- `kinora-render::raster`, using `vello_cpu` (already in the workspace's registry cache)
   or `tiny-skia`, plus `resvg`.
 - `json-to-image(s)` used export-core's own JSON renderer. We render the same JSON with
-  `presenton-scene`, which the editor and the export also use. The output is visually
+  `kinora-scene`, which the editor and the export also use. The output is visually
   equivalent, not byte-equal (§8 Q2).
 - PNG pictures inside a PPTX (styled images, chart canvases, icons) are not pinned by
-  goldens. They are rendered natively at 2×, as `presenton-pptx` already does for styled
+  goldens. They are rendered natively at 2×, as `kinora-pptx` already does for styled
   pictures.
 
 ### 5.4 Smart slides
 
-- **Default: `presenton-browser`.**
+- **Default: `kinora-browser`.**
   - `chromiumoxide` (CDP) with `PUPPETEER_EXECUTABLE_PATH` or a system Chromium.
   - Otherwise a pinned `chrome-headless-shell`, fetched to `$APP_DATA/cache/chromium` on
     first use (115 MB download, 283 MB unpacked).
@@ -399,7 +399,7 @@ This is the same method that produced `docs/pptx-field-map.md` for `pptx-from-js
 
 ### 5.5 PPTX import (`pptx-to-json`)
 
-- A native reader in `presenton-pptx`: zip + quick-xml.
+- A native reader in `kinora-pptx`: zip + quick-xml.
 - The spec is black-box: outputs on a probe corpus of PPTX files (qa-assist fixtures, parity
   `deck.pptx`, `python-pptx`-generated probes per feature), recorded like
   `goldens/pptx/probes`.
@@ -425,12 +425,12 @@ the rest.
 | Stream | Content | Depends on | Acceptance |
 |---|---|---|---|
 | **S1 Export surface + interim backend** | Routes:<br>• `POST /api/v1/ppt/presentation/{id}/export`<br>• `POST /api/export-presentation`<br>• `GET /api/export-presentation/file` (name validation, owner dirs)<br>• `GET /api/export-presentation-data/{id}` (401 without `x-export-cookie`)<br>• `export_as` in generate / edit / derive / async / webhooks / MCP<br>• filenames (`safe_export_basename`), `exports/users/<uid>/`<br>An `Exporter` trait. The interim backend serves a server-rendered `/pdf-maker` deck page (from S2) and runs the existing Node runner (`export` task), like `template_v2/export_task.rs` | S2 for v2 HTML | 51 steps 10, 15–27; 52; 53; 54 steps 8–11, 15–19; 80 HTTP snapshots identical. PPTX/PDF bodies identical when the same export-core and Chromium are used |
-| **S2 `presenton-scene::html`** | Port of `template-v2-json-to-html.ts` and its dependencies (`flowLayout.ts` 713 lines, chart config, 27 infographics, `svg-color`, math markup, autofit script inlining). Also the `/pdf-maker`-equivalent deck document: wrapper, print CSS, fonts, theme variables | — | `goldens/templates` 383 HTML exact. Deck screenshots hash-identical in pinned Chromium (`tools/export-design/measure-layout.mjs`: 382/383 baseline) |
-| **S3 Snapshot + DOM→PPTX mapper (clean-room)** | `snapshot.js` and its JSON schema. A probe corpus `goldens/pptx/html-probes/*.html` + export-core `html-to-any` outputs (normalised), with a recorder like `tools/goldens/export-core/probe.mjs`. `docs/html-pptx-map.md` (rules). The Rust mapper feeding `presenton-pptx` | S2 (for the deck corpus) | Every HTML probe, all 383 layouts as one-slide decks, and the scenario decks: `pptx-inspect` output identical to export-core's on the same Chromium |
-| **S4 `presenton-scene::layout` (native)** | Renderer arithmetic, the flex/grid subset, the text engine (parley; CSS pre-wrap and trailing-newline rules; LayoutUnit 1/64 px; opsz/variable axes; `@font-face` alias registration; deterministic fallback fonts), the autofit port, images/SVG/canvas boxes, transforms. Emits a `BoxSnapshot` | S2, S3 | Native snapshot equals the browser snapshot (S5) at 0.01 px for all boxes on the 383 layouts + a generated-content corpus (text-length sweeps, all fonts, autofit edge cases, RTL/CJK). 51/52/53 PPTX goldens identical with no browser. Peak RSS ≤ 120 MB, ≤ 300 ms for a 10-slide deck |
-| **S5 `presenton-browser`** | chromiumoxide, discovery + pinned headless-shell fetcher, lazy launch, 60 s idle kill, crash recovery, concurrency limit, `Page.setDocumentContent`, waits (fonts, charts, quiet DOM), `printToPDF`, snapshot, PNG capture. Smart export page (Tailwind runtime, chart injection port) | S3 | 54 steps 8–11, 15–19 PPTX/PDF identical. Browser PSS ≤ 450 MB during export and 0 when idle after 60 s. Works with `PUPPETEER_EXECUTABLE_PATH` and the system `chromium` |
-| **S6 `presenton-render`** (pdf, raster) | krilla PDF (fonts subset, CJK/RTL shaping through parley), vello_cpu/tiny-skia raster, resvg, a Chart.js-compatible chart painter (bar/line/area/pie/doughnut/radar/polar/scatter/bubble + datalabels), page merge with browser PDFs | S4 | PDF page count + media box goldens. Visual: rasterised PDF pages vs Chromium PDF, SSIM ≥ 0.98 on the 383 layouts. Chart PNG SSIM ≥ 0.95 vs Chart.js on a chart corpus |
-| **S7 `presenton-pptx::reader`** (pptx-to-json) | Native reader + fonts/images extraction; outputs scoped like `_scope_conversion_artifacts` | — | Black-box corpus identical to export-core `pptx-to-json` (exact JSON, same files). 57/58 template-creation prompts identical (the raw-layouts part) |
+| **S2 `kinora-scene::html`** | Port of `template-v2-json-to-html.ts` and its dependencies (`flowLayout.ts` 713 lines, chart config, 27 infographics, `svg-color`, math markup, autofit script inlining). Also the `/pdf-maker`-equivalent deck document: wrapper, print CSS, fonts, theme variables | — | `goldens/templates` 383 HTML exact. Deck screenshots hash-identical in pinned Chromium (`tools/export-design/measure-layout.mjs`: 382/383 baseline) |
+| **S3 Snapshot + DOM→PPTX mapper (clean-room)** | `snapshot.js` and its JSON schema. A probe corpus `goldens/pptx/html-probes/*.html` + export-core `html-to-any` outputs (normalised), with a recorder like `tools/goldens/export-core/probe.mjs`. `docs/html-pptx-map.md` (rules). The Rust mapper feeding `kinora-pptx` | S2 (for the deck corpus) | Every HTML probe, all 383 layouts as one-slide decks, and the scenario decks: `pptx-inspect` output identical to export-core's on the same Chromium |
+| **S4 `kinora-scene::layout` (native)** | Renderer arithmetic, the flex/grid subset, the text engine (parley; CSS pre-wrap and trailing-newline rules; LayoutUnit 1/64 px; opsz/variable axes; `@font-face` alias registration; deterministic fallback fonts), the autofit port, images/SVG/canvas boxes, transforms. Emits a `BoxSnapshot` | S2, S3 | Native snapshot equals the browser snapshot (S5) at 0.01 px for all boxes on the 383 layouts + a generated-content corpus (text-length sweeps, all fonts, autofit edge cases, RTL/CJK). 51/52/53 PPTX goldens identical with no browser. Peak RSS ≤ 120 MB, ≤ 300 ms for a 10-slide deck |
+| **S5 `kinora-browser`** | chromiumoxide, discovery + pinned headless-shell fetcher, lazy launch, 60 s idle kill, crash recovery, concurrency limit, `Page.setDocumentContent`, waits (fonts, charts, quiet DOM), `printToPDF`, snapshot, PNG capture. Smart export page (Tailwind runtime, chart injection port) | S3 | 54 steps 8–11, 15–19 PPTX/PDF identical. Browser PSS ≤ 450 MB during export and 0 when idle after 60 s. Works with `PUPPETEER_EXECUTABLE_PATH` and the system `chromium` |
+| **S6 `kinora-render`** (pdf, raster) | krilla PDF (fonts subset, CJK/RTL shaping through parley), vello_cpu/tiny-skia raster, resvg, a Chart.js-compatible chart painter (bar/line/area/pie/doughnut/radar/polar/scatter/bubble + datalabels), page merge with browser PDFs | S4 | PDF page count + media box goldens. Visual: rasterised PDF pages vs Chromium PDF, SSIM ≥ 0.98 on the 383 layouts. Chart PNG SSIM ≥ 0.95 vs Chart.js on a chart corpus |
+| **S7 `kinora-pptx::reader`** (pptx-to-json) | Native reader + fonts/images extraction; outputs scoped like `_scope_conversion_artifacts` | — | Black-box corpus identical to export-core `pptx-to-json` (exact JSON, same files). 57/58 template-creation prompts identical (the raw-layouts part) |
 | **S8 Native previews** | `json-to-image(s)` → scene + raster. PreviewSlideTool, `fonts-upload-and-slides-preview` | S4, S6, S7 | 57/58 green under the approved PNG deviation (§8 Q2). Perceptual similarity vs export-core previews ≥ threshold. Removes Node from the image |
 | **S9 Removal + budgets** | Remove the Node runner paths (keep env vars as accepted and ignored). Docker `latest` (with headless-shell + Noto) / `slim` (lazy fetch). Baseline measurement | all | `baseline/measure.py`: v2 export ≤ 120 MB peak, no Chromium process. Smart export ≤ 450 MB, killed when idle. Image budget |
 
@@ -443,7 +443,7 @@ scenarios added to `tools/new-stack/passing.txt` once they are identical.
 |---|---|---|
 | Rust crates: `parley` (harfrust, skrifa, ICU4X segmenter), `krilla`, `vello_cpu` or `tiny-skia`, `resvg`/`usvg`, `lopdf` (merge), `chromiumoxide` (feature `browser`) | everything | compiled in. Estimated +6–10 MB binary without Blitz. Blitz would add about 17 MB (E5) |
 | Font files: template fonts (app data), vendored Google Fonts, a **deterministic fallback set** (Liberation Sans/Serif or Noto Sans/Serif; Noto CJK/Arabic fetched lazily) | text layout, PDF, previews | required: small base set, CJK lazy |
-| Chromium (`chrome-headless-shell` pinned, system Chromium, or `PUPPETEER_EXECUTABLE_PATH`) | Smart-slide export (PPTX/PDF). Optional native-path fallback for unsupported features (exotic charts, §12) | **optional, lazy**, idle-killed. In `presenton:latest`, fetched on first use in `slim` |
+| Chromium (`chrome-headless-shell` pinned, system Chromium, or `PUPPETEER_EXECUTABLE_PATH`) | Smart-slide export (PPTX/PDF). Optional native-path fallback for unsupported features (exotic charts, §12) | **optional, lazy**, idle-killed. In `kinora:latest`, fetched on first use in `slim` |
 | Node, export-core, Puppeteer | — | removed after S8/S9 (S1 interim only) |
 
 ## 8. Decisions (2026-12-22)
@@ -491,7 +491,7 @@ The original questions follow for reference.
      such families through the vendored or Google Fonts (a visible improvement, needs a
      deviation).
 5. **Charts in PPTX.**
-   - The open-source export-core writes charts as PNG pictures. `presenton-pptx` can already
+   - The open-source export-core writes charts as PNG pictures. `kinora-pptx` can already
      write native, editable charts (with an embedded workbook).
    - Keep PNG (parity), or switch to native charts (a deviation that changes the 51/52 PPTX
      structure)?
@@ -560,9 +560,9 @@ Worth another look when Tailwind's browser build and computed styles work.
 
 ## 11. Smart slides without a browser: scripts and styles (2026-12)
 
-Step 1 of dropping Chromium for Smart slides. `presenton-smart` computes what the page's
-scripts do before layout; `presenton_scene::layout` puts the result into the document and lays
-it out. Off by default: Smart slides still go to Chromium. `PRESENTON_EXPORT_BACKEND=native`
+Step 1 of dropping Chromium for Smart slides. `kinora-smart` computes what the page's
+scripts do before layout; `kinora_scene::layout` puts the result into the document and lays
+it out. Off by default: Smart slides still go to Chromium. `KINORA_EXPORT_BACKEND=native`
 takes the new route, and slides whose scripts need a browser (`Gap::SmartScript`) still fall
 back one by one.
 
@@ -574,7 +574,7 @@ back one by one.
   have to imitate scriptable options, tick callbacks and plugins; the real one just runs them.
 - **Two results per chart.** The `ChartSnapshot` the in-page walker takes, for the native PPTX
   chart, and `ChartSnapshot::drawing`, the recorded canvas calls, which
-  `presenton_render::chart::replay` paints for PDF and pictures.
+  `kinora_render::chart::replay` paints for PDF and pictures.
 - **CSS.** The layout's CSS engine reads the generated sheet directly: nesting, `@scope`,
   `@layer` order, `@supports`, `@property`, non-inherited custom properties, math functions,
   `oklch()` / `oklab()` / `color-mix()`, logical properties, gradients `in oklab`.
@@ -605,8 +605,8 @@ Canvas text is measured in the font it is painted in, which only the server has:
 question per text on stdout (at most 20,000 per deck, 1,000 bytes each, remembered) and reads the width
 on stdin. Without an answer Liberation Sans is assumed. Waiting does not count as the script's time.
 
-Regenerating fixtures: `presenton-scene`'s `smart-request` example writes the request of a deck
-document, `presenton-smart`'s `resolve` runs it, and `layout-snapshot` accepts documents with
+Regenerating fixtures: `kinora-scene`'s `smart-request` example writes the request of a deck
+document, `kinora-smart`'s `resolve` runs it, and `layout-snapshot` accepts documents with
 Smart slides as they are.
 
 ## 12. Smart slides without a browser: layout and painting (2026-12)
@@ -650,23 +650,23 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
 - **Fonts.** Characters missing from a family list go to the files `fc-match` gives Chromium on the
   reference machine, in its order (`CHAR_FALLBACK`). `fonts-freefont` and `fonts-tlwg`, which it has for
   Devanagari and Thai, are not in the Docker image; there the next font with the character is used.
-- **Tests.** `crates/presenton-scene/tests/css_layout.rs` compares 392 small pages with Chromium's
+- **Tests.** `crates/kinora-scene/tests/css_layout.rs` compares 392 small pages with Chromium's
   geometry (`tools/scene-layout/css-layout.py` records them) and has 23 that must raise a gap, `tests/smart.rs` has the hostile
-  markup, `presenton-render/tests/effects.rs` the painting.
+  markup, `kinora-render/tests/effects.rs` the painting.
 
 ## 13. Formulas without a browser, and a work budget for the painter (2026-12)
 
-- **What Chromium shows.** `deck-runtime.js` fills each `span[data-presenton-math]` of a Template V2
+- **What Chromium shows.** `deck-runtime.js` fills each `span[data-kinora-math]` of a Template V2
   slide with KaTeX's MathML. The generic family `math` gives Liberation Serif on the reference
   machine and in the Docker image. It has no MATH table, so brackets, roots and arrows are not
   stretched, sizes come from the fallbacks of MathML Core, and characters it lacks (Greek italics,
   letters of other alphabets) come from the fallback chain. `\boxed` and `\cancel` show no box and
   no stroke. The native path reproduces that, not better typesetting.
-- **Markup.** The same KaTeX as in the page runs in the child process of §11 (`presenton-smart`,
+- **Markup.** The same KaTeX as in the page runs in the child process of §11 (`kinora-smart`,
   `formulas.rs`): 500 ms and 32 MB per formula, 3 s per deck. katex-rs was measured too, and
   dropped: a recursive macro takes all memory (the release profile aborts), titles of error messages
   differ, and it adds 1.3 MB while KaTeX and QuickJS are in the binary anyway.
-- **Layout** (`presenton-scene/src/layout/math`). MathML Core as Blink does it: one file per
+- **Layout** (`kinora-scene/src/layout/math`). MathML Core as Blink does it: one file per
   algorithm, `operators.rs` with the operator dictionary, `rules.rs` with the user agent style sheet.
   Boxes are as high as their ink, in whole pixels per glyph. Fonts are now used at sizes cut to
   1/100 px on every slide, as Blink does (`Style::used_size`).
@@ -678,13 +678,13 @@ Step 2. The default is unchanged (§11). Results: `parity/smart-corpus/README.md
   up to 2.3 px off); emoji; characters Chromium composes or takes from fonts outside the chain
   (`verified.rs`); right-to-left formulas; and `mmultiscripts`, `rowspan`, `columnspan`, margins and
   `ch` lengths, none of which KaTeX writes.
-- **Painter budget** (`presenton-render/src/budget.rs`). Work is counted in units of about a
+- **Painter budget** (`kinora-render/src/budget.rs`). Work is counted in units of about a
   nanosecond: pixels of layers, clips, blurs and pictures, points of paths, characters. A picture or
   page may take 6e9, a renderer ten times that, open layers 240 MB, stacking contexts 200 levels.
   Beyond it the renderer returns `Error::TooMuchWork`; the export then uses the browser, or fails
   where there is none.
 - **Tests.** `tests/fixtures/css-layout/math.json` (Chromium's geometry), `tests/formulas.rs` in
-  `presenton-scene` and `presenton-smart`, `presenton-render/tests/budget.rs`.
+  `kinora-scene` and `kinora-smart`, `kinora-render/tests/budget.rs`.
 
 ## 14. Chromium becomes optional (2026-12)
 

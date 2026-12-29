@@ -7,7 +7,7 @@ const { privateImages } = await bundle("app/(presentation-generator)/components/
   plugins: [{ name: "raw", setup: (build) => build.onLoad({ filter: /runtime\.js/ }, () => ({ contents: "", loader: "text" })) }],
   external: [],
 });
-const ORIGIN = "http://presenton.test";
+const ORIGIN = "http://kinora.test";
 const found = (...urls) => privateImages(urls.map((url) => `<img src="${url}">`).join(""), ORIGIN);
 
 test("the page fetches the slide's own pictures", () => {

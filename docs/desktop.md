@@ -1,6 +1,6 @@
 # Desktop app
 
-`crates/presenton-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
+`crates/kinora-desktop` replaces upstream's Electron app: a [Tauri 2](https://tauri.app)
 window of the system's web view on the Kinora server, which runs in the same process. CI
 (`desktop.yml`, started by hand) builds, tests, packages and starts it on Windows, macOS (Apple silicon) and Linux
 (x86-64, arm64). Nobody has used it by hand on Windows or macOS yet.
@@ -41,9 +41,9 @@ WebKitGTK. (`default-members` would not do: `cargo clippy --workspace` ignores i
 directory is shared.
 
 ```sh
-crates/presenton-desktop/stage.sh <upstream> <icon model> /usr/share/fonts ui/dist
-crates/presenton-desktop/ocr.sh <work directory>
-cd crates/presenton-desktop && cargo tauri build --config tauri.bundle.json
+crates/kinora-desktop/stage.sh <upstream> <icon model> /usr/share/fonts ui/dist
+crates/kinora-desktop/ocr.sh <work directory>
+cd crates/kinora-desktop && cargo tauri build --config tauri.bundle.json
 ```
 
 `stage.sh` collects the resources in `target/desktop-resources`; for `cargo run`, link that
@@ -116,7 +116,7 @@ a graphics card.
 | Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | 475 MB: app 113, web view 362 |
 | Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | another deck of 8 slides: 1022 MB, of it web view 907 |
 
-On Linux the app turns WebKitGTK's accelerated compositing off (`window.rs`; `PRESENTON_GPU=1`
+On Linux the app turns WebKitGTK's accelerated compositing off (`window.rs`; `KINORA_GPU=1`
 keeps it on). Web view alone, PSS in MB, debug build, the 8-slide Smart deck, one or two runs each:
 
 | | Start page | Dashboard | Smart deck |
@@ -179,9 +179,9 @@ Two minutes after the start, and then once a day, the app asks GitHub for the re
 release. If its tag (`v1.2.3`) is newer than the app's version, a notice links to the release's page.
 The user downloads and installs it. The request says nothing about the user or the installed version.
 
-The address is fixed when the app is built (`PRESENTON_RELEASE_URL`). `desktop.yml` sets it only if the
+The address is fixed when the app is built (`KINORA_RELEASE_URL`). `desktop.yml` sets it only if the
 repository is public, because the app cannot see the releases of a private one. A build without the
-address never asks. To publish a version: raise `version` in `crates/presenton-desktop/Cargo.toml`, run
+address never asks. To publish a version: raise `version` in `crates/kinora-desktop/Cargo.toml`, run
 `desktop.yml`, and attach its packages to a GitHub release with the tag of that version.
 
 ## Decisions

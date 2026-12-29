@@ -79,8 +79,8 @@ Text depends on the machine's system fonts (emoji, Arabic, Devanagari, Japanese 
 `build.py` needs the Python packages of upstream's server; the browser is Playwright's.
 
     T=tools/smart-corpus
-    cargo build --release -p presenton-scene --example deck-document --example layout-snapshot
-    cargo build --release -p presenton-render --example render_corpus
+    cargo build --release -p kinora-scene --example deck-document --example layout-snapshot
+    cargo build --release -p kinora-render --example render_corpus
     B=target/release/examples
 
     # record and compare with the committed references

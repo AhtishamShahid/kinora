@@ -4,7 +4,7 @@
 For every case below this builds the llmai client exactly as Presenton does,
 runs `generate` (or `list_available_models`) against a fake transport that
 records each outgoing HTTP request and answers with canned responses, and
-writes one fixture per case to crates/presenton-llm/tests/fixtures/. The Rust
+writes one fixture per case to crates/kinora-llm/tests/fixtures/. The Rust
 tests replay the same inputs and must produce the same requests (method, URL,
 relevant headers, JSON body incl. key order) and the same parsed results.
 
@@ -30,7 +30,7 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "crates/presenton-llm/tests/fixtures"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "crates/kinora-llm/tests/fixtures"
 
 # ---------------------------------------------------------------- transport
 

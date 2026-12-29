@@ -1,0 +1,77 @@
+{
+ "name": "openai_error_401",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "status": 401,
+   "json": {
+    "error": {
+     "message": "Incorrect API key provided: sk-test.",
+     "type": "invalid_request_error",
+     "code": "invalid_api_key"
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMAuthenticationError",
+   "status_code": 401,
+   "message": "Incorrect API key provided: sk-test.",
+   "provider": "openai",
+   "kinora": {
+    "status": 401,
+    "detail": "Invalid API key. Please verify your API key and try again.",
+    "code": "provider_authentication_failed",
+    "retryable": false
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "max_completion_tokens": 8192
+    }
+   }
+  ]
+ }
+}

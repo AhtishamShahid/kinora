@@ -55,7 +55,7 @@ export function generationMode() {
 }
 
 export function communityEnabled() {
-  return isCommunityEnabled(window.env?.PRESENTON_COMMUNITY_ENABLED);
+  return isCommunityEnabled(window.env?.KINORA_COMMUNITY_ENABLED);
 }
 
 /** Renders the children, or goes to `to` when it is set. `undefined`: not known yet (`pending` shows). */

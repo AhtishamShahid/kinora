@@ -30,7 +30,7 @@ installed in total. The Tauri target is ≤ 40 MB installed.
 - RSS is `VmRSS` summed over the process tree, on a fresh instance from
   `tools/old-stack/start.sh` with mem0 disabled. Enabling mem0 adds about 177 MB on import.
 - Image sizes come from the registry manifest, so no Docker daemon is needed. Unpacked size
-  is roughly 2×. The layer → Dockerfile mapping is in `presenton-size-analysis.md`
+  is roughly 2×. The layer → Dockerfile mapping is in `kinora-size-analysis.md`
   (plan repo).
 - The venv package list counts top-level import dirs, so `numpy` and `numpy.libs` are
   listed separately.

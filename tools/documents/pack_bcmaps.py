@@ -1,6 +1,6 @@
 """Packs pdf.js' Adobe CMaps (packed .bcmap files) into one LZMA blob.
 
-Usage: python3 tools/documents/pack_bcmaps.py <pdfjs cmaps dir> crates/presenton-server/src/documents/data/bcmaps.lzma
+Usage: python3 tools/documents/pack_bcmaps.py <pdfjs cmaps dir> crates/kinora-server/src/documents/data/bcmaps.lzma
 
 Uncompressed layout: u16 BE count, then per CMap (sorted by name) u8 name
 length, name, u32 BE data length; then the .bcmap bytes in the same order.

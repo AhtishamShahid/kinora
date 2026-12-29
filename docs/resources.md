@@ -16,7 +16,7 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 |---|---|---|---|
 | Image, compressed (pull size) | **1,539 MB**, 29 layers | **263 MB** (275,871,930 bytes, `gzip -1` of `docker save`) | −83 % |
 | Image, unpacked | ~3,000–3,500 MB (est.) | **457 MB** (479,519,459 bytes) | ~−85 % |
-| Processes at idle | nginx, node `start.js`, Next.js, FastAPI, MCP server | `tini` + `presenton` | |
+| Processes at idle | nginx, node `start.js`, Next.js, FastAPI, MCP server | `tini` + `kinora` | |
 | Idle RSS, whole container | ~600 MB: FastAPI 298 + MCP 133 (measured) + Next.js 125 (same build, measured here) + nginx/`start.js` ~50 (est.) | **26 MB** | −96 % |
 | Startup (`docker run` → API answers) | not measured (`start.js` waits for FastAPI, Next.js and nginx) | **0.9 s** | |
 | Template deck PPTX+PDF export, peak | 729–957 MB PSS, 1.5–1.6 GB RSS for the export tree alone (Node + Chromium), 7–15 s | **108 MB RSS, whole container**, no browser, 0.9 s for PPTX + PDF | −81 % or more |
@@ -42,7 +42,7 @@ Reproduce: `python3 tools/docker/measure.py --image <image> --out <json>` (memor
 | Node.js 22 binary | 43.3 | 118.9 | gone since |
 | Next.js standalone server (UI) | 17.7 | 57.7 | gone since: `ui/` builds 6.5 MB of static files, the compressed copies included |
 | Icon vector store | 2.1 | 2.2 | |
-| `presenton` binary | 14.7 | 32.0 | the only layer a code change rebuilds |
+| `kinora` binary | 14.7 | 32.0 | the only layer a code change rebuilds |
 | **Total** | **460.0** | **928.0** | |
 
 Inside the apt layer (installed sizes, after pruning):
@@ -70,18 +70,18 @@ phase (includes everything still resident from earlier phases).
 
 | Phase | Time | Peak RSS | Peak PSS | At the peak |
 |---|---|---|---|---|
-| idle after start | | 25 | 24 | presenton 24 |
+| idle after start | | 25 | 24 | kinora 24 |
 | login/setup (argon2 hashing) | 0.4 s | 91 | 89 | transient +64 MB per hash (argon2 64 MB memory cost, as upstream) |
-| document upload: scanned PDF, OCR | 1.0 s | 110 | 106 | presenton 41, tesseract 67 |
-| document upload: PNG/JPEG, OCR | 1.2 s | 112 | 109 | presenton 44, tesseract 67 |
-| generation, template deck (mock LLM) | 0.6 s | 82 | 81 | presenton |
-| template export PPTX + PDF (native, 5 slides) | 0.9 s | 108 | 107 | presenton; no browser |
+| document upload: scanned PDF, OCR | 1.0 s | 110 | 106 | kinora 41, tesseract 67 |
+| document upload: PNG/JPEG, OCR | 1.2 s | 112 | 109 | kinora 44, tesseract 67 |
+| generation, template deck (mock LLM) | 0.6 s | 82 | 81 | kinora |
+| template export PPTX + PDF (native, 5 slides) | 0.9 s | 108 | 107 | kinora; no browser |
 | API generate + export (52, 3 decks) | 1.6 s | 115 | 113 | |
-| Smart export PDF + PPTX | 0.6 s | 122 | 112 | presenton 105, its script process 15 (with Chromium: 1.8 s, 638 RSS, 350 PSS) |
+| Smart export PDF + PPTX | 0.6 s | 122 | 112 | kinora 105, its script process 15 (with Chromium: 1.8 s, 638 RSS, 350 PSS) |
 | Smart regenerate + v2 generate/export | 1.3 s | 120 | 112 | the same (with Chromium: 1.7 s, 664 RSS, 375 PSS) |
-| template creation from PPTX (native previews) | 2.5 s | 173 | 171 | presenton |
-| MCP suite | 4.2 s | 190 | 183 | presenton 173, script process 16 |
-| after the suite | | 107 | 106 | presenton 106 (icon model loaded) |
+| template creation from PPTX (native previews) | 2.5 s | 173 | 171 | kinora |
+| MCP suite | 4.2 s | 190 | 183 | kinora 173, script process 16 |
+| after the suite | | 107 | 106 | kinora 106 (icon model loaded) |
 | + web UI opened | | 109 | 107 | no other process |
 
 ### Allocator
@@ -104,7 +104,7 @@ RSS of the server process alone (MiB), release binary on the host, parity suite,
 | jemalloc, 2 arenas, background purge after 1 s | 28 | 181 | 1.33 s | 248 | 171 | 164 | 36.9 s | same |
 | **jemalloc, 2 arenas, immediate purge (built in)** | **28** | **164–174** | 1.13–1.16 s | **208–230** | **153–166** | **150–163** | 36.9–38.1 s | 32,166,832 |
 
-Reproduce: `python3 tools/docker/measure.py --binary target/release/presenton --out <json>`.
+Reproduce: `python3 tools/docker/measure.py --binary target/release/kinora --out <json>`.
 
 - The image still sets the `MALLOC_*` variables: they apply to its child processes
   (tesseract) and to SQLite, which allocates through the C library.

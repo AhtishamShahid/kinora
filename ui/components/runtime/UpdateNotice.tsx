@@ -8,7 +8,7 @@ import { notify } from "@/components/ui/sonner";
 const FIRST_CHECK = 2 * 60_000; // as upstream's desktop app
 const AFTER_FAILURE = 60 * 60_000;
 const NEXT_CHECK = 24 * 60 * 60_000;
-const CLOSED = "presenton:update-notice-closed";
+const CLOSED = "kinora:update-notice-closed";
 
 /** In the desktop app: says that there is a newer version, once per version and start of the app. */
 export default function UpdateNotice() {

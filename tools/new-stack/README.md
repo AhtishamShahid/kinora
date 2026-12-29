@@ -65,7 +65,7 @@ The comparison masks values that differ between runs:
 - `seq`, the mock's global counter, is dropped.
 - The snapshot masks apply: UUIDs, timestamps, JWTs, API keys and 32-hex ids.
 - Object keys are sorted.
-- Random hex probe suffixes (`__presenton_auth_check_<hex>`) are masked.
+- Random hex probe suffixes (`__kinora_auth_check_<hex>`) are masked.
 - Ids the mock derives from its counter (`chatcmpl-mock-N`, `resp_mock_N`,
   `msg_N`, `fc_N_i`, `call_N_i`) and calendar dates in prompts are masked.
 - The app-data, temp and work directories are redacted, as in snapshots.

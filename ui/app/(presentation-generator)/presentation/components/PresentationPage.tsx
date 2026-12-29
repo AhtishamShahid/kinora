@@ -106,7 +106,7 @@ type SlideAddedOptions = {
   promptOverlayKind?: "blank" | "layout";
 };
 
-const NAVIGATION_HINT_STORAGE_KEY = "presenton:editor-navigation-hint:v1";
+const NAVIGATION_HINT_STORAGE_KEY = "kinora:editor-navigation-hint:v1";
 const NAVIGATION_HINT_KEYS = ["←", "↑", "↓", "→"];
 
 const PresentationPage: React.FC<PresentationPageProps> = ({

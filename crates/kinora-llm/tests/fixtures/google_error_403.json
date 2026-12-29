@@ -1,0 +1,80 @@
+{
+ "name": "google_error_403",
+ "provider": "google",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "status": 403,
+   "json": {
+    "error": {
+     "code": 403,
+     "message": "API key not valid. Please pass a valid API key.",
+     "status": "PERMISSION_DENIED"
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "g-key"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMAuthenticationError",
+   "status_code": 403,
+   "message": "API key not valid. Please pass a valid API key.",
+   "provider": "google",
+   "kinora": {
+    "status": 403,
+    "detail": "AI provider rejected the request because the configured API key does not have access. Check the key permissions and selected model.",
+    "code": "provider_permission_denied",
+    "retryable": false
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/mock-model:generateContent",
+    "headers": {
+     "accept": "*/*",
+     "content-type": "application/json",
+     "x-goog-api-key": "g-key"
+    },
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You write decks."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "maxOutputTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

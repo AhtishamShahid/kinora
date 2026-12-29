@@ -89,24 +89,24 @@ export async function startStack(opts) {
   const base = target === "upstream" ? `http://127.0.0.1:${nodePort}` : api;
   const shared = {
     APP_DATA_DIRECTORY: data, TEMP_DIRECTORY: tmp, USER_CONFIG_PATH: path.join(data, "userConfig.json"),
-    DISABLE_ANONYMOUS_TRACKING: "true", PRESENTON_COMMUNITY_ENABLED: "true", NEXT_PUBLIC_URL: base,
+    DISABLE_ANONYMOUS_TRACKING: "true", KINORA_COMMUNITY_ENABLED: "true", NEXT_PUBLIC_URL: base,
     PRESENTATION_GENERATION_MODE: "both", ...opts.env,
   };
   const server = { ...baseEnv(), ...shared,
-    PRESENTON_LISTEN: `127.0.0.1:${apiPort}`, MEM0_ENABLED: "false",
-    PRESENTON_COMMUNITY_API_URL: `${mock}/_ext/community`, PARITY_EXT_BASE: `${mock}/_ext`,
+    KINORA_LISTEN: `127.0.0.1:${apiPort}`, MEM0_ENABLED: "false",
+    KINORA_COMMUNITY_API_URL: `${mock}/_ext/community`, PARITY_EXT_BASE: `${mock}/_ext`,
     PARITY_EXT_HOSTS: "api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com,api.github.com,fonts.googleapis.com",
-    PRESENTON_TEMPLATES_DIR: path.join(up, "templates"), PRESENTON_STATIC_DIR: path.join(up, "servers/fastapi/static"),
-    PRESENTON_NEXTJS_PUBLIC_DIR: pub,
-    PRESENTON_ICON_STORE: path.join(REPO, "crates/presenton-server/data/icons/icons-vectorstore.bin"),
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR: path.join(up, "servers/fastapi/fastembed_cache"),
+    KINORA_TEMPLATES_DIR: path.join(up, "templates"), KINORA_STATIC_DIR: path.join(up, "servers/fastapi/static"),
+    KINORA_NEXTJS_PUBLIC_DIR: pub,
+    KINORA_ICON_STORE: path.join(REPO, "crates/kinora-server/data/icons/icons-vectorstore.bin"),
+    KINORA_FASTEMBED_ICON_CACHE_DIR: path.join(up, "servers/fastapi/fastembed_cache"),
   };
   if (process.env.PUPPETEER_EXECUTABLE_PATH) server.PUPPETEER_EXECUTABLE_PATH = process.env.PUPPETEER_EXECUTABLE_PATH;
-  if (target === "ours" && opts.uiDir) server.PRESENTON_UI_DIR = opts.uiDir;
-  children.push(start(path.join(opts.bins, "presenton"), [], { env: server, cwd: work, log: path.join(work, "server.log") }));
+  if (target === "ours" && opts.uiDir) server.KINORA_UI_DIR = opts.uiDir;
+  children.push(start(path.join(opts.bins, "kinora"), [], { env: server, cwd: work, log: path.join(work, "server.log") }));
   if (target === "upstream")
     children.push(start("node", ["server.js"], {
-      env: { ...baseEnv(), ...shared, PRESENTON_APP_ROOT: up, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: String(nodePort), FAST_API_INTERNAL_URL: api },
+      env: { ...baseEnv(), ...shared, KINORA_APP_ROOT: up, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: String(nodePort), FAST_API_INTERNAL_URL: api },
       cwd: opts.uiDir, log: path.join(work, "node.log"),
     }));
 
@@ -124,7 +124,7 @@ export class Api {
     const headers = this.cookie ? { cookie: this.cookie } : {};
     if (body !== undefined && !(body instanceof FormData)) { headers["content-type"] = "application/json"; body = JSON.stringify(body); }
     const r = await fetch(this.base + url, { method, headers, body });
-    const set = r.headers.getSetCookie().find((c) => c.startsWith("presenton_session="));
+    const set = r.headers.getSetCookie().find((c) => c.startsWith("kinora_session="));
     if (set) this.cookie = set.split(";")[0];
     return r;
   }

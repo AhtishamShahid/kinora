@@ -1,3 +1,4 @@
+import { MANUAL_POSITION } from "@/lib/upstream";
 import type { TemplateV2Layout } from "@/components/slide-editor/importing/template-v2-import";
 
 export type UnknownRecord = Record<string, unknown>;
@@ -596,7 +597,7 @@ function repeatedItemsAtDensity(
         : Math.min(index, items.length - 1);
     const source = cloneLayout(items[sourceIndex]);
     if (!isRecord(source)) return source;
-    delete source.__presenton_manual_position;
+    delete source[MANUAL_POSITION];
     if (index >= items.length) normalizeRepeatedNames(source, index);
     return source;
   });
@@ -1137,7 +1138,7 @@ function syncElementCanvasFields(
       "size",
       "rotation",
       "points",
-      "__presenton_manual_position",
+      MANUAL_POSITION,
     ]);
     syncElementCanvasFields(targetElement.children, sourceElement.children);
     syncElementCanvasFields(targetElement.elements, sourceElement.elements);

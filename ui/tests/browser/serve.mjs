@@ -5,9 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
-const publicDir = process.env.PRESENTON_NEXTJS_PUBLIC_DIR;
+const publicDir = process.env.KINORA_NEXTJS_PUBLIC_DIR;
 if (!publicDir || !existsSync(path.join(publicDir, "vendor"))) {
-  throw new Error("PRESENTON_NEXTJS_PUBLIC_DIR must be upstream's servers/nextjs/public");
+  throw new Error("KINORA_NEXTJS_PUBLIC_DIR must be upstream's servers/nextjs/public");
 }
 const TYPES = {
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2",

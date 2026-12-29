@@ -8,7 +8,7 @@ import {
 } from "./autoSaveDiff";
 
 /** Editors that hold back edits while the user types put them in the store on this window event. */
-export const COMMIT_EDITS_EVENT = "presenton:commit-edits";
+export const COMMIT_EDITS_EVENT = "kinora:commit-edits";
 
 export type AutoSaveState = "saved" | "saving" | "failed";
 

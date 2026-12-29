@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -156,9 +157,9 @@ export default function CommunityDesignPreviewDialog({
   const referencePresentationIds = getCommunityReferenceIds(presentation);
   const setupProviders = Array.from(
     new Set([
-      textProvider ?? "presenton",
-      imageProvider ?? "presenton",
-      webSearchProvider ?? "presenton",
+      textProvider ?? CLOUD_PROVIDER,
+      imageProvider ?? CLOUD_PROVIDER,
+      webSearchProvider ?? CLOUD_PROVIDER,
     ])
   );
 
@@ -495,7 +496,7 @@ function getProviderVisual(provider: string) {
       .filter(Boolean)
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ") ??
-    "Presenton";
+    "Kinora";
   const initials =
     label
       .split(/\s+/)

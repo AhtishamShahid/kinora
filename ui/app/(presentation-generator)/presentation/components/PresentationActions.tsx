@@ -88,7 +88,7 @@ import {
 } from "@/components/slide-editor/events/events";
 import Chat from "./Chat";
 import {
-  PRESENTON_BLANK_SLIDE_PROMPT_EVENT,
+  KINORA_BLANK_SLIDE_PROMPT_EVENT,
   type BlankSlidePromptEventDetail,
   type BlankSlidePromptRequest,
 } from "../../_shared/blank-slide-prompt-event";
@@ -2135,9 +2135,9 @@ const PresentationActions = (props: PresentationActionsProps) => {
       onPanelOpenChange(true);
     };
 
-    window.addEventListener(PRESENTON_BLANK_SLIDE_PROMPT_EVENT, handleBlankSlidePrompt);
+    window.addEventListener(KINORA_BLANK_SLIDE_PROMPT_EVENT, handleBlankSlidePrompt);
     return () =>
-      window.removeEventListener(PRESENTON_BLANK_SLIDE_PROMPT_EVENT, handleBlankSlidePrompt);
+      window.removeEventListener(KINORA_BLANK_SLIDE_PROMPT_EVENT, handleBlankSlidePrompt);
   }, [aiOnly, onPanelOpenChange, props.variant]);
 
   useEffect(() => {

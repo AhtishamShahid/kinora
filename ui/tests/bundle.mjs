@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** Compiles one of the UI's TypeScript modules for node:test. */
 export async function bundle(file, options = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "presenton-ui-test-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "kinora-ui-test-"));
   try {
     const outfile = path.join(directory, "bundle.mjs");
     await build({

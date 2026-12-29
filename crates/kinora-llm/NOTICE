@@ -1,0 +1,10 @@
+kinora-llm
+Copyright 2025-2026 Kinora contributors
+
+This crate is a Rust port of llmai 0.3.17 (https://pypi.org/project/llmai/),
+licensed under the Apache License, Version 2.0. Its request/response mapping,
+schema processing, generation defaults and error classification follow llmai's
+behaviour; see the per-module notes for the files they correspond to.
+
+The bundled model metadata (data/models.json.gz) is a field subset of llmai's
+data/models.json, which is sourced from https://models.dev (MIT licensed).

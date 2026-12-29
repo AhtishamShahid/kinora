@@ -2,7 +2,7 @@
 
 Every layout of the 16 built-in templates (383 layouts) is rendered by the
 **upstream** TypeScript renderer (`servers/nextjs/lib/template-v2-json-to-html.ts`),
-pinned in `/UPSTREAM`. The Rust `presenton-scene` HTML renderer must reproduce:
+pinned in `/UPSTREAM`. The Rust `kinora-scene` HTML renderer must reproduce:
 
 - `<template>/<NN>-<layout>.html`: the exact HTML. Diff it after normalising whitespace.
 - `<template>/<NN>-<layout>.png`: a 1280×720 Chromium screenshot (dsf 1). It is **not

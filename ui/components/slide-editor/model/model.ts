@@ -1,5 +1,6 @@
 "use client";
 
+import { MANUAL_POSITION } from "@/lib/upstream";
 import type Konva from "konva";
 import type { SlideElement, TextRun } from "@/components/slide-editor/types";
 import type {
@@ -1730,7 +1731,7 @@ export function elementBox(element: RawElement): Box {
 }
 
 export function isManualPositioned(element: RawElement) {
-  return element.__presenton_manual_position === true;
+  return element[MANUAL_POSITION] === true;
 }
 
 export function elementSize(element: RawElement, fallback?: Size): Size {
@@ -1893,7 +1894,7 @@ export function preserveInlineEditFrame(element: RawElement, frame?: Box | null)
       width: frame.width,
       height: frame.height,
     },
-    __presenton_manual_position: true,
+    [MANUAL_POSITION]: true,
   };
 }
 
@@ -2086,7 +2087,7 @@ export function mergeEditorToolbarElement(
       Math.abs(nextSize.width - currentBox.width) > 0.01 ||
       Math.abs(nextSize.height - currentBox.height) > 0.01
     ) {
-      next.__presenton_manual_position = true;
+      next[MANUAL_POSITION] = true;
     }
     return applyEditorStyleRemovals(next, editor);
   }
@@ -2129,7 +2130,7 @@ export function mergeEditorToolbarElement(
     Math.abs(nextSize.width - elementSize(current).width) > 0.01 ||
     Math.abs(nextSize.height - elementSize(current).height) > 0.01
   ) {
-    merged.__presenton_manual_position = true;
+    merged[MANUAL_POSITION] = true;
   }
   return applyEditorStyleRemovals(merged, editor);
 }

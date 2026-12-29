@@ -3,7 +3,7 @@
 // decision 4): for each family name, whether Chromium treats it as available (the same
 // canvas test snapshot.js uses) and which platform fonts render Latin / Arabic / Hebrew /
 // CJK / Japanese text in it (CDP CSS.getPlatformFontsForNode). The result is the source of
-// presenton_scene::layout's fixed fallback table.
+// kinora_scene::layout's fixed fallback table.
 //
 // Usage: NODE_PATH=$(npm root -g) node tools/scene-layout/probe-fonts.mjs > fallback.json
 import { createRequire } from "node:module";

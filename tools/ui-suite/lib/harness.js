@@ -238,9 +238,9 @@ const end = Date.now() + 30_000;
 
 /** What upstream's recording says, with our name and without the links we do not have. */
 function ownBrand(v) {
-  if (Array.isArray(v)) return v.filter((x) => !/discord\.com\/invite|github\.com\/presenton\/presenton$/.test(x)).map(ownBrand);
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ownBrand(x)]));
-  return typeof v === "string" ? v.replace("Presenton dashboard", "Kinora dashboard").replace("opened in Presenton 0.9.2-beta", "opened in Kinora") : v;
+  if (Array.isArray(v)) return v.filter((x) => !/discord\.com\/invite|github\.com\/(\w+)\/\1$/.test(x)).map(ownBrand);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k === "Kinora" ? "Presenton Cloud" : k, ownBrand(x)]));
+  return typeof v === "string" ? v.replace("opened in Kinora 0.9.2-beta", "opened in Kinora") : v;
 }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
@@ -273,12 +273,12 @@ export const test = base.extend({
     await c.close();
   }, { scope: "worker" }],
   context: async ({ context, stack, api, signedIn }, use) => {
-    if (signedIn && api.token) await context.addCookies([{ name: "presenton_session", value: api.token, domain: "127.0.0.1", path: "/" }]);
+    if (signedIn && api.token) await context.addCookies([{ name: "kinora_session", value: api.token, domain: "127.0.0.1", path: "/" }]);
     // The one-time hint and guide have tests of their own.
     await context.addInitScript(() => {
       if (window.top !== window || sessionStorage.getItem("suite-first-visit")) return;
-      localStorage.setItem("presenton:editor-navigation-hint:v1", "seen");
-      localStorage.setItem("presenton_generate_guide_v3", "seen");
+      localStorage.setItem("kinora:editor-navigation-hint:v1", "seen");
+      localStorage.setItem("kinora_generate_guide_v3", "seen");
     });
     await context.clock.install();
     context.outside = new Set();
@@ -287,7 +287,6 @@ export const test = base.extend({
       return route.abort();
     });
     // Upstream asks GitHub itself, ours through the server; both get the same answer.
-    await context.route((u) => u.pathname === "/api/github-stars" || u.hostname === "api.github.com", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"stargazers_count":4200,"stars":4200}' }));
     // Upstream's Node server exports with its own Chromium runtime. The suite tests the UI, so the
     // Rust server, which has the same endpoint, answers for both.
     if (isUpstream) await context.route((u) => u.pathname.startsWith("/api/export-presentation"), async (route) => {

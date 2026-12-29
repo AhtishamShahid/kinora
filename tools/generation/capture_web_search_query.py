@@ -8,7 +8,7 @@ completion with a canned structured reply and records the request body. No third
 host is contacted.
 
 Usage: <python3.11 venv> -I tools/generation/capture_web_search_query.py <upstream servers/fastapi dir>
-Writes crates/presenton-server/tests/fixtures/web_search_query.json.
+Writes crates/kinora-server/tests/fixtures/web_search_query.json.
 """
 import asyncio
 import json
@@ -106,7 +106,7 @@ async def main():
         })
     await runner.cleanup()
     fixture = {"env": {k: v for k, v in env.items() if k != "CUSTOM_LLM_URL"}, "cases": out}
-    target = ROOT / "crates/presenton-server/tests/fixtures/web_search_query.json"
+    target = ROOT / "crates/kinora-server/tests/fixtures/web_search_query.json"
     target.write_text(json.dumps(fixture, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {target} ({len(out)} cases)")
 

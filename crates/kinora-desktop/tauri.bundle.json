@@ -1,0 +1,17 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis", "dmg"],
+    "category": "Productivity",
+    "copyright": "Kinora and Kinora contributors, Apache-2.0",
+    "licenseFile": "../../LICENSE",
+    "shortDescription": "Create presentations with AI",
+    "resources": { "../../target/desktop-resources/": "resources/" },
+    "linux": { "deb": { "depends": [], "section": "misc" } },
+    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "13.0" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser" }
+    }
+  }
+}

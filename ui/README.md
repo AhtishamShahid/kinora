@@ -1,22 +1,22 @@
 # Web UI
 
-The web UI as static files, built with Vite and served by the `presenton` binary.
+The web UI as static files, built with Vite and served by the `kinora` binary.
 Node.js is needed only to build it.
 
 ```sh
 npm ci
 npm run build                  # dist/, with a .br and .gz beside each file that gets smaller
 npx tsc --noEmit && npx eslint .
-npm test                       # PRESENTON_NEXTJS_PUBLIC_DIR=<upstream>/servers/nextjs/public runs all of it
+npm test                       # KINORA_NEXTJS_PUBLIC_DIR=<upstream>/servers/nextjs/public runs all of it
 npm run test:browser           # after a build; needs that variable and Playwright (PLAYWRIGHT_FROM=<node_modules>/)
 ```
 
-Run it with `PRESENTON_UI_DIR=ui/dist` and `PRESENTON_NEXTJS_PUBLIC_DIR=<upstream>/servers/nextjs/public`.
+Run it with `KINORA_UI_DIR=ui/dist` and `KINORA_NEXTJS_PUBLIC_DIR=<upstream>/servers/nextjs/public`.
 
 ## Origin and licence
 
 From `servers/nextjs` of [presenton/presenton](https://github.com/presenton/presenton) at
-`0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83` (also in [`/UPSTREAM`](../UPSTREAM)). Copyright 2025 presenton,
+`0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83` (also in [`/UPSTREAM`](../UPSTREAM)). Copyright 2025 kinora,
 Apache License 2.0 ([`LICENSE`](../LICENSE), [`NOTICE`](../NOTICE)). The files were changed as described
 below; `tools/merge-upstream.sh` shows how to find each change. `app/fonts` holds Manrope and Syne
 converted to WOFF2, under the SIL Open Font License beside them. The licences of the bundled npm
@@ -30,14 +30,14 @@ without the files in `public-unused.txt`. `node tools/unused-public.mjs <upstrea
 Files keep upstream's paths. There is no `next` package: `web/next/` holds small replacements for
 `next/link`, `navigation`, `image` and `script`, `web/router.tsx` the routes. `next-intl` is an alias of
 `use-intl`. Not taken over: files nothing imported, Cypress tests, the export page (`/pdf-maker`) and
-all server code (the `presenton` binary does that work).
+all server code (the `kinora` binary does that work).
 
 Deliberate changes of behaviour:
 
 - **Name and logo.** The app is called Kinora. `lib/brand.ts` has its name, logo and header links
   (none yet: GitHub and chat links stay hidden), `app/brand` its artwork, `messages/` its texts.
-  "Presenton" is left where it means upstream: its cloud service and account, its gallery's authors and
-  its older versions. So are `PRESENTON_*` variables, `X-Presenton-*` headers and `sk-presenton-` keys.
+  `lib/upstream.ts` has what keeps the name Presenton: fields in saved decks and its cloud service (the
+  server has the same in `src/upstream.rs`).
 - **No analytics.** Mixpanel, its settings page, its consent and `/api/telemetry-status` are gone.
   `utils/mixpanel.ts` is an empty stand-in, so that calls in upstream's files can stay.
 - **Start.** The splash screen stays as long as loading takes, not at least 3 seconds. Only the chosen

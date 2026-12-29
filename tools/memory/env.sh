@@ -10,6 +10,6 @@
 export MEM0_ENABLED=true MEM0_TELEMETRY=false HF_HUB_OFFLINE=1 \
   FASTEMBED_CACHE_PATH="$MEM0_FASTEMBED_CACHE" \
   MEM0_EMBEDDER_MODEL=sentence-transformers/all-MiniLM-L6-v2
-[ -n "${MEM0_SPACY_SITE_PACKAGES:-}" ] && export PRESENTON_SPACY_MODEL_DIR="$MEM0_SPACY_SITE_PACKAGES"
+[ -n "${MEM0_SPACY_SITE_PACKAGES:-}" ] && export KINORA_SPACY_MODEL_DIR="$MEM0_SPACY_SITE_PACKAGES"
 # The scenarios of the suite (all from parity/scenarios, run in this order).
 MEMORY_SCENARIOS=(00-setup 10-provider-settings 40-presentations 50-outline-stream 51-generate-ui-standard 52-generate-api-sync 54-generate-smart 56-chat)

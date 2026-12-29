@@ -8,7 +8,7 @@ each data backfill), and stores it gzipped as ``<case>.db.gz``. A copy is then
 upgraded with the old stack's own startup code (``migrations._run_migrations``,
 i.e. orphan repair + legacy stamping + ``alembic upgrade head``) and dumped to
 ``<case>.expected.json``. The Rust integration test
-(``crates/presenton-server/tests/migrations.rs``) runs the Rust upgrade on each
+(``crates/kinora-server/tests/migrations.rs``) runs the Rust upgrade on each
 input and compares its dump with the expected one.
 
 Besides the per-revision cases there are cases for: a pre-alembic database
@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = REPO / "crates/presenton-server/tests/fixtures/migrations"
+DEFAULT_OUT = REPO / "crates/kinora-server/tests/fixtures/migrations"
 
 CHAIN = [
     "00b3c27a13bc",

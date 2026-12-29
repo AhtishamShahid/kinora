@@ -12,7 +12,7 @@ export const OPT = {
   bins: env("BINS", path.resolve(SUITE, "../../target/debug")),
   upstreamDir: env("UPSTREAM_DIR", ""),
   uiDir: env("UI_DIR", ""),
-  work: env("WORK", path.join(os.tmpdir(), "presenton-ui-suite")),
+  work: env("WORK", path.join(os.tmpdir(), "kinora-ui-suite")),
   workers: Number(env("WORKERS", "0")) || Math.max(2, os.availableParallelism()),
 };
 OPT.seed = path.join(OPT.work, "seed");

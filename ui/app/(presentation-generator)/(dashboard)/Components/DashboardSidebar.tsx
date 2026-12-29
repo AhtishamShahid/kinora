@@ -1,5 +1,6 @@
 "use client";
 
+import { HELP_URL } from "@/lib/upstream";
 import { APP_MARK, APP_NAME } from "@/lib/brand";
 import React from "react";
 import { LayoutDashboard, Star, Brain, Settings, HelpCircle, UsersRound } from "lucide-react";
@@ -121,7 +122,7 @@ const DashboardSidebar = ({
                 </Link>
                 <div className="py-2"/>
                 <Link
-                    href="https://docs.presenton.ai/help"
+                    href={HELP_URL}
                     aria-label={t("nav.help")}
                     target="_blank"
                     className="flex flex-col items-center gap-2 transition-colors"

@@ -31,7 +31,7 @@ async function bundle(entry, name) {
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-text-autofit-"),
+    path.join(tmpdir(), "kinora-text-autofit-"),
   );
   renderer = await bundle("lib/template-v2-json-to-html.ts", "renderer");
   autofit = await bundle(
@@ -120,13 +120,13 @@ test("HTML converter marks text boxes for autofit with content as the first chil
     ],
   });
 
-  const boxes = html.match(/<div data-presenton-text-autofit="true"[^>]*>/g) ?? [];
+  const boxes = html.match(/<div data-kinora-text-autofit="true"[^>]*>/g) ?? [];
   assert.equal(boxes.length, 1, "only text elements are autofit");
   assert.match(boxes[0], /width:219\.14px;height:66\.71px;/);
   assert.match(boxes[0], /font-size:49\.78px;/);
   assert.match(
     html,
-    /<div data-presenton-text-autofit="true"[^>]*><span style="display:block;width:100%"><span style="[^"]*font-size:49\.78px;[^"]*">Compare<\/span><\/span><\/div>/,
+    /<div data-kinora-text-autofit="true"[^>]*><span style="display:block;width:100%"><span style="[^"]*font-size:49\.78px;[^"]*">Compare<\/span><\/span><\/div>/,
   );
   // Without the fitter the static markup still never overflows sideways.
   assert.match(boxes[0], /overflow-wrap:anywhere;/);
@@ -138,7 +138,7 @@ test("standalone HTML inlines the shared fitter as a valid script", () => {
   const html = renderer.templateV2UiToHtml({ elements: [sectionTitle] });
   const scripts = scriptBodies(html);
   const fitScript = scripts.find((body) =>
-    body.includes("data-presenton-text-autofit"),
+    body.includes("data-kinora-text-autofit"),
   );
   assert.ok(fitScript, "autofit script is present");
   assert.doesNotThrow(() => new Function(fitScript));
@@ -149,7 +149,7 @@ test("standalone HTML inlines the shared fitter as a valid script", () => {
   });
   assert.ok(
     !scriptBodies(withoutText).some((body) =>
-      body.includes("data-presenton-text-autofit"),
+      body.includes("data-kinora-text-autofit"),
     ),
   );
 });
@@ -218,7 +218,7 @@ class FakeElement {
       ...child.querySelectorAll("*"),
     ]);
     if (selector === "*") return all;
-    if (selector === "[data-presenton-text-autofit]") {
+    if (selector === "[data-kinora-text-autofit]") {
       return all.filter((element) => element.autofitBox);
     }
     return [];
@@ -294,7 +294,7 @@ test("DOM fitter shrinks inline font sizes until the box fits, idempotently", ()
   // the search keeps the larger two-line size rather than over-shrinking.
   assert.ok(fittedSize > 88.88 * 0.63, `${fittedSize}px is not over-shrunk`);
   assert.equal(box.style.fontSize, run.style.fontSize);
-  assert.ok(Number(box.attributes.get("data-presenton-text-fit-scale")) < 1);
+  assert.ok(Number(box.attributes.get("data-kinora-text-fit-scale")) < 1);
   assert.equal(content.style.overflowWrap, "normal", "words are kept whole");
   assert.equal(content.style.width, undefined, "measuring width is restored");
 
@@ -313,7 +313,7 @@ test("DOM fitter leaves fitting text untouched", () => {
   });
   assert.equal(autofit.fitTemplateV2HtmlText(root), 0);
   assert.equal(run.style.fontSize, "40px");
-  assert.equal(box.attributes.has("data-presenton-text-fit-scale"), false);
+  assert.equal(box.attributes.has("data-kinora-text-fit-scale"), false);
 });
 
 test("editor autofit keeps a word at max_length whole inside its box", () => {

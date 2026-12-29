@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Upstream reference renderer for presenton-scene::html.
+// Upstream reference renderer for kinora-scene::html.
 //
 // Bundles upstream's lib/template-v2-json-to-html.ts with esbuild (from upstream's
 // servers/nextjs/node_modules) and renders inputs with it, server side (no window), exactly
@@ -7,7 +7,7 @@
 //
 //   node reference.mjs --nextjs <upstream>/servers/nextjs corpus <inputs.json.gz> <goldens/templates>
 //       re-render the golden corpus from its inputs and check it is byte-identical
-//       (validates crates/presenton-scene/tests/fixtures/template-inputs.json.gz)
+//       (validates crates/kinora-scene/tests/fixtures/template-inputs.json.gz)
 //   node reference.mjs --nextjs <...> render <cases.json> <out.json>
 //       cases: [{ui, fonts?, fragment?}] -> [{html}|{error}]  (differential testing)
 //   node reference.mjs --nextjs <...> eval <module-relative-path> <export> <args.json> <out.json>

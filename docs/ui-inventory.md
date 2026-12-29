@@ -12,7 +12,7 @@ Evidence depth per area: **R** = behaviour read in code, **S** = skimmed (handle
 | RT-01 | `/` | none | Auth disabled or signed in: admin gets onboarding, non-admin goes to `/upload`. Otherwise login or first-run setup |
 | RT-02 | `/dashboard` | session | `/` if backend unavailable or login not set up; `/?reason=unauthorized` if signed out |
 | RT-03 | `/templates` | session | Redirects to `/dashboard` when `PRESENTATION_GENERATION_MODE=smart` |
-| RT-04 | `/community` | session | 404 when `PRESENTON_COMMUNITY_ENABLED` is 0/false/no/off (default on) |
+| RT-04 | `/community` | session | 404 when `KINORA_COMMUNITY_ENABLED` is 0/false/no/off (default on) |
 | RT-05 | `/settings` | session | Admin or auth disabled: full settings. User: account view only |
 | RT-06 | `/admin` | admin | Auth disabled: `/settings`. Signed out: `/?reason=unauthorized`. Non-admin: `/dashboard` |
 | RT-07 | `/upload` | session | Receives community flag and generation mode (`standard`, `smart`, `both`); accepts a community reference by query |
@@ -32,13 +32,13 @@ Plus a 404 page, `global-error`, and 8 `loading.tsx` skeletons (root, presentati
 | Session/role lookup for guards | `(pg)/layout.tsx`, `lib/server-auth-role.ts`, page files | Data yes (`/api/v1/auth/status`); the page redirects are Next only |
 | Locale: `NEXT_LOCALE` cookie, then `Accept-Language` with q-weights and base tag, then `en`; sets `lang` and `dir` | `app/layout.tsx`, `i18n/` | **Next only** |
 | Generation mode and community flags passed to pages | page files | Rust reads both env vars internally (`mcp/tools.rs`, `community.rs`, `routes/ppt.rs`) but no endpoint was found that exposes them to a UI. **Gap** |
-| `GET /api/update-svg` (recolour `/static/icons/*.svg`, 5 MB cap, no-store) | `app/api/update-svg` | **Next only.** The transform exists in `crates/presenton-scene/src/html/svg_color.rs`; there is no route |
+| `GET /api/update-svg` (recolour `/static/icons/*.svg`, 5 MB cap, no-store) | `app/api/update-svg` | **Next only.** The transform exists in `crates/kinora-scene/src/html/svg_color.rs`; there is no route |
 | `/api/runtime-config`, `user-config`, `has-required-key`, `telemetry-status`, `github-stars`, `upload-image` | `app/api/*` | Yes, `routes/next_api.rs` |
 | `/api/read-file` | `app/api/read-file` | Yes, `routes/documents.rs` |
 | `/api/export-presentation`, `/file`, `/api/export-presentation-data/{id}` | `app/api/*` | Yes, `routes/export.rs` |
 | Proxying `/api/v1`, `/api/v2`, `/app_data`, `/static` | `proxy.ts` | Not needed; Rust serves them |
-| API auth 428 (setup required) / 401 / API-key scope 403 | `proxy.ts` | 428 and 401 present in Rust. Not compared: the 403 when an `sk-presenton-` key calls a former Next route |
-| Electron desktop guard (`PRESENTON_ELECTRON`, `PRESENTON_DESKTOP_TOKEN`, `PRESENTON_DESKTOP_ORIGINS`; cookie `presenton_desktop_session`, header `x-presenton-desktop-token`; 401/403/503) | `proxy.ts`, `lib/desktop-auth.ts` | **Next only.** Rust only strips the header when proxying |
+| API auth 428 (setup required) / 401 / API-key scope 403 | `proxy.ts` | 428 and 401 present in Rust. Not compared: the 403 when an `sk-kinora-` key calls a former Next route |
+| Electron desktop guard (`KINORA_ELECTRON`, `KINORA_DESKTOP_TOKEN`, `KINORA_DESKTOP_ORIGINS`; cookie `kinora_desktop_session`, header `x-kinora-desktop-token`; 401/403/503) | `proxy.ts`, `lib/desktop-auth.ts` | **Next only.** Rust only strips the header when proxying |
 | `/vendor/*` (fonts about 76 MB, Chart.js 4.5.1, datalabels 2.2.0, Tailwind browser 4.3.3) with `Access-Control-Allow-Origin: *` on fonts | `public/vendor`, `next.config` | **Next only over HTTP.** Rust resolves these files on disk for export |
 | Other `public/` assets, favicon | `public/` | **Next only** |
 | Image optimiser `/_next/image` | `next.config` | Next only; not needed if images are served directly |
@@ -53,11 +53,11 @@ Large assets worth shrinking: `loading.gif` 7.3 MB, `chat-panel-background.svg` 
 
 ### 2.1 App shell and start-up (R)
 Source: `app/ConfigurationInitializer.tsx`, `app/layout.tsx`, `(dashboard)/Components/DashboardSidebar.tsx`.
-API: `auth/status`, `/api/user-config`, `/api/runtime-config`, `auth/presenton/status`, `ollama/models/available`.
+API: `auth/status`, `/api/user-config`, `/api/runtime-config`, `auth/cloud/status`, `ollama/models/available`.
 - [ ] **APP-01** Splash with a minimum duration while configuration is checked
 - [ ] **APP-02** Backend unreachable: toast
 - [ ] **APP-03** Admin with valid config on `/` goes to `/upload`; invalid config (outside settings) goes to `/`
-- [ ] **APP-04** Provider checks: Presenton account linked, Ollama model pulled; toast when unverifiable or set-up required
+- [ ] **APP-04** Provider checks: Kinora account linked, Ollama model pulled; toast when unverifiable or set-up required
 - [ ] **APP-05** Non-admin on an unconfigured instance: "Instance not configured" toast
 - [ ] **APP-06** Config revalidated on each route change except `/` and `/settings`
 - [ ] **APP-07** Sidebar: Dashboard, Templates (hidden in smart-only), Community (hidden when off), Settings, Help link, language menu
@@ -76,7 +76,7 @@ Source: `components/Auth/`. API: `auth/status`, `setup`, `login`, `logout`.
 - [ ] **AUTH-07** Sign out always returns to `/`
 
 ### 2.3 Onboarding (S)
-Source: `components/OnBoarding/` (`PresentonMode.tsx` 1,763 lines). API: `/api/user-config`, provider model lists, `ollama/model/pull` (streamed), `codex/auth/*`, `auth/presenton/device/start|poll|status|logout`, `/api/telemetry-status`.
+Source: `components/OnBoarding/` (`KinoraMode.tsx` 1,763 lines). API: `/api/user-config`, provider model lists, `ollama/model/pull` (streamed), `codex/auth/*`, `auth/cloud/device/start|poll|status|logout`, `/api/telemetry-status`.
 - [ ] **ONB-01** Step layout with side bar and back navigation
 - [ ] **ONB-02** Continue with Presenton Cloud: device flow, code shown, copy, open approval window, polling, cancel
 - [ ] **ONB-03** Disconnect Presenton Cloud
@@ -138,7 +138,7 @@ Source: `(pg)/upload/`. API: `files/upload`, `files/decompose`, `presentation/cr
 - [ ] **UP-09** Community design picker: search (Mod+K), filters, browse all, preview, use, remove
 - [ ] **UP-10** Community reference preselected from the URL
 - [ ] **UP-11** 4-step guide; `?` reopens; highlights its targets
-- [ ] **UP-12** Provider status switch (own keys / Presenton), GitHub stars, Discord
+- [ ] **UP-12** Provider status switch (own keys / Kinora), GitHub stars, Discord
 - [ ] **UP-13** Validation: prompt or file, language, stock image key check
 - [ ] **UP-14** Overlay with progress; destination `/documents-preview`, `/outline` or `/presentation?type=smart&stream=true`
 
@@ -163,8 +163,8 @@ Source: `(pg)/outline/`. API: `outlines/{id}`, `outlines/stream/{id}` (EventSour
 - [ ] **OUT-10** Loading, empty ("No Presentation Found") and stream-error states
 
 ### 2.10 Settings (S)
-Source: `(dashboard)/settings/`, `components/` provider pickers, `utils/providerConstants.ts`. API: `/api/user-config`, provider model lists, `openrouter/providers`, `generation/defaults`, `ollama/*`, `codex/auth/*`, `auth/presenton/*`, `images/test`, `images/search`.
-- [ ] **SET-01** 17 text providers: Presenton, ChatGPT, OpenAI, DeepSeek, Google, Vertex AI, Azure OpenAI, Amazon Bedrock, OpenRouter, Cerebras, LiteLLM, Fireworks, Together AI, LM Studio, Anthropic, Ollama, Custom
+Source: `(dashboard)/settings/`, `components/` provider pickers, `utils/providerConstants.ts`. API: `/api/user-config`, provider model lists, `openrouter/providers`, `generation/defaults`, `ollama/*`, `codex/auth/*`, `auth/cloud/*`, `images/test`, `images/search`.
+- [ ] **SET-01** 17 text providers: Kinora, ChatGPT, OpenAI, DeepSeek, Google, Vertex AI, Azure OpenAI, Amazon Bedrock, OpenRouter, Cerebras, LiteLLM, Fireworks, Together AI, LM Studio, Anthropic, Ollama, Custom
 - [ ] **SET-02** Per-provider keys, URLs, regions; show/hide key
 - [ ] **SET-03** Check models; searchable model box that accepts custom ids
 - [ ] **SET-04** Ollama: pull with progress
@@ -445,7 +445,7 @@ Source: `(pg)/presentation/components/Chat.tsx`, `chat/`. API: `chat/conversatio
 - **Fonts:** interface uses Manrope and Syne (plus one Inter file); editor offers bundled fonts from `/vendor/fonts`; decks and templates add their own.
 - **Responsive:** 283 `sm:`, 40 `md:`, 73 `lg:`, 45 `xl:`, 52 `2xl:` uses. Dashboard-type screens collapse to one column; the editor's assistant becomes a drawer below 1280 px. The canvas itself has no phone layout.
 - **Accessibility:** 728 `aria-*` attributes in live and dead components; keyboard drag in both sortable lists; focus kept in dialogs (Radix). The canvas content is not exposed to screen readers.
-- **Storage:** localStorage `html-selector-mode`, `presenton:editor-navigation-hint:v1`, `presenton:template-v2-clipboard`, `presenton_generate_guide_v3`, `presenton.nonSotaTemplateToastDismissed`; sessionStorage chat conversation id per deck; cookies `NEXT_LOCALE` (1 year), `presenton_session` (server), `presenton_desktop_session`.
+- **Storage:** localStorage `html-selector-mode`, `kinora:editor-navigation-hint:v1`, `kinora:template-v2-clipboard`, `kinora_generate_guide_v3`, `kinora.nonSotaTemplateToastDismissed`; sessionStorage chat conversation id per deck; cookies `NEXT_LOCALE` (1 year), `kinora_session` (server), `kinora_desktop_session`.
 
 ### Dead code (39 files, 4,386 lines, 3.7% of all lines)
 Found by following imports from pages, layouts, API routes, `proxy.ts` and config. Unused exports inside live files are not counted. Need not be ported:

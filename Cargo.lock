@@ -1595,6 +1595,190 @@ dependencies = [
 ]
 
 [[package]]
+name = "kinora-browser"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "kinora-export"
+version = "0.1.0"
+dependencies = [
+ "kinora-pptx",
+ "png",
+ "pptx-inspect",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "kinora-llm"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "flate2",
+ "futures",
+ "hmac",
+ "percent-encoding",
+ "rand 0.10.5",
+ "reqwest",
+ "ring",
+ "rustls-pki-types",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "kinora-pptx"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "imagesize 0.15.0",
+ "png",
+ "pptx-inspect",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "thiserror",
+ "zip",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "kinora-render"
+version = "0.1.0"
+dependencies = [
+ "filtra",
+ "flate2",
+ "gif",
+ "image-webp",
+ "imagesize 0.15.0",
+ "kinora-export",
+ "krilla",
+ "parley",
+ "png",
+ "serde_json",
+ "skrifa",
+ "svgtypes",
+ "thiserror",
+ "tiny-skia",
+ "usvg",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "kinora-scene"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "flate2",
+ "kinora-export",
+ "kinora-render",
+ "kinora-smart",
+ "libm",
+ "parley",
+ "read-fonts 0.47.0",
+ "regex",
+ "ryu",
+ "serde",
+ "serde_json",
+ "skrifa",
+ "url",
+]
+
+[[package]]
+name = "kinora-server"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "argon2",
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "dunce",
+ "encoding_rs",
+ "fancy-regex",
+ "fernet",
+ "flate2",
+ "futures",
+ "futures-core",
+ "gif",
+ "hayro-syntax 0.10.0",
+ "hmac",
+ "idna",
+ "image-webp",
+ "imagesize 0.15.0",
+ "job-limits",
+ "kinora-browser",
+ "kinora-export",
+ "kinora-llm",
+ "kinora-pptx",
+ "kinora-render",
+ "kinora-scene",
+ "kinora-smart",
+ "libm",
+ "lzma-rs",
+ "md-5",
+ "mime",
+ "pbkdf2",
+ "percent-encoding",
+ "png",
+ "pulp",
+ "quick-xml",
+ "rand 0.10.5",
+ "regex",
+ "reqwest",
+ "rust-stemmers",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "tiff",
+ "tikv-jemallocator",
+ "tokio",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-normalization-alignments",
+ "unicode_categories",
+ "url",
+ "uuid",
+ "zip",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "kinora-smart"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "kinora-export",
+ "rquickjs",
+ "rustix",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "krilla"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2205,190 +2389,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
 dependencies = [
  "zerocopy",
-]
-
-[[package]]
-name = "presenton-browser"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "presenton-export"
-version = "0.1.0"
-dependencies = [
- "png",
- "pptx-inspect",
- "presenton-pptx",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "presenton-llm"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bytes",
- "chrono",
- "flate2",
- "futures",
- "hmac",
- "percent-encoding",
- "rand 0.10.5",
- "reqwest",
- "ring",
- "rustls-pki-types",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "presenton-pptx"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "imagesize 0.15.0",
- "png",
- "pptx-inspect",
- "quick-xml",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "thiserror",
- "zip",
- "zune-jpeg",
-]
-
-[[package]]
-name = "presenton-render"
-version = "0.1.0"
-dependencies = [
- "filtra",
- "flate2",
- "gif",
- "image-webp",
- "imagesize 0.15.0",
- "krilla",
- "parley",
- "png",
- "presenton-export",
- "serde_json",
- "skrifa",
- "svgtypes",
- "thiserror",
- "tiny-skia",
- "usvg",
- "zune-jpeg",
-]
-
-[[package]]
-name = "presenton-scene"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "flate2",
- "libm",
- "parley",
- "presenton-export",
- "presenton-render",
- "presenton-smart",
- "read-fonts 0.47.0",
- "regex",
- "ryu",
- "serde",
- "serde_json",
- "skrifa",
- "url",
-]
-
-[[package]]
-name = "presenton-server"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "argon2",
- "axum",
- "base64 0.22.1",
- "chrono",
- "clap",
- "dunce",
- "encoding_rs",
- "fancy-regex",
- "fernet",
- "flate2",
- "futures",
- "futures-core",
- "gif",
- "hayro-syntax 0.10.0",
- "hmac",
- "idna",
- "image-webp",
- "imagesize 0.15.0",
- "job-limits",
- "libm",
- "lzma-rs",
- "md-5",
- "mime",
- "pbkdf2",
- "percent-encoding",
- "png",
- "presenton-browser",
- "presenton-export",
- "presenton-llm",
- "presenton-pptx",
- "presenton-render",
- "presenton-scene",
- "presenton-smart",
- "pulp",
- "quick-xml",
- "rand 0.10.5",
- "regex",
- "reqwest",
- "rust-stemmers",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "tempfile",
- "thiserror",
- "tiff",
- "tikv-jemallocator",
- "tokio",
- "tower",
- "tower-http",
- "tracing",
- "tracing-subscriber",
- "unicode-normalization-alignments",
- "unicode_categories",
- "url",
- "uuid",
- "zip",
- "zune-jpeg",
-]
-
-[[package]]
-name = "presenton-smart"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "presenton-export",
- "rquickjs",
- "rustix",
- "serde",
- "serde_json",
- "thiserror",
 ]
 
 [[package]]

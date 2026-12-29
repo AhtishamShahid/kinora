@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Presentation JSON corpus for the presenton_scene::layout oracle.
+"""Presentation JSON corpus for the kinora_scene::layout oracle.
 
 Writes one ``PresentationWithSlides``-shaped JSON per deck into <out>:
 
 * ``tpl-<template>.json``: every golden layout of a template (``ui`` exactly as
-  crates/presenton-scene/tests/fixtures/template-inputs.json.gz holds it), with the
+  crates/kinora-scene/tests/fixtures/template-inputs.json.gz holds it), with the
   template's fonts and theme (as tools/scene/seed-decks.py seeds them).
 * ``gen-*.json``: generated content (``--generated``): text-length sweeps over every
   template font, autofit edge cases, alignment/spacing variants, RTL and CJK text.

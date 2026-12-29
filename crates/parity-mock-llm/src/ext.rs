@@ -1,7 +1,7 @@
 //! Canned responses for third-party HTTP services (`/_ext/<host>/<path>`).
 //!
 //! The old stack reaches hardcoded hosts (`Pexels`, `Pixabay`, `Anthropic`, `Google`, `OpenRouter`,
-//! `presenton.ai`, `OpenAI` OAuth); a test-only shim (`tools/old-stack/shim/sitecustomize.py`)
+//! the cloud service, `OpenAI` OAuth); a test-only shim (`tools/old-stack/shim/sitecustomize.py`)
 //! rewrites them to `http://<mock>/_ext/<host>/...`. Configurable endpoints (Ollama,
 //! webhooks, `ComfyUI`, image APIs) are pointed here directly.
 //!

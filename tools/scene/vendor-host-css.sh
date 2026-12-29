@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vendors the compiled global CSS upstream's /pdf-maker page links (the Next.js build of the
 # open-source app: Tailwind preflight, app globals, font faces, utilities, KaTeX), concatenated
-# in the page's `entryCSSFiles` order, for presenton_scene::html::deck_document. The deck
+# in the page's `entryCSSFiles` order, for kinora_scene::html::deck_document. The deck
 # document inlines it in one <style>, so stylesheet-relative URLs (KaTeX's ../media/) are
 # rewritten to the absolute /_next/static/media/ path they resolve to on /pdf-maker.
 #
@@ -9,7 +9,7 @@
 set -euo pipefail
 build=${1:?next build dir}
 manifest="$build/server/app/(export)/pdf-maker/page_client-reference-manifest.js"
-out=crates/presenton-scene/src/html/assets/pdf-maker-host.css.gz
+out=crates/kinora-scene/src/html/assets/pdf-maker-host.css.gz
 files=$(python3 - "$manifest" <<'P'
 import json, re, sys
 s = open(sys.argv[1]).read()

@@ -1,5 +1,6 @@
 "use client";
 
+import { LEGACY_RELEASE_URL } from "@/lib/upstream";
 import { useState } from "react";
 import {
   CircleAlert,
@@ -22,8 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const LEGACY_RELEASE_URL =
-  "https://presenton.ai/download";
 
 const formatLegacyDate = (value: string, locale: string) => {
   const date = new Date(value);

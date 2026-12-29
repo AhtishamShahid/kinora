@@ -13,7 +13,7 @@ const baseUrl = "http://localhost:3000/upload";
 const cloudIcon = "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/static/icons/bold/leaf-bold.svg";
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-smart-icons-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "kinora-smart-icons-"));
   for (const name of ["smart-slide-icons", "svg-color"]) {
     await build({
       entryPoints: [path.resolve(`lib/${name}.ts`)],

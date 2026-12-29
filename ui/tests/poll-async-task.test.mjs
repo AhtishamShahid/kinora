@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-poll-async-task-"),
+    path.join(tmpdir(), "kinora-poll-async-task-"),
   );
   const outputFile = path.join(temporaryDirectory, "poll-async-task.mjs");
 

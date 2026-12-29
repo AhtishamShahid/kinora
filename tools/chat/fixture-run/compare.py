@@ -1,6 +1,6 @@
 import os
 import json, re, sys
-ROOT = "/home/user/presenton-rs"; T = os.environ.get("CHAT_FX_WORK", "/tmp/chat-fx")
+ROOT = "/home/user/kinora"; T = os.environ.get("CHAT_FX_WORK", "/tmp/chat-fx")
 U = re.compile(r"[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}")
 TS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?")
 def norm(v):

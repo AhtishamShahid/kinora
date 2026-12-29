@@ -6,10 +6,10 @@
 
 For every parity/smart-corpus/decks/NAME:
   * parses response.html with upstream's own parse_smart_presentation_html (every validator
-    the server runs; crates/presenton-server/src/generation/smart.rs is its port), so the
+    the server runs; crates/kinora-server/src/generation/smart.rs is its port), so the
     slide HTML is exactly what would be stored;
   * writes <out>/json/NAME.json (as /api/export-presentation-data returns it);
-  * writes <out>/html/NAME.html with presenton-scene's `deck-document` example, the same
+  * writes <out>/html/NAME.html with kinora-scene's `deck-document` example, the same
     `deck_document()` the exporter calls.
 Exits 1 if any deck fails validation.
 """
@@ -74,7 +74,7 @@ def main():
         (out / "json" / f"{name}.json").write_text(json.dumps(deck, ensure_ascii=False))
         pairs += [str(out / "json" / f"{name}.json"), str(out / "html" / f"{name}.html")]
     if pairs:
-        subprocess.run([a.deck_document, "http://presenton.export", *pairs], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([a.deck_document, "http://kinora.export", *pairs], check=True, stdout=subprocess.DEVNULL)
     print(f"{len(pairs) // 2} decks, {total} slides valid; {failed} decks failed")
     sys.exit(1 if failed else 0)
 

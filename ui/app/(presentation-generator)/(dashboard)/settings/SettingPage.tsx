@@ -1,4 +1,5 @@
 "use client";
+import { CLOUD_NAME, CLOUD_PROVIDER } from "@/lib/upstream";
 import React, { useState, useEffect, useCallback } from "react";
 import { Loader2, ChevronRight } from "lucide-react";
 import { notify } from "@/components/ui/sonner";
@@ -102,7 +103,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
   }, [selectedProvider, llmConfig.DISABLE_IMAGE_GENERATION, llmConfig.WEB_GROUNDING]);
 
   const ensureSelectedStockProviderReady = async (): Promise<boolean> => {
-    if (llmConfig.LLM === "presenton" || llmConfig.DISABLE_IMAGE_GENERATION) {
+    if (llmConfig.LLM === CLOUD_PROVIDER || llmConfig.DISABLE_IMAGE_GENERATION) {
       return true;
     }
 
@@ -148,10 +149,10 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
       return false;
     }
   };
-  const checkPresentonAuthStatus = async () => {
+  const checkCloudAuthStatus = async () => {
     try {
       const response = await fetch(
-        getApiUrl("/api/v1/auth/presenton/status"),
+        getApiUrl("/api/v1/auth/cloud/status"),
         {
           credentials: "include",
           cache: "no-store",
@@ -176,12 +177,12 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
         return;
       }
     }
-    if (llmConfig.LLM === "presenton") {
-      const isConnected = await checkPresentonAuthStatus();
+    if (llmConfig.LLM === CLOUD_PROVIDER) {
+      const isConnected = await checkCloudAuthStatus();
       if (!isConnected) {
         notify.warning(
-          "Connect Presenton first",
-          "Sign in to Presenton Cloud before selecting it as the text provider."
+          `Connect ${CLOUD_NAME} first`,
+          `Sign in to ${CLOUD_NAME} before selecting it as the text provider.`
         );
         setSelectedProvider("text-provider");
         return;
@@ -260,7 +261,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
   const textProviderLabel =
     LLM_PROVIDERS[textProviderKey]?.label || textProviderKey || "No text provider";
   const selectedTextModel =
-    textProviderKey === "presenton"
+    textProviderKey === CLOUD_PROVIDER
       ? ""
       : textProviderKey === "openai"
       ? llmConfig.OPENAI_MODEL
@@ -299,7 +300,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
     ? `${textProviderLabel} (${selectedTextModel})`
     : textProviderLabel;
 
-  const imageSummary = textProviderKey === "presenton"
+  const imageSummary = textProviderKey === CLOUD_PROVIDER
     ? t("summary.cloudImages")
     : llmConfig.DISABLE_IMAGE_GENERATION
       ? t("summary.imageDisabled")
@@ -308,7 +309,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
         llmConfig.IMAGE_PROVIDER
         : t("summary.noImageProvider");
   const webSearchProviderKey = (llmConfig.WEB_SEARCH_PROVIDER || "").toLowerCase();
-  const webSearchSummary = textProviderKey === "presenton"
+  const webSearchSummary = textProviderKey === CLOUD_PROVIDER
     ? t("summary.cloudWebSearch")
     : llmConfig.WEB_GROUNDING
       ? t("summary.web", { provider: WEB_SEARCH_PROVIDERS[webSearchProviderKey]?.label || t("summary.noProvider") })
@@ -316,7 +317,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
 
   useEffect(() => {
     if (
-      llmConfig.LLM === "presenton" &&
+      llmConfig.LLM === CLOUD_PROVIDER &&
       (selectedProvider === "image-provider" || selectedProvider === "web-search-provider")
     ) {
       setSelectedProvider("text-provider");
@@ -414,7 +415,7 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
           className={selectedProvider === "admin" ? "max-md:hidden" : ""}
           selectedProvider={selectedProvider}
           setSelectedProvider={selectSettingsSection}
-          presentonSelected={llmConfig.LLM === "presenton"}
+          cloudSelected={llmConfig.LLM === CLOUD_PROVIDER}
           showAccountSections={!authDisabled}
         />
         {/* The save button sits in a footer row below the scrolling content, so it
@@ -452,12 +453,12 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
               />
             </div>
           )}
-          {selectedProvider === 'image-provider' && llmConfig.LLM !== "presenton" && (
+          {selectedProvider === 'image-provider' && llmConfig.LLM !== CLOUD_PROVIDER && (
             <div className="motion-fade">
               <ImageProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />
             </div>
           )}
-          {selectedProvider === 'web-search-provider' && llmConfig.LLM !== "presenton" && (
+          {selectedProvider === 'web-search-provider' && llmConfig.LLM !== CLOUD_PROVIDER && (
             <div className="motion-fade">
               <WebSearchProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />
             </div>

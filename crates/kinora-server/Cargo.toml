@@ -1,0 +1,106 @@
+[package]
+name = "kinora-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Kinora backend: one binary for the HTTP API, static assets and MCP."
+
+[[bin]]
+name = "kinora"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+axum = { workspace = true, features = ["multipart"] }
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+# RustCrypto on the `digest` 0.10 line, the one sqlx and fernet use.
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+rand = "0.10.5"
+fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
+regex = "1.13.2"
+# Python `re` lookarounds in the ported generation helpers (outline Markdown repair).
+fancy-regex = "0.14"
+percent-encoding = "2.3.2"
+tower-http = { version = "0.6.11", features = ["fs", "cors", "trace"] }
+tower = "0.5.3"
+# Fonts: read-only zip (inflate via flate2's pure-Rust miniz_oxide backend, no
+# zopfli/bzip2/lzma), quick-xml for OOXML parts, flate2 for WOFF tables.
+zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+quick-xml.workspace = true
+mime = "0.3"
+# HTTP/1.1 only, like upstream's httpx/requests clients.
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "stream", "system-proxy"] }
+# Icon search (src/icons): MiniLM forward pass in plain Rust. pulp: safe
+# runtime SIMD dispatch (AVX2+FMA level, "x86-v3") for the matmul loops; libm: erff (GELU).
+pulp = { version = "0.22.3", default-features = false, features = ["std", "x86-v3"] }
+libm = "0.2.16"
+# The Unicode tables Hugging Face `tokenizers` uses (Bert normalizer /
+# pre-tokenizer), so icon-query tokenization matches upstream exactly.
+unicode_categories = "0.1.1"
+unicode-normalization-alignments = "0.1.12"
+imagesize = "0.15"
+# Document parsing (src/documents): PDF object model + content-stream tokenizer
+# (the pdf.js text-extraction port sits on top), PNG/JPEG decoding for images.
+hayro-syntax = { version = "0.10", default-features = false, features = ["std", "images"] }
+png = "0.18"
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+lzma-rs = "0.3"
+gif = { version = "0.14", default-features = false, features = ["std"] }
+image-webp = "0.2"
+tiff = { version = "0.11", default-features = false, features = ["deflate", "fax", "jpeg", "lzw"] }
+# Streaming proxied cloud responses (axum `Body::from_stream`).
+futures-core = "0.3"
+# LLM provider clients (src/llm, routes/llm.rs).
+kinora-llm = { path = "../kinora-llm" }
+futures.workspace = true
+# WebRouter port (src/generation/webrouter): UTS #46 host mapping for URL
+# matching, and charset decoding of backend answers. Both already in the build via reqwest/axum.
+idna = "1.1"
+url = "2"
+encoding_rs = "0.8"
+# Export (src/export): on-demand headless Chromium, the BoxSnapshot schema and
+# PPTX mapper, the Template V2 deck document; md-5 for `safe_export_basename`.
+kinora-browser = { path = "../kinora-browser" }
+kinora-export = { path = "../kinora-export" }
+kinora-scene = { path = "../kinora-scene" }
+kinora-smart = { path = "../kinora-smart" }
+# Native export and template previews (src/export/native.rs): PDF, PNG pictures, previews.
+kinora-render = { path = "../kinora-render" }
+md-5 = "0.10"
+# Template V2 PPTX import (src/template_v2/export_task.rs): the native pptx-to-json reader.
+kinora-pptx = { path = "../kinora-pptx" }
+# mem0 memory (src/memory): the Snowball stemmer of fastembed's BM25 (py_rust_stemmers wraps this crate).
+rust-stemmers = "1.2"
+dunce = "1"
+
+# glibc keeps freed memory; jemalloc, tuned at build time in .cargo/config.toml, returns it
+# (docs/resources.md). Measured on Linux only: other systems keep their own allocator.
+[target.'cfg(target_os = "linux")'.dependencies]
+tikv-jemallocator = "0.7"
+
+[target.'cfg(windows)'.dependencies]
+# Its `unsafe` is the job object calls in src/windows.rs (146 lines, read for this version).
+job-limits = { version = "=0.1.0", features = ["tokio"] }
+
+[dev-dependencies]
+flate2 = "1"
+tempfile = "3.27.0"

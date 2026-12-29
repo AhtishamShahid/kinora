@@ -1,7 +1,7 @@
 """Pydantic validation fixtures for the Template V2 LLM output models.
 
     cd <upstream>/servers/fastapi && <venv>/bin/python -I \
-        <repo>/tools/template_v2/gen_pyval_fixtures.py > <repo>/crates/presenton-server/tests/fixtures/template_v2_pyval.json
+        <repo>/tools/template_v2/gen_pyval_fixtures.py > <repo>/crates/kinora-server/tests/fixtures/template_v2_pyval.json
 
 Each case: {"model", "input", "errors"} (errors == json.loads(json.dumps(
 exc.errors(include_input=False), default=str))) or {"model", "input",

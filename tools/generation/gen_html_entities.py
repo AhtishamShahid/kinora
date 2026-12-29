@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the tables Python's `html.unescape` uses, for the Rust port.
 
-Output: crates/presenton-server/src/generation/html_entities.txt, one entry per
+Output: crates/kinora-server/src/generation/html_entities.txt, one entry per
 line, tab-separated:
     e <name> <hex code points joined by '+'>   html.entities.html5 (name as keyed, ';' included when present)
     r <decimal> <hex code points or empty>     html._invalid_charrefs
@@ -13,7 +13,7 @@ from html.entities import html5
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "crates/presenton-server/src/generation/html_entities.txt"
+OUT = ROOT / "crates/kinora-server/src/generation/html_entities.txt"
 
 
 def cps(s: str) -> str:

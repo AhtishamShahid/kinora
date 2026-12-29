@@ -1,7 +1,7 @@
 /** `next/navigation` for a client-only app, over the History API. */
 import { useMemo, useSyncExternalStore } from "react";
 
-const CHANGE = "presenton:navigate";
+const CHANGE = "kinora:navigate";
 for (const name of ["pushState", "replaceState"] as const) {
   // Next also notices the app's direct history.pushState/replaceState calls.
   const native = history[name].bind(history);

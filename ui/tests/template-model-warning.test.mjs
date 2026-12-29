@@ -11,7 +11,7 @@ let warning;
 let temporaryDirectory;
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-template-warning-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "kinora-template-warning-"));
   const outputFile = path.join(temporaryDirectory, "warning.mjs");
   await build({
     entryPoints: [

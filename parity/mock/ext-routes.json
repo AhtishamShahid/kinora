@@ -352,7 +352,7 @@
   "method": "GET",
   "path": "^/api.github.com/repos/presenton/presenton$",
   "json": {
-   "full_name": "presenton/presenton",
+   "full_name": "kinora/kinora",
    "stargazers_count": 4242
   }
  }

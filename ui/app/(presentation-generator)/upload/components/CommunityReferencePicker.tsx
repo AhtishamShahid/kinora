@@ -1,5 +1,6 @@
 "use client";
 
+import { GALLERY_AUTHOR } from "@/lib/upstream";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -217,7 +218,7 @@ export default function CommunityReferencePicker({
                   </div>
                   <div className="flex min-h-[34px] items-center justify-between border-t border-[#EDEEEF] py-2.5 text-[10px] font-medium tracking-[0.4px] text-[#808080]">
                     <span className="min-w-0 flex-1 truncate">
-                      {t("byAuthor", { author: item.created_by?.trim() || "Presenton" })}
+                      {t("byAuthor", { author: item.created_by?.trim() || GALLERY_AUTHOR })}
                     </span>
                     <div className="ms-2 flex shrink-0 items-center gap-2">
                       <span className="inline-flex items-center gap-1">

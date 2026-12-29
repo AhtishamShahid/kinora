@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Box-by-box comparison of native (presenton_scene::layout) and browser (snapshot.js)
+"""Box-by-box comparison of native (kinora_scene::layout) and browser (snapshot.js)
 BoxSnapshots.
 
     diff-snapshots.py <browser dir> <native dir> [--only a,b] [--tol 0.5] [--show N] [--prop P]
@@ -28,12 +28,12 @@ a = ap.parse_args()
 
 EXACT = 0.001
 # Written by native layout for its painter; snapshot.js does not record them (EXTRA_PROPERTIES in
-# crates/presenton-scene/src/layout/snapshot.rs).
+# crates/kinora-scene/src/layout/snapshot.rs).
 NATIVE_ONLY = {
     "outline-offset", "-webkit-text-stroke-color", "font-optical-sizing", "font-variation-settings",
     "font-feature-settings", "font-variant-caps", "text-decoration-thickness", "text-underline-offset",
     "text-decoration-skip-ink", "paint-order", "isolation", "text-orientation", "border-collapse", "border-image-source", "background-origin", "will-change", "contain",
-    "column-rule-style", "column-rule-width", "column-rule-color", "-presenton-line-clamp", "-presenton-column-rules",
+    "column-rule-style", "column-rule-width", "column-rule-color", "-kinora-line-clamp", "-kinora-column-rules",
 }
 stats = collections.Counter()
 style_bad = collections.Counter()
@@ -52,7 +52,7 @@ def norm(v):
     return v
 
 
-# options.scales keys the PPTX chart mapper reads (presenton-export mapper/chart.rs); the
+# options.scales keys the PPTX chart mapper reads (kinora-export mapper/chart.rs); the
 # rest of Chart.js's merged scale defaults and the computed `scales` are not reproduced.
 SCALE_KEYS = {"display", "grid", "ticks", "title", "min", "max", "stacked"}
 

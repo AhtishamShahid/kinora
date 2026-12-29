@@ -11,6 +11,6 @@
   "LM Studio asks for": {"value":["Enter your LM Studio API key (optional)","http://localhost:1234/v1"]},
   "AI providers": {"value":["OpenAI","DeepSeek","Google","Vertex AI","Azure OpenAI","Amazon Bedrock","OpenRouter","Cerebras","LiteLLM","Fireworks","Together AI","Anthropic","Custom"]},
   "models": {"writes":[{"call":"POST /api/v1/ppt/generation/defaults","body":{"model":"mock-model","provider":"custom"}},{"call":"POST /api/v1/ppt/openai/models/available","body":{"api_key":"suite-key","url":"<origin>/v1"}}]},
-  "finish": {"writes":[{"call":"POST /api/user-config","body":{"CUSTOM_LLM_API_KEY":"suite-key","CUSTOM_LLM_URL":"<origin>/v1","CUSTOM_MODEL":"mock-model","DISABLE_IMAGE_GENERATION":true,"LLM":"custom","LLM_GENERATION_PROFILE":"","LLM_REASONING_BUDGET_TOKENS":"","OLLAMA_MODEL":"","OPENAI_MODEL":"","PRESENTON_CONNECTED":false,"PRESENTON_EMAIL":null}}]}
+  "finish": {"writes":[{"call":"POST /api/user-config","body":{"CUSTOM_LLM_API_KEY":"suite-key","CUSTOM_LLM_URL":"<origin>/v1","CUSTOM_MODEL":"mock-model","DISABLE_IMAGE_GENERATION":true,"LLM":"custom","LLM_GENERATION_PROFILE":"","LLM_REASONING_BUDGET_TOKENS":"","OLLAMA_MODEL":"","OPENAI_MODEL":"","CLOUD_CONNECTED":false,"CLOUD_EMAIL":null}}]}
 }
 }

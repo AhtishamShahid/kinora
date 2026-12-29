@@ -1,17 +1,17 @@
 #!/usr/bin/env python3.11
-"""Tables and fixtures of `presenton_llm::py` (the shared Python semantics).
+"""Tables and fixtures of `kinora_llm::py` (the shared Python semantics).
 
 Run with the interpreter upstream uses (CPython 3.11, Unicode 14):
     python3.11 tools/py/gen.py
-Writes crates/presenton-llm/src/py/tables.rs and
-crates/presenton-llm/tests/py_data/py.json.
+Writes crates/kinora-llm/src/py/tables.rs and
+crates/kinora-llm/tests/py_data/py.json.
 """
 import json
 import sys
 import unicodedata
 from pathlib import Path
 
-CRATE = Path(__file__).resolve().parents[2] / "crates/presenton-llm"
+CRATE = Path(__file__).resolve().parents[2] / "crates/kinora-llm"
 CHARS = [chr(c) for c in range(0x110000) if not 0xD800 <= c < 0xE000]
 
 

@@ -1,3 +1,4 @@
+import { MANUAL_POSITION } from "@/lib/upstream";
 type RawRecord = Record<string, unknown>;
 
 export type LayoutItemStats = {
@@ -74,7 +75,7 @@ function cloneChildForAppend(child: unknown, index: number) {
   }
   const next = { ...(cloned as RawRecord) };
   delete next.id;
-  delete next.__presenton_manual_position;
+  delete next[MANUAL_POSITION];
   if (typeof next.name === "string") {
     next.name = `${next.name}_copy_${index + 1}`;
   }

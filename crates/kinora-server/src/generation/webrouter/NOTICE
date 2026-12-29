@@ -1,0 +1,15 @@
+This directory contains a Rust port of part of web-router 0.17.0
+(PyPI `webrouter`, https://pypi.org/project/webrouter/), licensed under the
+Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+The ported subset is the keyless `auto` search and extract chains Kinora
+uses: the Nimble, Tavily, You.com MCP, Exa MCP, Parallel MCP and Keenable
+search members; the Nimble, Tavily, Jina, Firecrawl and Keenable extract
+members; the chain walk, hop deadlines and error classification; and the
+page-title, URL-matching and error-page screening helpers. The code was
+translated to Rust and changed to fit this project.
+
+Original NOTICE:
+
+web-router
+Copyright 2026 Nimble

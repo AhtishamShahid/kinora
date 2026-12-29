@@ -2,7 +2,7 @@
 
 Each deck covers one feature area, one probe per slide. Raw DrawingML is
 injected where python-pptx has no API. The decks are written to
-<out> (default: crates/presenton-pptx/tests/reader/corpus) and recorded with
+<out> (default: crates/kinora-pptx/tests/reader/corpus) and recorded with
 record.mjs.
 
     <venv>/bin/python tools/goldens/pptx-to-json/make_probes.py [--out DIR]
@@ -1010,7 +1010,7 @@ def deck_sizes(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "crates/presenton-pptx/tests/reader/corpus"))
+    ap.add_argument("--out", default=str(ROOT / "crates/kinora-pptx/tests/reader/corpus"))
     ap.add_argument("--only", default="")
     args = ap.parse_args()
     out = Path(args.out)

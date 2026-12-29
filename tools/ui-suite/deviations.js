@@ -4,7 +4,7 @@
 /** Requests compared by presence in a test nowhere: when and how often they are made is the UI's own business. */
 export const AMBIENT_READS = [
   /^\/api\/v1\/auth\/status$/, /^\/api\/v1\/auth\/verify$/, /^\/api\/user-config$/, /^\/api\/runtime-config$/,
-  /^\/api\/telemetry-status$/, /^\/api\/github-stars$/, /^\/api\/v1\/auth\/presenton\/status$/, /^\/api\/update-svg$/,
+  /^\/api\/telemetry-status$/, /^\/api\/v1\/auth\/cloud\/status$/, /^\/api\/update-svg$/,
   /^\/api\/ui-config$/,
 ];
 

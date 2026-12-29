@@ -1,7 +1,7 @@
 # HTML → PPTX mapping (export of rendered slides)
 
-How `crates/presenton-export` turns a rendered slide (a `BoxSnapshot` taken by
-`assets/snapshot.js` in Chromium) into the `presenton-pptx` model. The rules
+How `crates/kinora-export` turns a rendered slide (a `BoxSnapshot` taken by
+`assets/snapshot.js` in Chromium) into the `kinora-pptx` model. The rules
 were derived **black-box**: every rule below comes from running export-core's
 `html-to-any` on an HTML probe (`goldens/pptx/html-probes/*.html`) or a golden
 layout and reading the result with `pptx-inspect`. No export-core source was
@@ -12,7 +12,7 @@ Acceptance status (same Chromium, 0.5 px tolerance, compare tool
 
 * HTML probes: 49 / 52 equal (3 documented differences, see the end).
 * Golden layouts as one-slide decks: 371 / 383 equal (see the end).
-* Scenario decks (presenton-scene deck documents of the contract scenarios'
+* Scenario decks (kinora-scene deck documents of the contract scenarios'
   presentations, compared with the PPTX the old stack exported in
   `goldens/contract`): 51 (steps 16, 23), 52 (step 2), 54 (step 11) equal
   (`tests/scenario_decks.rs`). S5 reports 52, 53, 54 (step 19), 56 and 58
@@ -30,7 +30,7 @@ Acceptance status (same Chromium, 0.5 px tolerance, compare tool
    (`img` / inline `svg` with used paint baked in as attributes / `canvas` with
    the Chart.js config from `Chart.getChart` / embeds), `font` (first available
    family) and the speaker note.
-2. `map_deck` → presenton-pptx model JSON + raster requests + assets.
+2. `map_deck` → kinora-pptx model JSON + raster requests + assets.
 3. The caller (S5's CDP client) captures the raster requests, then
    `Mapped::write` writes the PPTX.
 
@@ -200,8 +200,8 @@ capturer must:
 `Mapped::write` reads the SVG (through the `url` resolver), and when it is
 plain, multiplies the capture's alpha by the opacity, drops the picture's
 opacity and writes the baked PNG as a plain picture. S5's capture
-(`crates/presenton-server/src/export/exporter.rs`, `RASTER_BEGIN_JS`)
-implements 1–2 via a `data-presenton-raster-unfade` attribute.
+(`crates/kinora-server/src/export/exporter.rs`, `RASTER_BEGIN_JS`)
+implements 1–2 via a `data-kinora-raster-unfade` attribute.
 
 ## Inline SVG
 
@@ -263,22 +263,22 @@ Scenario decks: none.
 
 ```sh
 # probes (committed): HTML, export-core result (.json), our snapshot (.snapshot.json)
-cargo test -p presenton-export --test html_probes
+cargo test -p kinora-export --test html_probes
 # scenario decks (committed snapshots in html-probes/scenarios; goldens in goldens/contract)
-cargo test -p presenton-export --test scenario_decks
+cargo test -p kinora-export --test scenario_decks
 # re-snapshot one: build the deck document, snapshot (record.mjs waits for
-# data-presenton-deck="ready"), compare
-cargo run -p presenton-scene --example deck-document -- http://127.0.0.1:5001 pres.json deck.html
+# data-kinora-deck="ready"), compare
+cargo run -p kinora-scene --example deck-document -- http://127.0.0.1:5001 pres.json deck.html
 NODE_PATH=$(npm root -g) node tools/goldens/html-probes/record.mjs --upstream <src> \
   --templates <src>/templates --html deck.html --out $W/scen --skip-export
-cargo run -p presenton-export --example html_probe_compare -- goldens/pptx/html-probes
+cargo run -p kinora-export --example html_probe_compare -- goldens/pptx/html-probes
 
 # golden layouts (21 MB, not committed): build decks, record, compare
 node tools/goldens/html-probes/layout-decks.mjs --goldens goldens/templates --out $W/decks
 NODE_PATH=$(npm root -g) node tools/goldens/html-probes/record.mjs --export-core <dir> \
   --upstream <src> --templates <src>/templates --inspect target/release/pptx-inspect \
   --probes $W/decks --out $W/rec --jobs 4
-cargo run -p presenton-export --example html_probe_compare -- $W/rec \
+cargo run -p kinora-export --example html_probe_compare -- $W/rec \
   --root /static/=<src>/servers/fastapi/static --root /app_data/templates/=<src>/templates
 ```
 

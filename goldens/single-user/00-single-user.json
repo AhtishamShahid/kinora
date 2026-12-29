@@ -77,8 +77,8 @@
     "path": "/api/v1/admin/provider-settings",
     "status": 200,
     "body": {
-      "PRESENTON_CONNECTED": false,
-      "PRESENTON_EMAIL": null
+      "CLOUD_CONNECTED": false,
+      "CLOUD_EMAIL": null
     }
   },
   {
@@ -121,13 +121,13 @@
     "path": "/api/user-config",
     "status": 200,
     "body": {
+      "CLOUD_CONNECTED": false,
+      "CLOUD_EMAIL": null,
       "CUSTOM_LLM_API_KEY": "x",
       "CUSTOM_LLM_URL": "http://127.0.0.1:11999/v1",
       "CUSTOM_MODEL": "mock-model",
       "DISABLE_IMAGE_GENERATION": true,
       "LLM": "custom",
-      "PRESENTON_CONNECTED": false,
-      "PRESENTON_EMAIL": null,
       "WEB_GROUNDING": false
     }
   },

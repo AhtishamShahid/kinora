@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import React, { memo, useEffect } from "react";
 import CreateCustomTemplate from "../../(dashboard)/templates/components/CreateCustomTemplate";
 import { useTemplateSummaries } from "../../hooks/useTemplateSummaries";
@@ -44,11 +45,11 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = memo(
     onSelectTemplate,
     onCreateTemplate,
   }) {
-    const presentonCloudOnly = useSelector(
-      (state: RootState) => state.userConfig.llm_config.LLM === "presenton"
+    const cloudOnly = useSelector(
+      (state: RootState) => state.userConfig.llm_config.LLM === CLOUD_PROVIDER
     );
     const { defaultTemplates, customTemplates, loading, error } =
-      useTemplateSummaries({ presentonCloudOnly });
+      useTemplateSummaries({ cloudOnly });
 
     useEffect(() => {
       if (loading || !suggestedTemplate || selectedTemplateId) return;
@@ -151,7 +152,7 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = memo(
           {suggestionNotice}
           <TemplateListSection label="Templates" selectionPage>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {!presentonCloudOnly && (
+              {!cloudOnly && (
                 <CreateCustomTemplate
                   selectionPage
                   onClick={onCreateTemplate}
@@ -171,7 +172,7 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = memo(
         {suggestionNotice}
         <TemplateListSection label="Custom" selectionPage>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {!presentonCloudOnly && (
+            {!cloudOnly && (
               <CreateCustomTemplate
                 selectionPage
                 onClick={onCreateTemplate}

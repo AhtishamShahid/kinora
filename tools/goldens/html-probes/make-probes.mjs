@@ -262,7 +262,7 @@ P["text-table"] = deck([[
 ].join("\n")]);
 P["text-math"] = deck([[
   p(abs(10, 10, 600, null, "font-size:20px"), "E = mc<sup>2</sup> inline"),
-  `<div style="${abs(10, 100, 600, 100, "font-size:20px")}"><span class="presenton-math"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="mord mathnormal">x</span></span></span></span></span></div>`,
+  `<div style="${abs(10, 100, 600, 100, "font-size:20px")}"><span class="kinora-math"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="mord mathnormal">x</span></span></span></span></span></div>`,
 ].join("\n")]);
 P["text-empty"] = deck([[
   p(abs(10, 10, 600, null, "font-size:20px"), ""),

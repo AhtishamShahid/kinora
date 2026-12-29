@@ -22,7 +22,7 @@ export async function openEditor(t, id, url = "") {
 /** The splash is gone. Upstream keeps it for at least 3 s, which the page's clock skips. */
 export async function ready(t) {
   await expect.poll(async () => {
-    if (!(await t.page.getByText(/^(Loading (Presenton|Kinora)|(Presenton|Kinora) wird geladen|جارٍ تحميل (Presenton|Kinora))\.\.\.$/).count())) return true;
+    if (!(await t.page.getByText(/^(Loading Kinora|Kinora wird geladen|جارٍ تحميل Kinora)\.\.\.$/).count())) return true;
     await t.skipTime(1000);
     return false;
   }, { message: "the splash is gone", intervals: [50] }).toBe(true);

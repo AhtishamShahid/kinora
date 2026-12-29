@@ -31,6 +31,6 @@ interface Window {
     APP_VERSION: string;
     DISABLE_AUTH: string;
     PRESENTATION_GENERATION_MODE?: string;
-    PRESENTON_COMMUNITY_ENABLED?: string;
+    KINORA_COMMUNITY_ENABLED?: string;
   };
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { CLOUD_NAME, CLOUD_PROVIDER } from "@/lib/upstream";
 import { useEffect, useState } from 'react';
 import { setUserRole, setLLMConfig } from '@/store/slices/userConfig';
 import { hasValidLLMConfig, normalizeLLMConfig } from '@/utils/storeHelpers';
@@ -48,7 +49,7 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
   // Fetch user config state
   useEffect(() => {
     fetchUserConfigState();
-    // Configuration bootstrap runs once. Presenton is revalidated separately
+    // Configuration bootstrap runs once. The cloud account is revalidated separately
     // below whenever the user navigates to another application route.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -104,15 +105,15 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
           return;
         }
 
-        if (selectedProvider !== 'presenton') return;
+        if (selectedProvider !== CLOUD_PROVIDER) return;
 
         const statusResponse = await fetch(
-          getApiUrl('/api/v1/auth/presenton/status'),
+          getApiUrl('/api/v1/auth/cloud/status'),
           { cache: 'no-store', credentials: 'include' }
         );
         if (!statusResponse.ok) {
           await assertBackendReachable();
-          throw new Error(`Presenton status returned ${statusResponse.status}`);
+          throw new Error(`Cloud status returned ${statusResponse.status}`);
         }
         const status = await statusResponse.json() as { linked?: boolean };
 
@@ -120,7 +121,7 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
           dispatch(setLLMConfig({ ...config, LLM: '' }));
           notify.warning(
             "Provider setup required",
-            "Presenton Cloud is disconnected. Choose a text provider to continue.",
+            `${CLOUD_NAME} is disconnected. Choose a text provider to continue.`,
             { id: "provider-setup-required" }
           );
           router.replace('/');
@@ -133,11 +134,11 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
             error.message,
             { id: "backend-unreachable" }
           );
-        } else if (!cancelled && selectedProvider === 'presenton') {
+        } else if (!cancelled && selectedProvider === CLOUD_PROVIDER) {
           notify.error(
-            "Could not verify Presenton Cloud",
+            `Could not verify ${CLOUD_NAME}`,
             "Your current page has been kept open. Try again after checking the backend service.",
-            { id: "presenton-status-unavailable" }
+            { id: "cloud-status-unavailable" }
           );
         } else if (!cancelled) {
           notify.error(
@@ -230,35 +231,35 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
 
       dispatch(setLLMConfig(llmConfig));
 
-      let hasPresentonCloud = false;
-      if (llmConfig.LLM === 'presenton') {
+      let hasCloud = false;
+      if (llmConfig.LLM === CLOUD_PROVIDER) {
         try {
           const response = await fetch(
-            getApiUrl('/api/v1/auth/presenton/status'),
+            getApiUrl('/api/v1/auth/cloud/status'),
             { cache: 'no-store', credentials: 'include' }
           );
           if (!response.ok) {
             await assertBackendReachable();
-            throw new Error(`Presenton status returned ${response.status}`);
+            throw new Error(`Cloud status returned ${response.status}`);
           }
           const status = await response.json();
-          hasPresentonCloud = Boolean(status.linked);
+          hasCloud = Boolean(status.linked);
         } catch (error) {
-          console.error('Failed to fetch Presenton cloud status:', error);
+          console.error('Failed to fetch cloud status:', error);
           const backendUnavailable = isBackendConnectionError(error);
           notify.error(
-            backendUnavailable ? "Cannot reach backend" : "Could not verify Presenton Cloud",
+            backendUnavailable ? "Cannot reach backend" : `Could not verify ${CLOUD_NAME}`,
             backendUnavailable
               ? error.message
               : "Your current page has been kept open. Refresh after checking the backend service.",
-            { id: backendUnavailable ? "backend-unreachable" : "presenton-status-unavailable" }
+            { id: backendUnavailable ? "backend-unreachable" : "cloud-status-unavailable" }
           );
           setIsLoading(false);
           return;
         }
       }
       const isValid = hasValidLLMConfig(llmConfig) &&
-        (llmConfig.LLM !== 'presenton' || hasPresentonCloud);
+        (llmConfig.LLM !== CLOUD_PROVIDER || hasCloud);
       if (isValid) {
         // Check if the selected Ollama model is pulled
         if (llmConfig.LLM === 'ollama' && llmConfig.OLLAMA_MODEL) {

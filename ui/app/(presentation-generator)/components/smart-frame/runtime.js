@@ -25,9 +25,9 @@
     await parsed;
     const urls = images.map(([url, blob]) => [url, blob ? URL.createObjectURL(blob) : url]);
     const local = (value) => urls.reduce((text, [url, blobUrl]) => text.split(url).join(blobUrl), value);
-    for (const image of document.querySelectorAll("img[data-presenton-src]")) {
-      image.src = local(image.getAttribute("data-presenton-src"));
-      image.removeAttribute("data-presenton-src");
+    for (const image of document.querySelectorAll("img[data-kinora-src]")) {
+      image.src = local(image.getAttribute("data-kinora-src"));
+      image.removeAttribute("data-kinora-src");
     }
     for (const name of ["style", "class"]) {
       for (const element of document.querySelectorAll(`[${name}*="/app_data/"]`)) {
@@ -62,7 +62,7 @@
 
   if (!editing) return;
 
-  const NODE = "data-presenton-node";
+  const NODE = "data-kinora-node";
   const nodeOf = (id) => document.querySelector(`[${NODE}="${CSS.escape(id)}"]`);
   const idOf = (element) => element.getAttribute(NODE);
   const editable = (target) => (target instanceof Element ? target.closest("[contenteditable='true']") : null);

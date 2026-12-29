@@ -63,7 +63,7 @@ function probe() {
       x: +(r.x - rootRect.x).toFixed(2), y: +(r.y - rootRect.y).toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) });
   }
   const texts = [];
-  root.querySelectorAll("[data-presenton-text-autofit]").forEach((box, i) => {
+  root.querySelectorAll("[data-kinora-text-autofit]").forEach((box, i) => {
     const content = box.firstElementChild; if (!content) return;
     content.setAttribute("data-probe-text", String(i));
     const cs = getComputedStyle(content);
@@ -82,7 +82,7 @@ function probe() {
     texts.push({ i, text: content.innerText, html: content.innerHTML.length < 4000 ? content.innerHTML : null,
       boxW: box.clientWidth, boxH: box.clientHeight, contentW: content.clientWidth, contentH: content.offsetHeight,
       whiteSpace: cs.whiteSpace, textAlign: cs.textAlign, wordBreak: cs.wordBreak, overflowWrap: cs.overflowWrap,
-      lines: tops.size, inkWidth: +maxRight.toFixed(2), fitScale: box.getAttribute("data-presenton-text-fit-scale"),
+      lines: tops.size, inkWidth: +maxRight.toFixed(2), fitScale: box.getAttribute("data-kinora-text-fit-scale"),
       styles: spans });
   });
   return { elements, texts, charts: root.querySelectorAll("canvas").length, svgs: root.querySelectorAll("svg").length,

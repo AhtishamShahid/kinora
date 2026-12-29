@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { APP_MARK, APP_NAME, COMMUNITY_CHAT_URL, REPOSITORY_URL } from "@/lib/brand";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,7 +22,7 @@ export default function GenerateHeader() {
         <div className="flex h-[42px] items-center gap-2 rounded-xl border border-[#EDEEEF] bg-white px-2 font-syne text-sm text-[#191919] sm:gap-[18px] sm:px-3">
           <Link href="/settings" aria-label={t("configureAria")} className="flex items-center gap-1.5 rounded-full p-1.5 hover:bg-[#F8F8FA] focus-visible:ring-2 focus-visible:ring-[#7A5AF8]">
             <span className="flex items-center" aria-hidden="true">{providers.map((provider, index) => <span key={`${provider!.value}-${index}`} className={`flex h-6 w-6 items-center justify-center overflow-hidden rounded-[3px] border border-[#EDEEEF] bg-white ${index ? "-ms-px rotate-[7deg]" : "-rotate-[6deg]"}`}><Image src={provider!.icon!} alt="" width={16} height={16} className="object-contain" /></span>)}</span>
-            <span>{config.LLM === "presenton" ? t("presenton") : t("byok")}</span>
+            <span>{config.LLM === CLOUD_PROVIDER ? t("cloud") : t("byok")}</span>
           </Link>
           {REPOSITORY_URL && <>
           <span className="h-5 w-px bg-[#EDEEEF]" aria-hidden="true" />

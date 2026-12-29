@@ -80,7 +80,7 @@ jobs:
           cache-dependency-path: |
             ui/package-lock.json
             tools/ui-suite/package-lock.json
-      - run: cargo build --locked -p presenton-server -p parity-mock-llm
+      - run: cargo build --locked -p kinora-server -p parity-mock-llm
       - name: Build the web UI
         run: npm ci && npm run build
         working-directory: ui
@@ -103,20 +103,20 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
-      - run: docker build -t presenton-rs:ci .
+      - run: docker build -t kinora:ci .
       - name: Image size
         run: |
-          echo "unpacked: $(docker image inspect -f '{{.Size}}' presenton-rs:ci) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "gzip: $(docker save presenton-rs:ci | gzip -1 | wc -c) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "unpacked: $(docker image inspect -f '{{.Size}}' kinora:ci) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "gzip: $(docker save kinora:ci | gzip -1 | wc -c) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Free the build cache (the runner's disk is small)
         run: docker builder prune -af | tail -1; df -h /
       - name: Parity suite against the container
         run: |
           commit=$(sed -n 's/^commit=//p' UPSTREAM)
-          git clone -q --filter=blob:none https://github.com/presenton/presenton.git "$RUNNER_TEMP/upstream"
+          git clone -q --filter=blob:none "$(sed -n 's/^repo=//p' UPSTREAM)" "$RUNNER_TEMP/upstream"
           git -C "$RUNNER_TEMP/upstream" checkout -q "$commit"
-          DOCKER_IMAGE=presenton-rs:ci TEMPLATES_DIR="$RUNNER_TEMP/upstream/templates" bash tools/new-stack/check.sh
+          DOCKER_IMAGE=kinora:ci TEMPLATES_DIR="$RUNNER_TEMP/upstream/templates" bash tools/new-stack/check.sh
       - name: Memory use of the container, per phase
         run: |
-          sudo --preserve-env=PATH python3 tools/docker/measure.py --image presenton-rs:ci --settle 60 --out "$RUNNER_TEMP/measure.json"
+          sudo --preserve-env=PATH python3 tools/docker/measure.py --image kinora:ci --settle 60 --out "$RUNNER_TEMP/measure.json"
           cat "$RUNNER_TEMP/measure.json"

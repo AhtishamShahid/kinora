@@ -3,7 +3,7 @@ resolver = "3"
 members = ["xtask", "crates/*"]
 # Needs a webview (on Linux WebKitGTK's headers): its own workspace, so that building and checking
 # the server does not.
-exclude = ["crates/presenton-desktop"]
+exclude = ["crates/kinora-desktop"]
 
 [workspace.package]
 edition = "2024"

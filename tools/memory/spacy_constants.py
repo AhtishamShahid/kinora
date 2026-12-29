@@ -1,6 +1,6 @@
-"""Regenerate crates/presenton-server/src/memory/spacy/data.rs from spaCy.
+"""Regenerate crates/kinora-server/src/memory/spacy/data.rs from spaCy.
 
-Usage: venv/bin/python -I tools/memory/spacy_constants.py > crates/presenton-server/src/memory/spacy/data.rs
+Usage: venv/bin/python -I tools/memory/spacy_constants.py > crates/kinora-server/src/memory/spacy/data.rs
 """
 import json
 

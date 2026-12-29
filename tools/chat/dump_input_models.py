@@ -1,5 +1,5 @@
 """Export the chat tool input models (services/chat/schemas.py) as a compact
-spec the Rust validator interprets (crates/presenton-server/src/chat/data/
+spec the Rust validator interprets (crates/kinora-server/src/chat/data/
 input_models.json), plus validation fixtures: str(ValidationError) or the
 validated model_dump for a set of argument cases (validation_cases.json).
 

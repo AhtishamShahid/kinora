@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshot comparison of presenton_scene::html::deck_document against upstream's
+// Screenshot comparison of kinora_scene::html::deck_document against upstream's
 // /pdf-maker page, in the same Chromium, slide by slide.
 //
 // Upstream runs as the old full stack (tools/old-stack/start-full.sh) with decks seeded by
@@ -7,7 +7,7 @@
 // fonts, /vendor scripts and /app_data assets come from the same server.
 //
 // Usage: NODE_PATH=$(npm root -g) node tools/scene/compare-deck.mjs --origin http://127.0.0.1:5001 \
-//          --cookie 'presenton_session=...' --decks <name id lines file> --html <dir with NAME.html> \
+//          --cookie 'kinora_session=...' --decks <name id lines file> --html <dir with NAME.html> \
 //          --out <dir> [--width 1280]
 // Writes <out>/<deck>/<n>.{upstream,scene}.png for differing slides and <out>/report.json.
 import fs from "node:fs/promises";
@@ -57,9 +57,9 @@ for (const [name, id] of decks) {
     { waitUntil: "networkidle" });
   await upstream.waitForFunction(() => {
     const wrapper = document.getElementById("presentation-slides-wrapper");
-    const charts = window.__PRESENTON_JSON_CHARTS__;
+    const charts = window.__KINORA_JSON_CHARTS__;
     return wrapper && wrapper.querySelector(".main-slide") && (!charts || charts.status === "ready")
-      && !document.querySelector('[data-presenton-charts="pending"]');
+      && !document.querySelector('[data-kinora-charts="pending"]');
   }, null, { timeout: 60000 });
   await settle(upstream);
 
@@ -67,8 +67,8 @@ for (const [name, id] of decks) {
   const sceneErrors = [];
   scene.on("pageerror", (e) => sceneErrors.push(String(e)));
   await scene.goto(`${origin}/__scene_deck/${name}`, { waitUntil: "networkidle" });
-  await scene.waitForFunction(() => document.documentElement.dataset.presentonDeck === "ready"
-    && (!window.__PRESENTON_JSON_CHARTS__ || window.__PRESENTON_JSON_CHARTS__.status === "ready"), null, { timeout: 60000 });
+  await scene.waitForFunction(() => document.documentElement.dataset.kinoraDeck === "ready"
+    && (!window.__KINORA_JSON_CHARTS__ || window.__KINORA_JSON_CHARTS__.status === "ready"), null, { timeout: 60000 });
   await settle(scene);
 
   const count = await upstream.locator("#presentation-slides-wrapper > .main-slide").count();

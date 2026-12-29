@@ -17,7 +17,7 @@ PROFILE_MARKER = b"chromium-profile-"  # the server's throw-away profile dirs
 
 
 def chromium_pids(server_pid=None):
-    """Browsers started by presenton-browser (their profile dir names it) and
+    """Browsers started by kinora-browser (their profile dir names it) and
     all their descendants; other Chromium instances on the machine are ignored."""
     parent = {}
     roots = []

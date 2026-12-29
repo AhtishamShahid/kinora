@@ -42,7 +42,7 @@ test("set up the account and the providers", covers("AUTH-02", "AUTH-03", "AUTH-
   await name(t).fill(ADMIN.username);
   await secret(t).fill(ADMIN.password);
   await t.step("sign in", async () => { await btn(t, "Sign in").click(); await until(t, t.page.getByRole("heading", { name: "Text Generation Settings" }), "the first step"); }, { reads: false });
-  await t.shot("providers", { of: "page" });
+  await t.shot("providers", { of: "page", own: "own-brand" });
 
   await t.step("continue with nothing", async () => { await btn(t, "Continue to image provider").click(); await until(t, notices(t).first(), "a notice"); });
   t.record("nothing chosen", await notices(t).first().innerText());

@@ -2,7 +2,7 @@
 """Seed an old-stack database (tools/old-stack/start-full.sh workdir) with export test decks.
 
 One v2-standard presentation per template of the golden corpus, its slides being every layout of
-the template (``ui`` = the layout, exactly as crates/presenton-scene/tests/fixtures/template-inputs.json.gz
+the template (``ui`` = the layout, exactly as crates/kinora-scene/tests/fixtures/template-inputs.json.gz
 holds it), with the template's fonts and theme; plus a mixed deck (Template V2, Smart HTML with a
 Chart.js script, a blank V1 slide) to exercise the other deck paths.
 

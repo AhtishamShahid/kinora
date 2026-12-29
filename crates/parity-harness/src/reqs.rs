@@ -33,7 +33,7 @@ static RULES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
     [
         // Ids the mock derives from its global request counter.
         (r"\b(chatcmpl-mock-|resp_mock_|msg_|fc_|call_)\d+(_\d+)?\b", "${1}<seq>"),
-        // Random probe suffixes (`__presenton_auth_check_<uuid4 hex>`).
+        // Random probe suffixes (`__kinora_auth_check_<uuid4 hex>`).
         (r"_[0-9a-f]{32}\b", "_<hex32>"),
         // Dates in prompts ("current date").
         (r"\b\d{4}-\d{2}-\d{2}\b", "<date>"),

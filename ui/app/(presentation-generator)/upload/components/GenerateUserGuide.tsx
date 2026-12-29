@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import type { GenerationMode } from "@/utils/presentationGenerationMode";
 
-const GUIDE_KEY = "presenton_generate_guide_v3";
+const GUIDE_KEY = "kinora_generate_guide_v3";
 
 export default function GenerateUserGuide({ mode, communityEnabled }: { mode: GenerationMode; communityEnabled: boolean }) {
   const t = useTranslations("upload.guide");

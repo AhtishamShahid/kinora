@@ -20,19 +20,19 @@ if [ "$STACK" = old ]; then
   PORT=8765
   (cd "$UP/servers/fastapi" && APP_DATA_DIRECTORY="$OUT/appdata" TEMP_DIRECTORY="$OUT/tmp" \
     USER_CONFIG_PATH="$OUT/appdata/userConfig.json" MIGRATE_DATABASE_ON_STARTUP=true MEM0_ENABLED=false \
-    PRESENTON_COMMUNITY_ENABLED=false PYTHONPATH="$ROOT/tools/old-stack/shim" \
+    KINORA_COMMUNITY_ENABLED=false PYTHONPATH="$ROOT/tools/old-stack/shim" \
     PARITY_EXT_BASE="http://127.0.0.1:12999/_ext" \
     PARITY_EXT_HOSTS="api.pexels.com,pixabay.com,api.anthropic.com,openrouter.ai,api.presenton.ai,auth.openai.com,chatgpt.com,generativelanguage.googleapis.com,api.openai.com" \
     SENTRY_DSN= DISABLE_AUTH=true exec "${CHAT_FX_PY:?}" server.py --port $PORT) >"$OUT/server.log" 2>&1 &
 else
   PORT=5097
-  DISABLE_AUTH=true APP_DATA_DIRECTORY="$OUT/appdata" TEMP_DIRECTORY="$OUT/tmp" PRESENTON_LISTEN="127.0.0.1:$PORT" \
+  DISABLE_AUTH=true APP_DATA_DIRECTORY="$OUT/appdata" TEMP_DIRECTORY="$OUT/tmp" KINORA_LISTEN="127.0.0.1:$PORT" \
     USER_CONFIG_PATH="$OUT/appdata/userConfig.json" DISABLE_ANONYMOUS_TRACKING=true \
-    NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" PRESENTON_TEMPLATES_DIR="$UP/templates" \
-    PRESENTON_STATIC_DIR="$UP/servers/fastapi/static" \
-    PRESENTON_ICON_STORE="$ROOT/crates/presenton-server/data/icons/icons-vectorstore.bin" \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR="$UP/servers/fastapi/fastembed_cache" PARITY_EXT_BASE="http://127.0.0.1:12999/_ext" \
-    "$ROOT/target/debug/presenton" >"$OUT/server.log" 2>&1 &
+    NEXT_PUBLIC_URL="http://127.0.0.1:$PORT" KINORA_TEMPLATES_DIR="$UP/templates" \
+    KINORA_STATIC_DIR="$UP/servers/fastapi/static" \
+    KINORA_ICON_STORE="$ROOT/crates/kinora-server/data/icons/icons-vectorstore.bin" \
+    KINORA_FASTEMBED_ICON_CACHE_DIR="$UP/servers/fastapi/fastembed_cache" PARITY_EXT_BASE="http://127.0.0.1:12999/_ext" \
+    "$ROOT/target/debug/kinora" >"$OUT/server.log" 2>&1 &
 fi
 PIDS="$PIDS $!"
 trap 'kill $PIDS 2>/dev/null || true' EXIT

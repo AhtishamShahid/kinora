@@ -1,0 +1,133 @@
+//! The web UI's files, and the parts of its own API that no contract scenario covers.
+#![allow(clippy::expect_used)]
+
+use std::path::Path;
+
+use axum::body::Body;
+use axum::http::{Request, Response};
+use clap::Parser as _;
+use kinora_server::auth::principal::Owner;
+use kinora_server::config::Config;
+use kinora_server::export::native::NativeResources;
+use kinora_server::state::AppState;
+use kinora_server::{build_state, routes};
+use tower::ServiceExt as _;
+
+fn write(root: &Path, files: &[(&str, &str)]) {
+    for (name, text) in files {
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().expect("parent")).expect("directory");
+        std::fs::write(path, text).expect("file");
+    }
+}
+
+async fn state(root: &Path, disable_auth: bool) -> AppState {
+    write(
+        root,
+        &[
+            ("ui/index.html", "<p>page</p>"),
+            ("ui/assets/app-1.js", "script"),
+            ("ui/assets/app-1.js.br", "brotli"),
+            ("public/logo.svg", "<svg/>"),
+            ("public/vendor/fonts/a.ttf", "font"),
+            ("static/icons/bold/a.svg", "<svg><path fill=\"#000000\"/></svg>"),
+            ("secret.txt", "secret"),
+        ],
+    );
+    let dir = |name: &str| root.join(name).to_str().expect("path").to_owned();
+    let args = [
+        "kinora".to_owned(),
+        format!("--app-data-dir={}", dir("data")),
+        format!("--temp-dir={}", dir("temp")),
+        format!("--static-dir={}", dir("static")),
+        format!("--public-dir={}", dir("public")),
+        format!("--ui-dir={}", dir("ui")),
+    ];
+    let args = args.into_iter().chain(disable_auth.then(|| "--disable-auth".to_owned()));
+    build_state(Config::try_parse_from(args).expect("config")).await.expect("state")
+}
+
+async fn get(state: &AppState, path: &str, headers: &[(&str, &str)]) -> (u16, String, Response<()>) {
+    let mut request = Request::get(path);
+    for (name, value) in headers {
+        request = request.header(*name, *value);
+    }
+    let response = routes::app(state.clone()).oneshot(request.body(Body::empty()).expect("request")).await.expect("response");
+    let (parts, body) = response.into_parts();
+    let body = axum::body::to_bytes(body, 1 << 20).await.expect("body");
+    (parts.status.as_u16(), String::from_utf8_lossy(&body).into_owned(), Response::from_parts(parts, ()))
+}
+
+fn header<'a>(response: &'a Response<()>, name: &str) -> &'a str {
+    response.headers().get(name).and_then(|v| v.to_str().ok()).unwrap_or_default()
+}
+
+#[tokio::test]
+async fn pages_and_files() {
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    for path in ["/", "/dashboard", "/presentation?id=1&stream=true", "/settings/"] {
+        let (status, body, response) = get(&state, path, &[]).await;
+        assert_eq!((status, body.as_str()), (200, "<p>page</p>"), "{path}");
+        assert_eq!(header(&response, "cache-control"), "no-cache");
+        assert_eq!(header(&response, "content-type"), "text/html");
+    }
+    let (status, body, _) = get(&state, "/no-such-page", &[("if-modified-since", "Fri, 01 Jan 2100 00:00:00 GMT")]).await;
+    assert_eq!((status, body.as_str()), (404, "<p>page</p>"));
+
+    let (status, body, response) = get(&state, "/assets/app-1.js", &[("accept-encoding", "gzip, br")]).await;
+    assert_eq!((status, body.as_str(), header(&response, "content-encoding")), (200, "brotli", "br"));
+    assert_eq!(header(&response, "content-type"), "application/javascript");
+    assert!(header(&response, "cache-control").contains("immutable"));
+    let (_, body, response) = get(&state, "/assets/app-1.js", &[]).await;
+    assert_eq!((body.as_str(), header(&response, "content-encoding")), ("script", ""));
+
+    assert_eq!(get(&state, "/logo.svg", &[]).await.0, 200);
+    let (status, _, response) = get(&state, "/vendor/fonts/a.ttf", &[("origin", "null")]).await;
+    assert_eq!((status, header(&response, "access-control-allow-origin")), (200, "*"));
+    for path in ["/none.js", "/assets/none.js", "/../secret.txt", "/%2e%2e/secret.txt", "/assets/..%2f..%2fsecret.txt", "/api/none"] {
+        let (status, body, _) = get(&state, path, &[]).await;
+        assert_eq!((status, body.as_str()), (404, ""), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn the_environment_says_whether_there_is_a_login() {
+    for (value, expected) in [(true, "\"DISABLE_AUTH\":\"true\""), (false, "\"DISABLE_AUTH\":\"false\"")] {
+        let root = tempfile::tempdir().expect("directory");
+        let state = state(root.path(), value).await;
+        let (status, script, response) = get(&state, "/ui-env.js", &[]).await;
+        assert!(status == 200 && script.contains(expected), "{script}");
+        assert_eq!(header(&response, "cache-control"), "no-store");
+    }
+}
+
+#[tokio::test]
+async fn the_ui_api_takes_no_api_keys() {
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    let key = [("authorization", "Bearer sk-kinora-abc")];
+    for path in ["/api/user-config", "/api/runtime-config", "/api/has-required-key"] {
+        let (status, body, _) = get(&state, path, &key).await;
+        assert_eq!(status, 403, "{path}");
+        assert_eq!(body, "{\"detail\":\"API keys are only accepted by the Kinora API\"}");
+    }
+    assert_eq!(get(&state, "/api/update-svg?url=/static/icons/bold/a.svg", &key).await.0, 200);
+}
+
+/// In the editor and in exported decks.
+#[tokio::test]
+async fn icons_take_the_theme_colour() {
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    let url = "/api/update-svg?url=%2Fstatic%2Ficons%2Fbold%2Fa.svg&color=%23ff0000";
+    let expected = "<svg color=\"#ff0000\" fill=\"#ff0000\"><path fill=\"#ff0000\"/></svg>";
+    let (status, body, response) = get(&state, url, &[]).await;
+    assert_eq!((status, body.as_str()), (200, expected));
+    assert_eq!(header(&response, "content-type"), "image/svg+xml; charset=utf-8");
+    assert_eq!(get(&state, "/api/update-svg", &[]).await.1, "{\"error\":\"url is required\"}");
+
+    let resources = NativeResources::new(&state, Owner(None));
+    let exported = tokio::task::spawn_blocking(move || resources.get(url)).await.expect("task").expect("icon");
+    assert_eq!(String::from_utf8_lossy(&exported), expected);
+}

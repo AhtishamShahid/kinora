@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Browser oracle for presenton_scene::layout: loads export deck documents
-// (presenton_scene::html::deck_document output, page origin http://presenton.export)
+// Browser oracle for kinora_scene::layout: loads export deck documents
+// (kinora_scene::html::deck_document output, page origin http://kinora.export)
 // in Chromium with the export viewport (3000x720, as the PPTX exporter uses) and
 // offline asset routing, waits for the deck to be ready, and writes the BoxSnapshot
-// produced by crates/presenton-export/assets/snapshot.js.
+// produced by crates/kinora-export/assets/snapshot.js.
 //
 // Usage: NODE_PATH=$(npm root -g) node tools/scene-layout/browser-snapshot.mjs \
 //          --upstream <upstream src> --templates <templates dir> --in <dir of NAME.html> --out <dir> [--only a,b]
@@ -21,8 +21,8 @@ const { values: args } = parseArgs({ options: {
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve("playwright", { paths: [process.env.NODE_PATH ?? ""] }));
 const here = path.dirname(fileURLToPath(import.meta.url));
-const snapshotJs = await fs.readFile(path.join(here, "../../crates/presenton-export/assets/snapshot.js"), "utf8");
-const ORIGIN = "http://presenton.export";
+const snapshotJs = await fs.readFile(path.join(here, "../../crates/kinora-export/assets/snapshot.js"), "utf8");
+const ORIGIN = "http://kinora.export";
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ttf": "font/ttf",
   ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2", ".html": "text/html" };
@@ -63,8 +63,8 @@ const page = await context.newPage();
 for (const name of names) {
   current = await fs.readFile(path.join(args.in, `${name}.html`), "utf8");
   await page.goto(`${ORIGIN}/__deck`, { waitUntil: "load" });
-  await page.waitForFunction(() => document.documentElement.dataset.presentonDeck === "ready"
-    && (!window.__PRESENTON_JSON_CHARTS__ || window.__PRESENTON_JSON_CHARTS__.status !== "pending"), null, { timeout: 60000 });
+  await page.waitForFunction(() => document.documentElement.dataset.kinoraDeck === "ready"
+    && (!window.__KINORA_JSON_CHARTS__ || window.__KINORA_JSON_CHARTS__.status !== "pending"), null, { timeout: 60000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(100);
   const snap = await page.evaluate(`(${snapshotJs})({})`);

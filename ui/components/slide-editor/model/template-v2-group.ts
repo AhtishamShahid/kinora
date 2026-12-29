@@ -1,3 +1,4 @@
+import { MANUAL_POSITION } from "@/lib/upstream";
 type RawRecord = Record<string, unknown>;
 
 export type TemplateV2GroupBox = {
@@ -72,7 +73,7 @@ export function groupTemplateV2ComponentsInUi<TUi extends RawRecord>(
         children: entries.map((entry) =>
           componentGroupElement(entry, groupBox),
         ),
-        __presenton_manual_position: true,
+        [MANUAL_POSITION]: true,
       },
     ],
   };
@@ -161,7 +162,7 @@ function componentGroupElement(
     ...(designVariables.length > 0
       ? { design_variables: cloneJson(designVariables) }
       : {}),
-    __presenton_manual_position: true,
+    [MANUAL_POSITION]: true,
   };
 }
 

@@ -2,7 +2,7 @@
 // Chromium reference of the Smart corpus. Loads the export documents build.py wrote, under
 // the exporter's page origin with offline asset routing (as tools/scene-layout/browser-snapshot.mjs),
 // and writes per deck NAME:
-//   <out>/snapshot/NAME.json     DeckSnapshot (crates/presenton-export/assets/snapshot.js)
+//   <out>/snapshot/NAME.json     DeckSnapshot (crates/kinora-export/assets/snapshot.js)
 //   <out>/css/NAME.css           the stylesheet Tailwind generated in the page
 //   <out>/charts/NAME.json       per slide: every canvas's tag after Chart.js ran, plus what its
 //                                callbacks produced (tick labels, data labels, legend)
@@ -24,8 +24,8 @@ const { values: args } = parseArgs({ options: {
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve("playwright", { paths: [process.env.NODE_PATH ?? ""] }));
 const here = path.dirname(fileURLToPath(import.meta.url));
-const snapshotJs = await fs.readFile(path.join(here, "../../crates/presenton-export/assets/snapshot.js"), "utf8");
-const ORIGIN = "http://presenton.export";
+const snapshotJs = await fs.readFile(path.join(here, "../../crates/kinora-export/assets/snapshot.js"), "utf8");
+const ORIGIN = "http://kinora.export";
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ttf": "font/ttf",
   ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2", ".html": "text/html" };
@@ -176,7 +176,7 @@ for (const name of names) {
   problems.length = 0;
   current = await fs.readFile(path.join(args.in, `${name}.html`), "utf8");
   await page.goto(`${ORIGIN}/__deck`, { waitUntil: "load" });
-  await page.waitForFunction(() => document.documentElement.dataset.presentonDeck === "ready", null, { timeout: 60000 });
+  await page.waitForFunction(() => document.documentElement.dataset.kinoraDeck === "ready", null, { timeout: 60000 });
   // The ready signal does not wait for Tailwind's asynchronous build: wait until the CSS exists and has settled.
   let css = "", same = 0;
   for (let i = 0; i < 100 && same < 4; i++) {

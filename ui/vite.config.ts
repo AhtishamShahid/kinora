@@ -37,7 +37,7 @@ const woff2Only: Plugin = {
   },
 };
 
-const server = process.env.PRESENTON_DEV_SERVER ?? "http://127.0.0.1:5001";
+const server = process.env.KINORA_DEV_SERVER ?? "http://127.0.0.1:5001";
 
 export default defineConfig({
   plugins: [completeMessages, woff2Only, react()],

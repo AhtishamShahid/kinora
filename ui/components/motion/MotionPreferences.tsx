@@ -19,8 +19,8 @@ export default function MotionPreferences() {
       if (
         target instanceof HTMLElement &&
         target.matches(".motion-enter, .motion-fade") &&
-        (event.animationName === "presenton-content-enter" ||
-          event.animationName === "presenton-fade-in")
+        (event.animationName === "kinora-content-enter" ||
+          event.animationName === "kinora-fade-in")
       ) {
         // A completed entrance must stay complete if input mode changes.
         target.dataset.motionComplete = "true";

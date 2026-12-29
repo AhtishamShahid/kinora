@@ -3,7 +3,7 @@
 //! text runs), tables, charts and speaker notes.
 //!
 //! Lengths are converted from EMU to CSS px (1 px = 9 525 EMU) and rounded to
-//! 0.01 px; this is the unit Presenton's slide JSON uses, so goldens are
+//! 0.01 px; this is the unit Kinora's slide JSON uses, so goldens are
 //! directly comparable with the source layout.
 
 pub mod xml;

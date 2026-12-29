@@ -10,9 +10,9 @@ import {
 } from "@/lib/tailwind-browser";
 
 export const TAILWIND_RUNTIME_READY_EVENT =
-  "presenton:tailwind-runtime-ready";
+  "kinora:tailwind-runtime-ready";
 export const TAILWIND_RUNTIME_REQUEST_EVENT =
-  "presenton:tailwind-runtime-request";
+  "kinora:tailwind-runtime-request";
 
 let runtimeReady = false;
 
@@ -52,7 +52,7 @@ export default function TailwindBrowserRuntime() {
   return (
     <>
       <Script
-        id="presenton-shared-tailwind-runtime"
+        id="kinora-shared-tailwind-runtime"
         onLoad={notifyRuntimeReady}
         onReady={notifyRuntimeReady}
         src={TAILWIND_BROWSER_SCRIPT_URL}

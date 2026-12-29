@@ -1,6 +1,6 @@
 """Record upstream's user-message parsers used by the chat insert repairs
 (chart rows, table cells, chart title) and the infographic data normalizer
-into crates/presenton-server/tests/fixtures/chat/repairs.json.
+into crates/kinora-server/tests/fixtures/chat/repairs.json.
 Run from servers/fastapi with the upstream venv python."""
 import json
 import os

@@ -1,7 +1,8 @@
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { notify } from "@/components/ui/sonner";
 import type { LLMConfig } from "@/types/llm_config";
 
-const NON_SOTA_TEMPLATE_TOAST_KEY = "presenton.nonSotaTemplateToastDismissed";
+const NON_SOTA_TEMPLATE_TOAST_KEY = "kinora.nonSotaTemplateToastDismissed";
 const NON_SOTA_TEMPLATE_TOAST_ID = "non-sota-template-generation";
 
 const OPENAI_SOTA_VISION_MODELS = [
@@ -55,7 +56,7 @@ function isCurrentGptVisionModel(model: string): boolean {
 }
 
 export function isSotaTemplateModel(config: LLMConfig): boolean {
-    if (config.LLM === "presenton") return true;
+    if (config.LLM === CLOUD_PROVIDER) return true;
 
     const model = normalizeModelName(selectedTextModel(config));
 

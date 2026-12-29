@@ -37,12 +37,12 @@ jobs:
       - name: Collect
         run: |
           upstream=$(dirname "$TEMPLATES_DIR")
-          snapshot=$(echo "$PRESENTON_ICON_MODEL_DIR"/models--qdrant--all-MiniLM-L6-v2-onnx/snapshots/*)
+          snapshot=$(echo "$KINORA_ICON_MODEL_DIR"/models--qdrant--all-MiniLM-L6-v2-onnx/snapshots/*)
           mkdir "$RUNNER_TEMP/model"
           cp -L "$snapshot"/{tokenizer,config,tokenizer_config,special_tokens_map}.json "$RUNNER_TEMP/model/"
           rustc -O --edition 2024 tools/icons/shrink-model.rs -o "$RUNNER_TEMP/shrink-model"
           "$RUNNER_TEMP/shrink-model" "$snapshot/model.onnx" "$RUNNER_TEMP/model/model.onnx"
-          crates/presenton-desktop/stage.sh "$upstream" "$RUNNER_TEMP/model" /usr/share/fonts ui/dist
+          crates/kinora-desktop/stage.sh "$upstream" "$RUNNER_TEMP/model" /usr/share/fonts ui/dist
       - uses: actions/upload-artifact@v4
         with:
           name: resources
@@ -75,7 +75,7 @@ jobs:
             ~/.cargo/git
             target
             !target/desktop-resources
-          key: desktop-${{ matrix.os }}-${{ hashFiles('Cargo.lock', 'crates/presenton-desktop/Cargo.lock', 'rust-toolchain.toml') }}
+          key: desktop-${{ matrix.os }}-${{ hashFiles('Cargo.lock', 'crates/kinora-desktop/Cargo.lock', 'rust-toolchain.toml') }}
       - name: WebKitGTK
         if: runner.os == 'Linux'
         run: |
@@ -89,13 +89,13 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/ocr/installed
-          key: ocr-${{ matrix.os }}-${{ hashFiles('crates/presenton-desktop/ocr.sh') }}
+          key: ocr-${{ matrix.os }}-${{ hashFiles('crates/kinora-desktop/ocr.sh') }}
       - name: OCR
         id: ocr
         run: |
           work=$RUNNER_TEMP/ocr
           [ "$RUNNER_OS" != Windows ] || work=$(cygpath -m "$work")
-          crates/presenton-desktop/ocr.sh "$work"
+          crates/kinora-desktop/ocr.sh "$work"
       # Even when tests fail, the packages are worth having; not without the files above.
       # On Linux the CI workflow has the tests. Those that need Chromium or the upstream
       # checkout skip without them.
@@ -105,34 +105,34 @@ jobs:
           resources=$PWD/target/desktop-resources
           [ "$RUNNER_OS" != Windows ] || resources=$(cygpath -m "$resources")
           PATH="$PWD/target/desktop-resources/ocr:$PATH" TESSDATA_PREFIX="$resources/ocr" \
-            TEMPLATES_DIR="$resources/templates" PRESENTON_FONT_DIRS="$resources/fonts" cargo test --workspace --locked --no-fail-fast
+            TEMPLATES_DIR="$resources/templates" KINORA_FONT_DIRS="$resources/fonts" cargo test --workspace --locked --no-fail-fast
       - name: Check and test the app
         if: ${{ !cancelled() && steps.ocr.outcome == 'success' }}
-        working-directory: crates/presenton-desktop
+        working-directory: crates/kinora-desktop
         run: |
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
       - name: Build the packages
         id: packages
         if: ${{ !cancelled() && steps.ocr.outcome == 'success' }}
-        working-directory: crates/presenton-desktop
+        working-directory: crates/kinora-desktop
         env:
           # Where the app asks for new versions. It could not see those of a private repository.
-          PRESENTON_RELEASE_URL: ${{ !github.event.repository.private && format('https://api.github.com/repos/{0}/releases/latest', github.repository) || '' }}
+          KINORA_RELEASE_URL: ${{ !github.event.repository.private && format('https://api.github.com/repos/{0}/releases/latest', github.repository) || '' }}
         run: npx --yes @tauri-apps/cli@2.13.1 build --config tauri.bundle.json --bundles "${{ matrix.bundles }}"
       - name: Start the app
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
           screen=(); [ "$RUNNER_OS" != Linux ] || screen=(xvfb-run -a dbus-run-session)
-          "${screen[@]}" bash crates/presenton-desktop/smoke.sh
+          "${screen[@]}" bash crates/kinora-desktop/smoke.sh
       - name: Sizes
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         run: |
-          { ls -l target/release/kinora*; find target/release/bundle -maxdepth 2 -type f -exec ls -l {} +; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { ls -l target/release/kinora-desktop*; find target/release/bundle -maxdepth 2 -type f -exec ls -l {} +; } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
         with:
-          name: presenton-${{ matrix.os }}
+          name: kinora-${{ matrix.os }}
           path: |
             target/release/bundle/*/*.exe
             target/release/bundle/*/*.dmg

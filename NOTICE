@@ -1,4 +1,4 @@
-Kinora (presenton-rs)
+Kinora
 Copyright 2025-2026 Kinora and Presenton contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -15,34 +15,34 @@ Presenton (https://github.com/presenton/presenton)
   and the desktop app also ship its templates, static assets and pictures.
 
 llmai 0.3.17 (https://pypi.org/project/llmai/)
-  Apache License 2.0. Ported in crates/presenton-llm (see its NOTICE).
+  Apache License 2.0. Ported in crates/kinora-llm (see its NOTICE).
 
 web-router 0.17.0 (https://pypi.org/project/webrouter/)
   Copyright 2026 Nimble. Apache License 2.0. Partly ported in
-  crates/presenton-server/src/generation/webrouter (see its NOTICE).
+  crates/kinora-server/src/generation/webrouter (see its NOTICE).
 
 mem0 2.0 (https://github.com/mem0ai/mem0), Qdrant client and fastembed
 (https://github.com/qdrant)
-  Apache License 2.0. The parts Presenton uses are ported in
-  crates/presenton-server/src/memory.
+  Apache License 2.0. The parts Kinora uses are ported in
+  crates/kinora-server/src/memory.
 
 spaCy 3.8 (https://github.com/explosion/spaCy)
   MIT License. The pipeline steps used for lemmatisation are ported in
-  crates/presenton-server/src/memory/spacy. The en_core_web_sm model (MIT) is
+  crates/kinora-server/src/memory/spacy. The en_core_web_sm model (MIT) is
   not distributed with this project.
 
 LiteParse (https://github.com/run-llama/liteparse) and PDF.js
 (https://github.com/mozilla/pdf.js)
   Apache License 2.0. Text extraction and layout are ported in
-  crates/presenton-server/src/documents.
+  crates/kinora-server/src/documents.
 
 Adobe CMap resources, as packed by PDF.js
   Copyright 1990-2009 Adobe Systems Incorporated. BSD 3-Clause; see
-  crates/presenton-server/src/documents/data/bcmaps.LICENSE.
+  crates/kinora-server/src/documents/data/bcmaps.LICENSE.
 
 Chromium (https://www.chromium.org)
   BSD 3-Clause License. Copyright The Chromium Authors.
-  crates/presenton-scene/src/layout/math follows Blink's MathML layout: its
+  crates/kinora-scene/src/layout/math follows Blink's MathML layout: its
   operator dictionary, user agent style sheet and fallback measurements.
 
   Redistribution and use in source and binary forms, with or without
@@ -73,7 +73,7 @@ Chromium (https://www.chromium.org)
 
 KaTeX 0.18.10 (https://katex.org)
   MIT License. A compressed copy is part of the server binary; see
-  crates/presenton-smart/js/vendor/katex-0.18.10-LICENSE.
+  crates/kinora-smart/js/vendor/katex-0.18.10-LICENSE.
 
 Tailwind CSS 4.3.3 browser build (https://tailwindcss.com)
   MIT License. Copyright Tailwind Labs, Inc.
@@ -81,7 +81,7 @@ Chart.js 4.5.1 (https://www.chartjs.org) and chartjs-plugin-datalabels 2.2.0
   MIT License. Copyright Chart.js Contributors; chartjs-plugin-datalabels
   contributors.
   Compressed copies are part of the server binary and run in its embedded
-  JavaScript engine; licenses in crates/presenton-smart/js/vendor.
+  JavaScript engine; licenses in crates/kinora-smart/js/vendor.
 
 QuickJS-NG (https://github.com/quickjs-ng/quickjs), through rquickjs
   (https://github.com/DelSkayn/rquickjs)
@@ -90,7 +90,7 @@ QuickJS-NG (https://github.com/quickjs-ng/quickjs), through rquickjs
   Linked into the server binary.
 
 models.dev model metadata (https://models.dev)
-  MIT License. A field subset is in crates/presenton-llm/data/models.json.gz.
+  MIT License. A field subset is in crates/kinora-llm/data/models.json.gz.
 
 all-MiniLM-L6-v2 (https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
   Apache License 2.0. Shipped in the container image for icon search.

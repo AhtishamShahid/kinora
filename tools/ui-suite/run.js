@@ -17,7 +17,7 @@ if (o.help) {
   --record-own             ours: write the pictures that declared deviations change (recordings/shots-ours)
   --ui-dir DIR             ours: the built static UI (default ui/dist); upstream: its standalone Next build
   --upstream-dir DIR       upstream checkout: templates, static files, public/ (default: parent of $TEMPLATES_DIR)
-  --bins DIR               where presenton and parity-mock-llm are (default target/debug)
+  --bins DIR               where kinora and parity-mock-llm are (default target/debug)
   --browser NAME           chromium (default), webkit or firefox
   --work DIR, --workers N  scratch directory, parallel shards`);
   process.exit(0);

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 /** Upstream's public/, which is not in this repository. */
-const publicDirectory = process.env.PRESENTON_NEXTJS_PUBLIC_DIR;
+const publicDirectory = process.env.KINORA_NEXTJS_PUBLIC_DIR;
 const runtimeRoots = ["app", "components", "lib"];
 const runtimeExtensions = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx"]);
 

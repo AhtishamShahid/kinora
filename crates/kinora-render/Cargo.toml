@@ -1,0 +1,30 @@
+[package]
+name = "kinora-render"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Native slide rendering from BoxSnapshot: vector PDF (krilla), PNG raster (tiny-skia) and a Chart.js-compatible chart painter"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+kinora-export = { path = "../kinora-export" }
+krilla = { version = "0.8", default-features = false, features = ["raster-images", "pdf"] }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
+usvg = { version = "0.51", default-features = false }
+# What usvg describes filters with; without the primitives that take long for their size.
+filtra = { version = "0.1.1", default-features = false, features = ["blend", "color-matrix", "component-transfer", "composite", "drop-shadow", "flood", "gaussian-blur", "merge", "morphology", "offset", "tile"] }
+parley = { version = "0.14", default-features = false, features = ["std"] }
+skrifa = "0.42"
+png = "0.18"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+imagesize = "0.15"
+zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
+image-webp = "0.2"
+gif = { version = "0.14", default-features = false, features = ["std"] }
+svgtypes = "0.16"

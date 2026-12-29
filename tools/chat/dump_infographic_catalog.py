@@ -1,5 +1,5 @@
 """Export utils/infographic_catalog.py's INFOGRAPHIC_CATALOG as JSON
-(crates/presenton-server/src/chat/data/infographic_catalog.json).
+(crates/kinora-server/src/chat/data/infographic_catalog.json).
 
 Run from servers/fastapi of the upstream checkout:
   python tools/chat/dump_infographic_catalog.py <out.json>

@@ -1,0 +1,79 @@
+{
+ "name": "openai_error_429",
+ "provider": "openai",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "status": 429,
+   "headers": {
+    "x-should-retry": "false"
+   },
+   "json": {
+    "error": {
+     "message": "Rate limit reached",
+     "code": "rate_limit_exceeded"
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "sk-test",
+  "base_url": "http://mock.local/v1"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMRateLimitError",
+   "status_code": 429,
+   "message": "Rate limit reached",
+   "provider": "openai",
+   "kinora": {
+    "status": 429,
+    "detail": "AI provider API request is temporarily rate limited. Please wait and try again.",
+    "code": "provider_rate_limited",
+    "retryable": true
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "http://mock.local/v1/chat/completions",
+    "headers": {
+     "accept": "application/json",
+     "content-type": "application/json",
+     "authorization": "Bearer sk-test"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You write decks."
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "model": "mock-model",
+     "max_completion_tokens": 8192
+    }
+   }
+  ]
+ }
+}

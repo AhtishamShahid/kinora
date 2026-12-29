@@ -26,7 +26,7 @@ async function bundle(entryPoint, name) {
 }
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-fallback-font-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "kinora-fallback-font-"));
   fallback = await bundle(
     "app/(presentation-generator)/custom-template/utils/fallbackFont.ts",
     "fallback",

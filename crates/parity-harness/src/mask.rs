@@ -9,7 +9,7 @@ static RULES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
     [
         (r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "<uuid>"),
         (r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?", "<ts>"),
-        (r"sk-presenton-[A-Za-z0-9_.\-]+", "<api-key>"),
+        (r"sk-kinora-[A-Za-z0-9_.\-]+", "<api-key>"),
         (r"eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+", "<jwt>"),
         (r"webhook-[0-9a-f]+", "webhook-<id>"),
         (r"task-[0-9a-f]{16,}", "task-<id>"),

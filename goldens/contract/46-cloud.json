@@ -1,0 +1,114 @@
+[
+  {
+    "step": 0,
+    "method": "GET",
+    "path": "/api/v1/auth/cloud/status",
+    "status": 200,
+    "body": {
+      "can_manage": true,
+      "cloud_generation_enabled": false,
+      "email": null,
+      "enabled": true,
+      "global_provider": true,
+      "issuer": "https://api.presenton.ai",
+      "linked": false,
+      "managed_by_admin": true
+    }
+  },
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/api/v1/auth/cloud/device/start",
+    "status": 200,
+    "body": {
+      "device_code": "dev_parity",
+      "expires_in": 600,
+      "interval": 5,
+      "user_code": "PRTY-1234",
+      "verification_uri": "https://presenton.ai/device",
+      "verification_uri_complete": "https://presenton.ai/device"
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/api/v1/auth/cloud/device/poll",
+    "status": 200,
+    "body": {
+      "connected": true,
+      "email": "cloud-user@example.com",
+      "status": "authorized"
+    }
+  },
+  {
+    "step": 3,
+    "method": "GET",
+    "path": "/api/v1/auth/cloud/status",
+    "status": 200,
+    "body": {
+      "can_manage": true,
+      "cloud_generation_enabled": true,
+      "email": "cloud-user@example.com",
+      "enabled": true,
+      "global_provider": true,
+      "issuer": "https://api.presenton.ai",
+      "linked": true,
+      "managed_by_admin": true
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/api/v1/auth/cloud/logout",
+    "status": 200,
+    "body": {
+      "detail": "Disconnected from the cloud service"
+    }
+  },
+  {
+    "step": 5,
+    "method": "GET",
+    "path": "/api/v1/auth/cloud/status",
+    "status": 200,
+    "body": {
+      "can_manage": true,
+      "cloud_generation_enabled": false,
+      "email": null,
+      "enabled": true,
+      "global_provider": true,
+      "issuer": "https://api.presenton.ai",
+      "linked": false,
+      "managed_by_admin": true
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/api/v1/auth/cloud/device/poll",
+    "status": 422,
+    "body": {
+      "code": "validation_error",
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "device_code"
+          ],
+          "msg": "Field required",
+          "type": "missing"
+        }
+      ],
+      "retryable": false,
+      "status_code": 422
+    }
+  },
+  {
+    "step": 7,
+    "method": "GET",
+    "path": "/api/v1/auth/cloud/status",
+    "status": 401,
+    "body": {
+      "detail": "Unauthorized"
+    }
+  }
+]

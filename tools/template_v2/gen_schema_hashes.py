@@ -3,7 +3,7 @@ bundled template, plus the repeated-top-level-group name of every component.
 
     cd <upstream>/servers/fastapi && <venv>/bin/python -I \
         <repo>/tools/template_v2/gen_schema_hashes.py <upstream>/templates \
-        > <repo>/crates/presenton-server/tests/fixtures/template_v2_schema_hashes.json
+        > <repo>/crates/kinora-server/tests/fixtures/template_v2_schema_hashes.json
 """
 import hashlib
 import json

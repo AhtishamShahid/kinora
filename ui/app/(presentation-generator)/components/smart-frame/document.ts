@@ -61,7 +61,7 @@ export function frameDocument(slide: Document, fonts: unknown, origin: string, o
   slide.querySelectorAll("img[src*='/app_data/']").forEach((image) => {
     const url = image.getAttribute("src")!;
     if (privateImages(url, origin)[0] !== url) return;
-    image.setAttribute("data-presenton-src", url);
+    image.setAttribute("data-kinora-src", url);
     image.removeAttribute("src");
   });
   const fontCss = localFontOptionsFromUnknown(fonts).map(renderLocalFontFaceCss).join("");

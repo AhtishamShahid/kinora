@@ -1,5 +1,5 @@
 import path from "node:path";
-import { covers, deviates, expect, FIXTURES, test } from "../lib/harness";
+import { covers, expect, FIXTURES, test } from "../lib/harness";
 import { btn, frames, moveWithKeys, until } from "../lib/editor";
 import { choose, lands, notices, pick, visit } from "../lib/pages";
 
@@ -24,8 +24,7 @@ const outline = async (t, text = "Report on renewable energy") => {
 
 test("the page and its options", covers("RT-07", "UP-01", "UP-04", "UP-05", "UP-12"), async ({ t }) => {
   await visit(t, "/upload");
-  if (deviates("own-brand")) await expect(t.page.getByRole("link", { name: /GitHub|Discord/ })).toHaveCount(0);
-  else await expect(t.page.getByRole("link", { name: "Star Presenton on GitHub" })).toContainText("4.2");
+  await expect(t.page.getByRole("link", { name: /GitHub|Discord/ })).toHaveCount(0);
   t.record("header links", await t.page.getByRole("banner").getByRole("link").evaluateAll((a) => a.map((e) => `${e.getAttribute("aria-label")}: ${e.getAttribute("href")}`)));
   await t.shot("page", { of: "page" });
   await boxes(t).nth(0).click();
@@ -85,7 +84,7 @@ test("the two modes compared", covers("UP-02"), async ({ t }) => {
 });
 
 test("guide on the first visit", covers("UP-11"), async ({ t, page }) => {
-  await page.addInitScript(() => localStorage.removeItem("presenton_generate_guide_v3"));
+  await page.addInitScript(() => localStorage.removeItem("kinora_generate_guide_v3"));
   await visit(t, "/upload");
   const steps = [];
   for (let i = 0; i < 8; i++) {

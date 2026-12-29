@@ -30,8 +30,8 @@ export type TemplateV2TextFitCheck = {
   heightFits: boolean;
 };
 
-export const TEMPLATE_V2_TEXT_AUTOFIT_ATTR = "data-presenton-text-autofit";
-export const TEMPLATE_V2_TEXT_FIT_SCALE_ATTR = "data-presenton-text-fit-scale";
+export const TEMPLATE_V2_TEXT_AUTOFIT_ATTR = "data-kinora-text-autofit";
+export const TEMPLATE_V2_TEXT_FIT_SCALE_ATTR = "data-kinora-text-fit-scale";
 /** Share of the box width shrunk text is fitted to (see above). */
 export const TEMPLATE_V2_TEXT_AUTOFIT_WIDTH_SLACK = 0.98;
 
@@ -94,7 +94,7 @@ type FitDescendant = {
 };
 
 /**
- * Applies autofit to every `[data-presenton-text-autofit]` box under `root`.
+ * Applies autofit to every `[data-kinora-text-autofit]` box under `root`.
  *
  * The converter marks each text box and keeps its content in the first child
  * element. Font sizes and letter spacing are inline `px` values, so they are
@@ -120,7 +120,7 @@ export function fitTemplateV2HtmlText(
   };
   const stored = (
     element: HTMLElement,
-    key: "presentonFitFontSize" | "presentonFitLetterSpacing",
+    key: "kinoraFitFontSize" | "kinoraFitLetterSpacing",
     current: string,
   ): number | null => {
     const saved = element.dataset[key];
@@ -135,7 +135,7 @@ export function fitTemplateV2HtmlText(
 
   let shrunk = 0;
   const boxes = Array.from(
-    root.querySelectorAll<HTMLElement>("[data-presenton-text-autofit]"),
+    root.querySelectorAll<HTMLElement>("[data-kinora-text-autofit]"),
   );
   boxes.forEach((box) => {
     const content = box.firstElementChild as HTMLElement | null;
@@ -148,10 +148,10 @@ export function fitTemplateV2HtmlText(
       .filter((element) => element.style)
       .map((element) => ({
         element,
-        fontSize: stored(element, "presentonFitFontSize", element.style.fontSize),
+        fontSize: stored(element, "kinoraFitFontSize", element.style.fontSize),
         letterSpacing: stored(
           element,
-          "presentonFitLetterSpacing",
+          "kinoraFitLetterSpacing",
           element.style.letterSpacing,
         ),
       }))
@@ -167,7 +167,7 @@ export function fitTemplateV2HtmlText(
     };
 
     apply(1);
-    box.removeAttribute("data-presenton-text-fit-scale");
+    box.removeAttribute("data-kinora-text-fit-scale");
     // Measure with normal word wrapping so a word that is too wide overflows
     // the content box instead of being split; that overflow is the signal.
     content.style.overflowWrap = "normal";
@@ -209,7 +209,7 @@ export function fitTemplateV2HtmlText(
     // original break-anywhere rule keep it inside the box.
     if (!result.wordsFit) restoreWordBreaking();
     if (scale < 1) {
-      box.setAttribute("data-presenton-text-fit-scale", String(scale));
+      box.setAttribute("data-kinora-text-fit-scale", String(scale));
       shrunk += 1;
     }
   });

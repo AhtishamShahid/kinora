@@ -1,10 +1,10 @@
-"""Fixtures for crates/presenton-server/src/export/filename.rs.
+"""Fixtures for crates/kinora-server/src/export/filename.rs.
 
 `fastapi`: upstream's title pipeline before the export runtime
 (`safe_export_basename(sanitize_filename(name))`, pathvalidate 3.3.1), run on
 the measure venv:
 
-    $VENV/bin/python -I tools/export/gen-filename-fixtures.py > crates/presenton-server/src/export/fixtures/filenames.json
+    $VENV/bin/python -I tools/export/gen-filename-fixtures.py > crates/kinora-server/src/export/fixtures/filenames.json
 
 `runtime` (export-core's own file naming, recorded black-box with
 `tools/export/probe-names.mjs`) is merged from the probe output if given as argv[1].

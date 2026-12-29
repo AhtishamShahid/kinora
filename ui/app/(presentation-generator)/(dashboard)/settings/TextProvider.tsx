@@ -1,3 +1,4 @@
+import { CLOUD_PROVIDER } from "@/lib/upstream";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -37,11 +38,11 @@ import BedrockManualFields from "@/components/BedrockManualFields";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import { useTranslations } from "next-intl";
 import OllamaConfig from "@/components/OllamaConfig";
-import OnboardingPresentonAccount from "@/components/OnBoarding/OnboardingPresentonAccount";
+import OnboardingCloudAccount from "@/components/OnBoarding/OnboardingCloudAccount";
 import Image from "next/image";
 import CreatableModelInput from "@/components/CreatableModelInput";
 import AdvancedTextProviderSettings from "@/components/AdvancedTextProviderSettings";
-import { syncStoreAfterPresentonDisconnect } from "@/utils/storeHelpers";
+import { syncStoreAfterCloudDisconnect } from "@/utils/storeHelpers";
 import { CodexModelCatalogProvider } from "@/components/CodexModelCatalog";
 import { filterOptions, shouldShowModelPicker } from "@/lib/provider-picker";
 
@@ -583,7 +584,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
             </div>
             <div
               className={`relative flex min-w-0 flex-col  justify-end ${
-                selectedProvider === "presenton"
+                selectedProvider === CLOUD_PROVIDER
                   ? "w-[440px] max-w-full shrink-0 items-stretch"
                   : selectedProvider === "codex"
                   ? "items-end w-[262px]  max-w-full shrink-0"
@@ -591,12 +592,12 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
               }`}
             >
               <div className="flex flex-col justify-start w-full ">
-                {selectedProvider === "presenton" ? (
-                  <OnboardingPresentonAccount
+                {selectedProvider === CLOUD_PROVIDER ? (
+                  <OnboardingCloudAccount
                     variant="settings"
                     onDisconnect={() => {
                       onInputChange("", "LLM");
-                      syncStoreAfterPresentonDisconnect();
+                      syncStoreAfterCloudDisconnect();
                     }}
                   />
                 ) : selectedProvider === "ollama" ? (
@@ -807,7 +808,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                 )}
               </div>
               {!isManualModelProvider &&
-                selectedProvider !== "presenton" &&
+                selectedProvider !== CLOUD_PROVIDER &&
                 selectedProvider !== "codex" &&
                 selectedProvider !== "ollama" &&
                 !modelsChecked && (
@@ -846,7 +847,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
           </div>
           {/* Remote discovery is advisory; users may always enter a model ID. */}
           {!isManualModelProvider &&
-          selectedProvider !== "presenton" &&
+          selectedProvider !== CLOUD_PROVIDER &&
           selectedProvider !== "codex" &&
           selectedProvider !== "ollama" &&
           showModelPicker ? (
@@ -864,7 +865,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       </div>
       {/* Show message if no models found */}
-      {selectedProvider !== "presenton" &&
+      {selectedProvider !== CLOUD_PROVIDER &&
         selectedProvider !== "ollama" &&
         modelsChecked &&
         availableModels.length === 0 && (
@@ -875,7 +876,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       )}
 
-      {selectedProvider !== "presenton" && (
+      {selectedProvider !== CLOUD_PROVIDER && (
         <AdvancedTextProviderSettings
           config={llmConfig}
           onChange={onInputChange}

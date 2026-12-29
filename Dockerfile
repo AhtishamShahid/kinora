@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1.7
 #
-# Presenton (Rust server) container image. See docker/README.md.
+# Kinora (Rust server) container image. See docker/README.md.
 #
 # Stages, each replaceable with `--build-context <stage>=<dir>` (no network, no rebuild):
 #   upstream       upstream checkout pinned in /UPSTREAM: templates, static assets, icon model
-#   presenton-bin  /presenton, the release binary
+#   kinora-bin  /kinora, the release binary
 #   ui             the web UI: /dist (ui/, built with Node) and /public (upstream's, trimmed)
 #   icon-model     all-MiniLM-L6-v2 ONNX, int16 weights (icon search)
 #   chrome         /chrome-headless-shell-linux64 (only for `--target with-chromium`)
@@ -23,16 +23,16 @@ ARG BUSYBOX_IMAGE=busybox:1.37
 # Only this commit and only the directories used below. `ADD <repository>#<commit>` would download
 # the whole history.
 FROM ${RUST_IMAGE} AS upstream-fetch
-ARG UPSTREAM_COMMIT=0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83
 WORKDIR /upstream
+COPY UPSTREAM /etc/upstream
 RUN --mount=type=secret,id=ca \
     set -eu; \
     if [ -f /run/secrets/ca ]; then export GIT_SSL_CAINFO=/run/secrets/ca; fi; \
     git init -q; \
-    git remote add origin https://github.com/presenton/presenton.git; \
+    git remote add origin "$(sed -n 's/^repo=//p' /etc/upstream).git"; \
     git sparse-checkout set --no-cone /templates/ /servers/fastapi/static/ /servers/nextjs/public/ \
       /servers/fastapi/fastembed_cache/models--qdrant--all-MiniLM-L6-v2-onnx/; \
-    git fetch -q --depth 1 --filter=blob:none origin "$UPSTREAM_COMMIT"; \
+    git fetch -q --depth 1 --filter=blob:none origin "$(sed -n 's/^commit=//p' /etc/upstream)"; \
     git -c advice.detachedHead=false checkout -q FETCH_HEAD; \
     rm -rf .git
 
@@ -49,11 +49,11 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     --mount=type=secret,id=ca \
     if [ -f /run/secrets/ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/ca; fi; \
-    cargo build --release --locked -p presenton-server \
-    && cp target/release/presenton /presenton
+    cargo build --release --locked -p kinora-server \
+    && cp target/release/kinora /kinora
 
-FROM scratch AS presenton-bin
-COPY --from=rust-build /presenton /presenton
+FROM scratch AS kinora-bin
+COPY --from=rust-build /kinora /kinora
 
 # ---- web UI: static files; Node is needed only here ---------------------------------------
 FROM ${NODE_IMAGE} AS ui-build
@@ -116,7 +116,7 @@ FROM ${UBUNTU_IMAGE} AS runtime
 ARG INSTALL_TESSERACT=true
 
 # One layer: packages, then everything not needed at runtime. Fonts are the
-# fixed fallback chain of the native renderer (crates/presenton-scene/src/layout/font.rs:
+# fixed fallback chain of the native renderer (crates/kinora-scene/src/layout/font.rs:
 # Liberation, DejaVu, Inter, Carlito/Caladea, WenQuanYi Zen Hei for CJK, Unifont) plus
 # FreeSans/FreeSerif (Devanagari and other scripts), Loma (Thai) and colour emoji.
 RUN set -eux; \
@@ -138,21 +138,21 @@ RUN set -eux; \
       /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/lintian /usr/share/locale/*; \
     fc-cache -f 2>/dev/null || true; \
     userdel -r ubuntu 2>/dev/null || true; \
-    useradd --create-home --home-dir /home/presenton --uid 1000 --user-group --shell /usr/sbin/nologin presenton; \
-    mkdir -p /app_data /tmp/presenton; chown presenton:presenton /app_data /tmp/presenton
+    useradd --create-home --home-dir /home/kinora --uid 1000 --user-group --shell /usr/sbin/nologin kinora; \
+    mkdir -p /app_data /tmp/kinora; chown kinora:kinora /app_data /tmp/kinora
 
 ENV APP_DATA_DIRECTORY=/app_data \
-    TEMP_DIRECTORY=/tmp/presenton \
-    PRESENTON_LISTEN=0.0.0.0:80 \
-    PRESENTON_APP_ROOT=/app \
-    PRESENTON_TEMPLATES_DIR=/app/templates \
-    PRESENTON_STATIC_DIR=/app/servers/fastapi/static \
-    PRESENTON_NEXTJS_PUBLIC_DIR=/app/servers/nextjs/public \
-    PRESENTON_ICON_STORE=/app/data/icons/icons-vectorstore.bin \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR=/app/models/all-MiniLM-L6-v2 \
-    PRESENTON_UI_DIR=/app/ui \
-    PRESENTON_USER_CONFIG_FROM_ENV=true \
-    PRESENTON_CHROMIUM_NO_SANDBOX=true \
+    TEMP_DIRECTORY=/tmp/kinora \
+    KINORA_LISTEN=0.0.0.0:80 \
+    KINORA_APP_ROOT=/app \
+    KINORA_TEMPLATES_DIR=/app/templates \
+    KINORA_STATIC_DIR=/app/servers/fastapi/static \
+    KINORA_NEXTJS_PUBLIC_DIR=/app/servers/nextjs/public \
+    KINORA_ICON_STORE=/app/data/icons/icons-vectorstore.bin \
+    KINORA_FASTEMBED_ICON_CACHE_DIR=/app/models/all-MiniLM-L6-v2 \
+    KINORA_UI_DIR=/app/ui \
+    KINORA_USER_CONFIG_FROM_ENV=true \
+    KINORA_CHROMIUM_NO_SANDBOX=true \
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
     MEM0_ENABLED=false \
     FASTEMBED_CACHE_PATH=/app_data/fastembed_cache \
@@ -169,14 +169,14 @@ COPY --link --from=upstream /templates /app/templates
 COPY --link --from=upstream /servers/fastapi/static /app/servers/fastapi/static
 COPY --link --from=ui /public /app/servers/nextjs/public
 COPY --link --from=ui /dist /app/ui
-COPY --link crates/presenton-server/data/icons/icons-vectorstore.bin /app/data/icons/icons-vectorstore.bin
+COPY --link crates/kinora-server/data/icons/icons-vectorstore.bin /app/data/icons/icons-vectorstore.bin
 COPY --link docker/entrypoint.sh /app/entrypoint.sh
-COPY --link --from=presenton-bin /presenton /app/presenton
+COPY --link --from=kinora-bin /kinora /app/kinora
 
 WORKDIR /app
 EXPOSE 80
 ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
-CMD ["/app/presenton"]
+CMD ["/app/kinora"]
 
 # ---- optional: with Chromium (docker build --target with-chromium) -------------------------
 # libgbm.so.1 is unpacked alone, because the libgbm1 package drags in Mesa and LLVM (~160 MB)

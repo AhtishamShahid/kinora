@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Generate the static tables presenton-scene embeds from upstream sources:
-//   node tools/scene/gen-tables.mjs <upstream>/servers/nextjs crates/presenton-scene/src/html/assets
+// Generate the static tables kinora-scene embeds from upstream sources:
+//   node tools/scene/gen-tables.mjs <upstream>/servers/nextjs crates/kinora-scene/src/html/assets
 // - local-fonts.json: LOCAL_FONT_OPTIONS (components/slide-editor/text/local-fonts.ts)
 import fs from "node:fs/promises";
 import os from "node:os";

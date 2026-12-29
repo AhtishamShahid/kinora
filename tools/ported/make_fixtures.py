@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Differential fixtures for the Rust ports of codex, community and image
 generation helpers: runs the old stack's own Python functions on fixed inputs
-and stores inputs + outputs under crates/presenton-server/tests/fixtures/.
+and stores inputs + outputs under crates/kinora-server/tests/fixtures/.
 
 Usage (old stack venv):
     <venv>/bin/python tools/ported/make_fixtures.py <upstream>/servers/fastapi
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "crates/presenton-server/tests/fixtures"
+OUT = ROOT / "crates/kinora-server/tests/fixtures"
 
 
 def dump(name: str, data) -> None:

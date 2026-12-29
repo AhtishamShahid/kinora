@@ -1,0 +1,86 @@
+{
+ "name": "bedrock_stream_error",
+ "provider": "bedrock",
+ "request": {
+  "model": "mock-model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ],
+  "stream": true
+ },
+ "responses": [
+  {
+   "eventstream": [
+    {
+     "event_type": "messageStart",
+     "payload": {
+      "role": "assistant"
+     }
+    },
+    {
+     "event_type": "throttlingException",
+     "message_type": "exception",
+     "payload": {
+      "message": "Too many requests"
+     }
+    }
+   ]
+  }
+ ],
+ "config": {
+  "region": "us-east-1",
+  "api_key": "br-key"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMError",
+   "status_code": 500,
+   "message": "Too many requests",
+   "provider": "bedrock",
+   "kinora": {
+    "status": 500,
+    "detail": "The AI provider is temporarily unavailable. Try again shortly or check the provider's status.",
+    "code": "provider_unavailable",
+    "retryable": true
+   }
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/mock-model/converse-stream",
+    "headers": {
+     "content-type": "application/json",
+     "x-amz-date": "20260102T030405Z",
+     "authorization": "AWS4-HMAC-SHA256 Credential=proxy-injected/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=419ae4a91e63ab51cc93726d5cea5232b4d87261c9f86cca5236b96745557570"
+    },
+    "body": {
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "text": "Make an outline about tea."
+        }
+       ]
+      }
+     ],
+     "system": [
+      {
+       "text": "You write decks."
+      }
+     ],
+     "inferenceConfig": {
+      "maxTokens": 8192
+     }
+    }
+   }
+  ]
+ }
+}

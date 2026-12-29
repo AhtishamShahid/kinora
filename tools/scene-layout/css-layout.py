@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Record what Chromium makes of the pages in crates/presenton-scene/tests/fixtures/css-layout.
+"""Record what Chromium makes of the pages in crates/kinora-scene/tests/fixtures/css-layout.
 
 usage: css-layout.py [group ...]      (NODE_PATH must lead to playwright)
 
 Each fixture is a list of cases, one a line: `html`, and as recorded here `boxes` (tag, x, y, w, h
 of every element in document order) and `text` (text, x, y, w, h of every line fragment). Cases
 with a `gap` are ones the native layout must own up to instead of matching. To add a case, add a
-line with `html` alone and run this; crates/presenton-scene/tests/css_layout.rs does the rest.
+line with `html` alone and run this; crates/kinora-scene/tests/css_layout.rs does the rest.
 """
 
 import json
@@ -17,10 +17,10 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FIXTURES = HERE.parent.parent / "crates/presenton-scene/tests/fixtures/css-layout"
+FIXTURES = HERE.parent.parent / "crates/kinora-scene/tests/fixtures/css-layout"
 # The same page as in css_layout.rs.
 PAGE = (
-    '<!DOCTYPE html><html lang=en data-presenton-deck=ready><head><meta charset=utf-8><style>'
+    '<!DOCTYPE html><html lang=en data-kinora-deck=ready><head><meta charset=utf-8><style>'
     "body{margin:0}.s{width:600px;min-height:20px;position:relative;font:16px/1.5 Inter;display:flow-root}"
     "</style></head><body><div id=presentation-slides-wrapper>%s</div></body></html>"
 )

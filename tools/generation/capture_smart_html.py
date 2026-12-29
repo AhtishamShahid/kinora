@@ -11,7 +11,7 @@ For each input this records:
 The Rust tests (generation::pyhtml, generation::smart) replay the corpus.
 
 Usage: <python3.11 venv> tools/generation/capture_smart_html.py <upstream servers/fastapi dir>
-Writes crates/presenton-server/tests/fixtures/smart_html.json.
+Writes crates/kinora-server/tests/fixtures/smart_html.json.
 """
 import html
 import json
@@ -146,6 +146,6 @@ out = {
         for h in HTMLS
     ],
 }
-path = ROOT / "crates/presenton-server/tests/fixtures/smart_html.json"
+path = ROOT / "crates/kinora-server/tests/fixtures/smart_html.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 print(f"wrote {path}")

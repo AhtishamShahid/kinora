@@ -75,7 +75,7 @@ test.describe("with a finger", () => {
 test("a user of an instance without a provider is told so", covers("APP-05"), async ({ t, context }) => {
   await t.api.post("/api/v1/admin/users", { username: "gina", password: "suite-password" });
   const gina = await new Api(t.stack.api).login({ username: "gina", password: "suite-password" });
-  await context.addCookies([{ name: "presenton_session", value: gina.token, domain: "127.0.0.1", path: "/" }]);
+  await context.addCookies([{ name: "kinora_session", value: gina.token, domain: "127.0.0.1", path: "/" }]);
   await t.page.route(/\/api\/runtime-config/, (r) => r.fulfill(json(200, { configured: false, config: {} })));
   await t.page.goto(`${t.stack.base}/upload`);
   await until(t, notices(t).filter({ hasText: "Instance not configured" }).first(), "the notice");

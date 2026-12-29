@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build crates/presenton-llm/data/models.json.gz from llmai's bundled catalog.
+"""Build crates/kinora-llm/data/models.json.gz from llmai's bundled catalog.
 
 llmai ships the full models.dev dump (data/models.json, ~8 MB). The Rust port
 only needs the fields llmai's lookups and capability resolution read, so this
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "crates/presenton-llm/data/models.json.gz"
+OUT = ROOT / "crates/kinora-llm/data/models.json.gz"
 
 _MISSING = object()
 

@@ -1,3 +1,4 @@
+import { CHILD_OFFSETS, ITEMS_UNGROUPED, OFFSET, UNGROUPED } from "@/lib/upstream";
 import type {
   GanttInfographicData,
   GanttInfographicItem,
@@ -82,7 +83,7 @@ export function infographicItemAtPath(
 
 export function infographicItemOffset(value: unknown): InfographicItemOffset {
   const item = readInfographicRecord(value);
-  const offset = readInfographicRecord(item?.__presenton_offset);
+  const offset = readInfographicRecord(item?.[OFFSET]);
   return {
     x: readInfographicNumber(offset?.x, 0),
     y: readInfographicNumber(offset?.y, 0),
@@ -95,7 +96,7 @@ export function infographicChildOffset(
   field?: string,
 ): InfographicItemOffset {
   const item = readInfographicRecord(value);
-  const offsets = readInfographicRecord(item?.__presenton_child_offsets);
+  const offsets = readInfographicRecord(item?.[CHILD_OFFSETS]);
   const offset = readInfographicRecord(offsets?.[infographicChildOffsetKey(kind, field)]);
   return {
     x: readInfographicNumber(offset?.x, 0),
@@ -246,7 +247,7 @@ export function setInfographicItemOffset(
   collection: "items" | "rows" = "items",
 ): unknown {
   return replaceInfographicItemFields(data, itemPath, {
-    __presenton_offset: {
+    [OFFSET]: {
       x: Math.round(offset.x * 100) / 100,
       y: Math.round(offset.y * 100) / 100,
     },
@@ -263,12 +264,12 @@ export function setInfographicChildOffset(
 ): unknown {
   const item = infographicItemAtPath(data, itemPath, collection);
   if (!item) return data;
-  const offsets = readInfographicRecord(item.__presenton_child_offsets) ?? {};
+  const offsets = readInfographicRecord(item[CHILD_OFFSETS]) ?? {};
   return replaceInfographicItemFields(
     data,
     itemPath,
     {
-      __presenton_child_offsets: {
+      [CHILD_OFFSETS]: {
         ...offsets,
         [infographicChildOffsetKey(kind, field)]: {
           x: Math.round(offset.x * 100) / 100,
@@ -287,16 +288,16 @@ export function setInfographicItemUngrouped(
   collection: "items" | "rows" = "items",
 ): unknown {
   return replaceInfographicItemFields(data, itemPath, {
-    __presenton_ungrouped: ungrouped || undefined,
+    [UNGROUPED]: ungrouped || undefined,
   }, collection);
 }
 
 export function isInfographicItemUngrouped(value: unknown): boolean {
-  return readInfographicRecord(value)?.__presenton_ungrouped === true;
+  return readInfographicRecord(value)?.[UNGROUPED] === true;
 }
 
 export function isInfographicMainUngrouped(data: unknown): boolean {
-  return readInfographicRecord(data)?.__presenton_items_ungrouped === true;
+  return readInfographicRecord(data)?.[ITEMS_UNGROUPED] === true;
 }
 
 export function setInfographicMainUngrouped(
@@ -307,7 +308,7 @@ export function setInfographicMainUngrouped(
   return record
     ? {
         ...record,
-        __presenton_items_ungrouped: ungrouped || undefined,
+        [ITEMS_UNGROUPED]: ungrouped || undefined,
       }
     : data;
 }

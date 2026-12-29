@@ -1,8 +1,8 @@
-// Generates crates/presenton-server/src/documents/pdf_tables.rs from pdf.js
+// Generates crates/kinora-server/src/documents/pdf_tables.rs from pdf.js
 // 5.6.205 (the copy vendored by @llamaindex/liteparse 1.5.2):
 // encodings, the Adobe glyph list, standard-14 metrics and font-name maps.
 //
-// Usage: node tools/documents/gen_pdf_tables.mjs <path/to/pdf.worker.mjs> > crates/presenton-server/src/documents/pdf_tables.rs
+// Usage: node tools/documents/gen_pdf_tables.mjs <path/to/pdf.worker.mjs> > crates/kinora-server/src/documents/pdf_tables.rs
 import fs from "node:fs";
 
 const src = fs.readFileSync(process.argv[2], "utf8");

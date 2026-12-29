@@ -1,0 +1,59 @@
+{
+ "name": "anthropic_plain",
+ "provider": "anthropic",
+ "request": {
+  "model": "claude-sonnet-4-5",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You write decks."
+   },
+   {
+    "role": "user",
+    "content": "Make an outline about tea."
+   }
+  ]
+ },
+ "responses": [
+  {
+   "json": {
+    "id": "msg_1",
+    "type": "message",
+    "role": "assistant",
+    "model": "m",
+    "content": [
+     {
+      "type": "text",
+      "text": "Hi"
+     }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+     "input_tokens": 12,
+     "output_tokens": 6,
+     "cache_creation_input_tokens": 2,
+     "cache_read_input_tokens": 3
+    }
+   }
+  }
+ ],
+ "config": {
+  "api_key": "an-key"
+ },
+ "expected": {
+  "error": {
+   "class": "LLMError",
+   "status_code": 500,
+   "message": "Streaming is required for operations that may take longer than 10 minutes. See https://github.com/anthropics/anthropic-sdk-python#long-requests for more details",
+   "provider": "anthropic",
+   "kinora": {
+    "status": 500,
+    "detail": "The AI provider is temporarily unavailable. Try again shortly or check the provider's status.",
+    "code": "provider_unavailable",
+    "retryable": true
+   }
+  },
+  "requests": []
+ }
+}

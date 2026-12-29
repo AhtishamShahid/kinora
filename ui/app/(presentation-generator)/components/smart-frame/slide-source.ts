@@ -6,7 +6,7 @@
 import DOMPurify, { type Config } from "dompurify";
 import { parseSlide } from "./document";
 
-const NODE = "data-presenton-node";
+const NODE = "data-kinora-node";
 
 const EXCLUDED_TEXT_TAGS = new Set([
   "SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "OBJECT", "EMBED", "IMG", "VIDEO", "AUDIO", "CANVAS",
