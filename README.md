@@ -107,7 +107,7 @@ The original's behaviour was recorded first, and every change is tested against 
 | API answers, and requests sent to AI providers | 24 scenarios, compared with recordings of Presenton |
 | Web pages in a real browser | 255 tests, comparing what is seen, asked of the server and saved |
 | Smart slides against Chromium | 99.7–100 % of boxes within half a pixel, over 207 test slides |
-| Unit and integration tests | 362 in Rust, 216 for the web UI |
+| Unit and integration tests | 367 in Rust, 217 for the web UI |
 
 Differences made on purpose are listed in [parity/deviations.toml](parity/deviations.toml).
 
@@ -163,6 +163,7 @@ docker run -d --name kinora -p 5050:80 -v kinora-data:/app_data \
 | `DISABLE_IMAGE_GENERATION` | `true`: slides without new pictures |
 | `WEB_GROUNDING`, `WEB_SEARCH_PROVIDER` | Let the model search the web |
 | `DISABLE_AUTH` | `true`: no login. Only for a machine nobody else can reach |
+| `KINORA_ALLOWED_HOSTS` | Only with `DISABLE_AUTH`: names the server is opened by, such as `kinora.lan`, separated by commas. `localhost` and IP addresses always work |
 | `KINORA_COMMUNITY_ENABLED` | `true`: show Presenton's public gallery of decks. Off by default, as it asks their server |
 
 The provider variables are listed in [`bootstrap.rs`](crates/kinora-server/src/bootstrap.rs); permissions, memory

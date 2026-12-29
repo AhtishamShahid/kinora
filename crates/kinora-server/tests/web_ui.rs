@@ -184,3 +184,65 @@ async fn presentons_cloud_is_no_provider() {
     let (_, body, _) = get(&state, "/api/runtime-config", &[]).await;
     assert!(body.contains(r#""configured":false"#), "{body}");
 }
+
+async fn post(state: &AppState, path: &str, headers: &[(&str, &str)], body: impl Into<Body>) -> (u16, String) {
+    let mut request = Request::post(path);
+    for (name, value) in headers {
+        request = request.header(*name, *value);
+    }
+    let response = routes::app(state.clone()).oneshot(request.body(body.into()).expect("request")).await.expect("response");
+    let status = response.status().as_u16();
+    (status, String::from_utf8_lossy(&axum::body::to_bytes(response.into_body(), 1 << 20).await.expect("body")).into_owned())
+}
+
+/// A body that must not be read.
+fn unread() -> Body {
+    Body::from_stream(futures::stream::poll_fn(|_| -> std::task::Poll<Option<Result<Vec<u8>, std::io::Error>>> { panic!("the body was read") }))
+}
+
+#[tokio::test]
+async fn bodies_are_limited() {
+    const JSON: (&str, &str) = ("content-type", "application/json");
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    let long = |n: usize| format!("{{\"username\":\"{}\"}}", "a".repeat(n));
+    for path in ["/api/v1/auth/login", "/api/v1/auth/setup"] {
+        assert_eq!(post(&state, path, &[JSON], long(20_000)).await.0, 413, "{path}");
+        assert_eq!(post(&state, path, &[JSON], long(10_000)).await.0, 422, "{path}");
+        assert_eq!(post(&state, path, &[], long(10)).await.0, 422, "{path}");
+    }
+    // No account needed to try: refused by the headers alone.
+    for path in ["/api/user-config", "/api/upload-image", "/api/export-presentation", "/api/read-file"] {
+        assert_eq!(post(&state, path, &[JSON], unread()).await, (401, r#"{"detail":"Unauthorized"}"#.to_owned()), "{path}");
+    }
+    assert_eq!(post(&state, "/api/v1/ppt/files/upload", &[], unread()).await.0, 428);
+
+    let root = tempfile::tempdir().expect("directory");
+    let state = self::state(root.path(), true).await;
+    let create = "/api/v1/ppt/presentation/create";
+    assert_eq!(post(&state, create, &[JSON], long(17 << 20)).await, (413, r#"{"detail":"Request body too large"}"#.to_owned()));
+    assert_eq!(post(&state, create, &[JSON], long(15 << 20)).await.0, 422);
+    assert_eq!(post(&state, "/api/user-config", &[JSON], long(2 << 20)).await.0, 413);
+}
+
+#[tokio::test]
+async fn other_web_sites_are_refused() {
+    const HERE: (&str, &str) = ("host", "localhost:5050");
+    let root = tempfile::tempdir().expect("directory");
+    let open = state(root.path(), true).await;
+    let (status, body, _) = get(&open, "/api/user-config", &[("host", "rebound.example:5050")]).await;
+    assert_eq!(status, 403);
+    assert!(body.contains("KINORA_ALLOWED_HOSTS"), "{body}");
+    assert_eq!(get(&open, "/mcp", &[("host", "rebound.example")]).await.0, 403);
+    assert_eq!(get(&open, "/api/user-config", &[HERE]).await.0, 200);
+    let root = tempfile::tempdir().expect("directory");
+    let login = state(root.path(), false).await;
+    // With login the name does not matter: cookies belong to the right one.
+    assert_eq!(get(&login, "/api/v1/auth/status", &[("host", "kinora.example")]).await.0, 200);
+    for state in [&open, &login] {
+        let (status, body) = post(state, "/api/v1/auth/logout", &[HERE, ("origin", "https://evil.example")], unread()).await;
+        assert_eq!((status, body.as_str()), (403, r#"{"detail":"Forbidden Origin"}"#));
+        assert_eq!(post(state, "/api/v1/auth/logout", &[HERE, ("origin", "http://localhost:5050")], "").await.0, 200);
+        assert_eq!(post(state, "/api/v1/auth/logout", &[HERE], "").await.0, 200);
+    }
+}

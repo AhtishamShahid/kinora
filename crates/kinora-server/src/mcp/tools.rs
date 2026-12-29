@@ -229,7 +229,7 @@ pub async fn call(
             is_error: true,
         };
     };
-    let req = match build_request(tool, arguments, incoming, caller) {
+    let mut req = match build_request(tool, arguments, incoming, caller) {
         Ok(r) => r,
         Err(e) => {
             return CallResult::error(
@@ -241,6 +241,7 @@ pub async fn call(
             );
         }
     };
+    req.extensions_mut().insert(crate::auth::guard::Internal);
     let app = crate::routes::app(state.clone());
     let resp = match app.oneshot(req).await {
         Ok(r) => r,

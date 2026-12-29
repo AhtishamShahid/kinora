@@ -26,6 +26,11 @@ old name. Data, settings and API keys made before keep working, but not `LLM=pre
 is not supported, so choose another provider. New keys begin with `sk-kinora-`, and everybody signs in
 once more. Presenton's public gallery appears only with `KINORA_COMMUNITY_ENABLED=true`.
 
+Without login (`DISABLE_AUTH=true`), the server answers only to `localhost`, IP addresses, `KINORA_PUBLIC_URL`
+and the names in `KINORA_ALLOWED_HOSTS` (separated by commas; `*` for any), because a web site could otherwise reach
+it through the browser of someone who can. Behind a reverse proxy, let it pass on `Host` or set `X-Forwarded-Host`
+or `KINORA_PUBLIC_URL`: changes that come from pages of another address are refused.
+
 ### User and permissions
 
 The container starts as root only to `chown` `/app_data` (and `TEMP_DIRECTORY`) to the

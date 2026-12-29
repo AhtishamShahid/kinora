@@ -41,6 +41,7 @@ fancy-regex = "0.14"
 percent-encoding = "2.3.2"
 tower-http = { version = "0.6.11", features = ["fs", "cors", "trace"] }
 tower = "0.5.3"
+http-body-util = "0.1"
 # Fonts: read-only zip (inflate via flate2's pure-Rust miniz_oxide backend, no
 # zopfli/bzip2/lzma), quick-xml for OOXML parts, flate2 for WOFF tables.
 zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }

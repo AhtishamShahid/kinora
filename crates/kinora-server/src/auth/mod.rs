@@ -2,6 +2,7 @@
 
 pub mod api_keys;
 pub mod desktop;
+pub mod guard;
 pub mod password;
 pub mod principal;
 

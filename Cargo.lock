@@ -1720,6 +1720,7 @@ dependencies = [
  "gif",
  "hayro-syntax 0.10.0",
  "hmac",
+ "http-body-util",
  "idna",
  "image-webp",
  "imagesize 0.15.0",

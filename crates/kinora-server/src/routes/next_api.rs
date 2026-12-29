@@ -2,7 +2,7 @@
 //! settings page's provider config, telemetry and key flags, GitHub stars.
 
 
-use axum::extract::{RawQuery, State};
+use axum::extract::{DefaultBodyLimit, RawQuery, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -16,12 +16,12 @@ use crate::routes::admin;
 use crate::runtime_config;
 use crate::state::AppState;
 use crate::user_config;
-use crate::validate::Form;
+use crate::validate::{Form, MAX_SETTINGS_BYTES};
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/runtime-config", get(runtime_config))
-        .route("/api/user-config", get(read_user_config).post(write_user_config))
+        .route("/api/user-config", get(read_user_config).post(write_user_config).layer(DefaultBodyLimit::max(MAX_SETTINGS_BYTES)))
         .route("/api/has-required-key", get(has_required_key))
         .route("/api/telemetry-status", get(telemetry_status))
         .route("/api/update-svg", get(update_svg))

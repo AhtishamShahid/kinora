@@ -21,6 +21,8 @@ pub fn router() -> axum::Router<AppState> {
         .route("/api/v1/auth/setup", post(setup))
         .route("/api/v1/auth/login", post(login))
         .route("/api/v1/auth/logout", post(logout))
+        // Anybody may send these.
+        .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
 }
 
 const USERNAME_PATTERN: &str = r"^\S+$";
@@ -98,7 +100,7 @@ async fn setup(State(state): State<AppState>, JsonBody(body): JsonBody) -> ApiRe
     if username.chars().count() < 3 {
         return Err(ApiError::http(422, "Username must be at least 3 characters"));
     }
-    let hash = tokio::task::spawn_blocking(move || password::hash(&password_plain)).await.map_err(anyhow::Error::from)?;
+    let hash = password::hash_in_turn(password_plain).await?;
     let new = NewUser { username: &username, hashed_password: &hash, is_superuser: true, admin_slot: Some("primary") };
     let Some(user) = users::create(&state.db, new).await? else {
         return Err(ApiError::http(409, "Credentials already configured"));
@@ -119,13 +121,10 @@ async fn login(State(state): State<AppState>, headers: HeaderMap, JsonBody(body)
     let user = users::by_username(&state.db, username.trim()).await?.filter(|u| u.is_active);
     let Some(user) = user else {
         // Spend the same time as a real check so usernames cannot be probed.
-        let _ = tokio::task::spawn_blocking(move || password::hash(&password_plain)).await;
+        let _ = password::hash_in_turn(password_plain).await;
         return Err(ApiError::http(401, "Unauthorized"));
     };
-    let stored = user.hashed_password.clone();
-    let (ok, replacement) = tokio::task::spawn_blocking(move || password::verify_and_update(&password_plain, &stored))
-        .await
-        .map_err(anyhow::Error::from)?;
+    let (ok, replacement) = password::verify_in_turn(password_plain, user.hashed_password.clone()).await?;
     if !ok {
         return Err(ApiError::http(401, "Unauthorized"));
     }

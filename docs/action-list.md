@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. Nothing below is fixed yet, except 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, C13**, and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -12,16 +12,16 @@ more, marked "new". C13 was reported separately on the same day. Nothing below i
 - **Size:** S is a small change in one place, M touches several files or needs a decision.
 - With `DISABLE_AUTH`, "any signed-in user" is anybody who can reach the server.
 
-Order: A1 and A2 first, then B1, B2 and the quick crash fixes. B14 is one job, not three: saving on reload alone can lose other
+Order: next B1, B2 and the quick crash fixes. B14 is one job, not three: saving on reload alone can lose other
 edits. Where a limit is set, it must be above what real files and the recordings contain.
 
 ## Critical: anybody who can reach the server, no login
 
 | Do | What is wrong | Findings | Checked | Size |
 |---|---|---|---|---|
-| **A1** Small body limit on `/api/v1/auth/*` (about 16 KB), smaller limits on other plain JSON routes, 401 before the body is read | One login request of 20 MB takes the server to 1.2 GB; bodies up to 110 MB are accepted | new | run | S |
-| **A2** One semaphore (2 to 4) around every Argon2 use: login, setup, API keys, passwords | Each login attempt takes 64 MB; 16 at once took 1.1 GB. A valid API key can do the same | 17, new | run | S |
-| **A3** Without login: check `Host` against loopback, IP addresses and a configurable list. Everywhere: refuse changes from a foreign `Origin`, and JSON without a JSON content type | With `DISABLE_AUTH`, a request with a foreign `Host` and `Origin` got the provider keys in clear. Not run in a browser. With login, only the cookie's `SameSite` protects | 18 | run | M |
+| ~~**A1**~~ **Fixed.** Bodies: 16 KB for `/api/v1/auth/*`, 1 MB for settings and other short requests, 16 MB for other JSON; files as before. 401 before the body is read | One login request of 20 MB took the server to 1.2 GB; bodies up to 110 MB were accepted. Now refused at 73 MB | new | run | S |
+| ~~**A2**~~ **Fixed.** At most 2 passwords and 2 API keys are checked at once, the others wait (`auth/password.rs`) | Each login attempt takes 64 MB; 16 at once took 1.1 GB, now 201 MB. The same for a valid API key | 17, new | run | S |
+| ~~**A3**~~ **Fixed** (`auth/guard.rs`). Without login, only `localhost`, IP addresses, the public address and `KINORA_ALLOWED_HOSTS` are answered. Everywhere, changes from pages of other sites are refused, and JSON without a JSON content type | With `DISABLE_AUTH`, a request with a foreign `Host` and `Origin` got the provider keys in clear | 18 | run | M |
 
 ## High: any signed-in user, or a file or text somebody gives them
 
@@ -44,6 +44,9 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **B15** Compare user names in Rust, exact match first | A first admin called "Éva" can never sign in, and the set-up cannot be repeated | 28 | run | S |
 | **B16** Deletes use the same owner rule as reads (six places), and new slides keep the deck's owner | With `DISABLE_AUTH` on a database that had users: saving gives 500, editing doubles slides | 29 | run | S |
 
+Left from A1: a signed-in user can still send 16 MB of JSON made to take much memory when parsed (about 1 GB). A lower limit could refuse
+large decks. Counts and depth are limited with B8 and B9.
+
 ## Medium
 
 | Do | What is wrong | Findings | Checked | Size |
@@ -60,7 +63,7 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **C10** MCP accepts keys that begin with `sk-presenton-` | They work in the API but not in MCP, though the docs promise it | 25 | run | S |
 | **C11** Log a warning when variables differ from saved settings; correct both READMEs | Variables count at the first start only, silently. The original does the same | 37 | run | S |
 | **C12** CI: also run `tsc`, `eslint`, the UI's unit tests and an advisory check | CI only builds the UI and runs the browser suite. `cargo fmt --check` would fail today: the code does not follow its defaults | 43 | read, fmt run | S |
-| **C13** Smart editor: follow the outlines only while something is hovered or selected ([details](#c13-the-smart-editor-is-never-idle)) | An open Smart deck that nobody touches takes 8 to 9 % of a CPU core. Nothing looks wrong | reported separately | run | S |
+| ~~**C13**~~ **Fixed.** Smart editor: follow the outlines only while something is hovered or selected ([details](#c13-the-smart-editor-is-never-idle)) | An open Smart deck that nobody touches took 8 to 9 % of a CPU core. Nothing looks wrong | reported separately | run | S |
 
 ## Low
 
@@ -76,55 +79,28 @@ edits. Where a limit is set, it must be above what real files and the recordings
 
 ## Details
 
-### C13: the Smart editor is never idle
+### C13: the Smart editor was never idle
 
-Two `requestAnimationFrame` loops run about 60 times a second while "Select to edit" is on, and it is on when a deck opens. They
-run even with nothing hovered or selected. Both are in `ui/app/(presentation-generator)/components/`:
+Two `requestAnimationFrame` loops ran about 60 times a second while "Select to edit" was on, and it is on when a deck opens:
+`trackRects` in the frame of the slide (`smart-frame/runtime.js`) and `PlacedOverlay` in the page (`SmartHtmlEditor.tsx`).
 
-- `smart-frame/runtime.js:75`, `trackRects`, in the frame of the slide: tells the page where the hovered and selected elements are. It
-  sends only changes, but always asks for the next frame.
-- `SmartHtmlEditor.tsx:343`, `PlacedOverlay`, in the page: puts the outlines there. It follows the slide because the assistant panel moves
-  and scales it without a resize event. That is needed only while there is an outline.
+**Reported** (desktop app, M1 Pro, 8 slides, no input, five samples of 6 s): 8.3 to 8.9 % of a core and 153 to 162 wakeups a second; on
+the start page 0 to 0.1 % and 1 to 11. An idle template deck took 0 to 1 %.
 
-**Measured by the reporter** (desktop app, M1 Pro, 8 slides, no input, five samples of 6 s): 8.3 to 8.9 % of a core and 153 to 162 wakeups a
-second; on the start page 0 to 0.1 % and 1 to 11. An idle template deck took 0 to 1 %.
+**Fixed:** both run only while something is hovered or selected, and never twice at once (switching quickly had left up to four loops
+in the slide). While there is an outline they look at every frame, as scripts and animations of a slide can move elements without any event.
 
-**Checked here** (Chromium, callbacks a second):
+A test in a browser (`ui/tests/browser/smart-frame.test.mjs`) counts 0 callbacks when nothing is hovered or selected, also after quick
+switching, and checks that the outlines follow an element moved by a script and a change of the window, and go away. It fails with the
+old code.
 
-| Select to edit | Page | Active slide | Other slides |
-|---|---|---|---|
-| On, as opened | 63 | 63 | 0 |
-| Off | 0 | 0 | 0 |
-| On again | 63 | 63 | 0 |
-| Switched 6 times within one frame | 62 | 250 | 0 |
-
-The last line is a second, small fault: switched off and on before the next frame, the old loop goes on beside the new one. Only a
-script did this here; people click more slowly.
-
-**Fix** (not made yet):
-
-1. `SmartHtmlEditor.tsx`: ask for the next frame only if `rects.hover || rects.selected`. `place()` must still run once with empty rects,
-   which clears the old outline.
-2. `runtime.js`: go on only while the hovered or selected element is still in the slide; start again where either is set (pointer
-   handlers and the `selector` message). Send the empty rects once before stopping. One "is running" flag, so that there is never a second loop.
-
-The loops still run while something is selected. Events instead (ResizeObserver, scroll, end of transitions) would save that too, but scripts
-and animations of a slide can move elements without any event.
-
-**Test after the fix:**
-
-- Nothing hovered or selected: 0 callbacks a second in both, also after quick switching.
-- The hover outline appears, follows the pointer and goes away with it.
-- The selection outline stays in place when the assistant panel opens or closes, on resize, zoom and scroll, and when a script or
-  animation moves the element.
-- No outline is left after a change of slide or after switching "Select to edit" off.
-- CPU of the idle desktop app before and after. Not measured so far: the desktop app with "Select to edit" off, and the battery.
+**Still to measure:** the CPU of the idle desktop app on a Mac, and the battery. Not covered by the test: the outline while the assistant panel
+opens and while zooming.
 
 ## Decisions needed
 
 - **C1:** pictures and webhooks on private addresses (a LAN picture server, n8n on the same host) are used legitimately. Proposal: refuse
   them by default, with a setting to allow them.
-- **A3:** behind a reverse proxy or under a LAN name, the host name must be configured. Proposal: a setting, and a clear message.
 - **All crashes:** unwinding instead of `panic = "abort"` would turn ordinary crashes into a 500 for one request, for a somewhat larger
   program. It does not help against stack overflow or full memory, so the fixes are needed anyway.
 

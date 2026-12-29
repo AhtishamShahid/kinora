@@ -201,3 +201,11 @@ old = "the public gallery is on unless KINORA_COMMUNITY_ENABLED is 0/false/no/of
 new = "off unless KINORA_COMMUNITY_ENABLED is set to something else than these: it is a service of Presenton's"
 goldens = []
 status = "approved"
+
+[[deviation]]
+id = "request-guard"
+area = "auth"
+old = "any Host and Origin; JSON without a content type; JSON bodies up to 110 MB, read before the web UI's routes check the session"
+new = "without login only known hosts; changes only from its own pages; JSON needs its content type; 16 KB (auth), 1 MB (settings) and 16 MB (JSON); 401 first (docs/action-list.md A1, A3)"
+goldens = []
+status = "approved"

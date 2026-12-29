@@ -1,7 +1,7 @@
 //! `/api/v1/admin`: users, API keys, provider settings.
 
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::{DefaultBodyLimit, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
@@ -13,7 +13,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::provider_settings;
 use crate::state::AppState;
 use crate::users::{self, NewUser, User};
-use crate::validate::{Fields, JsonBody, JsonValue, path_uuid};
+use crate::validate::{Fields, JsonBody, JsonValue, MAX_SETTINGS_BYTES, path_uuid};
 
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()
@@ -24,6 +24,7 @@ pub fn router() -> axum::Router<AppState> {
         .route("/api/v1/admin/users", get(list_users).post(create_user))
         .route("/api/v1/admin/users/{id}/password", put(reset_password))
         .route("/api/v1/admin/users/{id}", axum::routing::delete(delete_user))
+        .layer(DefaultBodyLimit::max(MAX_SETTINGS_BYTES))
 }
 
 /// `get_current_admin`: a session-cookie user who is an admin.
@@ -175,7 +176,7 @@ async fn create_user(State(state): State<AppState>, headers: HeaderMap, JsonBody
     if users::by_username(&state.db, &username).await?.is_some() {
         return Err(ApiError::http(409, "Username already exists"));
     }
-    let hash = tokio::task::spawn_blocking(move || password::hash(&password_plain)).await.map_err(anyhow::Error::from)?;
+    let hash = password::hash_in_turn(password_plain).await?;
     let new = NewUser { username: &username, hashed_password: &hash, is_superuser: false, admin_slot: None };
     let Some(user) = users::create(&state.db, new).await? else {
         return Err(ApiError::http(409, "Username already exists"));
@@ -199,7 +200,7 @@ async fn reset_password(
     if user.id == admin.id || user.is_superuser {
         return Err(ApiError::http(403, "The primary administrator password is managed through deployment settings"));
     }
-    let hash = tokio::task::spawn_blocking(move || password::hash(&password_plain)).await.map_err(anyhow::Error::from)?;
+    let hash = password::hash_in_turn(password_plain).await?;
     users::set_password(&state.db, user.id, &hash, true).await?;
     Ok(Json(user.public()))
 }

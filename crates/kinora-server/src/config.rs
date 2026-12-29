@@ -35,6 +35,11 @@ pub struct Config {
     #[arg(long, env = "DISABLE_AUTH", value_parser = parse_truthy, default_value = "false")]
     pub disable_auth: bool,
 
+    /// Names the server is reached by besides `localhost` and IP addresses, separated by commas;
+    /// `*` for any. Only asked for without login (`auth::guard`).
+    #[arg(long, env = "KINORA_ALLOWED_HOSTS", value_delimiter = ',')]
+    pub allowed_hosts: Vec<String>,
+
     /// Bundled default templates (`<name>/template.json` + `static/`).
     #[arg(long, env = "KINORA_TEMPLATES_DIR", default_value = "templates")]
     pub templates_dir: PathBuf,

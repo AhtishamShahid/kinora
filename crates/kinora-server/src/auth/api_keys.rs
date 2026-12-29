@@ -105,7 +105,7 @@ pub async fn issue(
     let secret = URL_SAFE_NO_PAD.encode(secret_bytes);
     let token = format!("{PREFIX}{id}.{secret}");
     let label = if label.trim().is_empty() { "API client" } else { label.trim() };
-    let secret_hash = tokio::task::spawn_blocking(move || password::hash(&secret)).await?;
+    let secret_hash = password::hash_in_turn(secret).await?;
     let now = time::now();
     // The old stack computed expiry from a separate clock read just before the insert.
     let expires = now + chrono::Duration::days(expiry_days);
@@ -152,8 +152,7 @@ pub async fn verify(db: &Db, token: &str) -> anyhow::Result<Option<(String, uuid
     if key.revoked_at.is_some() || key.expires_at <= now {
         return Ok(None);
     }
-    let (secret, stored) = (secret.to_owned(), key.secret_hash.clone());
-    let (ok, replacement) = tokio::task::spawn_blocking(move || password::verify_and_update(&secret, &stored)).await?;
+    let (ok, replacement) = password::verify_key_in_turn(secret.to_owned(), key.secret_hash.clone()).await?;
     if !ok {
         return Ok(None);
     }

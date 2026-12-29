@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use axum::extract::State;
+use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -19,7 +19,7 @@ use crate::error::{ApiError, ApiResult, FieldError};
 use crate::py::{py_repr_list, py_strip};
 use crate::state::AppState;
 use crate::temp_files;
-use crate::validate::{Fields, Form, JsonBody, Part};
+use crate::validate::{Fields, Form, JsonBody, MAX_SETTINGS_BYTES, Part};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -27,7 +27,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/ppt/files/mcp-upload", post(mcp_upload))
         .route("/api/v1/ppt/files/decompose", post(decompose))
         .route("/api/v1/ppt/files/update", post(update))
-        .route("/api/read-file", post(read_file))
+        .route("/api/read-file", post(read_file).layer(DefaultBodyLimit::max(MAX_SETTINGS_BYTES)))
 }
 
 const MAX_UPLOAD_MB: u64 = 100;

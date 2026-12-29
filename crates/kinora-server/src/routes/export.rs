@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::{Path as UrlPath, Query, Request, State};
+use axum::extract::{DefaultBodyLimit, Path as UrlPath, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -22,7 +22,7 @@ use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/api/export-presentation", post(export_presentation))
+        .route("/api/export-presentation", post(export_presentation).layer(DefaultBodyLimit::max(crate::validate::MAX_SETTINGS_BYTES)))
         .route("/api/export-presentation/file", get(export_file))
         .route("/api/export-presentation-data/{id}", get(export_data))
 }

@@ -31,6 +31,7 @@ use crate::state::AppState;
 
 /// The full application router.
 pub fn app(state: AppState) -> Router {
+    let guarded = state.clone();
     let inner = Router::new()
         .merge(auth::router())
         .merge(admin::router())
@@ -60,7 +61,10 @@ pub fn app(state: AppState) -> Router {
         .layer(axum::extract::DefaultBodyLimit::max(crate::validate::MAX_BODY_BYTES))
         .with_state(state);
     // Runs before `inner` routes the request.
-    Router::new().fallback_service(inner).layer(middleware::map_request(decode_api_slashes))
+    Router::new()
+        .fallback_service(inner)
+        .layer(middleware::map_request(decode_api_slashes))
+        .layer(middleware::from_fn_with_state(guarded, crate::auth::guard::guard))
 }
 
 /// Starlette routes on the percent-decoded path, so an encoded slash in an

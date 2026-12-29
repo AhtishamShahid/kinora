@@ -4,9 +4,10 @@
 //! Usage: parse the body with [`JsonBody`], then pull typed fields with
 //! [`Fields`]; every rule failure is collected and returned together.
 
-use axum::body::Bytes;
+use axum::body::{Body, Bytes};
 use axum::extract::{FromRequest, Request};
 use axum::http::header::CONTENT_TYPE;
+use http_body_util::Limited;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
@@ -24,7 +25,8 @@ fn decode(content_type: Option<&str>, bytes: &Bytes) -> Result<Value, ApiError> 
     }
     let is_json = content_type
         .map(|c| c.split(';').next().unwrap_or("").trim().to_ascii_lowercase())
-        .is_none_or(|c| c == "application/json" || c.ends_with("+json"));
+        // Without a type it could be another web site's request, which needs no permission.
+        .is_some_and(|c| c == "application/json" || c.ends_with("+json"));
     if !is_json {
         return Err(ApiError::Validation(vec![err(
             vec![json!("body")],
@@ -114,9 +116,21 @@ pub fn too_large() -> ApiError {
     ApiError::raw(413, json!({ "detail": "File size must be less than 100MB." }))
 }
 
+/// Largest JSON body: whole decks, but no files. Parsed, JSON can take 60 times as much memory.
+const MAX_JSON_BYTES: usize = 16 * 1024 * 1024;
+
+/// Largest body of settings and other short requests.
+pub const MAX_SETTINGS_BYTES: usize = 1024 * 1024;
+
+/// The body of a JSON request: at most [`MAX_JSON_BYTES`], or what the route allows if that is less.
 async fn body_bytes<S: Send + Sync>(req: Request, state: &S) -> Result<Bytes, ApiError> {
+    let req = req.map(|body| Body::new(Limited::new(body, MAX_JSON_BYTES)));
     Bytes::from_request(req, state).await.map_err(|e| {
-        if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE { too_large() } else { ApiError::Internal(e.into()) }
+        if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE {
+            ApiError::raw(413, json!({ "detail": "Request body too large" }))
+        } else {
+            ApiError::Internal(e.into())
+        }
     })
 }
 

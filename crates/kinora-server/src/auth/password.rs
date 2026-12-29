@@ -5,6 +5,38 @@ use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt
 use argon2::{Algorithm, Argon2, Params, Version};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use tokio::sync::Semaphore;
+
+/// Each hash takes 64 MB while it is computed, so only a few may be at once; the others wait.
+/// API keys have their own turns: a flood of sign-ins, which needs no account, does not stop them.
+static PASSWORDS: Semaphore = Semaphore::const_new(2);
+static API_KEYS: Semaphore = Semaphore::const_new(2);
+
+/// Runs `work` on its own thread when it is its turn. The turn lasts until `work` is done, also if
+/// the caller has gone.
+async fn in_turn<T: Send + 'static>(turns: &'static Semaphore, work: impl FnOnce() -> T + Send + 'static) -> anyhow::Result<T> {
+    let turn = turns.acquire().await?;
+    Ok(tokio::task::spawn_blocking(move || {
+        let _turn = turn;
+        work()
+    })
+    .await?)
+}
+
+/// [`hash`], in turn.
+pub async fn hash_in_turn(password: String) -> anyhow::Result<String> {
+    in_turn(&PASSWORDS, move || hash(&password)).await
+}
+
+/// [`verify_and_update`], in turn.
+pub async fn verify_in_turn(password: String, stored: String) -> anyhow::Result<(bool, Option<String>)> {
+    in_turn(&PASSWORDS, move || verify_and_update(&password, &stored)).await
+}
+
+/// [`verify_and_update`] for the secret of an API key.
+pub async fn verify_key_in_turn(secret: String, stored: String) -> anyhow::Result<(bool, Option<String>)> {
+    in_turn(&API_KEYS, move || verify_and_update(&secret, &stored)).await
+}
 
 fn argon2() -> Argon2<'static> {
     // argon2-cffi defaults: m=64 MiB, t=3, p=4, 32-byte hash.
@@ -13,8 +45,7 @@ fn argon2() -> Argon2<'static> {
 }
 
 /// Hash a password (`$argon2id$v=19$m=65536,t=3,p=4$...`).
-#[must_use]
-pub fn hash(password: &str) -> String {
+fn hash(password: &str) -> String {
     let mut salt = [0u8; 16];
     rand::fill(&mut salt);
     let salt = SaltString::encode_b64(&salt).expect("16-byte salt");
@@ -23,8 +54,7 @@ pub fn hash(password: &str) -> String {
 
 /// Verify; the second value is a replacement hash when the stored one should
 /// be upgraded (legacy pbkdf2, or argon2 with other parameters).
-#[must_use]
-pub fn verify_and_update(password: &str, stored: &str) -> (bool, Option<String>) {
+fn verify_and_update(password: &str, stored: &str) -> (bool, Option<String>) {
     if stored.starts_with("pbkdf2_sha256$") {
         let ok = verify_legacy_pbkdf2(password, stored);
         return (ok, ok.then(|| hash(password)));
@@ -90,5 +120,24 @@ mod tests {
         let (ok, upgraded) = verify_and_update("old-pass", &legacy);
         assert!(ok);
         assert!(upgraded.is_some_and(|u| u.starts_with("$argon2id$")));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn few_at_once() {
+        use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+        static TURNS: Semaphore = Semaphore::const_new(2);
+        static NOW: AtomicUsize = AtomicUsize::new(0);
+        static MOST: AtomicUsize = AtomicUsize::new(0);
+        let work = || {
+            MOST.fetch_max(NOW.fetch_add(1, SeqCst) + 1, SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            NOW.fetch_sub(1, SeqCst);
+        };
+        // Callers that give up at once leave their work running.
+        for _ in 0..4 {
+            let _ = tokio::time::timeout(std::time::Duration::from_millis(1), in_turn(&TURNS, work)).await;
+        }
+        futures::future::join_all((0..8).map(|_| in_turn(&TURNS, work))).await;
+        assert_eq!(MOST.load(SeqCst), 2);
     }
 }
