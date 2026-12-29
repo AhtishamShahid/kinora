@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". Nothing below is fixed yet, except 46.
+more, marked "new". C13 was reported separately on the same day. Nothing below is fixed yet, except 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -60,6 +60,7 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **C10** MCP accepts keys that begin with `sk-presenton-` | They work in the API but not in MCP, though the docs promise it | 25 | run | S |
 | **C11** Log a warning when variables differ from saved settings; correct both READMEs | Variables count at the first start only, silently. The original does the same | 37 | run | S |
 | **C12** CI: also run `tsc`, `eslint`, the UI's unit tests and an advisory check | CI only builds the UI and runs the browser suite. `cargo fmt --check` would fail today: the code does not follow its defaults | 43 | read, fmt run | S |
+| **C13** Smart editor: follow the outlines only while something is hovered or selected ([details](#c13-the-smart-editor-is-never-idle)) | An open Smart deck that nobody touches takes 8 to 9 % of a CPU core. Nothing looks wrong | reported separately | run | S |
 
 ## Low
 
@@ -72,6 +73,52 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **D5** Remove U+FFFE and U+FFFF from exported text | They make the XML of the `.pptx` invalid | 48 | run | S |
 | **D6** Bring `parity/parity.toml` up to date | 222 entries say "todo", many of them done | 47 | counted | M |
 | None | `LLM=presenton` was treated differently with and without other variables. Solved: Presenton Cloud is gone and that setting is cleared | 46 | run | – |
+
+## Details
+
+### C13: the Smart editor is never idle
+
+Two `requestAnimationFrame` loops run about 60 times a second while "Select to edit" is on, and it is on when a deck opens. They
+run even with nothing hovered or selected. Both are in `ui/app/(presentation-generator)/components/`:
+
+- `smart-frame/runtime.js:75`, `trackRects`, in the frame of the slide: tells the page where the hovered and selected elements are. It
+  sends only changes, but always asks for the next frame.
+- `SmartHtmlEditor.tsx:343`, `PlacedOverlay`, in the page: puts the outlines there. It follows the slide because the assistant panel moves
+  and scales it without a resize event. That is needed only while there is an outline.
+
+**Measured by the reporter** (desktop app, M1 Pro, 8 slides, no input, five samples of 6 s): 8.3 to 8.9 % of a core and 153 to 162 wakeups a
+second; on the start page 0 to 0.1 % and 1 to 11. An idle template deck took 0 to 1 %.
+
+**Checked here** (Chromium, callbacks a second):
+
+| Select to edit | Page | Active slide | Other slides |
+|---|---|---|---|
+| On, as opened | 63 | 63 | 0 |
+| Off | 0 | 0 | 0 |
+| On again | 63 | 63 | 0 |
+| Switched 6 times within one frame | 62 | 250 | 0 |
+
+The last line is a second, small fault: switched off and on before the next frame, the old loop goes on beside the new one. Only a
+script did this here; people click more slowly.
+
+**Fix** (not made yet):
+
+1. `SmartHtmlEditor.tsx`: ask for the next frame only if `rects.hover || rects.selected`. `place()` must still run once with empty rects,
+   which clears the old outline.
+2. `runtime.js`: go on only while the hovered or selected element is still in the slide; start again where either is set (pointer
+   handlers and the `selector` message). Send the empty rects once before stopping. One "is running" flag, so that there is never a second loop.
+
+The loops still run while something is selected. Events instead (ResizeObserver, scroll, end of transitions) would save that too, but scripts
+and animations of a slide can move elements without any event.
+
+**Test after the fix:**
+
+- Nothing hovered or selected: 0 callbacks a second in both, also after quick switching.
+- The hover outline appears, follows the pointer and goes away with it.
+- The selection outline stays in place when the assistant panel opens or closes, on resize, zoom and scroll, and when a script or
+  animation moves the element.
+- No outline is left after a change of slide or after switching "Select to edit" off.
+- CPU of the idle desktop app before and after. Not measured so far: the desktop app with "Select to edit" off, and the battery.
 
 ## Decisions needed
 
