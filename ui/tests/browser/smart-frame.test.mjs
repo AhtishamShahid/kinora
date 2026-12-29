@@ -120,6 +120,67 @@ test("selecting an element for the assistant", async (t) => {
   await overlay.waitFor({ state: "detached" });
 });
 
+test("the outlines cost nothing while there are none, and follow what moves", async (t) => {
+  const { page, frame } = await openDeck(t, slide(`<div class="card" style="position:absolute;left:100px;top:100px;width:300px;height:150px"><p>Moving</p></div>
+    <script>window.move = () => { document.querySelector(".card").style.left = "500px"; }</script>`));
+  const here = await frame.locator("section").first().elementHandle();
+  const inFrame = await here.ownerFrame();
+  const contexts = [page, inFrame];
+  for (const context of contexts) {
+    await context.evaluate(() => {
+      window.frames60 = 0;
+      const request = window.requestAnimationFrame;
+      window.requestAnimationFrame = (callback) => request.call(window, (now) => { window.frames60++; callback(now); });
+    });
+  }
+  // Callbacks in half a second, in the page and in the slide.
+  const count = async () => {
+    await page.waitForTimeout(300);
+    const read = () => Promise.all(contexts.map((context) => context.evaluate(() => window.frames60)));
+    const before = await read();
+    await page.waitForTimeout(500);
+    return (await read()).map((n, i) => n - before[i]);
+  };
+  const toggle = page.getByTestId("html-selector-btn");
+  const outline = (kind) => page.locator(`[data-smart-selection-overlay='${kind}']`);
+  const attached = (kind) => until(`the ${kind} outline lies on the card`, async () => {
+    const [a, b] = [await outline(kind).boundingBox(), await frame.locator(".card").boundingBox()];
+    return a && b && Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2 && Math.abs(a.width - b.width) < 3;
+  });
+
+  await toggle.click();
+  await page.mouse.move(1, 1);
+  assert.deepEqual(await count(), [0, 0], "nothing hovered");
+  await toggle.evaluate(async (button) => { for (let i = 0; i < 6; i++) { button.click(); await Promise.resolve(); } });
+  assert.deepEqual(await count(), [0, 0], "switched quickly");
+
+  await frame.getByText("Moving").hover();
+  await attached("hover");
+  await toggle.evaluate(async (button) => { for (let i = 0; i < 6; i++) { button.click(); await Promise.resolve(); } });
+  await page.mouse.move(1, 1);
+  await outline("hover").waitFor({ state: "detached" });
+  assert.deepEqual(await count(), [0, 0], "no longer hovered");
+
+  await frame.getByText("Moving").click();
+  await attached("selected");
+  await page.mouse.move(1, 1);
+  const [inPage, inSlide] = await count();
+  assert.ok(inPage > 5 && inPage < 45 && inSlide > 5 && inSlide < 45, `one loop each: ${inPage}, ${inSlide}`);
+  await inFrame.evaluate(() => window.move());
+  await attached("selected");
+  await page.setViewportSize({ width: 1340, height: 700 });
+  await attached("selected");
+  await page.keyboard.press("Escape");
+  await outline("selected").waitFor({ state: "detached" });
+  assert.deepEqual(await count(), [0, 0], "nothing selected");
+
+  await frame.getByText("Moving").hover();
+  await attached("hover");
+  await toggle.click();
+  await outline("hover").waitFor({ state: "detached" });
+  assert.deepEqual(await count(), [0, 0], "switched off");
+});
+
 test("arrow keys and the wheel change slides from inside the frame", async (t) => {
   const { page, frame } = await openDeck(t, slide("<p>first slide</p>"), slide("<p>second slide</p>"));
   const shown = () => page.locator(".smart-html-editor iframe").last().contentFrame();

@@ -40,17 +40,17 @@
   let selected = null;
   let hovered = null;
   let lastRects = "";
+  let following = false;
 
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent || !event.data) return;
     if (event.data.type === "images") void showImages(event.data.images);
     if (event.data.type === "selector") {
-      const wasSelecting = selecting;
       selecting = Boolean(event.data.on);
       selected = event.data.selected == null ? null : nodeOf(event.data.selected);
       if (!selecting) hovered = null;
       document.documentElement.toggleAttribute("data-smart-selecting", selecting);
-      if (selecting && !wasSelecting) requestAnimationFrame(trackRects);
+      followRects();
     }
   });
   send({ type: "ready" });
@@ -72,7 +72,16 @@
     return box && { left: box.left, top: box.top, width: box.width, height: box.height };
   }
 
+  // Elements can move without an event (scripts, animations), so this looks at every frame, but only
+  // while there is an outline. The last message says that there is none.
+  function followRects() {
+    if (following || !selecting) return;
+    following = true;
+    requestAnimationFrame(trackRects);
+  }
+
   function trackRects() {
+    following = false;
     if (!selecting) return;
     const rects = { hover: hovered === selected ? null : rectOf(hovered), selected: rectOf(selected) };
     const text = JSON.stringify(rects);
@@ -80,7 +89,7 @@
       lastRects = text;
       send({ type: "rects", ...rects });
     }
-    requestAnimationFrame(trackRects);
+    if (rects.hover || rects.selected) followRects();
   }
 
   /** What a click on `target` selects: a card as a whole, else the element; not the slide itself. */
@@ -95,7 +104,9 @@
   }
 
   document.addEventListener("mouseover", (event) => {
-    if (selecting) hovered = selectable(event.target);
+    if (!selecting) return;
+    hovered = selectable(event.target);
+    followRects();
   }, true);
   document.addEventListener("mouseleave", () => {
     hovered = null;

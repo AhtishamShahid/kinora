@@ -361,7 +361,8 @@ function PlacedOverlay({
           ? current
           : next
       );
-      animationFrameId = window.requestAnimationFrame(place);
+      // Without an outline there is nothing to follow; new rects start this again.
+      if (rects.hover || rects.selected) animationFrameId = window.requestAnimationFrame(place);
     };
     place();
     return () => window.cancelAnimationFrame(animationFrameId);
