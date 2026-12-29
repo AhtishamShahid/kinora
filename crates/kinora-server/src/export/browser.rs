@@ -51,7 +51,7 @@ fn config(state: &AppState) -> BrowserConfig {
 
 /// Answers an export page's requests.
 pub struct Assets {
-    app_data: PathBuf,
+    state: AppState,
     static_dir: PathBuf,
     public_dir: PathBuf,
     owner: Owner,
@@ -62,7 +62,7 @@ impl Assets {
     #[must_use]
     pub fn new(state: &AppState, owner: Owner) -> Self {
         Self {
-            app_data: crate::temp_files::abspath(&state.config.app_data_dir),
+            state: state.clone(),
             static_dir: crate::temp_files::abspath(&state.config.static_dir),
             public_dir: state.config.public_dir(),
             owner,
@@ -70,28 +70,27 @@ impl Assets {
         }
     }
 
-    fn local(&self, path: &str) -> Option<Resource> {
+    /// The file at `path`, if the owner of the export may use it.
+    pub(super) fn file(&self, path: &Path) -> Option<PathBuf> {
+        crate::app_data::readable_file(&self.state.config, self.owner, path)
+    }
+
+    fn local(&self, path: &str) -> Resource {
         let decoded = percent_encoding::percent_decode_str(path).decode_utf8_lossy().into_owned();
-        let file = if let Some(rel) = decoded.strip_prefix("/app_data/") {
-            if let Some(uid) = self.owner.0 {
-                let parts = crate::app_data::normalized_parts(path)?;
-                if !crate::app_data::is_public_font(&parts) && !crate::app_data::is_authorized(path, &self.app_data, uid, false) {
-                    return Some(status(404));
-                }
-            }
-            confined(&self.app_data, rel)
+        let file = if decoded.starts_with("/app_data/") {
+            crate::app_data::readable_asset(&self.state.config, self.owner, path)
         } else if let Some(rel) = decoded.strip_prefix("/static/") {
             if let Some(svg) = crate::icons::bundled::icon(rel) {
-                return Some(Resource { status: 200, content_type: "image/svg+xml".into(), body: svg.into() });
+                return Resource { status: 200, content_type: "image/svg+xml".into(), body: svg.into() };
             }
             confined(&self.static_dir, rel)
         } else {
             confined(&self.public_dir, decoded.trim_start_matches('/'))
         };
-        let Some(file) = file else { return Some(status(404)) };
+        let Some(file) = file else { return status(404) };
         match std::fs::read(&file) {
-            Ok(body) => Some(Resource { status: 200, content_type: mime_for(&file).to_owned(), body }),
-            Err(_) => Some(status(404)),
+            Ok(body) => Resource { status: 200, content_type: mime_for(&file).to_owned(), body },
+            Err(_) => status(404),
         }
     }
 
@@ -182,7 +181,7 @@ impl ResourceLoader for Assets {
                 if path == SVG_UPDATE_ROUTE {
                     return Intercept::Fulfill(self.icon(query));
                 }
-                return self.local(path).map_or(Intercept::Fail, Intercept::Fulfill);
+                return Intercept::Fulfill(self.local(path));
             }
             if method != "GET" {
                 return Intercept::Fail;

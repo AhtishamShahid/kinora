@@ -124,11 +124,11 @@ fn mime_for(path: &Path) -> String {
 }
 
 /// `_localize_json_image_assets`.
-fn localize_image_assets(state: &AppState, value: &Value, cache: &mut std::collections::HashMap<PathBuf, String>) -> Value {
+fn localize_image_assets(state: &AppState, owner: Owner, value: &Value, cache: &mut std::collections::HashMap<PathBuf, String>) -> Value {
     match value {
-        Value::Array(a) => Value::Array(a.iter().map(|v| localize_image_assets(state, v, cache)).collect()),
+        Value::Array(a) => Value::Array(a.iter().map(|v| localize_image_assets(state, owner, v, cache)).collect()),
         Value::Object(m) => {
-            let mut localized: Map<String, Value> = m.iter().map(|(k, v)| (k.clone(), localize_image_assets(state, v, cache))).collect();
+            let mut localized: Map<String, Value> = m.iter().map(|(k, v)| (k.clone(), localize_image_assets(state, owner, v, cache))).collect();
             if localized.get("type").and_then(Value::as_str) != Some("image") {
                 return Value::Object(localized);
             }
@@ -147,7 +147,7 @@ fn localize_image_assets(state: &AppState, value: &Value, cache: &mut std::colle
             if !(candidate.starts_with("/app_data/") || candidate.starts_with("/static/")) {
                 return Value::Object(localized);
             }
-            let Some(resolved) = super::llm::resolve_app_path_to_filesystem(state, &candidate) else {
+            let Some(resolved) = super::llm::resolve_app_path_to_filesystem(state, owner, &candidate) else {
                 return Value::Object(localized);
             };
             let uri = if let Some(u) = cache.get(&resolved) {
@@ -180,7 +180,7 @@ pub async fn render_jsons_to_images(state: &AppState, owner: Owner, data: &[Valu
         return Err(http(400, "JSON-to-images dimensions must be positive"));
     };
     let mut cache = std::collections::HashMap::new();
-    let jsons: Vec<Value> = data.iter().map(|s| localize_image_assets(state, s, &mut cache)).collect();
+    let jsons: Vec<Value> = data.iter().map(|s| localize_image_assets(state, owner, s, &mut cache)).collect();
     drop(cache);
     let fonts = fonts.filter(|f| !f.is_empty()).cloned();
     let res = crate::export::native::NativeResources::new(state, owner);

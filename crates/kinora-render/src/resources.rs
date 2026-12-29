@@ -52,26 +52,7 @@ pub fn url_path(url: &str) -> String {
         after.find('/').map_or("/", |j| &after[j..])
     });
     let rest = rest.split(['?', '#']).next().unwrap_or("");
-    percent_decode(rest)
-}
-
-fn percent_decode(s: &str) -> String {
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%'
-            && i + 2 < b.len()
-            && let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16)
-        {
-            out.push(v);
-            i += 3;
-            continue;
-        }
-        out.push(b[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
+    kinora_export::percent::decode_text(rest)
 }
 
 impl Resources for DirResources {
@@ -103,7 +84,7 @@ pub fn decode_data_url(url: &str) -> Option<Vec<u8>> {
     if meta.ends_with(";base64") {
         base64_decode(data)
     } else {
-        Some(percent_decode(data).into_bytes())
+        Some(kinora_export::percent::decode(data))
     }
 }
 

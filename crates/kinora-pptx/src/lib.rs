@@ -19,6 +19,7 @@ mod chart;
 mod dml;
 pub mod model;
 mod package;
+pub mod percent;
 mod raster;
 pub mod reader;
 mod slide;

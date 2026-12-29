@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, C13**, and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B6, B15, B16, C13**, and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -12,7 +12,7 @@ more, marked "new". C13 was reported separately on the same day. **Fixed so far:
 - **Size:** S is a small change in one place, M touches several files or needs a decision.
 - With `DISABLE_AUTH`, "any signed-in user" is anybody who can reach the server.
 
-Order: next B1, B2 and the quick crash fixes. B14 is one job, not three: saving on reload alone can lose other
+Order: next B2 and the quick crash fixes. B14 is one job, not three: saving on reload alone can lose other
 edits. Where a limit is set, it must be above what real files and the recordings contain.
 
 ## Critical: anybody who can reach the server, no login
@@ -27,12 +27,12 @@ edits. Where a limit is set, it must be above what real files and the recordings
 
 | Do | What is wrong | Findings | Checked | Size |
 |---|---|---|---|---|
-| **B1** One path resolver that knows the owner and the allowed folders, used by template creation and both export engines | `slide_image_urls: ["/app_data/userConfig.json"]` sends the server's settings, with its secret and all provider keys, to the AI provider. Other users' pictures leak the same way and into exports. The original checks this, we lost it | 24, 21, new | run | M |
+| ~~**B1**~~ **Fixed** (`app_data::readable_file`). One path resolver that knows the owner and the allowed folders, used by template creation and both export engines | `slide_image_urls: ["/app_data/userConfig.json"]` sent the server's settings, with its secret and all provider keys, to the AI provider. Other users' pictures leak the same way and into exports. The original checks this, we lost it | 24, 21, new | run | M |
 | **B2** Clean the HTML that the web UI puts in the page (DOMPurify, already a dependency), and escape font names and text colours | A deck title, a chat answer, a font name or an `svg` element can run script. As admin, that script reads the provider keys. Outlines and five infographic types have the same hole | 19, 20, new | run (outlines: read) | S–M |
 | **B3** Depth limit of about 200 in all four XML parsers | A 3 KB `.docx` or 9 KB `.pptx` ends the server | 1 | run | S–M |
 | **B4** PDF: limit on nested forms **and** on total work per page; masks and colour spaces one level deep | A 600 KB PDF ends the server; a 4 KB one keeps a thread busy without end | 4, new | run | S |
 | **B5** Check picture sizes before memory is taken: uploads, PDF pages for OCR, export, previews | A 66-byte PNG or a 411-byte PDF ends the server | 7, 8, new | run (from a slide: read) | S–M |
-| **B6** One safe percent-decoder instead of three copies | `%` before a non-ASCII letter in a `.pptx`, a picture link or an SVG crashes | 11, new | run | S |
+| ~~**B6**~~ **Fixed** (`kinora_pptx::percent`). One safe percent-decoder instead of three copies | `%` before a non-ASCII letter in a `.pptx`, a picture link or an SVG crashes | 11, new | run | S |
 | **B7** Refuse or bound odd values: BMP and TIFF bit depths, planar TIFF, chart point counts, list start numbers, GIF frames outside the picture | Tiny files crash the server or fill its memory | 15 (raised from medium), new | run | S |
 | **B8** Limit depth and number of elements where slide HTML and SVG are parsed; own limits in the Smart-slide walkers and in SVG text | A slide with 500 nested `<div>` in an `svg` element, or 1,000 nested `<tspan>` or `<g>`, ends the server | 2, 5, 16 (raised from medium), new | run | S–M |
 | **B9** Limit counts, rows, columns and spans from slides, and the elements they make in total | `"count": 1e15` in a slide ends the server; so do `columns` and `rowSpan` | 6, new | run (chat edit: read) | S–M |
@@ -41,8 +41,8 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **B12** Depth limit in the lenient JSON parser; loops instead of recursion for `url(…)`, `calc(…)`, outline tables; one size calculation per level in Smart slides | Deep or repeated input from the model or a slide ends the server; 24 nested full-size boxes (under 1 KB) take more than 30 s | 3, new | run | S–M |
 | **B13** Stop really stops: check for a closed connection between chat steps, then reload the deck | After Stop, the assistant went on for 6 more model calls and changed the deck. This costs tokens, and the UI shows an old deck. By its code, the original stops | 34 | run | S–M |
 | **B14** Editor, one design: put open text away before a slide change, reload or refetch; merge instead of replacing the deck after a chat step | Work is lost silently: an edit made while the chat works; text typed on slide 1 saved to slide 2; typed text gone on reload | 30, 31, 32 | run | M |
-| **B15** Compare user names in Rust, exact match first | A first admin called "Éva" can never sign in, and the set-up cannot be repeated | 28 | run | S |
-| **B16** Deletes use the same owner rule as reads (six places), and new slides keep the deck's owner | With `DISABLE_AUTH` on a database that had users: saving gives 500, editing doubles slides | 29 | run | S |
+| ~~**B15**~~ **Fixed.** Compare user names in Rust, exact match first | A first admin called "Éva" can never sign in, and the set-up cannot be repeated | 28 | run | S |
+| ~~**B16**~~ **Fixed.** Deletes use the same owner rule as reads (six places), and new slides keep the deck's owner | With `DISABLE_AUTH` on a database that had users: saving gives 500, editing doubles slides | 29 | run | S |
 
 Left from A1: a signed-in user can still send 16 MB of JSON made to take much memory when parsed (about 1 GB). A lower limit could refuse
 large decks. Counts and depth are limited with B8 and B9.

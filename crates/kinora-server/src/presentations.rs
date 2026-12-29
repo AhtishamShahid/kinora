@@ -373,7 +373,7 @@ async fn insert_presentation(tx: &mut sqlx::SqliteConnection, p: &Presentation) 
 async fn insert_slide(tx: &mut sqlx::SqliteConnection, s: &Slide) -> sqlx::Result<()> {
     sqlx::query(
         "INSERT INTO slides (id, presentation, layout_group, layout, \"index\", content, html_content, speaker_note, \
-         properties, ui, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         properties, ui, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT owner_id FROM presentations WHERE id = ?), ?))",
     )
     .bind(uuid_db(s.id))
     .bind(uuid_db(s.presentation))
@@ -385,6 +385,8 @@ async fn insert_slide(tx: &mut sqlx::SqliteConnection, s: &Slide) -> sqlx::Resul
     .bind(&s.speaker_note)
     .bind(json_bind(&s.properties))
     .bind(json_bind(&s.ui))
+    // The deck's owner, also when it is edited with `DISABLE_AUTH`, where nobody is the owner.
+    .bind(uuid_db(s.presentation))
     .bind(s.owner_id.map(uuid_db))
     .execute(tx)
     .await?;
@@ -418,11 +420,7 @@ pub async fn update(db: &Db, owner: Owner, p: &mut Presentation, dirty: bool, sl
             .await?;
     }
     if let Some(slides) = slides {
-        sqlx::query("DELETE FROM slides WHERE presentation = ? AND owner_id IS ?")
-            .bind(uuid_db(p.id))
-            .bind(owner.db())
-            .execute(&mut *tx)
-            .await?;
+        delete_slides(&mut *tx, owner, p.id).await?;
         for s in slides {
             insert_slide(&mut tx, s).await?;
         }
@@ -519,6 +517,17 @@ pub async fn save_slide(db: &Db, s: &Slide) -> sqlx::Result<()> {
     .bind(uuid_db(s.id))
     .execute(db)
     .await?;
+    Ok(())
+}
+
+/// Delete the slides of a presentation that [`slides`] reads.
+pub async fn delete_slides(db: impl sqlx::SqliteExecutor<'_>, owner: Owner, presentation: uuid::Uuid) -> sqlx::Result<()> {
+    sqlx::query(&format!("DELETE FROM slides WHERE presentation = ? AND {OWNER}"))
+        .bind(uuid_db(presentation))
+        .bind(owner.db())
+        .bind(owner.db())
+        .execute(db)
+        .await?;
     Ok(())
 }
 

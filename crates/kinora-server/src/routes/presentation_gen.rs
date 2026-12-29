@@ -106,11 +106,7 @@ async fn regenerate(State(state): State<AppState>, owner: Owner, Path(id): Path<
     if p.generation_mode != "smart" || !p.can_regenerate() {
         return Err(ApiError::http(400, "A generated Smart presentation is required"));
     }
-    sqlx::query("DELETE FROM slides WHERE presentation = ? AND owner_id IS ?")
-        .bind(crate::db::uuid_db(p.id))
-        .bind(owner.db())
-        .execute(&state.db)
-        .await?;
+    pres::delete_slides(&state.db, owner, p.id).await?;
     Ok(axum::http::StatusCode::NO_CONTENT.into_response())
 }
 

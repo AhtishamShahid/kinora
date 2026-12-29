@@ -18,6 +18,7 @@ use kinora_llm::{ContentPart, Message};
 use serde_json::{Map, Value, json};
 
 use super::llm::{self, DEFAULT_VALIDATION_RETRIES, OutputModel, StructuredError, certified_structured, prompt, user_text};
+use crate::auth::principal::Owner;
 use crate::py::{py_repr, py_round, py_str, py_strip, py_truthy};
 use crate::pyjson::{dumps, dumps_indent, dumps_unicode};
 use crate::state::AppState;
@@ -2159,9 +2160,10 @@ fn image_message(system: &str, image: &ContentPart, payload: &Value) -> Vec<Mess
 /// `generate_slide_layout(source_layout, slide_index, slide_image_url,
 /// fonts, max_tokens=..., generation_options=...)`: a validated
 /// `SlideLayout` dump (`exclude_none=True`).
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, clippy::too_many_arguments)]
 pub async fn generate_slide_layout(
     state: &AppState,
+    owner: Owner,
     source_layout: &Value,
     slide_index: usize,
     slide_image_url: &str,
@@ -2174,7 +2176,7 @@ pub async fn generate_slide_layout(
         return Err("source slide must contain at least one element".into());
     }
     let n = slide_index + 1;
-    let image = llm::image_part(state, slide_image_url).await;
+    let image = llm::image_part(state, owner, slide_image_url).await;
     if options.visual_replacement {
         let (payload, candidate_paths) = super::visual::visual_data_generation_payload(&source_layout);
         if !candidate_paths.is_empty() {
@@ -2358,6 +2360,7 @@ pub fn ensure_unique_slide_layout_ids(layouts: Vec<Value>) -> Vec<Value> {
 /// a `SlideLayouts` dump.
 pub async fn generate_template(
     state: &AppState,
+    owner: Owner,
     layouts: &[Value],
     slide_image_urls: &[String],
     fonts: &Map<String, Value>,
@@ -2374,7 +2377,7 @@ pub async fn generate_template(
     tracing::info!(slides = count, max_parallel = MAX_PARALLEL_SLIDE_LAYOUTS.min(count), "[templates.v2.generate] certified multi-pass generation start");
     let mut results: Vec<Option<Value>> = vec![None; count];
     let mut stream = futures::stream::iter(layouts.iter().enumerate().map(|(i, l)| async move {
-        (i, generate_slide_layout(state, l, i, &slide_image_urls[i], fonts, None, options).await)
+        (i, generate_slide_layout(state, owner, l, i, &slide_image_urls[i], fonts, None, options).await)
     }))
     .buffer_unordered(MAX_PARALLEL_SLIDE_LAYOUTS.min(count));
     while let Some((i, r)) = stream.next().await {

@@ -286,11 +286,7 @@ async fn stream_inner(state: &AppState, owner: Owner, plan: StreamPlan, sink: &s
     for s in &mut slides {
         s.ui = apply_content_to_ui(&s.ui, &s.content);
     }
-    sqlx::query("DELETE FROM slides WHERE presentation = ? AND owner_id IS ?")
-        .bind(crate::db::uuid_db(p.id))
-        .bind(owner.db())
-        .execute(&state.db)
-        .await?;
+    pres::delete_slides(&state.db, owner, p.id).await?;
     pres::save(&state.db, &mut p).await?;
     pres::insert_slides(&state.db, &slides).await?;
     for a in &generated_assets {
@@ -848,7 +844,8 @@ pub async fn edit_or_derive(state: &AppState, owner: Owner, id: uuid::Uuid, upda
         pres::create(&state.db, &target, &new_slides).await?;
     } else {
         for sid in to_delete {
-            sqlx::query("DELETE FROM slides WHERE id = ? AND owner_id IS ?").bind(crate::db::uuid_db(sid)).bind(owner.db()).execute(&state.db).await?;
+            // Read with the owner above.
+            pres::delete_slide(&state.db, sid).await?;
         }
         pres::insert_slides(&state.db, &new_slides).await?;
     }

@@ -3,7 +3,6 @@
 //! prompt, patch), component blocks, metadata and the MCP upload.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 
 use axum::Json;
@@ -376,20 +375,6 @@ fn task_identity(task: &AsyncTask) -> (Value, i64) {
 
 // ------------------------------------------------------------ helpers
 
-/// `resolve_app_path_to_filesystem` with the caller's `/app_data` access.
-fn resolve_owned_file(state: &AppState, owner: Owner, url: &str) -> Option<PathBuf> {
-    let path = tllm::resolve_app_path_to_filesystem(state, url)?;
-    let app_data = crate::temp_files::canonicalize(&state.config.app_data_dir).ok()?;
-    if let (Some(user), Ok(rel)) = (owner.0, path.strip_prefix(&app_data)) {
-        let rel: Vec<_> = rel.components().map(|c| c.as_os_str().to_string_lossy()).collect();
-        let uri = format!("/app_data/{}", rel.join("/"));
-        if !crate::app_data::is_authorized(&uri, &state.config.app_data_dir, user, false) {
-            return None;
-        }
-    }
-    Some(path)
-}
-
 /// `_collect_image_urls_from_layouts`.
 fn collect_image_urls(v: &Value) -> Vec<String> {
     fn visit(v: &Value, seen: &mut HashSet<String>, out: &mut Vec<String>) {
@@ -586,7 +571,7 @@ struct Source {
 /// `_prepare_template_source`.
 async fn prepare_source(state: &AppState, owner: Owner, req: &InitRequest, operation: &str) -> ApiResult<Source> {
     tracing::info!(operation, slide_images = req.slide_image_urls.len(), "[template] request received");
-    let Some(path) = resolve_owned_file(state, owner, &req.pptx_url) else {
+    let Some(path) = tllm::resolve_app_path_to_filesystem(state, owner, &req.pptx_url) else {
         return Err(http(400, PPTX_NOT_FOUND));
     };
     let document = export_task::convert_pptx_to_json(state, owner, &path).await?;
@@ -863,7 +848,7 @@ async fn init(State(state): State<AppState>, owner: Owner, JsonBody(body): JsonB
 
 async fn create_async(State(state): State<AppState>, owner: Owner, JsonBody(body): JsonBody) -> ApiResult<Response> {
     let req = InitRequest::parse(&body)?;
-    if resolve_owned_file(&state, owner, &req.pptx_url).is_none() {
+    if tllm::resolve_app_path_to_filesystem(&state, owner, &req.pptx_url).is_none() {
         return Err(http(400, PPTX_NOT_FOUND));
     }
     let template_id = uuid::Uuid::new_v4().hyphenated().to_string();
@@ -952,7 +937,7 @@ async fn create_task_inner(state: &AppState, owner: Owner, task: &mut AsyncTask)
     let progress = Progress { total, name: name.clone(), thumbnail: thumbnail.clone(), template_id: template_id.clone(), attempt };
     progress.apply(task, &HashSet::new());
     async_tasks::save(&state.db, task).await?;
-    let layouts = generate_with_progress(state, &src, &req, task, &progress).await?;
+    let layouts = generate_with_progress(state, owner, &src, &req, task, &progress).await?;
     let layouts_json = json!({"layouts": layouts});
     let (merged, generated_theme) = merge_and_theme(state, &layouts_json, &src.fonts).await;
     let icon_type = most_common_icon_type(&layouts_json).unwrap_or_else(|| req.icon_type());
@@ -1009,6 +994,7 @@ impl Progress {
 /// `_generate_slide_layouts_with_task_progress`.
 async fn generate_with_progress(
     state: &AppState,
+    owner: Owner,
     src: &Source,
     req: &InitRequest,
     task: &mut AsyncTask,
@@ -1026,7 +1012,7 @@ async fn generate_with_progress(
     for (i, l) in src.raw_layouts.iter().enumerate() {
         let url = req.slide_image_urls[i].as_str();
         jobs.push(futures::FutureExt::boxed(async move {
-            (i, certified::generate_slide_layout(state, l, i, url, fonts, Some(SLIDE_LAYOUT_GENERATION_MAX_TOKENS), options).await)
+            (i, certified::generate_slide_layout(state, owner, l, i, url, fonts, Some(SLIDE_LAYOUT_GENERATION_MAX_TOKENS), options).await)
         }));
     }
     let mut stream = futures::stream::iter(jobs).buffer_unordered(certified::MAX_PARALLEL_SLIDE_LAYOUTS.min(count));
@@ -1231,7 +1217,7 @@ async fn layouts_create(State(state): State<AppState>, owner: Owner, JsonBody(bo
             let url = urls[i].clone().unwrap_or_default();
             let layout = &raw[i];
             jobs.push(futures::FutureExt::boxed(async move {
-                (i, certified::generate_slide_layout(state, layout, i, &url, fonts, Some(SLIDE_LAYOUT_GENERATION_MAX_TOKENS), options).await)
+                (i, certified::generate_slide_layout(state, owner, layout, i, &url, fonts, Some(SLIDE_LAYOUT_GENERATION_MAX_TOKENS), options).await)
             }));
         }
         let mut stream = futures::stream::iter(jobs).buffer_unordered(certified::MAX_PARALLEL_SLIDE_LAYOUTS.min(indices.len()));

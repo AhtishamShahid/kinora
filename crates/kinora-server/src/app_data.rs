@@ -8,6 +8,9 @@ use std::path::{Component, Path, PathBuf};
 
 use percent_encoding::percent_decode_str;
 
+use crate::auth::principal::Owner;
+use crate::config::Config;
+
 pub const PRIVATE_ROOTS: &[&str] = &["images", "exports", "uploads", "pptx-to-html", "pptx-to-json"];
 pub const SHARED_ROOTS: &[&str] = &["fonts", "templates"];
 const FONT_EXTENSIONS: &[&str] = &["eot", "fntdata", "otf", "ttc", "ttf", "woff", "woff2"];
@@ -103,6 +106,47 @@ pub fn is_authorized(path_or_uri: &str, app_data_dir: &Path, user_id: uuid::Uuid
     namespace_authorized(&canonical, user_id, is_admin)
 }
 
+/// Whether a request of `owner` may use this file of the app data directory: a shared one or one of
+/// their own. Without accounts, everything but the server's own files (settings, database).
+fn is_readable(parts: &[String], owner: Owner) -> bool {
+    match owner.0 {
+        Some(user) => namespace_authorized(parts, user, false),
+        None => parts.len() > 1 && (SHARED_ROOTS.contains(&parts[0].as_str()) || PRIVATE_ROOTS.contains(&parts[0].as_str())),
+    }
+}
+
+/// The file at `path`, with links followed, if a request of `owner` may use it: in the app data
+/// directory, the owner's temporary files or the bundled static files.
+#[must_use]
+pub fn readable_file(config: &Config, owner: Owner, path: &Path) -> Option<PathBuf> {
+    let real = |p: &Path| crate::temp_files::canonicalize(crate::temp_files::abspath(p)).ok();
+    let file = real(path).filter(|f| f.is_file())?;
+    let app_data = real(&config.app_data_dir)?;
+    let temp = match owner.0 {
+        Some(user) => real(&config.temp_dir.join(user.hyphenated().to_string())),
+        None => real(&config.temp_dir),
+    };
+    // The temporary directory can be the app data directory, or in it.
+    if temp.is_some_and(|dir| file.starts_with(&dir) && !app_data.starts_with(&dir)) {
+        return Some(file);
+    }
+    if let Ok(relative) = file.strip_prefix(&app_data) {
+        let parts: Vec<String> = relative.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+        return is_readable(&parts, owner).then_some(file);
+    }
+    real(&config.static_dir).is_some_and(|dir| file.starts_with(dir)).then_some(file)
+}
+
+/// The file behind `/app_data/...`, if a request of `owner` may use it.
+#[must_use]
+pub fn readable_asset(config: &Config, owner: Owner, url: &str) -> Option<PathBuf> {
+    let parts = normalized_parts(url).filter(|parts| is_readable(parts, owner))?;
+    let file = readable_file(config, owner, &parts.iter().fold(config.app_data_dir.clone(), |dir, part| dir.join(part)))?;
+    // A link must not lead from one kind of files to another.
+    let root = crate::temp_files::canonicalize(config.app_data_dir.join(&parts[0])).ok()?;
+    file.starts_with(root).then_some(file)
+}
+
 /// Public preview font (served cross-origin without auth).
 #[must_use]
 pub fn is_public_font(parts: &[String]) -> bool {
@@ -117,7 +161,7 @@ pub fn is_public_font(parts: &[String]) -> bool {
 }
 
 /// `_owned_directory`: `<app_data>/<root>[/users/<owner>]`, created on demand.
-pub fn owned_dir(app_data: &Path, root: &str, owner: crate::auth::principal::Owner) -> std::io::Result<std::path::PathBuf> {
+pub fn owned_dir(app_data: &Path, root: &str, owner: Owner) -> std::io::Result<std::path::PathBuf> {
     let mut d = app_data.join(root);
     if let Some(id) = owner.0 {
         d = d.join("users").join(id.hyphenated().to_string());
@@ -143,5 +187,50 @@ mod tests {
         assert!(is_authorized("/app_data/exports/legacy.pdf", dir.path(), me, true));
         assert!(!is_authorized("/app_data/exports/%252e%252e/x", dir.path(), me, true));
         assert!(!is_authorized("/app_data/secrets.db", dir.path(), me, true));
+    }
+
+    #[test]
+    fn readable_files() {
+        use clap::Parser as _;
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (me, other) = (uuid::Uuid::new_v4(), uuid::Uuid::new_v4());
+        let root = crate::temp_files::canonicalize(dir.path()).expect("root");
+        let make = |name: &str| {
+            let path = root.join(name);
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("directory");
+            std::fs::write(&path, "x").expect("file");
+            path
+        };
+        let config = |temp: &str| Config::parse_from(["kinora".to_owned(), format!("--app-data-dir={}/data", root.display()), format!("--temp-dir={}/{temp}", root.display()), format!("--static-dir={}/static", root.display())]);
+        let mine = [make(&format!("data/images/users/{me}/a.png")), make("data/fonts/a.ttf"), make(&format!("data/{me}/slide.png")), make(&format!("temp/{me}/slide.png")), make("static/icon.svg")];
+        let theirs = [make(&format!("data/images/users/{other}/a.png")), make(&format!("temp/{other}/slide.png")), make("data/images/old.png")];
+        let secret = [make("data/userConfig.json"), make("data/fastapi.db"), make("data/memory/a.json"), make("other.txt")];
+        for temp in ["temp", "data"] {
+            let config = config(temp);
+            let read = |owner, path: &Path| readable_file(&config, Owner(owner), path).is_some();
+            for path in mine.iter().filter(|p| temp == "data" && !p.starts_with(root.join("temp")) || temp == "temp" && !p.ends_with(format!("data/{me}/slide.png"))) {
+                assert!(read(Some(me), path), "{temp} {}", path.display());
+            }
+            for path in &theirs {
+                assert!(!read(Some(me), path), "{temp} {}", path.display());
+            }
+            for path in &secret {
+                assert!(!read(Some(me), path) && !read(None, path), "{temp} {}", path.display());
+            }
+            assert!(read(None, &theirs[0]) && read(None, &theirs[2]));
+            let asset = |owner, url: &str| readable_asset(&config, Owner(owner), url).is_some();
+            assert!(asset(Some(me), &format!("/app_data/images/users/{me}/a.png")));
+            assert!(!asset(Some(me), &format!("/app_data/images/users/{other}/a.png")));
+            for url in ["/app_data/userConfig.json", "/app_data/fonts/../userConfig.json", "/app_data/fonts/%2e%2e/userConfig.json"] {
+                assert!(!asset(None, url) && !asset(Some(me), url), "{url}");
+            }
+            #[cfg(unix)]
+            {
+                let link = root.join("data/fonts/link.ttf");
+                let _ = std::os::unix::fs::symlink(&secret[0], &link);
+                assert!(!asset(None, "/app_data/fonts/link.ttf"));
+                assert!(!read(Some(me), &link));
+            }
+        }
     }
 }

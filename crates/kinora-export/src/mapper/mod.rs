@@ -942,7 +942,7 @@ impl<'a> SlideMapper<'a> {
                 } else {
                     "png"
                 };
-                let bytes = if meta.ends_with(";base64") { base64_decode(payload) } else { Some(percent_decode(payload)) };
+                let bytes = if meta.ends_with(";base64") { base64_decode(payload) } else { Some(kinora_pptx::percent::decode(payload)) };
                 if let Some(b) = bytes {
                     let key = self.asset(ext, b);
                     return json!({ "is_network": false, "path": key });
@@ -1362,25 +1362,6 @@ fn base64_decode(s: &str) -> Option<Vec<u8>> {
         }
     }
     Some(out)
-}
-
-fn percent_decode(s: &str) -> Vec<u8> {
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%'
-            && i + 2 < b.len()
-            && let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16)
-        {
-            out.push(v);
-            i += 3;
-            continue;
-        }
-        out.push(b[i]);
-        i += 1;
-    }
-    out
 }
 
 #[allow(dead_code)]

@@ -57,13 +57,17 @@ pub async fn get(db: &Db, id: uuid::Uuid) -> sqlx::Result<Option<User>> {
     Ok(row.as_ref().and_then(User::from_row))
 }
 
-/// Case-insensitive lookup (Python `casefold()` vs SQL `lower()`; equal for
-/// the ASCII usernames the API accepts).
+/// The user of this name, whatever the case (Python's `casefold()`). `SQLite` knows only the cases of
+/// ASCII letters, so names are compared here.
 pub async fn by_username(db: &Db, username: &str) -> sqlx::Result<Option<User>> {
-    let row = sqlx::query("SELECT * FROM user WHERE lower(username) = ?")
-        .bind(username.to_lowercase())
-        .fetch_optional(db)
-        .await?;
+    let exact = sqlx::query("SELECT * FROM user WHERE username = ?").bind(username).fetch_optional(db).await?;
+    if let Some(row) = exact {
+        return Ok(User::from_row(&row));
+    }
+    let folded = username.to_lowercase();
+    let names: Vec<String> = sqlx::query_scalar("SELECT username FROM user ORDER BY created_at").fetch_all(db).await?;
+    let Some(name) = names.into_iter().find(|name| name.to_lowercase() == folded) else { return Ok(None) };
+    let row = sqlx::query("SELECT * FROM user WHERE username = ?").bind(name).fetch_optional(db).await?;
     Ok(row.as_ref().and_then(User::from_row))
 }
 

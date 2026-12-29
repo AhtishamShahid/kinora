@@ -15,5 +15,6 @@ pub mod snapshot;
 pub mod variations;
 pub mod vertical;
 
+pub use kinora_pptx::percent;
 pub use mapper::{MapOptions, Mapped, RasterMode, RasterRequest, map_deck};
 pub use snapshot::{DeckSnapshot, SlideSnapshot};

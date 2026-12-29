@@ -156,30 +156,20 @@ pub fn text_widths(html: &str, res: &Arc<NativeResources>) -> super::smart::Meas
 pub struct NativeResources {
     assets: Assets,
     handle: tokio::runtime::Handle,
-    /// Roots `file://` URLs may point into (template previews reference
-    /// uploaded fonts by file URL).
-    file_roots: Vec<PathBuf>,
     cache: Mutex<HashMap<String, Option<Arc<Vec<u8>>>>>,
 }
 
 impl NativeResources {
     #[must_use]
     pub fn new(state: &AppState, owner: Owner) -> Self {
-        let file_roots = [&state.config.app_data_dir, &state.config.temp_dir]
-            .into_iter()
-            .filter_map(|r| crate::temp_files::canonicalize(crate::temp_files::abspath(r)).ok())
-            .collect();
-        Self { assets: Assets::new(state, owner), handle: tokio::runtime::Handle::current(), file_roots, cache: Mutex::new(HashMap::new()) }
+        Self { assets: Assets::new(state, owner), handle: tokio::runtime::Handle::current(), cache: Mutex::new(HashMap::new()) }
     }
 
+    /// Template previews name uploaded fonts by file URL.
     fn file_url(&self, url: &str) -> Option<Vec<u8>> {
         let raw = url.strip_prefix("file://")?;
         let path = percent_encoding::percent_decode_str(raw.split(['?', '#']).next().unwrap_or("")).decode_utf8_lossy().into_owned();
-        let resolved = crate::temp_files::canonicalize(path).ok()?;
-        if !self.file_roots.iter().any(|r| resolved.starts_with(r)) {
-            return None;
-        }
-        std::fs::read(resolved).ok()
+        std::fs::read(self.assets.file(Path::new(&path))?).ok()
     }
 
     fn load(&self, url: &str) -> Option<Vec<u8>> {

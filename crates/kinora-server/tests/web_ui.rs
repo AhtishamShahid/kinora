@@ -246,3 +246,77 @@ async fn other_web_sites_are_refused() {
         assert_eq!(post(state, "/api/v1/auth/logout", &[HERE], "").await.0, 200);
     }
 }
+
+#[tokio::test]
+async fn names_are_the_same_in_any_case() {
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    let send = |path: &'static str, name: &'static str| {
+        let state = state.clone();
+        async move { post(&state, path, &[("content-type", "application/json")], format!(r#"{{"username":"{name}","password":"secret-pass"}}"#)).await.0 }
+    };
+    assert_eq!(send("/api/v1/auth/setup", "Éva").await, 200);
+    for name in ["Éva", "éva", "ÉVA"] {
+        assert_eq!(send("/api/v1/auth/login", name).await, 200, "{name}");
+        assert!(kinora_server::users::by_username(&state.db, name).await.expect("query").is_some());
+    }
+    assert_eq!(send("/api/v1/auth/login", "Eva").await, 401);
+}
+
+#[tokio::test]
+async fn decks_of_a_user_are_edited_without_login() {
+    use kinora_server::presentations as pres;
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), true).await;
+    let account = kinora_server::users::NewUser { username: "somebody", hashed_password: "", is_superuser: false, admin_slot: None };
+    let user = kinora_server::users::create(&state.db, account).await.expect("query").expect("user").id;
+    let body = r#"{"content":"x","n_slides":1,"generation_mode":"smart"}"#;
+    let (status, created) = post(&state, "/api/v1/ppt/presentation/create", &[("content-type", "application/json")], body).await;
+    assert_eq!(status, 200, "{created}");
+    let id: uuid::Uuid = serde_json::from_str::<serde_json::Value>(&created).expect("json")["id"].as_str().expect("id").parse().expect("uuid");
+    sqlx::query("UPDATE presentations SET owner_id = ?").bind(kinora_server::db::uuid_db(user)).execute(&state.db).await.expect("owner");
+    let deck = format!(r#"{{"id":"{id}","title":"t","slides":[{{"layout_group":"smart-html","layout":"smart-html","index":0,"content":{{"title":"t"}},"html_content":"<section></section>"}}]}}"#);
+    for _ in 0..3 {
+        let request = Request::patch("/api/v1/ppt/presentation/update").header("content-type", "application/json").body(Body::from(deck.clone())).expect("request");
+        assert_eq!(routes::app(state.clone()).oneshot(request).await.expect("response").status(), 200);
+        assert_eq!(pres::slides(&state.db, Owner(Some(user)), id).await.expect("slides").len(), 1);
+        assert_eq!(pres::slides(&state.db, Owner(None), id).await.expect("slides").len(), 1);
+    }
+}
+
+#[tokio::test]
+async fn the_ai_provider_gets_no_foreign_files() {
+    use kinora_server::template_v2::llm::image_part;
+    let root = tempfile::tempdir().expect("directory");
+    let state = state(root.path(), false).await;
+    let (me, other) = (uuid::Uuid::new_v4(), uuid::Uuid::new_v4());
+    let (mine, theirs) = (format!("images/users/{me}/a.png"), format!("images/users/{other}/a.png"));
+    write(root.path(), &[(&format!("data/{mine}"), "picture"), (&format!("data/{theirs}"), "picture"), ("data/userConfig.json", "sk-secret")]);
+    let data = std::fs::canonicalize(root.path().join("data")).expect("path").display().to_string();
+    let is_read = async |owner, url: String| {
+        let part = format!("{:?}", image_part(&state, Owner(owner), &url).await);
+        // A picture that is not read stays an address.
+        !part.contains(&url)
+    };
+    for start in ["/app_data", "http://localhost/app_data", data.as_str(), &format!("file://{data}")] {
+        assert!(is_read(Some(me), format!("{start}/{mine}")).await, "{start}");
+        assert!(is_read(None, format!("{start}/{mine}")).await, "{start}");
+        assert!(!is_read(Some(me), format!("{start}/{theirs}")).await, "{start}");
+        for owner in [None, Some(me)] {
+            assert!(!is_read(owner, format!("{start}/userConfig.json")).await, "{start}");
+        }
+    }
+    // The export engines read by the same rule.
+    tokio::task::spawn_blocking({
+        let resources = NativeResources::new(&state, Owner(Some(me)));
+        move || {
+            for start in ["/app_data".to_owned(), format!("file://{data}")] {
+                assert!(resources.get(&format!("{start}/{mine}")).is_some(), "{start}");
+                assert!(resources.get(&format!("{start}/{theirs}")).is_none(), "{start}");
+                assert!(resources.get(&format!("{start}/userConfig.json")).is_none(), "{start}");
+            }
+        }
+    })
+    .await
+    .expect("resources");
+}

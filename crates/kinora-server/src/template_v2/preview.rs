@@ -833,7 +833,7 @@ fn http_url_for_app_data_url(state: &AppState, url: &str) -> Option<String> {
 
 /// `resolve_app_path_to_filesystem`, including `/vendor/fonts/` (the
 /// Next.js public directory).
-fn resolve_asset(state: &AppState, url: &str) -> Option<PathBuf> {
+fn resolve_asset(state: &AppState, owner: Owner, url: &str) -> Option<PathBuf> {
     let path = if url.starts_with("http") || url.starts_with("file:") { url_path(url) } else { py_strip(url).to_owned() };
     if let Some(rel) = path.strip_prefix("/vendor/fonts/") {
         let root = state.config.public_dir();
@@ -841,12 +841,12 @@ fn resolve_asset(state: &AppState, url: &str) -> Option<PathBuf> {
         let root = crate::temp_files::canonicalize(root).ok()?;
         return (real.starts_with(&root) && real.is_file()).then_some(real);
     }
-    super::llm::resolve_app_path_to_filesystem(state, url)
+    super::llm::resolve_app_path_to_filesystem(state, owner, url)
 }
 
 /// `_preview_url_font_details`.
-fn url_font_details(state: &AppState, url: &str) -> Option<FontDetail> {
-    let resolved = resolve_asset(state, url)?;
+fn url_font_details(state: &AppState, owner: Owner, url: &str) -> Option<FontDetail> {
+    let resolved = resolve_asset(state, owner, url)?;
     let d = fonts::font_details(&resolved).ok()?;
     d.error.is_none().then_some(d)
 }
@@ -923,7 +923,7 @@ fn font_face_rule(family: &str, url: &str, weight: i64, style: &str) -> String {
 
 /// `_preview_font_css_and_inline_fonts`: URL-served CSS, covered faces and
 /// the fonts left to inline.
-fn preview_font_css_and_inline_fonts(state: &AppState, preview_fonts: &StrMap) -> (String, HashSet<FaceKey>, StrMap) {
+fn preview_font_css_and_inline_fonts(state: &AppState, owner: Owner, preview_fonts: &StrMap) -> (String, HashSet<FaceKey>, StrMap) {
     let mut rules = Vec::new();
     let mut covered: HashSet<FaceKey> = HashSet::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
@@ -933,7 +933,7 @@ fn preview_font_css_and_inline_fonts(state: &AppState, preview_fonts: &StrMap) -
             continue;
         }
         let Some(http_url) = http_url_for_app_data_url(state, url) else { continue };
-        let (names, weight, style): (Vec<String>, i64, &str) = if let Some(d) = url_font_details(state, url) {
+        let (names, weight, style): (Vec<String>, i64, &str) = if let Some(d) = url_font_details(state, owner, url) {
             let variant = detail_variant(&d, basename(&http_url));
             let mut names = vec![family.to_owned()];
             names.extend([d.family_name.clone(), d.full_name.clone(), d.postscript_name.clone()].into_iter().flatten());
@@ -960,7 +960,7 @@ fn preview_font_css_and_inline_fonts(state: &AppState, preview_fonts: &StrMap) -
         if family.is_empty() || url.is_empty() || http_url_for_app_data_url(state, url).is_some() {
             continue;
         }
-        let resolved = resolve_asset(state, url).or_else(|| {
+        let resolved = resolve_asset(state, owner, url).or_else(|| {
             let candidate = url_path(url);
             (candidate.starts_with('/') && Path::new(&candidate).is_file()).then(|| PathBuf::from(candidate))
         });
@@ -1031,7 +1031,7 @@ fn local_font_css(state: &AppState, paths: &[PathBuf], covered: &HashSet<FaceKey
 }
 
 /// `_preview_asset_url_to_data_uri` (no relative root or trusted files).
-fn asset_url_to_data_uri(state: &AppState, url: &str) -> String {
+fn asset_url_to_data_uri(state: &AppState, owner: Owner, url: &str) -> String {
     const ROOTS: [&str; 3] = ["/app_data/", "/static/", "/vendor/fonts/"];
     if url.is_empty() {
         return url.to_owned();
@@ -1055,7 +1055,7 @@ fn asset_url_to_data_uri(state: &AppState, url: &str) -> String {
         }
         _ => return url.to_owned(),
     };
-    let Some(resolved) = resolve_asset(state, &candidate) else { return fallback };
+    let Some(resolved) = resolve_asset(state, owner, &candidate) else { return fallback };
     let Ok(data) = std::fs::read(&resolved) else { return fallback };
     let lead: Vec<u8> = data.iter().skip_while(|b| b.is_ascii_whitespace()).take(512).map(u8::to_ascii_lowercase).collect();
     let is_svg = lead.starts_with(b"<svg") || (lead.starts_with(b"<?xml") && lead.windows(4).any(|w| w == b"<svg"));
@@ -1081,7 +1081,7 @@ fn asset_url_to_data_uri(state: &AppState, url: &str) -> String {
 
 /// `render_pptx_slides_to_images`.
 async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path: &Path, pptx_bytes: &[u8], install: &[PathBuf], max_slides: usize, preview_fonts: &StrMap) -> Res<Vec<Vec<u8>>> {
-    let (url_css, covered, inline) = preview_font_css_and_inline_fonts(state, preview_fonts);
+    let (url_css, covered, inline) = preview_font_css_and_inline_fonts(state, owner, preview_fonts);
     let local_css = if install.is_empty() { String::new() } else { local_font_css(state, install, &covered) };
     let document = export_task::convert_pptx_to_json(state, owner, pptx_path).await?;
     let layouts = document["layouts"].as_array().cloned().unwrap_or_default();
@@ -1092,7 +1092,7 @@ async fn render_pptx_slides_to_images(state: &AppState, owner: Owner, pptx_path:
     let (width, height) = pptx_edit::preview_dimensions(pptx_bytes);
     let mut fonts_payload = Map::new();
     for (family, url) in &inline.0 {
-        fonts_payload.insert(family.clone(), Value::String(asset_url_to_data_uri(state, url)));
+        fonts_payload.insert(family.clone(), Value::String(asset_url_to_data_uri(state, owner, url)));
     }
     let css: Vec<&str> = [url_css.as_str(), local_css.as_str()].into_iter().filter(|c| !c.is_empty()).collect();
     if !css.is_empty() {

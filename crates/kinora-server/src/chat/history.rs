@@ -1,6 +1,6 @@
 //! `services/chat/sql_chat_history.py` + `conversation_store.py`: chat
 //! threads persisted as `chat_history_messages` rows, scoped to one owner
-//! (reads: `(owner IS NULL OR owner_id = owner)`, deletes: `owner_id IS owner`,
+//! (reads: `(owner IS NULL OR owner_id = owner)`, deletes too,
 //! as the old ORM hooks did).
 
 use chrono::NaiveDateTime;
@@ -111,11 +111,12 @@ pub async fn load_messages(
 /// `delete_conversation`.
 pub async fn delete_conversation(db: &Db, owner: Owner, resource: &Resource, conversation_id: uuid::Uuid) -> sqlx::Result<()> {
     sqlx::query(&format!(
-        "DELETE FROM chat_history_messages WHERE {} AND conversation_id = ? AND owner_id IS ?",
+        "DELETE FROM chat_history_messages WHERE {} AND conversation_id = ? AND {OWNER}",
         resource.clause()
     ))
     .bind(resource.bind_value())
     .bind(uuid_db(conversation_id))
+    .bind(owner.db())
     .bind(owner.db())
     .execute(db)
     .await?;
@@ -284,11 +285,12 @@ pub async fn replace_messages(
 ) -> sqlx::Result<()> {
     let mut tx = db.begin().await?;
     sqlx::query(&format!(
-        "DELETE FROM chat_history_messages WHERE {} AND conversation_id = ? AND owner_id IS ?",
+        "DELETE FROM chat_history_messages WHERE {} AND conversation_id = ? AND {OWNER}",
         resource.clause()
     ))
     .bind(resource.bind_value())
     .bind(uuid_db(conversation_id))
+    .bind(owner.db())
     .bind(owner.db())
     .execute(&mut *tx)
     .await?;

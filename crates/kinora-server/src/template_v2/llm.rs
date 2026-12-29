@@ -11,6 +11,7 @@ use kinora_llm::{AssistantMessage, Client, ContentPart, GenerateRequest, Message
 use serde_json::{Value, json};
 
 use super::pyval::{self, ValidationError};
+use crate::auth::principal::Owner;
 use crate::pyjson::dumps_indent;
 use crate::state::AppState;
 
@@ -198,9 +199,9 @@ pub fn prompt(name: &str) -> &'static str {
 }
 
 /// `resolve_app_path_to_filesystem` for the paths template generation uses
-/// (`/app_data/...`, `/static/...` and absolute paths).
+/// (`/app_data/...`, `/static/...` and absolute paths): only files the owner may use.
 #[must_use]
-pub fn resolve_app_path_to_filesystem(state: &AppState, path_or_url: &str) -> Option<PathBuf> {
+pub fn resolve_app_path_to_filesystem(state: &AppState, owner: Owner, path_or_url: &str) -> Option<PathBuf> {
     let trimmed = path_or_url.trim();
     if trimmed.is_empty() {
         return None;
@@ -212,31 +213,17 @@ pub fn resolve_app_path_to_filesystem(state: &AppState, path_or_url: &str) -> Op
         let raw_path = raw_path.split(['?', '#']).next().unwrap_or("");
         path = percent_encoding::percent_decode_str(raw_path).decode_utf8_lossy().into_owned();
     }
+    let config = &state.config;
     if path.starts_with("/app_data/") {
-        let parts = crate::app_data::normalized_parts(&path)?;
-        let root = state.config.app_data_dir.join(&parts[0]);
-        let candidate = parts.iter().fold(state.config.app_data_dir.clone(), |p, s| p.join(s));
-        return existing_file_within(&candidate, &root);
+        return crate::app_data::readable_asset(config, owner, &path);
     }
     if let Some(rel) = path.strip_prefix("/static/") {
-        let root = &state.config.static_dir;
-        return existing_file_within(&root.join(rel), root);
+        let real = crate::temp_files::canonicalize(config.static_dir.join(rel)).ok()?;
+        let root = crate::temp_files::canonicalize(&config.static_dir).ok()?;
+        return (real.starts_with(&root) && real.is_file()).then_some(real);
     }
-    let p = Path::new(&path);
-    if p.is_absolute() {
-        let app_data = &state.config.app_data_dir;
-        return existing_file_within(p, app_data).or_else(|| {
-            let temp = std::env::temp_dir();
-            existing_file_within(p, &temp)
-        });
-    }
-    None
-}
-
-fn existing_file_within(candidate: &Path, root: &Path) -> Option<PathBuf> {
-    let real = crate::temp_files::canonicalize(candidate).ok()?;
-    let root = crate::temp_files::canonicalize(root).ok()?;
-    (real.starts_with(&root) && real.is_file()).then_some(real)
+    let path = Path::new(&path);
+    if path.is_absolute() { crate::app_data::readable_file(config, owner, path) } else { None }
 }
 
 /// `mimetypes.guess_type(path)[0] or "image/png"` for image files.
@@ -255,8 +242,8 @@ pub fn guess_image_mime(path: &Path) -> &'static str {
 }
 
 /// `_openai_image_part` / `_slide_image_content`.
-pub async fn image_part(state: &AppState, slide_image_url: &str) -> ContentPart {
-    if let Some(path) = resolve_app_path_to_filesystem(state, slide_image_url)
+pub async fn image_part(state: &AppState, owner: Owner, slide_image_url: &str) -> ContentPart {
+    if let Some(path) = resolve_app_path_to_filesystem(state, owner, slide_image_url)
         && let Ok(bytes) = tokio::fs::read(&path).await
     {
         return ContentPart::image_data(bytes, guess_image_mime(&path));

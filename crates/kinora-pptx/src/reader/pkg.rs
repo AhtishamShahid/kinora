@@ -82,7 +82,7 @@ impl Package {
 /// Resolve a relationship target against the source part's directory.
 #[must_use]
 pub fn resolve_target(dir: &str, target: &str) -> String {
-    let target = percent_decode(target);
+    let target = crate::percent::decode_text(target);
     let mut stack: Vec<&str> = if target.starts_with('/') { Vec::new() } else { dir.split('/').filter(|s| !s.is_empty()).collect() };
     for seg in target.split('/') {
         match seg {
@@ -96,24 +96,3 @@ pub fn resolve_target(dir: &str, target: &str) -> String {
     stack.join("/")
 }
 
-fn percent_decode(s: &str) -> String {
-    if !s.contains('%') {
-        return s.to_owned();
-    }
-    let bytes = s.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && i + 2 < bytes.len()
-            && let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16)
-        {
-            out.push(v);
-            i += 3;
-            continue;
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
