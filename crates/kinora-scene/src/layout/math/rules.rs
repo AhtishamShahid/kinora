@@ -116,7 +116,7 @@ fn attributes(e: &Element, css: &mut String) {
     if let Some(v) = e.attr("scriptlevel") {
         // Blink reads the last character of a signed level.
         let signed = v.starts_with(['+', '-']);
-        let digits = if signed { &v[v.len() - 1..] } else { v };
+        let digits = if signed { v.char_indices().next_back().map_or(v, |(at, _)| &v[at..]) } else { v };
         if digits.parse::<u16>().is_ok() {
             add("math-depth", &if signed { format!("add({v})") } else { v.to_owned() });
         }

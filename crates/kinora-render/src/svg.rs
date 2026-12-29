@@ -21,6 +21,9 @@ pub fn parse<S: std::hash::BuildHasher + Sync>(
     size: Option<(f32, f32)>,
     images: &HashMap<String, Vec<u8>, S>,
 ) -> Option<usvg::Tree> {
+    if too_deep(markup) {
+        return None;
+    }
     let text = match size {
         Some((w, h)) => set_root_size(markup, w, h),
         None => markup.to_owned(),
@@ -33,6 +36,54 @@ pub fn parse<S: std::hash::BuildHasher + Sync>(
         },
     };
     usvg::Tree::from_str(&text, &opt, &resolvers).ok()
+}
+
+/// Elements in elements that are drawn: reading, converting and drawing a picture each take stack for
+/// every level.
+const MAX_DEPTH: usize = 100;
+
+/// Whether the elements of `markup` are nested too deep to be read.
+pub(crate) fn too_deep(markup: &str) -> bool {
+    let mut depth = 0usize;
+    let mut rest = markup;
+    while let Some(at) = rest.find('<') {
+        rest = &rest[at + 1..];
+        // Text in these is no markup.
+        if let Some(end) = [("!--", "-->"), ("![CDATA[", "]]>")].iter().find_map(|(from, to)| rest.starts_with(from).then_some(to)) {
+            rest = rest.find(end).map_or("", |at| &rest[at..]);
+            continue;
+        }
+        if rest.starts_with('/') {
+            depth = depth.saturating_sub(1);
+            continue;
+        }
+        if !rest.starts_with(['!', '?']) {
+            let mut quote = None;
+            let end = rest.find(|c| match quote {
+                Some(q) => {
+                    if c == q {
+                        quote = None;
+                    }
+                    false
+                }
+                None => {
+                    if matches!(c, '"' | '\'') {
+                        quote = Some(c);
+                    }
+                    c == '>'
+                }
+            });
+            let Some(end) = end else { return false };
+            if !rest[..end].ends_with('/') {
+                depth += 1;
+                if depth > MAX_DEPTH {
+                    return true;
+                }
+            }
+            rest = &rest[end..];
+        }
+    }
+    false
 }
 
 fn image_kind(bytes: &[u8]) -> Option<usvg::ImageKind> {

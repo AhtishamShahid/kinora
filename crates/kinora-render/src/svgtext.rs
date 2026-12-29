@@ -65,7 +65,7 @@ pub(crate) fn outlined(
     images: &mut HashMap<String, Vec<u8>>,
     shape: &mut Shape<'_>,
 ) -> Option<String> {
-    if !markup.contains("<text") {
+    if !markup.contains("<text") || crate::svg::too_deep(markup) {
         return None;
     }
     let options = ParsingOptions {

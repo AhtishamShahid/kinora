@@ -662,9 +662,22 @@ pub fn parse_declarations(body: &str) -> Vec<Decl> {
     out
 }
 
+fn deepest_parenthesis(s: &str) -> usize {
+    let (mut depth, mut deepest) = (0usize, 0);
+    for b in s.bytes() {
+        match b {
+            b'(' => depth += 1,
+            b')' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        deepest = deepest.max(depth);
+    }
+    deepest
+}
+
 /// `nesting` is what `&` stands for.
 fn parse_selector(s: &str, nesting: &PseudoClass) -> Option<Selector> {
-    if s.is_empty() || s.len() > 10_000 {
+    if s.is_empty() || s.len() > 10_000 || deepest_parenthesis(s) > usize::from(MAX_NESTING) {
         return None;
     }
     let mut compounds: Vec<Compound> = Vec::new();
@@ -1040,7 +1053,8 @@ fn nth(a: i32, b: i32, i: i32) -> bool {
     if a == 0 {
         return i == b;
     }
-    let d = i - b;
+    let d = i64::from(i) - i64::from(b);
+    let a = i64::from(a);
     d % a == 0 && d / a >= 0
 }
 

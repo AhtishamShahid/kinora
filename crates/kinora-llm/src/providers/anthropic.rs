@@ -804,10 +804,21 @@ fn parse_partial_json(buf: &str) -> Value {
         }
         // Drop the last token and retry.
         let cut = attempt.rfind([',', '{', '[']).unwrap_or(0);
-        attempt[..=cut.min(attempt.len().saturating_sub(1))].clone_into(&mut candidate);
+        attempt.get(..=cut).unwrap_or_default().clone_into(&mut candidate);
         if cut == 0 {
             break;
         }
     }
     Value::Object(Map::new())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn partial_json() {
+        for text in ["", " ", ",", "\n,", "\u{e9}", "\u{e9}{", "{\u{e9},"] {
+            assert_eq!(super::parse_partial_json(text), serde_json::json!({}), "{text:?}");
+        }
+        assert_eq!(super::parse_partial_json("{\"a\": [1, \"\u{e9}"), serde_json::json!({"a": [1, "\u{e9}"]}));
+    }
 }

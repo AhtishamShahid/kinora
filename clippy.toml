@@ -1,0 +1,9 @@
+# `fancy_regex` gives up on some inputs: then these panic, or their iterators return the same error for ever.
+disallowed-methods = [
+    { path = "fancy_regex::Regex::replace", reason = "panics; use `try_replacen`", allow-invalid = true },
+    { path = "fancy_regex::Regex::replace_all", reason = "panics; use `try_replacen`", allow-invalid = true },
+    { path = "fancy_regex::Regex::replacen", reason = "panics; use `try_replacen`", allow-invalid = true },
+    { path = "fancy_regex::Regex::find_iter", reason = "can repeat an error for ever; stop at the first", allow-invalid = true },
+    { path = "fancy_regex::Regex::captures_iter", reason = "can repeat an error for ever; stop at the first", allow-invalid = true },
+    { path = "fancy_regex::Regex::split", reason = "can repeat an error for ever; stop at the first", allow-invalid = true },
+]

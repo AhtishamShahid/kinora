@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 
 use super::js;
+use super::render::MAX_LINES;
 use super::text::{
     TextMeasure, display_text, measure_no_wrap_text_width, raw_font, raw_text_content, split_lines,
 };
@@ -270,6 +271,9 @@ fn child_cross_size(
     clamp_layout_size(explicit.unwrap_or(inferred), child, dim, cross)
 }
 
+/// Cells taken in a grid before spans are ignored.
+const MAX_OCCUPIED: usize = 200_000;
+
 #[derive(Clone, Copy)]
 struct Placement {
     col: usize,
@@ -308,11 +312,9 @@ fn place_grid_children(
                 .unwrap_or(1.0)
                 .floor(),
         );
-        let row_span_n = if row_span.is_finite() {
-            row_span as usize
-        } else {
-            usize::MAX / 4
-        };
+        let row_span_n = row_span.min(MAX_LINES) as usize;
+        // Many large spans are taken for single cells.
+        let (column_span, row_span_n) = if occupied.len() > MAX_OCCUPIED { (1, 1) } else { (column_span, row_span_n) };
         let (mut pr, mut pc) = (0, 0);
         loop {
             let mut placed = false;
@@ -695,12 +697,13 @@ fn grid_counts(parent: &Rec, children: &[&Rec]) -> (usize, Option<f64>, Vec<Plac
     } else {
         explicit_columns.len() as f64
     });
-    let columns = js::max(1.0, column_count.floor()) as usize;
+    let columns = js::max(1.0, column_count.floor()).min(MAX_LINES) as usize;
     let declared_rows = rnum(parent.get("rows")).or(if explicit_rows.is_empty() {
         None
     } else {
         Some(explicit_rows.len() as f64)
     });
+    let declared_rows = declared_rows.map(|r| r.min(MAX_LINES));
     let placements = place_grid_children(children, columns, declared_rows);
     let rows = js::max_of(
         std::iter::once(declared_rows.unwrap_or(1.0))

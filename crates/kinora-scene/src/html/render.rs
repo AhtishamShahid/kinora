@@ -346,7 +346,7 @@ impl Ctx<'_> {
             );
         }
         let row_count = rows.len().max(1);
-        let col_count = rows.iter().map(Vec::len).max().unwrap_or(0).max(1);
+        let col_count = rows.iter().map(Vec::len).max().unwrap_or(0).min(MAX_CELLS / row_count).max(1);
         let table_font = table_base_font(item);
         let empty_cell = Value::Object(Map::new());
         let mut cells = String::new();
@@ -451,13 +451,13 @@ impl Ctx<'_> {
         clippy::cast_sign_loss
     )]
     fn render_grid(&self, item: &Rec, mode: Mode) -> String {
-        let columns = js::max(1.0, rnum(item.get("columns")).unwrap_or(1.0).floor());
+        let columns = js::max(1.0, rnum(item.get("columns")).unwrap_or(1.0).floor()).min(MAX_LINES);
         let gap = rnum(item.get("gap")).unwrap_or(0.0);
         let row_gap = rnum(nn(item.get("rowGap"), item.get("row_gap"))).unwrap_or(gap);
         let column_gap = rnum(nn(item.get("columnGap"), item.get("column_gap"))).unwrap_or(gap);
         let children_list = read_layout_children(item);
         let rendered_rows = js::max(1.0, (children_list.len() as f64 / columns).ceil());
-        let rows = rnum(item.get("rows")).map(|r| js::max(1.0, r.floor()));
+        let rows = rnum(item.get("rows")).map(|r| js::max(1.0, r.floor()).min(MAX_LINES));
         let size = rec(item.get("size"));
         let explicit_height = rnum(size.get("height"));
         let explicit_width = rnum(size.get("width"));
@@ -866,6 +866,29 @@ fn is_component(item: &Rec) -> bool {
         && ty.is_none_or(|t| !ELEMENT_TYPES.contains(&t))
 }
 
+/// Elements that repeating an item may make in all, lists in lists included.
+const MAX_REPEATED: usize = 500;
+
+/// Columns and rows of a grid.
+pub(super) const MAX_LINES: f64 = 200.0;
+
+/// Cells of a table.
+const MAX_CELLS: usize = 5_000;
+
+/// The elements a value makes when its lists are repeated.
+fn elements_made(v: &Value) -> usize {
+    match v {
+        Value::Array(a) => a.iter().map(elements_made).fold(0, usize::saturating_add),
+        Value::Object(o) => {
+            let inner = o.values().map(elements_made).fold(1, usize::saturating_add);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let count = if o.contains_key("item") { rnum(o.get("count")).unwrap_or(1.0).max(1.0) as usize } else { 1 };
+            inner.saturating_mul(count)
+        }
+        _ => 0,
+    }
+}
+
 fn read_layout_children(item: &Rec) -> Vec<Value> {
     let children = arr(item.get("children"));
     if !children.is_empty() {
@@ -879,7 +902,10 @@ fn read_layout_children(item: &Rec) -> Vec<Value> {
     let count = js::max(0.0, rnum(item.get("count")).unwrap_or(0.0).floor());
     match child {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        Some(c) if count > 0.0 => vec![Value::Object(c.clone()); count as usize],
+        Some(c) if count > 0.0 => {
+            let most = (MAX_REPEATED / c.values().map(elements_made).fold(1, usize::saturating_add)).max(1);
+            vec![Value::Object(c.clone()); (count as usize).min(most)]
+        }
         _ => Vec::new(),
     }
 }

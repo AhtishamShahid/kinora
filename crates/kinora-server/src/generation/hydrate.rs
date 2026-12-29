@@ -37,7 +37,7 @@ fn table_cell_stroke() -> Value {
 }
 
 fn sub_numeric(name: &str, rep: &str) -> String {
-    NUMERIC_TOKEN.replace_all(name, rep).into_owned()
+    NUMERIC_TOKEN.try_replacen(name, 0, rep).map_or_else(|_| name.to_owned(), std::borrow::Cow::into_owned)
 }
 
 /// `_template_component_content_keys`.

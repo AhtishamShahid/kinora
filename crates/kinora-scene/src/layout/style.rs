@@ -1663,11 +1663,23 @@ fn compute_value(name: &str, v: &str, cx: LenCtx, parent: &Style) -> Option<Stri
     }
 }
 
-/// `v` with its products of an angle and numbers (`calc(90deg * -1)`) worked out.
+/// `v` with its products of an angle and numbers (`calc(90deg * -1)`) worked out, up to the first
+/// other `calc()`.
 fn plain_angles(v: &str) -> Option<String> {
-    let at = v.find("calc(")?;
-    let len = v[at..].find(')')?;
-    let inner = &v[at + "calc(".len()..at + len];
+    let mut out = String::new();
+    let mut rest = v;
+    while let Some((before, angle, after)) = first_angle(rest) {
+        out.push_str(before);
+        out.push_str(&angle);
+        rest = after;
+    }
+    (rest.len() < v.len()).then(|| out + rest)
+}
+
+/// What is before the first `calc()`, its angle, and what is after it.
+fn first_angle(v: &str) -> Option<(&str, String, &str)> {
+    let (before, rest) = v.split_once("calc(")?;
+    let (inner, after) = rest.split_once(')')?;
     let mut angle = 1.0f64;
     let mut unit = "";
     for factor in inner.split('*') {
@@ -1682,11 +1694,7 @@ fn plain_angles(v: &str) -> Option<String> {
             angle /= by.trim().parse::<f64>().ok()?;
         }
     }
-    if !matches!(unit, "deg" | "turn" | "rad" | "grad") || !angle.is_finite() {
-        return None;
-    }
-    let rest = &v[at + len + 1..];
-    Some(format!("{}{}{unit}{}", &v[..at], fmt_num(angle), plain_angles(rest).unwrap_or_else(|| rest.to_owned())))
+    (matches!(unit, "deg" | "turn" | "rad" | "grad") && angle.is_finite()).then(|| (before, format!("{}{unit}", fmt_num(angle)), after))
 }
 
 /// `path('…')` → `path("…")` as Chromium serialises it.

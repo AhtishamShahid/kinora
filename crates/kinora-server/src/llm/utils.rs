@@ -432,9 +432,13 @@ pub fn message_content_to_text(content: &Content) -> Option<String> {
 pub mod dirtyjson {
     use serde_json::{Map, Number, Value};
 
+    /// `serde_json` reads no deeper values either, so they could not be stored.
+    const MAX_DEPTH: usize = 127;
+
     struct P<'a> {
         s: &'a [u8],
         i: usize,
+        depth: usize,
     }
 
     impl P<'_> {
@@ -465,8 +469,13 @@ pub mod dirtyjson {
         fn value(&mut self) -> Option<Value> {
             self.ws();
             match self.peek()? {
-                b'{' => self.object(),
-                b'[' => self.array(),
+                b'{' | b'[' if self.depth == MAX_DEPTH => None,
+                c @ (b'{' | b'[') => {
+                    self.depth += 1;
+                    let value = if c == b'{' { self.object() } else { self.array() };
+                    self.depth -= 1;
+                    value
+                }
                 b'"' | b'\'' => self.string().map(Value::String),
                 _ => self.literal(),
             }
@@ -615,7 +624,7 @@ pub mod dirtyjson {
         if let Ok(v) = serde_json::from_str(text) {
             return Some(v);
         }
-        let mut p = P { s: text.as_bytes(), i: 0 };
+        let mut p = P { s: text.as_bytes(), i: 0, depth: 0 };
         let v = p.value()?;
         p.ws();
         (p.i == p.s.len()).then_some(v)
@@ -633,6 +642,14 @@ mod tests {
         assert_eq!(estimate_text_tokens("abcdef"), 2); // round(1.5) == 2
         assert_eq!(estimate_text_tokens("abcdefghij"), 2); // round(2.5) == 2
         assert_eq!(estimate_thinking_tokens("abcde"), 2);
+    }
+
+    #[test]
+    fn structured_content_is_not_too_deep() {
+        assert_eq!(dirtyjson::loads(&"[".repeat(200_000)), None);
+        let nested = |n| format!("{}{}", "[".repeat(n), ",]".repeat(n).replacen(',', "", 1));
+        assert!(dirtyjson::loads(&nested(127)).is_some_and(|v| serde_json::from_str::<Value>(&v.to_string()).is_ok()));
+        assert_eq!(dirtyjson::loads(&nested(128)), None);
     }
 
     #[test]

@@ -310,26 +310,30 @@ fn restore_list(text: &str) -> Option<Vec<String>> {
 }
 
 fn restore_block(text: &str) -> Vec<String> {
-    let text = text.trim();
-    if text.is_empty() {
-        return Vec::new();
-    }
-    if let Some(c) = HEADING.captures(text) {
-        let (title, rest) = split_heading_line(c.get(2).map_or("", |m| m.as_str()));
-        let mut out = vec![format!("{} {title}", &c[1])];
-        out.extend(restore_block(&rest));
-        return out;
-    }
-    for restore in [restore_table as fn(&str) -> Option<Vec<String>>, restore_list] {
-        if let Some(mut parts) = restore(text) {
-            parts.push(String::new());
-            let mut out = restore_block(&parts[0]);
-            out.push(parts[1].clone());
-            out.extend(restore_block(&parts[2]));
-            return out;
+    let mut out = Vec::new();
+    // What is still to do, the first last, and whether it is done but for its turn.
+    let mut left = vec![(text.to_owned(), false)];
+    while let Some((text, done)) = left.pop() {
+        if done {
+            out.push(text);
+            continue;
+        }
+        let text = text.trim();
+        if text.is_empty() {
+            continue;
+        }
+        if let Some(c) = HEADING.captures(text) {
+            let (title, rest) = split_heading_line(c.get(2).map_or("", |m| m.as_str()));
+            out.push(format!("{} {title}", &c[1]));
+            left.push((rest, false));
+        } else if let Some(parts) = restore_table(text).or_else(|| restore_list(text)) {
+            // Before, the table or list itself, and after it.
+            left.extend(parts.into_iter().zip([false, true, false]).rev());
+        } else {
+            out.push(text.to_owned());
         }
     }
-    vec![text.to_owned()]
+    out
 }
 
 /// `restore_flattened_markdown`.
@@ -360,6 +364,14 @@ mod tests {
             ("Quarterly Team Review".into(), "The team closed the quarter well.".into())
         );
         assert_eq!(split_heading_line("Coffee 2026"), ("Coffee 2026".into(), String::new()));
+    }
+
+    #[test]
+    fn restores_many_blocks() {
+        assert_eq!(restore_flattened_markdown(&"# a. B c ".repeat(5_000)).matches("# ").count(), 5_000);
+        for text in ["| a | |---| b ", "- | a | |---| ", "#", "a - b 1. c "] {
+            assert!(!restore_flattened_markdown(&text.repeat(5_000)).is_empty());
+        }
     }
 
     #[test]

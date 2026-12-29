@@ -997,7 +997,10 @@ pub fn markdown_to_plain_chart_text(value: &str) -> String {
         .collect();
     let mut s = lines.join("\n");
     for (re, rep) in MD_RES.iter() {
-        s = re.replace_all(&s, *rep).into_owned();
+        // Text that is too much for a pattern stays as it is.
+        if let Ok(new) = re.try_replacen(&s, 0, *rep) {
+            s = new.into_owned();
+        }
     }
     js::trim(&s).to_owned()
 }

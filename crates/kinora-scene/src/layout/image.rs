@@ -43,20 +43,17 @@ pub fn image_size(b: &[u8]) -> Option<(u32, u32)> {
         }
         return None;
     }
-    let head = std::str::from_utf8(&b[..b.len().min(4096)]).ok()?;
+    let head = &b[..b.len().min(4096)];
+    // The end may be in the middle of a character.
+    let head = std::str::from_utf8(head).or_else(|e| std::str::from_utf8(&head[..e.valid_up_to()])).ok()?;
     if let Some(p) = head.find("<svg") {
         let tag = &head[p..head[p..].find('>').map_or(head.len(), |e| p + e)];
         let attr = |name: &str| -> Option<f32> {
             let k = tag.find(&format!(" {name}="))? + name.len() + 2;
-            let q = tag[k..].chars().next()?;
-            let rest = &tag[k + 1..];
-            let v = &rest[..rest.find(q)?];
-            v.trim_end_matches("px").parse().ok()
+            quoted(&tag[k..])?.trim_end_matches("px").parse().ok()
         };
         let vb = tag.find("viewBox=").and_then(|k| {
-            let q = tag[k + 8..].chars().next()?;
-            let rest = &tag[k + 9..];
-            let v: Vec<f32> = rest[..rest.find(q)?].split([' ', ',']).filter_map(|x| x.parse().ok()).collect();
+            let v: Vec<f32> = quoted(&tag[k + 8..])?.split([' ', ',']).filter_map(|x| x.parse().ok()).collect();
             (v.len() == 4).then(|| (v[2], v[3]))
         });
         let (w, h) = match (attr("width"), attr("height"), vb) {
@@ -72,6 +69,14 @@ pub fn image_size(b: &[u8]) -> Option<(u32, u32)> {
         return Some((w.round() as u32, h.round() as u32));
     }
     None
+}
+
+/// The text up to the second one of the first character.
+fn quoted(text: &str) -> Option<&str> {
+    let mut chars = text.chars();
+    let quote = chars.next()?;
+    let rest = chars.as_str();
+    rest.find(quote).map(|end| &rest[..end])
 }
 
 /// Chromium applies EXIF orientation (image-orientation: from-image).

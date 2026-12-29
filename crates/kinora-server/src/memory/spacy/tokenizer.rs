@@ -119,7 +119,8 @@ impl Tokenizer {
 
     fn find_infix(&self, s: &str) -> Vec<(usize, usize)> {
         let Some(r) = &self.infix else { return Vec::new() };
-        r.find_iter(s).filter_map(Result::ok).map(|m| (m.start(), m.end())).collect()
+        #[expect(clippy::disallowed_methods, reason = "stops at the first error")]
+        r.find_iter(s).map_while(Result::ok).map(|m| (m.start(), m.end())).collect()
     }
 
     fn url_match(&self, s: &str) -> bool {

@@ -604,7 +604,7 @@ fn configuration(message: &str) -> LlmError {
 
 /// `_decode_image_data_uri`.
 fn decode_data_uri(uri: &str, fallback: Option<&str>) -> Result<Option<(Vec<u8>, String)>> {
-    if uri.len() < 5 || !uri[..5].eq_ignore_ascii_case("data:") {
+    if !uri.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("data:")) {
         return Ok(None);
     }
     let Some((metadata, payload)) = uri[5..].split_once(',') else {
@@ -1140,6 +1140,12 @@ async fn access_token(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn data_uris() {
+        assert_eq!(super::decode_data_uri("abcd\u{e9}", None).expect("no data URI"), None);
+        assert_eq!(super::decode_data_uri("DATA:image/png;base64,AA==", None).expect("image"), Some((vec![0], "image/png".to_owned())));
+    }
+
     use super::*;
 
     /// Signed by Python's `cryptography` (`tools/auth/gen_jwt.py`); RS256 is deterministic.

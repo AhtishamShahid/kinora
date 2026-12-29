@@ -308,10 +308,6 @@ fn re(p: &str) -> Regex {
     Regex::new(&py_pattern(p)).unwrap_or_else(|e| panic!("invalid regex {p}: {e}"))
 }
 
-fn fre(p: &str) -> fancy_regex::Regex {
-    fancy_regex::Regex::new(&py_pattern(p)).unwrap_or_else(|e| panic!("invalid regex {p}: {e}"))
-}
-
 static DECK_TITLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)<!--\s*PRESENTATION_TITLE\s*:\s*(.*?)\s*-->"));
 static SLIDE_BLOCK: LazyLock<Regex> = LazyLock::new(|| re(r"(?is)<!--\s*SLIDE_START\s*-->\s*(.*?)\s*<!--\s*SLIDE_END\s*-->"));
 static SLIDE_START: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)<!--\s*SLIDE_START\s*-->"));
@@ -321,12 +317,12 @@ static UNSAFE_DOCUMENT_TAGS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)</?(?:html|head|body|style|link|meta|base|iframe|object|embed|form)\b[^>]*>"));
 static SCRIPT_TAG: LazyLock<Regex> = LazyLock::new(|| re(r"(?is)<script\b([^>]*)>(.*?)</script\b[^>]*>"));
 static EVENT_HANDLER: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)"#));
-static JAVASCRIPT_URL: LazyLock<fancy_regex::Regex> = LazyLock::new(|| fre(r#"(?i)\s+(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2"#));
+static JAVASCRIPT_URL: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)\s+(?:href|src)\s*=\s*(?:"\s*javascript:[^"']*"|'\s*javascript:[^"']*')"#));
 static UNSAFE_CHART_SCRIPT: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|eval)\s*\(|\bimport\s*\(|\bwindow\s*\.\s*(?:parent|top|opener|localStorage|sessionStorage)\b|\b(?:parent|top|opener|localStorage|sessionStorage)\s*(?:\.|\[)|\b(?:document|window)\s*\.\s*(?:cookie|location)\b|\bnavigator\s*\.\s*sendBeacon\b|\bwindow\s*\.\s*open\s*\(")
 });
 static UNSAFE_FUNCTION_CONSTRUCTOR: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:new\s+)?Function\s*\("));
-static CHART_CANVAS: LazyLock<fancy_regex::Regex> = LazyLock::new(|| fre(r#"(?i)<canvas\b[^>]*\bid\s*=\s*(["'])(chart-[a-z0-9_-]+)\1"#));
+static CHART_CANVAS: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)<canvas\b[^>]*\bid\s*=\s*(?:"(chart-[a-z0-9_-]+)"|'(chart-[a-z0-9_-]+)')"#));
 static CHART_INITIALIZER: LazyLock<Regex> = LazyLock::new(|| re(r"\bnew\s+(?:window\.)?Chart\s*\("));
 static SCRIPT_SRC: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bsrc\s*="));
 static SECTION_OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^\s*<section\b([^>]*)>"));
@@ -359,7 +355,7 @@ fn sanitize_script(c: &regex::Captures<'_>) -> String {
 }
 
 fn validate_chart_initializers(html: &str) -> GenResult<()> {
-    let ids: Vec<String> = CHART_CANVAS.captures_iter(html).filter_map(Result::ok).filter_map(|c| c.get(2).map(|m| m.as_str().to_owned())).collect();
+    let ids: Vec<String> = CHART_CANVAS.captures_iter(html).filter_map(|c| c.get(1).or_else(|| c.get(2)).map(|m| m.as_str().to_owned())).collect();
     if ids.is_empty() {
         return Ok(());
     }
@@ -520,17 +516,17 @@ fn parse_deck(response: &str, expected: usize, title_slide: bool, toc: bool, sta
 
 mod layout {
     //! `utils/smart_slide_layout.py`.
+    use std::collections::BTreeMap;
     use std::sync::LazyLock;
 
     use regex::Regex;
 
-    const SLIDE_WIDTH: f64 = 1280.0;
-    const SLIDE_HEIGHT: f64 = 720.0;
+    const SLIDE: (Option<f64>, Option<f64>) = (Some(1280.0), Some(720.0));
     const VOID_TAGS: &[&str] = &["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
     const MEDIA_TAGS: &[&str] = &["canvas", "img", "svg", "table", "video"];
 
     use super::pyhtml::{Event, Parser};
-    use crate::py::{collapse_ws, py_casefold, py_split, py_strip};
+    use crate::py::{py_casefold, py_split, py_strip};
 
     fn re(p: &str) -> Regex {
         Regex::new(&super::py_pattern(p)).unwrap_or_else(|e| panic!("invalid regex {p}: {e}"))
@@ -558,14 +554,8 @@ mod layout {
             // dict(attrs): the last duplicate wins.
             self.attrs.iter().rev().find(|(k, _)| k == name).map_or("", |(_, v)| v.as_str())
         }
-        fn classes(&self) -> Vec<&str> {
-            let mut out: Vec<&str> = Vec::new();
-            for c in py_split(self.attr("class")) {
-                if !out.contains(&c) {
-                    out.push(c);
-                }
-            }
-            out
+        fn classes(&self) -> impl Iterator<Item = &str> {
+            py_split(self.attr("class"))
         }
         fn has_class(&self, c: &str) -> bool {
             py_split(self.attr("class")).any(|x| x == c)
@@ -640,38 +630,47 @@ mod layout {
         attrs.into_iter().map(|(k, v)| (py_casefold(&k), v.unwrap_or_default())).collect()
     }
 
-    fn walk(t: &Tree, id: usize, out: &mut Vec<usize>) {
-        out.push(id);
-        for &c in &t.nodes[id].children {
-            walk(t, c, out);
-        }
+    /// What a node takes from its parents and from what is in it. Nodes are numbered in document
+    /// order, so one pass in each direction finds it, however deep they are.
+    struct Facts {
+        /// `_visible_text` is not empty.
+        text: Vec<bool>,
+        media: Vec<bool>,
+        decorative: Vec<bool>,
+        size: Vec<(Option<f64>, Option<f64>)>,
     }
 
-    fn visible_text(t: &Tree, id: usize) -> String {
-        let n = &t.nodes[id];
-        let mut parts: Vec<String> = n.text.clone();
-        for &c in &n.children {
-            if !matches!(t.nodes[c].tag.as_str(), "script" | "style") {
-                parts.push(visible_text(t, c));
+    impl Facts {
+        fn of(t: &Tree) -> Self {
+            let mut f = Self {
+                text: t.nodes.iter().map(|n| n.text.iter().any(|s| !py_strip(s).is_empty())).collect(),
+                media: t.nodes.iter().map(|n| MEDIA_TAGS.contains(&n.tag.as_str())).collect(),
+                decorative: Vec::with_capacity(t.nodes.len()),
+                size: Vec::with_capacity(t.nodes.len()),
+            };
+            for (id, n) in t.nodes.iter().enumerate().rev() {
+                if let Some(p) = n.parent {
+                    f.text[p] |= f.text[id] && !matches!(n.tag.as_str(), "script" | "style");
+                    f.media[p] |= f.media[id];
+                }
             }
-        }
-        collapse_ws(&parts.join(" "))
-    }
-
-    fn contains_media(t: &Tree, id: usize) -> bool {
-        MEDIA_TAGS.contains(&t.nodes[id].tag.as_str()) || t.nodes[id].children.iter().any(|&c| contains_media(t, c))
-    }
-
-    fn is_decorative(t: &Tree, id: usize) -> bool {
-        let mut cur = Some(id);
-        while let Some(c) = cur {
-            let n = &t.nodes[c];
-            if py_casefold(n.attr("aria-hidden")) == "true" || py_casefold(n.attr("data-decorative")) == "true" {
-                return true;
+            for n in &t.nodes {
+                let own = ["aria-hidden", "data-decorative"].iter().any(|a| py_casefold(n.attr(a)) == "true");
+                f.decorative.push(own || n.parent.is_some_and(|p| f.decorative[p]));
+                f.size.push(match n.parent {
+                    None => SLIDE,
+                    Some(p) => (
+                        if n.has_class("w-full") { f.size[p].0 } else { dimension(n, "width") },
+                        if n.has_class("h-full") { f.size[p].1 } else { dimension(n, "height") },
+                    ),
+                });
             }
-            cur = n.parent;
+            f
         }
-        false
+
+        fn parent_size(&self, n: &Node) -> (Option<f64>, Option<f64>) {
+            n.parent.map_or(SLIDE, |p| self.size[p])
+        }
     }
 
     fn is_positioned(n: &Node) -> bool {
@@ -711,33 +710,13 @@ mod layout {
         dimension(n, e)
     }
 
-    fn size(t: &Tree, id: usize) -> (Option<f64>, Option<f64>) {
-        let n = &t.nodes[id];
-        let Some(parent) = n.parent else { return (Some(SLIDE_WIDTH), Some(SLIDE_HEIGHT)) };
-        let mut w = dimension(n, "width");
-        let mut h = dimension(n, "height");
-        if n.has_class("w-full") {
-            w = size(t, parent).0;
-        }
-        if n.has_class("h-full") {
-            h = size(t, parent).1;
-        }
-        (w, h)
-    }
-
-    fn parent_size(t: &Tree, id: usize) -> (Option<f64>, Option<f64>) {
-        t.nodes[id].parent.map_or((Some(SLIDE_WIDTH), Some(SLIDE_HEIGHT)), |p| size(t, p))
-    }
-
     fn truthy(v: Option<f64>) -> bool {
         v.is_some_and(|x| x != 0.0)
     }
 
-    fn positioned_rect(t: &Tree, id: usize) -> Option<(f64, f64, f64, f64)> {
-        let n = &t.nodes[id];
-        let (pw, ph) = parent_size(t, id);
+    fn positioned_rect(n: &Node, own: (Option<f64>, Option<f64>), (pw, ph): (Option<f64>, Option<f64>)) -> Option<(f64, f64, f64, f64)> {
         let (mut left, right, mut top, bottom) = (edge(n, "left"), edge(n, "right"), edge(n, "top"), edge(n, "bottom"));
-        let (mut w, mut h) = size(t, id);
+        let (mut w, mut h) = own;
         if w.is_none()
             && let (Some(l), Some(r)) = (left, right)
             && truthy(pw)
@@ -778,62 +757,52 @@ mod layout {
     pub fn inspect(html: &str) -> Vec<String> {
         let t = parse(html);
         let Some(&root) = t.roots.first() else { return Vec::new() };
-        let mut issues: Vec<&str> = Vec::new();
-        let mut by_parent: Vec<(Option<usize>, Vec<Rect>)> = Vec::new();
-        let mut order = Vec::new();
-        walk(&t, root, &mut order);
-        for id in order {
+        let mut found: Vec<&str> = Vec::new();
+        let mut issue = |text| {
+            if !found.contains(&text) {
+                found.push(text);
+            }
+        };
+        let mut by_parent: BTreeMap<Option<usize>, Vec<Rect>> = BTreeMap::new();
+        let facts = Facts::of(&t);
+        // The first root and what is in it.
+        for id in root + 1..t.roots.get(1).copied().unwrap_or(t.nodes.len()) {
             let n = &t.nodes[id];
-            let meaningful = !visible_text(&t, id).is_empty() || contains_media(&t, id);
-            if id == root || !meaningful || is_decorative(&t, id) {
+            let meaningful = facts.text[id] || facts.media[id];
+            if !meaningful || facts.decorative[id] {
                 continue;
             }
-            if n.classes().iter().any(|c| NEGATIVE_CLASS.is_match(c)) || NEGATIVE_STYLE.is_match(n.attr("style")) {
-                issues.push("Meaningful content uses a negative margin or translation that can overlap nearby content.");
+            if n.classes().any(|c| NEGATIVE_CLASS.is_match(c)) || NEGATIVE_STYLE.is_match(n.attr("style")) {
+                issue("Meaningful content uses a negative margin or translation that can overlap nearby content.");
             }
             let hidden = n.has_class("overflow-hidden") || n.style("overflow").is_some_and(|s| py_casefold(&s) == "hidden");
-            if hidden && !visible_text(&t, id).is_empty() {
-                issues.push("A nested container hides text overflow instead of fitting all text visibly.");
+            if hidden && facts.text[id] {
+                issue("A nested container hides text overflow instead of fitting all text visibly.");
             }
             if !is_positioned(n) {
                 continue;
             }
-            let Some(rect) = positioned_rect(&t, id) else {
-                issues.push(
+            let Some(rect) = positioned_rect(n, facts.size[id], facts.parent_size(n)) else {
+                issue(
                     "Absolutely positioned meaningful content is missing a complete pixel box; use flex/grid or provide left/top/width/height.",
                 );
                 continue;
             };
             let (x, y, w, h) = rect;
-            let (pw, ph) = parent_size(&t, id);
+            let (pw, ph) = facts.parent_size(n);
             if w <= 0.0 || h <= 0.0 || x < 0.0 || y < 0.0 {
-                issues.push("Positioned meaningful content has invalid or off-canvas geometry.");
+                issue("Positioned meaningful content has invalid or off-canvas geometry.");
             } else if pw.is_some_and(|p| x + w > p + 1.0) {
-                issues.push("Positioned meaningful content crosses the right slide/container boundary.");
+                issue("Positioned meaningful content crosses the right slide/container boundary.");
             } else if ph.is_some_and(|p| y + h > p + 1.0) {
-                issues.push("Positioned meaningful content crosses the bottom slide/container boundary.");
+                issue("Positioned meaningful content crosses the bottom slide/container boundary.");
             }
-            match by_parent.iter_mut().find(|(p, _)| *p == n.parent) {
-                Some((_, v)) => v.push(rect),
-                None => by_parent.push((n.parent, vec![rect])),
-            }
+            by_parent.entry(n.parent).or_default().push(rect);
         }
-        for (_, siblings) in &by_parent {
-            for (i, a) in siblings.iter().enumerate() {
-                for b in &siblings[i + 1..] {
-                    if overlap(*a, *b) {
-                        issues.push("Absolutely positioned sibling content boxes overlap; reflow them with flex/grid and explicit gaps.");
-                    }
-                }
-            }
+        if by_parent.values().any(|boxes| boxes.iter().enumerate().any(|(i, a)| boxes[i + 1..].iter().any(|b| overlap(*a, *b)))) {
+            issue("Absolutely positioned sibling content boxes overlap; reflow them with flex/grid and explicit gaps.");
         }
-        let mut out: Vec<String> = Vec::new();
-        for i in issues {
-            if !out.iter().any(|o| o == i) {
-                out.push(i.to_owned());
-            }
-        }
-        out
+        found.into_iter().map(str::to_owned).collect()
     }
 
     #[cfg(test)]
@@ -847,6 +816,14 @@ mod layout {
             assert_eq!(issues.len(), 2, "{issues:?}");
             assert!(issues[0].starts_with("A nested container"));
             assert!(issues[1].starts_with("Absolutely positioned sibling"));
+        }
+
+        #[test]
+        fn deep_and_long_slides() {
+            let deep = "<div class=\"absolute inset-0 w-full h-full\">".repeat(20_000);
+            assert!(inspect(&format!("<section>{deep}x")).is_empty());
+            let long = "<p class=\"absolute left-0 top-0 w-10 h-10\">x</p>".repeat(20_000);
+            assert_eq!(inspect(&format!("<section>{long}</section>")).len(), 1);
         }
 
         #[test]

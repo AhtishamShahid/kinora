@@ -97,7 +97,8 @@ fn parse_chart_number(value: &str) -> Option<Value> {
 fn fancy_split<'a>(re: &fancy_regex::Regex, text: &'a str) -> Vec<&'a str> {
     let mut out = Vec::new();
     let mut last = 0;
-    for m in re.find_iter(text).flatten() {
+    #[expect(clippy::disallowed_methods, reason = "stops at the first error")]
+    for m in re.find_iter(text).map_while(Result::ok) {
         out.push(&text[last..m.start()]);
         last = m.end();
     }

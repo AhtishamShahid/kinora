@@ -92,7 +92,12 @@ fn compute(prop: &str, v: &str, parent: &str) -> String {
                 CURRENT.to_owned()
             } else if let Some(u) = super::css::css_url(v) {
                 let rest = v[v.find(')').map_or(v.len(), |p| p + 1)..].trim();
-                if rest.is_empty() { format!("url(\"{u}\")") } else { format!("url(\"{u}\") {}", compute(prop, rest, parent)) }
+                match rest {
+                    "" => format!("url(\"{u}\")"),
+                    // Another picture is no fallback.
+                    _ if super::css::css_url(rest).is_some() => parent.to_owned(),
+                    _ => format!("url(\"{u}\") {}", compute(prop, rest, parent)),
+                }
             } else {
                 color(v).unwrap_or_else(|| parent.to_owned())
             }

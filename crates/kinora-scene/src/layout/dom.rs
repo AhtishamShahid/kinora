@@ -220,7 +220,7 @@ pub fn parse(html: &str) -> Dom {
             dom.push(parent, NodeData::Text(text));
         }
     };
-    while i < bytes.len() {
+    while i < bytes.len() && dom.nodes.len() < MAX_NODES {
         if bytes[i] != b'<' {
             i += 1;
             continue;
@@ -290,12 +290,12 @@ pub fn parse(html: &str) -> Dom {
                 }
             }
         }
-        let parent = *stack.last().expect("root");
+        // The end tag of an element that is too deep still closes it.
+        let parent = *stack.get(MAX_DEPTH).or(stack.last()).expect("root");
         let id = dom.push(parent, NodeData::Element(el));
         if raw {
-            let close = format!("</{tag}");
-            let lower = html[i..].to_ascii_lowercase();
-            let end = lower.find(&close).map_or(html.len(), |e| i + e);
+            let closes = |at: &usize| bytes[i + at + 2..].get(..tag.len()).is_some_and(|name| name.eq_ignore_ascii_case(tag.as_bytes()));
+            let end = html[i..].match_indices("</").map(|(at, _)| at).find(closes).map_or(html.len(), |e| i + e);
             if end > i {
                 let text = if tag == "script" || tag == "style" {
                     html[i..end].to_owned()
@@ -313,6 +313,13 @@ pub fn parse(html: &str) -> Dom {
     flush_text(&mut dom, &stack, text_start, html.len());
     dom
 }
+
+/// Elements deeper than this become children of the one at this depth, as in Chromium, whose limit
+/// is 512. Layout calls itself for each level.
+const MAX_DEPTH: usize = 100;
+
+/// What comes after this many elements and texts of a document is left out.
+const MAX_NODES: usize = 200_000;
 
 /// Close the open elements whose end tag a `<tag>` start tag implies.
 fn close_implied(dom: &Dom, stack: &mut Vec<usize>, tag: &str) {

@@ -700,7 +700,8 @@ fn serialize_images(v: &str, base: Option<&url::Url>) -> String {
 fn serialize_gradient(g: &str) -> String {
     let Some(open) = g.find('(') else { return g.to_owned() };
     let name = &g[..open];
-    let inner = &g[open + 1..g.len().saturating_sub(1)];
+    let inner = &g[open + 1..];
+    let inner = inner.strip_suffix(')').unwrap_or(inner);
     let mut modern = false;
     let mut parts: Vec<String> = split_top(inner, b',')
         .iter()

@@ -1906,7 +1906,7 @@ fn layout_child_boxes(parent: &Obj, children: &[Obj], pb: Box4) -> Vec<(Obj, Box
         {
             column_count = Some(a.len() as f64);
         }
-        let columns = (falsy_or(column_count, 1.0).trunc() as i64).max(1) as usize;
+        let columns = (falsy_or(column_count, 1.0).trunc() as i64).clamp(1, 200) as usize;
         let rows = children.len().div_ceil(columns).max(1);
         let cell_w = ((content_w - column_gap * (columns as f64 - 1.0)) / columns as f64).max(1.0);
         let cell_h = ((content_h - row_gap * (rows as f64 - 1.0)) / rows as f64).max(1.0);
