@@ -105,9 +105,9 @@ The original's behaviour was recorded first, and every change is tested against 
 | Check | Extent |
 |---|---|
 | API answers, and requests sent to AI providers | 24 scenarios, compared with recordings of Presenton |
-| Web pages in a real browser | 255 tests, comparing what is seen, asked of the server and saved |
+| Web pages in a real browser | 262 tests, comparing what is seen, asked of the server and saved |
 | Smart slides against Chromium | 99.7–100 % of boxes within half a pixel, over 207 test slides |
-| Unit and integration tests | 389 in Rust, 217 for the web UI |
+| Unit and integration tests | 389 in Rust, 224 for the web UI |
 
 Differences made on purpose are listed in [parity/deviations.toml](parity/deviations.toml).
 

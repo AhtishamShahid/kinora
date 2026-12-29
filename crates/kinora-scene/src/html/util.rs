@@ -195,7 +195,9 @@ pub fn escape_css_color(v: &str) -> String {
 /// `escapeCssFont`.
 #[must_use]
 pub fn escape_css_font(v: &str) -> String {
-    format!("'{}'", v.replace('\\', "\\\\").replace('\'', "\\'"))
+    let name = v.replace('\\', "\\\\").replace('\'', "\\'").replace(['\n', '\r', '\u{c}'], " ");
+    // It is put in a style attribute.
+    format!("'{}'", name.replace('&', "&amp;").replace('<', "&lt;").replace('"', "&quot;"))
 }
 
 /// `escapeCssUrl`.

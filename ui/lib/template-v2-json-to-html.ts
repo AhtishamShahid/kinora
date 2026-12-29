@@ -1133,7 +1133,8 @@ function renderChart(item: JsonRecord, mode: RenderMode): string {
   return `<div style="${frameStyle(item, mode)}${transformStyle(
     item
   )}overflow:hidden"><canvas data-kinora-chart="true" data-chart-config="${escapeAttribute(
-    JSON.stringify(config)
+    // DOMPurify drops attributes with "-->" in them.
+    JSON.stringify(config).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e")
   )}" width="${cssNumber(Math.round(width))}" height="${cssNumber(
     Math.round(height)
   )}" style="display:block;width:100%;height:100%"></canvas></div>`;
@@ -1413,7 +1414,7 @@ function renderTimelineInfographic(item: JsonRecord, mode: RenderMode): string {
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const mutedColor = customTextColor ?? (dark ? "#E1E4EA" : "#222222");
   const cards = safeItems
@@ -1434,7 +1435,7 @@ function renderRoadmapInfographic(item: JsonRecord, mode: RenderMode): string {
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const roadStartRatio = (-33 - 51.84) / 616.32;
   const roadEndRatio = (720 + 33 - 51.84) / 616.32;
@@ -1464,7 +1465,7 @@ function renderMilestoneTimelineInfographic(item: JsonRecord, mode: RenderMode):
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const content = safeEntries.map((entry, index) => {
     const x = 5.5 + ((index + 0.5) / safeEntries.length) * 89;
@@ -1488,7 +1489,7 @@ function renderStaircaseInfographic(item: JsonRecord, mode: RenderMode): string 
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const sidePadding = 28.8;
   const itemWidth = 662.4 / safeEntries.length;
@@ -1590,7 +1591,7 @@ function renderChevronProcessInfographic(item: JsonRecord, mode: RenderMode): st
   const colors = infographicPalette(item);
   const baseColor = infographicBaseColor(item);
   const dark = isDarkInfographicColor(baseColor);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const bodyColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const sidePadding = 25.2;
   const contentWidth = 597.6;
@@ -1758,7 +1759,7 @@ function renderPyramidInfographic(item: JsonRecord, mode: RenderMode): string {
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const outsideTextColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const apexX = 360;
   const apexY = 20;
@@ -1803,7 +1804,7 @@ function renderSegmentedWheelInfographic(item: JsonRecord, mode: RenderMode): st
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const outsideTextColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const centerX = 360;
   const centerY = 218.5;
@@ -1858,7 +1859,7 @@ function renderCustomerJourneyInfographic(item: JsonRecord, mode: RenderMode): s
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const start = { x: 57.6, y: 268.8 };
   const nodeRadius = Math.min(720 * 0.063, 420 * 0.11);
@@ -1901,7 +1902,7 @@ function renderBeforeAfterInfographic(item: JsonRecord, mode: RenderMode): strin
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const lineTop = 82.8;
   const lineBottom = 432.4;
@@ -2226,7 +2227,7 @@ function renderMindMapInfographic(item: JsonRecord, mode: RenderMode): string {
   const colors = infographicPalette(item);
   const background = infographicBaseColor(item);
   const dark = isDarkInfographicColor(background);
-  const customTextColor = withHash(readString(item.text_color));
+  const customTextColor = infographicCustomTextColor(item);
   const textColor = customTextColor ?? (dark ? "#F0F1F4" : "#111111");
   const mutedColor = customTextColor ?? (dark ? "#E1E4EA" : "#222222");
   const layout = mindMapHtmlLayout(safeEntries.length, 720, 380);
@@ -2260,7 +2261,12 @@ function infographicIconImage(
 }
 
 function infographicTextColor(item: JsonRecord, fallback: string): string {
-  return withHash(readString(item.text_color)) ?? fallback;
+  return infographicCustomTextColor(item) ?? fallback;
+}
+
+function infographicCustomTextColor(item: JsonRecord): string | null {
+  const color = withHash(readString(item.text_color));
+  return color && escapeCssColor(color);
 }
 
 function infographicItemOffsetValue(item: JsonRecord) {
@@ -2995,7 +3001,7 @@ function safeChartColor(
   if (
     /^#[0-9A-Fa-f]{3}$/.test(color) ||
     /^#[0-9A-Fa-f]{6}$/.test(color) ||
-    /^rgba?\(/i.test(color)
+    /^rgba?\([#(),.%/\s\w-]*$/i.test(color)
   ) {
     return color;
   }
@@ -4185,7 +4191,9 @@ function escapeCssColor(value: string): string {
 }
 
 function escapeCssFont(value: string): string {
-  return `'${value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`;
+  const name = value.replaceAll("\\", "\\\\").replaceAll("'", "\\'").replace(/[\n\r\f]/g, " ");
+  // It is put in a style attribute.
+  return `'${name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;")}'`;
 }
 
 function cssUrl(value: string): string {

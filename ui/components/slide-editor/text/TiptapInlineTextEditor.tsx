@@ -27,6 +27,7 @@ import {
   type TextSelectionRange,
 } from "@/components/slide-editor/text/text-runs";
 import { cssFontFamilyStack } from "@/components/slide-editor/text/css-text";
+import { COMMIT_EDITS_EVENT } from "@/lib/commit-edits";
 import { normalizeMathLatex } from "@/lib/math";
 
 export const COMMIT_TEMPLATE_V2_INLINE_TEXT_EVENT =
@@ -290,6 +291,7 @@ export function TiptapInlineTextEditor({
   listMarker,
   runs,
   onBlurOutside,
+  onCommitEdits,
   onCommitShortcut,
   onEscape,
   onRunsChange,
@@ -303,6 +305,8 @@ export function TiptapInlineTextEditor({
   listMarker?: Marker | null;
   runs: TextRun[];
   onBlurOutside: () => void;
+  /** The text is needed in the store now; the editor stays open. */
+  onCommitEdits?: () => void;
   onCommitShortcut: () => void;
   onEscape: () => void;
   onRunsChange: (runs: TextRun[]) => void;
@@ -318,6 +322,7 @@ export function TiptapInlineTextEditor({
   const toolbarPointerDownTimeoutRef = useRef<number | null>(null);
   const callbacksRef = useLatestRef({
     onBlurOutside,
+    onCommitEdits,
     onCommitShortcut,
     onEscape,
     onRunsChange,
@@ -578,11 +583,18 @@ export function TiptapInlineTextEditor({
       callbacksRef.current.onBlurOutside();
     };
 
+    const keepOpen = () => {
+      flushPendingRuns();
+      callbacksRef.current.onCommitEdits?.();
+    };
+
     window.addEventListener(
       COMMIT_TEMPLATE_V2_INLINE_TEXT_EVENT,
       commitBeforeExternalAction,
     );
+    window.addEventListener(COMMIT_EDITS_EVENT, keepOpen);
     return () => {
+      window.removeEventListener(COMMIT_EDITS_EVENT, keepOpen);
       window.removeEventListener(
         COMMIT_TEMPLATE_V2_INLINE_TEXT_EVENT,
         commitBeforeExternalAction,

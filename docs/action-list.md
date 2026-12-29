@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B3 to B12, B15, B16, C13**, and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: everything critical and high (A1 to A3, B1 to B16), C13**, and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -12,8 +12,7 @@ more, marked "new". C13 was reported separately on the same day. **Fixed so far:
 - **Size:** S is a small change in one place, M touches several files or needs a decision.
 - With `DISABLE_AUTH`, "any signed-in user" is anybody who can reach the server.
 
-Order: next B2 and the quick crash fixes. B14 is one job, not three: saving on reload alone can lose other
-edits. Where a limit is set, it must be above what real files and the recordings contain.
+Where a limit is set, it must be above what real files and the recordings contain.
 
 ## Critical: anybody who can reach the server, no login
 
@@ -28,7 +27,7 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | Do | What is wrong | Findings | Checked | Size |
 |---|---|---|---|---|
 | ~~**B1**~~ **Fixed** (`app_data::readable_file`). One path resolver that knows the owner and the allowed folders, used by template creation and both export engines | `slide_image_urls: ["/app_data/userConfig.json"]` sent the server's settings, with its secret and all provider keys, to the AI provider. Other users' pictures leak the same way and into exports. The original checks this, we lost it | 24, 21, new | run | M |
-| **B2** Clean the HTML that the web UI puts in the page (DOMPurify, already a dependency), and escape font names and text colours | A deck title, a chat answer, a font name or an `svg` element can run script. As admin, that script reads the provider keys. Outlines and five infographic types have the same hole | 19, 20, new | run (outlines: read) | S–M |
+| ~~**B2**~~ **Fixed** (`ui/lib/safe-html.ts`; no template slide looks different). Clean the HTML that the web UI puts in the page (DOMPurify, already a dependency), and escape font names and text colours | A deck title, a chat answer, a font name or an `svg` element can run script. As admin, that script reads the provider keys. Outlines and five infographic types have the same hole | 19, 20, new | run (outlines: read) | S–M |
 | ~~**B3**~~ **Fixed.** Depth limit of 256 in all four XML parsers | A 3 KB `.docx` or 9 KB `.pptx` ends the server | 1 | run | S–M |
 | ~~**B4**~~ **Fixed.** PDF: 32 nested forms, 64 MB of forms per page; masks and colour spaces one level deep. Text beyond that is left out | A 600 KB PDF ends the server; a 4 KB one keeps a thread busy without end | 4, new | run | S |
 | ~~**B5**~~ **Fixed** (100 million pixels; very large PDF pages get OCR at a lower resolution). Check picture sizes before memory is taken: uploads, PDF pages for OCR, export, previews | A 66-byte PNG or a 411-byte PDF ends the server | 7, 8, new | run (from a slide: read) | S–M |
@@ -39,8 +38,8 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | ~~**B10**~~ **Fixed.** No regular expressions that can give up on slide text; forbid the unsafe call in clippy | 1,000 spaces in a Smart slide crash its processing, **which ordinary model output can contain by accident**. `<canvas ` 500 times keeps a core busy for ever | 9, 10, new | run (memory: read) | S |
 | ~~**B11**~~ **Fixed.** Safe slicing in CSS, SVG, MathML and in the Google and Anthropic clients | Typographic quotes in a size, a full-width bracket in a gradient, an odd `nth-child`, or a tool answer of only spaces crash | 12, 13, 14 | run (Anthropic: function only) | S |
 | ~~**B12**~~ **Fixed.** Depth limit in the lenient JSON parser; loops instead of recursion for `url(…)`, `calc(…)`, outline tables; one size calculation per level in Smart slides | Deep or repeated input from the model or a slide ends the server; 24 nested full-size boxes (under 1 KB) take more than 30 s | 3, new | run | S–M |
-| **B13** Stop really stops: check for a closed connection between chat steps, then reload the deck | After Stop, the assistant went on for 6 more model calls and changed the deck. This costs tokens, and the UI shows an old deck. By its code, the original stops | 34 | run | S–M |
-| **B14** Editor, one design: put open text away before a slide change, reload or refetch; merge instead of replacing the deck after a chat step | Work is lost silently: an edit made while the chat works; text typed on slide 1 saved to slide 2; typed text gone on reload | 30, 31, 32 | run | M |
+| ~~**B13**~~ **Fixed.** A step that has begun is finished, no other follows. Stop really stops: check for a closed connection between chat steps, then reload the deck | After Stop, the assistant went on for 6 more model calls and changed the deck. This costs tokens, and the UI shows an old deck. By its code, the original stops | 34 | run | S–M |
+| ~~**B14**~~ **Fixed** (`mergeDeck.ts`). When the assistant and the user changed the same slide, the assistant's version is shown; Undo brings back the other. Editor, one design: put open text away before a slide change, reload or refetch; merge instead of replacing the deck after a chat step | Work is lost silently: an edit made while the chat works; text typed on slide 1 saved to slide 2; typed text gone on reload | 30, 31, 32 | run | M |
 | ~~**B15**~~ **Fixed.** Compare user names in Rust, exact match first | A first admin called "Éva" can never sign in, and the set-up cannot be repeated | 28 | run | S |
 | ~~**B16**~~ **Fixed.** Deletes use the same owner rule as reads (six places), and new slides keep the deck's owner | With `DISABLE_AUTH` on a database that had users: saving gives 500, editing doubles slides | 29 | run | S |
 

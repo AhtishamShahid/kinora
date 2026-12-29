@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 
 import { marked } from "marked";
+import { safeHtml } from "@/lib/safe-html";
 import { cn } from "@/lib/utils";
 
 interface MarkdownRendererProps {
@@ -23,7 +24,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, className 
         const parseMarkdown = async () => {
             try {
                 const parsed = await marked.parse(content);
-                if (active) setMarkdownContent(parsed);
+                if (active) setMarkdownContent(safeHtml(parsed));
             } catch (error) {
                 if (!active) return;
                 console.error("Error parsing markdown:", error);

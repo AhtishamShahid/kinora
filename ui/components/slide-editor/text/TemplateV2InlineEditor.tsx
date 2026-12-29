@@ -19,6 +19,7 @@ import {
 import { effectiveLineHeight } from "@/components/slide-editor/text/text-line-height";
 import type { TextSelectionRange } from "@/components/slide-editor/text/text-runs";
 import { TiptapInlineTextEditor } from "@/components/slide-editor/text/TiptapInlineTextEditor";
+import { COMMIT_EDITS_EVENT } from "@/lib/commit-edits";
 import { cssFontFamilyStack } from "@/components/slide-editor/text/css-text";
 
 const DEFAULT_TEXT_EDIT_STYLE: TemplateV2TextEditStyle = {
@@ -44,6 +45,7 @@ export function TemplateV2InlineEditor({
   style,
   onChange,
   onClose,
+  onCommitEdits,
   onRunsChange,
   onSelectionChange,
 }: {
@@ -55,6 +57,8 @@ export function TemplateV2InlineEditor({
   style?: TemplateV2TextEditStyle;
   onChange: (draft: string) => void;
   onClose: (commit: boolean, runs?: TextRun[]) => void;
+  /** Puts the text in the store; the editor stays open. */
+  onCommitEdits: (runs?: TextRun[]) => void;
   onRunsChange?: (runs: TextRun[]) => void;
   onSelectionChange?: (range: TextSelectionRange | null) => void;
 }) {
@@ -139,6 +143,13 @@ export function TemplateV2InlineEditor({
     [onClose],
   );
 
+  useEffect(() => {
+    if (isRichText) return; // its editor listens itself
+    const commit = () => onCommitEdits();
+    window.addEventListener(COMMIT_EDITS_EVENT, commit);
+    return () => window.removeEventListener(COMMIT_EDITS_EVENT, commit);
+  }, [isRichText, onCommitEdits]);
+
   return (
     <div
       ref={editorRef}
@@ -160,6 +171,7 @@ export function TemplateV2InlineEditor({
           listMarker={kind === "text-list" ? listMarker : null}
           runs={textEditorRuns}
           onBlurOutside={() => closeTextEditor(true)}
+          onCommitEdits={() => onCommitEdits(latestRunsRef.current)}
           onCommitShortcut={() => closeTextEditor(true)}
           onEscape={() => closeTextEditor(false)}
           onRunsChange={(nextRuns) => {

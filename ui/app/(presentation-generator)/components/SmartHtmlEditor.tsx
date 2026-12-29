@@ -11,7 +11,7 @@ import {
   updateSlideHtmlContent,
 } from "@/store/slices/presentationGeneration";
 import type { RootState } from "@/store/store";
-import { COMMIT_EDITS_EVENT } from "../presentation/utils/autoSaver";
+import { COMMIT_EDITS_EVENT } from "@/lib/commit-edits";
 import ImageEditor from "./ImageEditor";
 import SmartHtmlSelectionOverlay, {
   type SmartSelectionRect,

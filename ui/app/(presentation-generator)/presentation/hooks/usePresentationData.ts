@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import { notify } from "@/components/ui/sonner";
-import { setPresentationData } from "@/store/slices/presentationGeneration";
+import { setPresentationData, type PresentationData } from "@/store/slices/presentationGeneration";
 import { clearHistory } from "@/store/slices/undoRedoSlice";
 import { applyPresentationThemeToElement } from "../utils/applyPresentationThemeDom";
 import { normalizeBackendAssetUrls } from "@/utils/api";
@@ -25,7 +25,11 @@ export const usePresentationData = (
   const dispatch = useDispatch();
   const router = useRouter();
 
-  const fetchUserSlides = useCallback(async (options?: { clearHistory?: boolean }) => {
+  const fetchUserSlides = useCallback(async (options?: {
+    clearHistory?: boolean;
+    /** Makes the deck to show from the one the server sent. */
+    merge?: (server: PresentationData) => PresentationData;
+  }) => {
     try {
       await finishClosedSaves(presentationId);
       const data = await DashboardApi.getPresentation(presentationId, {
@@ -60,7 +64,8 @@ export const usePresentationData = (
           theme,
         };
 
-        dispatch(setPresentationData(themedData));
+        const shown = options?.merge?.(themedData) ?? themedData;
+        dispatch(setPresentationData(shown));
         if (options?.clearHistory ?? true) {
           dispatch(clearHistory());
         }
@@ -75,7 +80,7 @@ export const usePresentationData = (
         const el = document.getElementById("presentation-slides-wrapper");
         // The wrapper holds the editor UI too; keep the deck font off it.
         applyPresentationThemeToElement(el, theme, { applyFontFamily: false });
-        return themedData;
+        return shown;
       }
 
       return normalizedData;

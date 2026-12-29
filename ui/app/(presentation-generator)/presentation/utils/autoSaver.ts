@@ -7,9 +7,6 @@ import {
   getAutoSaveChanges,
 } from "./autoSaveDiff";
 
-/** Editors that hold back edits while the user types put them in the store on this window event. */
-export const COMMIT_EDITS_EVENT = "kinora:commit-edits";
-
 export type AutoSaveState = "saved" | "saving" | "failed";
 
 export interface AutoSaveApi {
@@ -67,6 +64,11 @@ export class AutoSaver {
     this.data = data;
     this.acknowledged = createAutoSaveSnapshot(data);
     this.settled();
+  }
+
+  /** The version the server has, as far as this editor knows. */
+  get saved() {
+    return this.acknowledged;
   }
 
   hasChanges(): boolean {

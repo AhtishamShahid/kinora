@@ -6,10 +6,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 import { useTranslations } from "next-intl";
 import { RootState } from "@/store/store";
+import { commitOpenEdits } from "@/lib/commit-edits";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OverlayLoader } from "@/components/ui/overlay-loader";
@@ -117,6 +118,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
+  const store = useStore<RootState>();
   // State management
   const [loading, setLoading] = useState(true);
   const [selectedSlide, setSelectedSlide] = useState(0);
@@ -240,7 +242,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   // Pause while the chat assistant is mutating the deck: the assistant edits
   // slide.ui directly in the database, so a debounced autosave firing with the
   // pre-edit Redux state would overwrite (revert) the assistant's change.
-  const { isSaving, saveFailed, flush, acknowledge } = useAutoSave({
+  const { isSaving, saveFailed, flush, merge } = useAutoSave({
     debounceMs: 2000,
     enabled:
       !!presentationData &&
@@ -523,7 +525,9 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   }, []);
 
   const handlePresentationChanged = useCallback(async () => {
-    const currentPresentationData = presentationDataRef.current;
+    // Not only what was there before the answer: text that is still being typed counts, too.
+    commitOpenEdits();
+    const currentPresentationData = store.getState().presentationGeneration.presentationData;
     if (currentPresentationData?.slides) {
       dispatch(
         addToHistory({
@@ -533,11 +537,8 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
       );
     }
 
-    const updatedPresentation = await fetchUserSlides({ clearHistory: false });
-    if (updatedPresentation) {
-      acknowledge();
-      presentationDataRef.current = updatedPresentation;
-    }
+    const updatedPresentation = await fetchUserSlides({ clearHistory: false, merge });
+    if (updatedPresentation) presentationDataRef.current = updatedPresentation;
     if (updatedPresentation?.slides) {
       dispatch(
         addToHistory({
@@ -546,7 +547,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
         })
       );
     }
-  }, [acknowledge, dispatch, fetchUserSlides]);
+  }, [dispatch, fetchUserSlides, merge, store]);
 
   /** The assistant works on the saved deck. */
   const handleBeforeChatSend = useCallback(async () => {

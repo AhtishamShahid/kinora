@@ -308,15 +308,13 @@ const presentationGenerationSlice = createSlice({
     },
     updateSlideUi: (
       state,
-      action: PayloadAction<{ index: number; ui: Record<string, unknown> | null }>
+      action: PayloadAction<{ index: number; slideId?: string | null; ui: Record<string, unknown> | null }>
     ) => {
-      if (
-        state.presentationData &&
-        state.presentationData.slides[action.payload.index]
-      ) {
-        state.presentationData.slides[action.payload.index].ui =
-          action.payload.ui;
-      }
+      const slides = state.presentationData?.slides;
+      const { index, slideId, ui } = action.payload;
+      // By now another slide can be at this position.
+      const slide = slideId ? slides?.find((item: Slide) => item.id === slideId) : slides?.[index];
+      if (slide) slide.ui = ui;
     },
 
     // Update slide content at specific data path (for Tiptap text editing)

@@ -148,7 +148,7 @@ fn is_dark(color: &str) -> bool {
 }
 
 fn custom_text_color(item: &Rec) -> Option<String> {
-    with_hash(rstr(item.get("text_color")))
+    with_hash(rstr(item.get("text_color"))).map(|color| ec(&color))
 }
 
 fn text_color(item: &Rec, fallback: &str) -> String {

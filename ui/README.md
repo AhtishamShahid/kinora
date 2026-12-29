@@ -45,6 +45,11 @@ Deliberate changes of behaviour:
 - **Autosave** (`presentation/utils/autoSaver.ts`). A failed save is shown ("Not saved") and retried;
   leaving the site with unsaved changes warns. Changes are saved when the editor is left and when the
   tab is hidden. Edits made during a chat answer are saved after it; upstream lost them.
+  After each step of the assistant the deck is merged (`mergeDeck.ts`): a slide that both changed is the
+  assistant's, with the user's version in the history. Text that is being typed goes into its own slide
+  before the slide changes, on a reload and before every save (`lib/commit-edits.ts`).
+- **HTML from slides, outlines and chat answers** is cleaned before it is put in the page
+  (`lib/safe-html.ts`). Upstream runs scripts in it.
 - **Export, presenting and chat** save pending changes first. An export or a chat message fails visibly
   if that is not possible. Presenting goes ahead: it shows the open deck.
 - **The title** is also saved by clicking elsewhere when the edit before ended with Enter or Escape.

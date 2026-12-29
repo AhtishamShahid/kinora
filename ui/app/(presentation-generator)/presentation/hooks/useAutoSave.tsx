@@ -4,9 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { notify } from '@/components/ui/sonner';
 import { RootState } from '@/store/store';
+import type { PresentationData } from '@/store/slices/presentationGeneration';
 import { PresentationGenerationApi } from '../../services/api/presentation-generation';
 import { addToHistory } from '@/store/slices/undoRedoSlice';
-import { AutoSaver, COMMIT_EDITS_EVENT } from '../utils/autoSaver';
+import { commitOpenEdits } from '@/lib/commit-edits';
+import { AutoSaver } from '../utils/autoSaver';
+import { mergeDeck } from '../utils/mergeDeck';
 
 interface UseAutoSaveOptions {
     debounceMs?: number;
@@ -51,7 +54,7 @@ export const useAutoSave = ({
     const hydratedRef = useRef(true);
 
     const readStore = useCallback(() => {
-        window.dispatchEvent(new Event(COMMIT_EDITS_EVENT));
+        commitOpenEdits();
         const current = store.getState().presentationGeneration.presentationData;
         if (current && current.id === (saver.presentationId ?? current.id)) saver.update(current);
         return current;
@@ -65,10 +68,14 @@ export const useAutoSave = ({
         return saver.flush();
     }, [readStore, saver, store]);
 
-    /** The deck in the store was just loaded from the server. */
-    const acknowledge = useCallback(() => {
+    /** The deck to show after the server sent a new version: with the edits it does not have yet. */
+    const merge = useCallback((server: PresentationData) => {
         const current = readStore();
-        if (current) saver.acknowledge(current);
+        const base = saver.saved;
+        const merged = current ? mergeDeck(base, current, server) : server;
+        saver.acknowledge(server);
+        saver.update(merged);
+        return merged;
     }, [readStore, saver]);
 
     useEffect(() => {
@@ -127,5 +134,5 @@ export const useAutoSave = ({
         };
     }, [flush, readStore, saver]);
 
-    return { isSaving, saveFailed, flush, acknowledge };
+    return { isSaving, saveFailed, flush, merge };
 };

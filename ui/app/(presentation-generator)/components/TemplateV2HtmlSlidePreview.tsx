@@ -12,6 +12,7 @@ import {
   TEMPLATE_V2_HTML_WIDTH,
   templateV2UiToHtmlFragment,
 } from "@/lib/template-v2-json-to-html";
+import { safeHtml } from "@/lib/safe-html";
 import { fitTemplateV2HtmlText } from "@/components/slide-editor/text/text-autofit";
 
 type KinoraChartGlobalState = {
@@ -250,7 +251,7 @@ export function TemplateV2HtmlSlidePreview({
     });
   }, [fonts, slide]);
   const htmlMarkup = useMemo(
-    () => ({ __html: html ?? "" }),
+    () => ({ __html: safeHtml(html ?? "") }),
     [html]
   );
 

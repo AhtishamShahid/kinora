@@ -256,7 +256,13 @@ async fn message_stream(State(state): State<AppState>, owner: Owner, JsonBody(bo
     tokio::spawn(async move {
         let forward_tx = out_tx.clone();
         let forward = tokio::spawn(async move {
-            while let Some(event) = rx.recv().await {
+            loop {
+                // Ends, and closes the channel of the service, as soon as the client is gone.
+                let event = tokio::select! {
+                    event = rx.recv() => event,
+                    () = forward_tx.closed() => break,
+                };
+                let Some(event) = event else { break };
                 let text = match event {
                     ChatEvent::Chunk(c) => frame(&json!({"type": "chunk", "chunk": c})),
                     ChatEvent::Status(s) => frame(&json!({"type": "status", "status": s})),

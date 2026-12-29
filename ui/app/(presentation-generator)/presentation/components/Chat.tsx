@@ -134,6 +134,8 @@ import {
 export type { ChatApiAdapter } from "./chat/chat-types";
 
 const MAX_SELECTED_HTML_CONTEXT_CHARS = 3500;
+/** After this long, the step that ran when the user clicked Stop is normally done. */
+const STOPPED_STEP_MS = 2_500;
 
 type DisplayContextTag = ChatContextTag & {
   onRemove?: () => void;
@@ -586,6 +588,14 @@ const Chat = ({
     changeCount: number;
   } | null>(null);
   const activeResourceId = resourceId ?? presentationId;
+  /** The deck this chat is shown for; null once it is gone. */
+  const shownResourceRef = useRef<string | null>(null);
+  useEffect(() => {
+    shownResourceRef.current = activeResourceId ?? null;
+    return () => {
+      shownResourceRef.current = null;
+    };
+  }, [activeResourceId]);
 
   useEffect(() => {
     const row = suggestedPromptsRef.current;
@@ -1966,6 +1976,12 @@ const Chat = ({
           delete next[assistantMessageId];
           return next;
         });
+        // The step that was running is still finished, and steps before it can have changed the deck.
+        const refresh = () => {
+          if (shownResourceRef.current === activeResourceId) void refreshPresentationIncrementally();
+        };
+        refresh();
+        setTimeout(refresh, STOPPED_STEP_MS);
         return;
       }
 

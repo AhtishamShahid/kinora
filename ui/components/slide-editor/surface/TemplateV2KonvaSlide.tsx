@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   memo,
   useMemo,
   useRef,
@@ -87,6 +88,7 @@ import {
 } from "@/components/slide-editor/text/template-v2-text-editing";
 
 
+import { commitOpenEdits } from "@/lib/commit-edits";
 import { updateSlideUi } from "@/store/slices/presentationGeneration";
 import { useNearViewport } from "@/app/hooks/useNearViewport";
 import { resolveBackendAssetSource } from "@/utils/api";
@@ -482,6 +484,8 @@ function TemplateV2KonvaSlideComponent({
     isRenderActive,
   );
   const currentUiRef = useRef<RawUi>(uiDraft);
+  /** Counts the layouts that were put in place of the one shown. */
+  const layoutEpochRef = useRef(0);
   const [selection, setSelection] = useState<Selection>(null);
   const selectionRef = useRef<Selection>(selection);
   const {
@@ -978,8 +982,13 @@ function TemplateV2KonvaSlideComponent({
     selectedComponentIndexesRef.current = selectedComponentIndexes;
   }, [selectedComponentIndexes]);
 
+  // This canvas shows one slide after the other: what is being typed belongs to the one before. The
+  // editors still have the callbacks of that slide here.
+  useLayoutEffect(() => () => void commitOpenEdits(), [slideId]);
+
   useEffect(() => {
     if (layout === currentUiRef.current) return;
+    layoutEpochRef.current += 1;
     const next = normalizeMarkdownTextInUi(cloneJson(layout as RawUi));
     currentUiRef.current = next;
     setUiDraft(next);
@@ -1231,6 +1240,7 @@ function TemplateV2KonvaSlideComponent({
       if (accumulatedScrollDistance < SCROLL_DISMISS_THRESHOLD_PX) return;
 
       cleared = true;
+      commitOpenEdits();
       clearEditorUiState({ clearActiveSurface: true });
     };
 
@@ -1264,6 +1274,7 @@ function TemplateV2KonvaSlideComponent({
       dispatch(
         updateSlideUi({
           index: surfaceSlideIndex ?? slideIndex,
+          slideId: typeof slideId === "string" ? slideId : null,
           ui: nextUi as Record<string, unknown>,
         }),
       );
@@ -1274,6 +1285,7 @@ function TemplateV2KonvaSlideComponent({
       isEditMode,
       onLayoutChange,
       publishHistoryAvailability,
+      slideId,
       slideIndex,
       surfaceSlideIndex,
     ],
@@ -1879,6 +1891,7 @@ function TemplateV2KonvaSlideComponent({
         const style = rawTextStyle(normalized.element);
         const runs = wordWrappedTextRuns(normalized.runs);
         startInlineEdit({
+          epoch: layoutEpochRef.current,
           kind: "text",
           selection: elementSelection,
           draft: textRunsContent(runs),
@@ -1893,6 +1906,7 @@ function TemplateV2KonvaSlideComponent({
         const listMarker: Marker =
           marker === "number" || marker === "none" ? marker : "bullet";
         startInlineEdit({
+          epoch: layoutEpochRef.current,
           kind: "text-list",
           selection: elementSelection,
           draft: textRunsContent(runs),
@@ -1906,73 +1920,72 @@ function TemplateV2KonvaSlideComponent({
     [clearTableCellEditing, startInlineEdit, updateElement],
   );
 
+  /** Puts the text of the open editor in the slide it was opened on. */
+  const commitInlineEdit = useCallback(
+    (runsOverride?: TextRun[], onlyChanges = false) => {
+      const current = inlineEdit;
+      if (!current || current.epoch !== layoutEpochRef.current) return;
+      const isText = current.kind === "text" || current.kind === "text-list";
+      const runs = isText ? runsOverride ?? current.runs : current.runs;
+      const style = current.style;
+      const frame =
+        isText && style && runs
+          ? autoSizeInlineTextFrame(current.frame, runs, style)
+          : current.frame;
+      const previousElement = getElementAtSelection(
+        currentUiRef.current,
+        current.selection,
+      );
+      const previousContent =
+        !previousElement
+          ? ""
+          : current.kind === "text"
+          ? rawTextContent(previousElement as any)
+          : textRunsContent(rawTextListRunsForEditor(previousElement as any));
+      const nextContent = runsOverride
+        ? textRunsContent(runsOverride)
+        : current.draft;
+      if (onlyChanges && isText && previousContent === nextContent) return;
+      commitUi(
+        syncComponentHeightToElement(
+          updateElementInUi(
+            currentUiRef.current,
+            current.selection,
+            (element) =>
+              elementWithInlineDraft(
+                element,
+                current.kind,
+                nextContent,
+                style,
+                frame,
+                runs,
+              ),
+          ),
+          current.selection,
+        ),
+      );
+      if (previousContent !== nextContent) {
+        trackEvent(MixpanelEvent.Editor_Element_Text_Edited, {
+          ...editorAnalyticsProps({
+            element_type: current.kind,
+            target_kind: current.selection.kind,
+          }),
+        });
+      }
+    },
+    [commitUi, editorAnalyticsProps, inlineEdit],
+  );
+
   const closeInlineEditor = useCallback(
     (commit = true, runsOverride?: TextRun[]) => {
-      const current = inlineEdit;
-      if (!current) return;
-      if (commit) {
-        const runs =
-          current.kind === "text" || current.kind === "text-list"
-            ? runsOverride ?? current.runs
-            : current.runs;
-        const style =
-          (current.kind === "text" || current.kind === "text-list") &&
-          current.style
-            ? current.style
-            : current.style;
-        const frame =
-          (current.kind === "text" || current.kind === "text-list") &&
-          style &&
-          runs
-            ? autoSizeInlineTextFrame(current.frame, runs, style)
-            : current.frame;
-        const previousElement = getElementAtSelection(
-          currentUiRef.current,
-          current.selection,
-        );
-        const previousContent =
-          !previousElement
-            ? ""
-            : current.kind === "text"
-            ? rawTextContent(previousElement as any)
-            : textRunsContent(rawTextListRunsForEditor(previousElement as any));
-        const nextContent = runsOverride
-          ? textRunsContent(runsOverride)
-          : current.draft;
-        commitUi(
-          syncComponentHeightToElement(
-            updateElementInUi(
-              currentUiRef.current,
-              current.selection,
-              (element) =>
-                elementWithInlineDraft(
-                  element,
-                  current.kind,
-                  runsOverride
-                    ? textRunsContent(runsOverride)
-                    : current.draft,
-                  style,
-                  frame,
-                  runs,
-                ),
-            ),
-            current.selection,
-          ),
-        );
-        if (previousContent !== nextContent) {
-          trackEvent(MixpanelEvent.Editor_Element_Text_Edited, {
-            ...editorAnalyticsProps({
-              element_type: current.kind,
-              target_kind: current.selection.kind,
-            }),
-          });
-        }
-      }
-      setSelection(current.selection);
+      // Another slide or version of it is shown by now.
+      if (!inlineEdit || inlineEdit.epoch !== layoutEpochRef.current) return;
+      if (commit) commitInlineEdit(runsOverride);
+      setSelection(inlineEdit.selection);
       clearInlineEdit();
       setVectorEditSelection(null);
     },
-    [clearInlineEdit, commitUi, editorAnalyticsProps, inlineEdit],
+    [clearInlineEdit, commitInlineEdit, inlineEdit],
   );
 
   const commitInlineTextRuns = useCallback(
@@ -3321,6 +3334,7 @@ function TemplateV2KonvaSlideComponent({
           onRunsChange={(runs) =>
             commitInlineTextRuns(inlineEdit.selection, runs)
           }
+          onCommitEdits={(runs) => commitInlineEdit(runs, true)}
           onClose={(commit, runs) => closeInlineEditor(commit, runs)}
         />
       ) : null}

@@ -44,6 +44,8 @@ export type TemplateV2InlineEdit<Selection> =
       runs?: TextRun[];
       listMarker?: Marker | null;
       textSelectionRange?: TextSelectionRange | null;
+      /** The layout it was opened on; another one must not get its text. */
+      epoch?: number;
     }
   | null;
 

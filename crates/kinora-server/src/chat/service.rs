@@ -379,6 +379,12 @@ struct Turn {
     persisted_user_message: String,
 }
 
+/// An error once nobody listens any more: the user clicked Stop or left. A step that has begun is
+/// finished, so that no slide is left half done.
+fn still_wanted(tx: &UnboundedSender<ChatEvent>) -> GenResult<()> {
+    if tx.is_closed() { Err(GenError::Cancelled) } else { Ok(()) }
+}
+
 impl ChatService {
     #[must_use]
     pub fn new(state: AppState, owner: Owner, presentation_id: uuid::Uuid, conversation_id: Option<uuid::Uuid>, smart: bool) -> Self {
@@ -551,7 +557,7 @@ impl ChatService {
             let mut thinking: Vec<String> = Vec::new();
             let result = {
                 let (completion, content, thinking) = (&mut completion, &mut content, &mut thinking);
-                stream_generate_events(llm, req, None, |event| {
+                let reply = stream_generate_events(llm, req, None, |event| {
                     match event {
                         StreamEvent::Content { chunk } => {
                             if !chunk.is_empty() {
@@ -568,8 +574,11 @@ impl ChatService {
                         _ => {}
                     }
                     Box::pin(async {})
-                })
-                .await
+                });
+                tokio::select! {
+                    result = reply => result,
+                    () = tx.closed() => return Err(GenError::Cancelled),
+                }
             };
             match result {
                 Ok(()) => {
@@ -653,6 +662,7 @@ impl ChatService {
         let mut last_results: Vec<Value> = Vec::new();
         let mut response_text: Option<String> = None;
         for round in 1..=MAX_TOOL_ROUNDS {
+            still_wanted(tx)?;
             let (completion, content, thinking) = Self::stream_budgeted(&llm, &model, &messages, &tools, &mut budget, codex, tx).await?;
             let note = summarize_model_note(&thinking);
             if !note.is_empty() {
@@ -671,6 +681,7 @@ impl ChatService {
                 messages.push(assistant_tool_turn(completion.as_ref().and_then(output_text), calls.clone()));
                 last_results.clear();
                 for call in &calls {
+                    still_wanted(tx)?;
                     let mut start = json!({
                         "kind": "tool_call",
                         "round": round,

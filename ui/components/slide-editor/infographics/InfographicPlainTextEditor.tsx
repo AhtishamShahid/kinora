@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { COMMIT_EDITS_EVENT } from "@/lib/commit-edits";
 import type { Box } from "@/components/slide-editor/model/model";
 import type { InfographicCanvasTextStyle } from "@/components/slide-editor/infographics/infographic-canvas-target";
 
@@ -46,14 +47,20 @@ export function InfographicPlainTextEditor({
       if (target instanceof Node && frameRef.current?.contains(target)) return;
       commit();
     };
+    const commitBeforeOthers = () => {
+      if (draftRef.current !== value) commit();
+    };
     document.addEventListener("pointerdown", commitBeforeOutsideInteraction, true);
-    return () =>
+    window.addEventListener(COMMIT_EDITS_EVENT, commitBeforeOthers);
+    return () => {
+      window.removeEventListener(COMMIT_EDITS_EVENT, commitBeforeOthers);
       document.removeEventListener(
         "pointerdown",
         commitBeforeOutsideInteraction,
         true,
       );
-  }, [commit]);
+    };
+  }, [commit, value]);
 
   const justifyContent =
     textStyle?.verticalAlign === "middle"

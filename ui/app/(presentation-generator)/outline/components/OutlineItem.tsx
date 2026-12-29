@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { marked } from "marked";
+import { safeHtml } from "@/lib/safe-html";
 
 import { Textarea } from "@/components/ui/textarea";
 
@@ -126,7 +127,7 @@ export function OutlineItem({
     }
     throttleRef.current = window.setTimeout(() => {
       try {
-        setRenderedHtml(marked.parse(content) as string);
+        setRenderedHtml(safeHtml(marked.parse(content) as string));
       } catch {
         setRenderedHtml("");
       }
@@ -143,7 +144,7 @@ export function OutlineItem({
     if (!isStreaming || isActiveStreaming) return null;
     if (!isStableStreaming) return null;
     try {
-      return marked.parse(slideOutline.content || "") as string;
+      return safeHtml(marked.parse(slideOutline.content || "") as string);
     } catch {
       return null;
     }
@@ -152,10 +153,10 @@ export function OutlineItem({
   const previewHtml = useMemo(() => {
     if (isStreaming) return "";
     try {
-      return marked.parse(slideOutline.content || "", {
+      return safeHtml(marked.parse(slideOutline.content || "", {
         breaks: true,
         gfm: true,
-      }) as string;
+      }) as string);
     } catch {
       return "";
     }

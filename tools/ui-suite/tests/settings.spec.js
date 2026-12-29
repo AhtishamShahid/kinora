@@ -72,6 +72,7 @@ test("fields of every image and web search provider", covers("SET-08", "SET-09",
 test("custom text provider: check, model, limits, save", covers("SET-02", "SET-03", "SET-05", "SET-14"), async ({ t }) => {
   await reset(t);
   await visit(t, "/settings");
+  await t.quiet(); // the page asks for the model's limits first
   await t.step("check models", async () => { await btn(t, "Check models").click(); await t.quiet(); await until(t, t.page.getByRole("combobox").nth(1), "the models"); });
   await t.page.getByRole("combobox").nth(1).click();
   t.record("models", await t.page.getByRole("option").allInnerTexts());
