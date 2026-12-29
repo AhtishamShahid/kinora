@@ -5,6 +5,24 @@ use std::io::Write;
 
 use crate::dml::parse_color;
 
+/// Pictures with more pixels are not decoded. The size stands in the first bytes of a file, so a
+/// tiny one can ask for any amount of memory.
+pub const MAX_PIXELS: usize = 100_000_000;
+
+/// Whether a picture may be decoded.
+#[must_use]
+pub fn affordable(width: usize, height: usize) -> bool {
+    width.checked_mul(height).is_some_and(|n| n <= MAX_PIXELS)
+}
+
+/// The memory for the pixels of a PNG, if it may be decoded.
+#[must_use]
+pub fn png_buffer<R: std::io::BufRead + std::io::Seek>(reader: &png::Reader<R>) -> Option<Vec<u8>> {
+    let info = reader.info();
+    let fits = affordable(usize::try_from(info.width).ok()?, usize::try_from(info.height).ok()?);
+    fits.then(|| reader.output_buffer_size()).flatten().map(|n| vec![0; n])
+}
+
 /// An 8-bit RGBA image (straight alpha).
 pub struct Rgba {
     pub width: usize,
@@ -28,7 +46,7 @@ fn decode_png(bytes: &[u8]) -> Option<Rgba> {
     let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
     dec.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = dec.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()?];
+    let mut buf = png_buffer(&reader)?;
     let info = reader.next_frame(&mut buf).ok()?;
     let (w, h) = (
         usize::try_from(info.width).ok()?,
@@ -75,8 +93,9 @@ fn decode_jpeg(bytes: &[u8]) -> Option<Rgba> {
     use zune_jpeg::zune_core::options::DecoderOptions;
     let opts = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGBA);
     let mut dec = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(bytes), opts);
+    dec.decode_headers().ok()?;
+    let (w, h) = dec.dimensions().filter(|(w, h)| affordable(*w, *h))?;
     let data = dec.decode().ok()?;
-    let (w, h) = dec.dimensions()?;
     (data.len() == w * h * 4).then_some(Rgba {
         width: w,
         height: h,

@@ -20,7 +20,7 @@ mod dml;
 pub mod model;
 mod package;
 pub mod percent;
-mod raster;
+pub mod raster;
 pub mod reader;
 mod slide;
 mod svg;

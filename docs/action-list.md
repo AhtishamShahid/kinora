@@ -3,7 +3,7 @@
 From a code review of commit `9201e16` with 48 findings, each checked again on 29 December 2026.
 
 **All 48 are real.** Two were rated too low (15, 16), one too high (27), and one is already solved (46). The check found about 20
-more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B3, B4, B6, B15, B16, C13**, and 46.
+more, marked "new". C13 was reported separately on the same day. **Fixed so far: A1 to A3, B1, B3 to B7, B15, B16, C13**, and 46.
 
 - **Checked:** "run" means the fault was seen, against a running server or in a test of the function. "read" means it follows from
   the code only. The programs were debug builds; limits on depth are higher in a release build, and times shorter.
@@ -31,9 +31,9 @@ edits. Where a limit is set, it must be above what real files and the recordings
 | **B2** Clean the HTML that the web UI puts in the page (DOMPurify, already a dependency), and escape font names and text colours | A deck title, a chat answer, a font name or an `svg` element can run script. As admin, that script reads the provider keys. Outlines and five infographic types have the same hole | 19, 20, new | run (outlines: read) | S–M |
 | ~~**B3**~~ **Fixed.** Depth limit of 256 in all four XML parsers | A 3 KB `.docx` or 9 KB `.pptx` ends the server | 1 | run | S–M |
 | ~~**B4**~~ **Fixed.** PDF: 32 nested forms, 64 MB of forms per page; masks and colour spaces one level deep. Text beyond that is left out | A 600 KB PDF ends the server; a 4 KB one keeps a thread busy without end | 4, new | run | S |
-| **B5** Check picture sizes before memory is taken: uploads, PDF pages for OCR, export, previews | A 66-byte PNG or a 411-byte PDF ends the server | 7, 8, new | run (from a slide: read) | S–M |
+| ~~**B5**~~ **Fixed** (100 million pixels; very large PDF pages get OCR at a lower resolution). Check picture sizes before memory is taken: uploads, PDF pages for OCR, export, previews | A 66-byte PNG or a 411-byte PDF ends the server | 7, 8, new | run (from a slide: read) | S–M |
 | ~~**B6**~~ **Fixed** (`kinora_pptx::percent`). One safe percent-decoder instead of three copies | `%` before a non-ASCII letter in a `.pptx`, a picture link or an SVG crashes | 11, new | run | S |
-| **B7** Refuse or bound odd values: BMP and TIFF bit depths, planar TIFF, chart point counts, list start numbers, GIF frames outside the picture | Tiny files crash the server or fill its memory | 15 (raised from medium), new | run | S |
+| ~~**B7**~~ **Fixed.** Refuse or bound odd values: BMP and TIFF bit depths, planar TIFF, chart point counts, list start numbers, GIF frames outside the picture | Tiny files crash the server or fill its memory | 15 (raised from medium), new | run | S |
 | **B8** Limit depth and number of elements where slide HTML and SVG are parsed; own limits in the Smart-slide walkers and in SVG text | A slide with 500 nested `<div>` in an `svg` element, or 1,000 nested `<tspan>` or `<g>`, ends the server | 2, 5, 16 (raised from medium), new | run | S–M |
 | **B9** Limit counts, rows, columns and spans from slides, and the elements they make in total | `"count": 1e15` in a slide ends the server; so do `columns` and `rowSpan` | 6, new | run (chat edit: read) | S–M |
 | **B10** No regular expressions that can give up on slide text; forbid the unsafe call in clippy | 1,000 spaces in a Smart slide crash its processing, **which ordinary model output can contain by accident**. `<canvas ` 500 times keeps a core busy for ever | 9, 10, new | run (memory: read) | S |

@@ -212,7 +212,7 @@ fn fade_png(bytes: &[u8], alpha: f64) -> Option<Vec<u8>> {
     let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
     dec.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = dec.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()?];
+    let mut buf = kinora_pptx::raster::png_buffer(&reader)?;
     let info = reader.next_frame(&mut buf).ok()?;
     let (w, h) = (info.width, info.height);
     let src = &buf[..info.buffer_size()];

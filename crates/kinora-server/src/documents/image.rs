@@ -13,6 +13,7 @@
 
 use std::io::Cursor;
 
+use kinora_pptx::raster::{MAX_PIXELS, affordable, png_buffer};
 
 /// An 8-bit RGB image (`width * height * 3` bytes).
 #[derive(Debug, Clone)]
@@ -129,12 +130,19 @@ pub fn decode_like_imagemagick(bytes: &[u8]) -> Option<Vec<ImFrame>> {
     let mut frames = vec![im_frame(decode_pixels(bytes, Flavor::ImageMagick)?, None)?];
     if bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*") {
         let mut page = 1;
-        while let Some(px) = decode_tiff_page(bytes, Flavor::ImageMagick, page) {
+        while more_frames(&frames)
+            && let Some(px) = decode_tiff_page(bytes, Flavor::ImageMagick, page)
+        {
             frames.extend(im_frame(px, None));
             page += 1;
         }
     }
     Some(frames)
+}
+
+/// Frames are read until together they are as large as one picture may be.
+fn more_frames(frames: &[ImFrame]) -> bool {
+    frames.len() < 1000 && frames.iter().map(|f| f.raster.width * f.raster.height).sum::<usize>() < MAX_PIXELS
 }
 
 fn im_frame(px: Pixels, canvas: Option<((u32, u32), (i32, i32))>) -> Option<ImFrame> {
@@ -166,7 +174,9 @@ fn gif_frames(bytes: &[u8]) -> Option<Vec<ImFrame>> {
     let screen = (u32::from(dec.width()), u32::from(dec.height()));
     let global = dec.global_palette().map(<[u8]>::to_vec);
     let mut frames = Vec::new();
-    while let Ok(Some(frame)) = dec.read_next_frame() {
+    while more_frames(&frames)
+        && let Ok(Some(frame)) = dec.read_next_frame()
+    {
         let palette = frame.palette.as_deref().or(global.as_deref()).unwrap_or_default();
         let color = |i: u8| {
             let k = usize::from(i) * 3;
@@ -235,7 +245,7 @@ fn decode_png(bytes: &[u8], flavor: Flavor) -> Option<Pixels> {
     let mut dec = png::Decoder::new(Cursor::new(bytes));
     dec.set_transformations(png::Transformations::IDENTITY);
     let mut reader = dec.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()?];
+    let mut buf = png_buffer(&reader)?;
     let info = reader.next_frame(&mut buf).ok()?;
     let _ = reader.finish();
     let (w, h) = (info.width, info.height);
@@ -354,8 +364,9 @@ fn decode_jpeg(bytes: &[u8]) -> Option<Pixels> {
     let out = if cmyk { ColorSpace::CMYK } else { ColorSpace::RGB };
     let opts = DecoderOptions::default().jpeg_set_out_colorspace(out);
     let mut dec = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(bytes), opts);
+    dec.decode_headers().ok()?;
+    let (w, h) = dec.dimensions().filter(|(w, h)| affordable(*w, *h))?;
     let mut data = dec.decode().ok()?;
-    let (w, h) = dec.dimensions()?;
     let orientation = dec.exif().map_or(1, |e| exif_orientation(e));
     if cmyk {
         // Pillow reads Adobe CMYK JPEGs inverted ("CMYK;I"), then cmyk2rgb.
@@ -381,6 +392,9 @@ fn decode_gif(bytes: &[u8]) -> Option<Pixels> {
     opts.set_color_output(gif::ColorOutput::Indexed);
     let mut dec = opts.read_info(Cursor::new(bytes)).ok()?;
     let (sw, sh) = (usize::from(dec.width()), usize::from(dec.height()));
+    if !affordable(sw, sh) {
+        return None;
+    }
     let global = dec.global_palette().map(<[u8]>::to_vec);
     let bg = dec.bg_color().and_then(|b| u8::try_from(b).ok()).unwrap_or(0);
     let frame = dec.read_next_frame().ok()??;
@@ -441,7 +455,7 @@ fn decode_bmp(d: &[u8]) -> Option<Pixels> {
     let top_down = h_raw < 0;
     let h = h_raw.unsigned_abs();
     let (wu, hu) = (usize::try_from(w).ok()?, usize::try_from(h).ok()?);
-    if wu == 0 || hu == 0 || wu.checked_mul(hu)? > 1 << 28 {
+    if wu == 0 || hu == 0 || !affordable(wu, hu) {
         return None;
     }
     // Bit-field masks: in the header (v2+) or right after a 40-byte one.
@@ -456,6 +470,9 @@ fn decode_bmp(d: &[u8]) -> Option<Pixels> {
     let w32 = u32::try_from(wu).ok()?;
     let h32 = u32::try_from(hu).ok()?;
     if bits <= 8 {
+        if ![1, 2, 4, 8].contains(&bits) {
+            return None;
+        }
         if colors == 0 || colors > (1 << bits) {
             colors = 1 << bits;
         }
@@ -603,6 +620,9 @@ fn decode_tiff_page(bytes: &[u8], flavor: Flavor, page: usize) -> Option<Pixels>
     };
     let (w, h) = dec.dimensions().ok()?;
     let (wu, hu) = (w as usize, h as usize);
+    if !affordable(wu, hu) {
+        return None;
+    }
     let orientation: u16 = dec.find_tag_unsigned(Tag::Orientation).ok().flatten().unwrap_or(1);
     let extra: Vec<u16> = dec.find_tag_unsigned_vec(Tag::ExtraSamples).ok().flatten().unwrap_or_default();
     let ct = dec.colortype().ok()?;
@@ -612,11 +632,24 @@ fn decode_tiff_page(bytes: &[u8], flavor: Flavor, page: usize) -> Option<Pixels>
         DecodingResult::U16(v) => (v.iter().flat_map(|s| s.to_be_bytes()).collect(), true),
         _ => return None,
     };
+    // Packed samples (1, 2 or 4 bits) and palettes are unpacked by the row, everything else by the
+    // sample. The crate reads just the first plane of a file with one plane per sample.
+    let packed = matches!(ct, C::Gray(bits) | C::Palette(bits) if bits < 8 || colormap.is_some());
+    let channels = match ct {
+        C::Gray(_) | C::Palette(_) => 1,
+        C::GrayA(_) => 2,
+        C::RGB(_) | C::YCbCr(_) => 3,
+        _ => 4,
+    };
+    let fits = if packed { matches!(ct.bit_depth(), 1 | 2 | 4 | 8) } else { samples8.len() >= wu * hu * channels * if depth16 { 2 } else { 1 } };
+    if !fits {
+        return None;
+    }
     let sample = |i: usize| -> u8 {
         if depth16 { flavor.color16(samples8[i * 2], samples8[i * 2 + 1]) } else { samples8[i] }
     };
     let mut px = match ct {
-        C::Gray(bits) | C::Palette(bits) if bits < 8 || colormap.is_some() => {
+        C::Gray(bits) | C::Palette(bits) if packed => {
             let stride = (wu * usize::from(bits)).div_ceil(8);
             let mut out = Vec::with_capacity(wu * hu * 3);
             for y in 0..hu {
@@ -696,6 +729,9 @@ fn decode_webp(bytes: &[u8]) -> Option<Pixels> {
         dec.set_background_color([0, 0, 0, 0]).ok()?;
     }
     let (w, h) = dec.dimensions();
+    if !affordable(w as usize, h as usize) {
+        return None;
+    }
     let orientation = dec.exif_metadata().ok().flatten().map_or(1, |e| exif_orientation(&e));
     let mut buf = vec![0; dec.output_buffer_size()?];
     dec.read_image(&mut buf).ok()?;

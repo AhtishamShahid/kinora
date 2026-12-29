@@ -1,5 +1,7 @@
 //! Image decoding (PNG, JPEG, WebP, GIF first frame) and SVG detection.
 
+use kinora_export::raster::{affordable, png_buffer};
+
 use crate::paint::{Image, ImageFormat};
 
 /// What a resource decodes to.
@@ -102,13 +104,17 @@ pub fn decode_pixels(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
             let opts = zune_jpeg::zune_core::options::DecoderOptions::default()
                 .jpeg_set_out_colorspace(zune_jpeg::zune_core::colorspace::ColorSpace::RGBA);
             let mut d = zune_jpeg::JpegDecoder::new_with_options(std::io::Cursor::new(bytes), opts);
+            d.decode_headers().ok()?;
+            let (w, h) = d.dimensions().filter(|(w, h)| affordable(*w, *h))?;
             let px = d.decode().ok()?;
-            let (w, h) = d.dimensions()?;
             apply_orientation(px, w, h, jpeg_orientation(bytes).unwrap_or(1))
         }
         ImageFormat::Webp => {
             let mut d = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).ok()?;
             let (w, h) = d.dimensions();
+            if !affordable(w as usize, h as usize) {
+                return None;
+            }
             let mut buf = vec![0u8; d.output_buffer_size()?];
             d.read_image(&mut buf).ok()?;
             if d.has_alpha() {
@@ -126,6 +132,9 @@ pub fn decode_pixels(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
             opts.set_color_output(gif::ColorOutput::RGBA);
             let mut d = opts.read_info(std::io::Cursor::new(bytes)).ok()?;
             let (w, h) = (usize::from(d.width()), usize::from(d.height()));
+            if !affordable(w, h) {
+                return None;
+            }
             let frame = d.read_next_frame().ok()??;
             let mut out = vec![0u8; w * h * 4];
             let (fl, ft, fw) = (
@@ -133,17 +142,13 @@ pub fn decode_pixels(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
                 usize::from(frame.top),
                 usize::from(frame.width),
             );
-            for (row, line) in frame.buffer.chunks_exact(fw * 4).enumerate() {
-                let y = ft + row;
-                if y >= h {
-                    break;
+            // A frame can be empty, or partly or wholly outside the picture.
+            let n = fw.min(w.saturating_sub(fl)) * 4;
+            if n > 0 {
+                for (y, line) in (ft..h).zip(frame.buffer.chunks_exact(fw * 4)) {
+                    let start = (y * w + fl) * 4;
+                    out[start..start + n].copy_from_slice(&line[..n]);
                 }
-                let start = (y * w + fl) * 4;
-                let n = line
-                    .len()
-                    .min(out.len().saturating_sub(start))
-                    .min((w - fl.min(w)) * 4);
-                out[start..start + n].copy_from_slice(&line[..n]);
             }
             out
         }
@@ -158,7 +163,7 @@ fn decode_png(bytes: &[u8]) -> Option<Vec<u8>> {
         png::Transformations::normalize_to_color8() | png::Transformations::ALPHA,
     );
     let mut r = d.read_info().ok()?;
-    let mut buf = vec![0u8; r.output_buffer_size()?];
+    let mut buf = png_buffer(&r)?;
     let info = r.next_frame(&mut buf).ok()?;
     buf.truncate(info.buffer_size());
     match info.color_type {

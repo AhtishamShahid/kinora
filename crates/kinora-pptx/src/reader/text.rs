@@ -192,10 +192,11 @@ enum Bullet {
     Num(String, i64),
 }
 
+/// Numbers start at 1 to 32767 (`ST_TextBulletStartAtNum`).
 fn bullet_of(para: &Para<'_>) -> Bullet {
     match para.first_of(&["a:buNone", "a:buChar", "a:buAutoNum", "a:buBlip"]) {
         Some(n) if n.name == "a:buChar" => Bullet::Char(n.attr("char").unwrap_or("•").to_owned()),
-        Some(n) if n.name == "a:buAutoNum" => Bullet::Num(n.attr("type").unwrap_or("arabicPeriod").to_owned(), n.attr_i64("startAt").unwrap_or(1)),
+        Some(n) if n.name == "a:buAutoNum" => Bullet::Num(n.attr("type").unwrap_or("arabicPeriod").to_owned(), n.attr_i64("startAt").unwrap_or(1).clamp(1, 32767)),
         _ => Bullet::None,
     }
 }

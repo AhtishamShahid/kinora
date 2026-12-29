@@ -42,15 +42,18 @@ fn cache_points(n: Option<&Node>) -> Vec<(usize, String)> {
     let cache = n.find("c:strCache").or_else(|| n.find("c:numCache")).or_else(|| n.find("c:strLit")).or_else(|| n.find("c:numLit"));
     let Some(cache) = cache else { return Vec::new() };
     let count = cache.child("c:ptCount").and_then(|c| c.attr_i64("val")).map(|v| usize::try_from(v).unwrap_or(0));
-    let mut pts: Vec<(usize, String)> = cache.children_named("c:pt").map(|p| (p.attr_i64("idx").and_then(|i| usize::try_from(i).ok()).unwrap_or(0), p.child("c:v").map(|v| v.text.clone()).unwrap_or_default())).collect();
-    if let Some(c) = count {
-        let mut full = Vec::with_capacity(c);
-        for i in 0..c {
-            full.push((i, pts.iter().find(|(k, _)| *k == i).map(|(_, v)| v.clone()).unwrap_or_default()));
+    let pts: Vec<(usize, String)> = cache.children_named("c:pt").map(|p| (p.attr_i64("idx").and_then(|i| usize::try_from(i).ok()).unwrap_or(0), p.child("c:v").map(|v| v.text.clone()).unwrap_or_default())).collect();
+    let Some(count) = count else { return pts };
+    // Points may be left out of the file, but one that has a few does not get to ask for millions.
+    let count = count.min(1000 + 10 * pts.len());
+    let mut full: Vec<_> = (0..count).map(|i| (i, String::new())).collect();
+    // The first point with a number counts.
+    for (i, v) in pts.into_iter().rev() {
+        if let Some(slot) = full.get_mut(i) {
+            slot.1 = v;
         }
-        pts = full;
     }
-    pts
+    full
 }
 
 fn series_color(ser: &Node, ctx: &SlideCtx<'_>) -> Option<String> {

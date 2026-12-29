@@ -14,6 +14,8 @@ use hayro_syntax::object::{Array, Dict, Object, Stream};
 use hayro_syntax::object::stream::{ImageColorSpace, ImageDecodeParams};
 use hayro_syntax::page::Rotation;
 
+use kinora_pptx::raster::{MAX_PIXELS, affordable};
+
 use super::grid::{self, PageItems, TextItem};
 use super::image::Rgb;
 use super::js;
@@ -381,6 +383,22 @@ pub(crate) fn render_size(width_pt: f64, height_pt: f64, dpi: u32) -> (usize, us
     ((width_pt.floor() * scale).floor().max(1.0) as usize, (height_pt.floor() * scale).floor().max(1.0) as usize)
 }
 
+/// The resolution to render a page at for OCR: `dpi`, or less for a page that would take too much
+/// memory; none if nothing could be read then.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
+fn affordable_dpi(vp: &Viewport, dpi: u32) -> Option<u32> {
+    let fits = |dpi| {
+        let (w, h) = render_size(vp.width, vp.height, dpi);
+        affordable(w, h)
+    };
+    if fits(dpi) {
+        return Some(dpi);
+    }
+    let pixels = vp.width * vp.height * (f64::from(dpi) / 72.0).powi(2);
+    let less = (f64::from(dpi) * (MAX_PIXELS as f64 / pixels).sqrt()) as u32;
+    (less >= 36 && fits(less)).then_some(less)
+}
+
 /// A white page bitmap at `dpi` and the matrix from PDF user space to its pixels.
 fn blank_page(vp: &Viewport, dpi: u32) -> (Rgb, M) {
     let (w, h) = render_size(vp.width, vp.height, dpi);
@@ -540,7 +558,7 @@ pub(crate) fn decode_image(s: &Stream<'_>, has_mask: bool) -> Option<Raster> {
     let d = s.dict();
     let width = usize::try_from(dict_get(d, b"Width", b"W").and_then(Object::into_i32)?).ok()?;
     let height = usize::try_from(dict_get(d, b"Height", b"H").and_then(Object::into_i32)?).ok()?;
-    if width == 0 || height == 0 || width.saturating_mul(height) > MAX_IMAGE_PIXELS {
+    if width == 0 || height == 0 || !affordable(width, height) {
         return None;
     }
     let is_mask = matches!(dict_get(d, b"ImageMask", b"IM"), Some(Object::Boolean(true)));
@@ -554,6 +572,10 @@ pub(crate) fn decode_image(s: &Stream<'_>, has_mask: bool) -> Option<Raster> {
         width: u32::try_from(width).ok()?,
         height: u32::try_from(height).ok()?,
     };
+    // The size in a JPEG or JPEG 2000 file itself can be another one.
+    if imagesize::blob_size(&s.raw_data()).is_ok_and(|size| !affordable(size.width, size.height)) {
+        return None;
+    }
     let res = s.decoded_image(&params).ok()?;
     let (cs, bpc) = match res.image_data.as_ref().and_then(|i| i.color_space) {
         Some(ImageColorSpace::Gray) => (Some(Cs::Gray), 8),
@@ -720,9 +742,6 @@ mod scanned_probe {
     }
 }
 
-/// Images with more pixels than this are not decoded (the page stays white).
-const MAX_IMAGE_PIXELS: usize = 100_000_000;
-
 /// One page of an ImageMagick image PDF: `/MediaBox [0 0 <w> <h>]` and
 /// `q <a> 0 0 <d> <e> <f> cm /Im0 Do Q`.
 pub(crate) struct ImagePage<'a> {
@@ -743,14 +762,18 @@ pub(crate) fn parse_image_pages(pages: &[ImagePage<'_>], opts: &PdfOptions) -> S
     let mut out = Vec::with_capacity(pages.len());
     for page in pages {
         let vp = viewport_of([0.0, 0.0, as_box(page.size.0), as_box(page.size.1)], 0);
-        let (mut canvas, dev) = blank_page(&vp, opts.dpi);
-        if page.image.width.saturating_mul(page.image.height) <= MAX_IMAGE_PIXELS {
+        let mut data = PageData { width: vp.width, height: vp.height, items: Vec::new(), images: 1, garbled: Vec::new() };
+        let Some(dpi) = affordable_dpi(&vp, opts.dpi) else {
+            out.push(PageItems { width: data.width, height: data.height, items: data.items });
+            continue;
+        };
+        let (mut canvas, dev) = blank_page(&vp, dpi);
+        if affordable(page.image.width, page.image.height) {
             draw_image(&mut canvas, page.image, &transform(&dev, &page.matrix));
         }
-        let mut data = PageData { width: vp.width, height: vp.height, items: Vec::new(), images: 1, garbled: Vec::new() };
-        let words = ocr::recognize(&canvas, opts.dpi, &opts.ocr_language);
+        let words = ocr::recognize(&canvas, dpi, &opts.ocr_language);
         drop(canvas);
-        merge_ocr(&mut data, &words, opts.dpi, true);
+        merge_ocr(&mut data, &words, dpi, true);
         out.push(PageItems { width: data.width, height: data.height, items: data.items });
     }
     grid::project_pages(&out)
@@ -764,10 +787,12 @@ pub fn parse_pdf(bytes: &[u8], opts: &PdfOptions) -> Result<String, PdfError> {
         let (mut data, images, vp) = extract_page(page);
         let text_len: usize = data.items.iter().map(|i| js::len16(&i.str)).sum();
         let needs_full = text_len < 100 || data.images > 0;
-        if needs_full || !data.garbled.is_empty() {
-            let raster = render_page(&images, &vp, opts.dpi);
-            let words = ocr::recognize(&raster, opts.dpi, &opts.ocr_language);
-            merge_ocr(&mut data, &words, opts.dpi, needs_full);
+        if (needs_full || !data.garbled.is_empty())
+            && let Some(dpi) = affordable_dpi(&vp, opts.dpi)
+        {
+            let raster = render_page(&images, &vp, dpi);
+            let words = ocr::recognize(&raster, dpi, &opts.ocr_language);
+            merge_ocr(&mut data, &words, dpi, needs_full);
         }
         pages.push(PageItems { width: data.width, height: data.height, items: data.items });
     }

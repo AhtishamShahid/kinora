@@ -45,20 +45,33 @@ fn docx(times: usize) -> Vec<u8> {
     zip(&[("word/document.xml", &format!("<w:document xmlns:w=\"urn:w\">{text}</w:document>"))])
 }
 
-fn pptx(times: usize) -> Vec<u8> {
-    const REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+fn relation(kind: &str, target: &str) -> String {
+    format!(
+        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"r1\" \
+         Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/{kind}\" Target=\"{target}\"/></Relationships>"
+    )
+}
+
+/// A presentation with one slide that has `shape`.
+fn pptx_files(shape: &str) -> Vec<(String, String)> {
     const NS: &str = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" \
                       xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
-    let rels = |kind: &str, target: &str| {
-        format!("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"r1\" Type=\"{REL}/{kind}\" Target=\"{target}\"/></Relationships>")
-    };
-    zip(&[
-        ("[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>"),
-        ("_rels/.rels", &rels("officeDocument", "ppt/presentation.xml")),
-        ("ppt/presentation.xml", &format!("<p:presentation {NS}><p:sldIdLst><p:sldId id=\"256\" r:id=\"r1\"/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>")),
-        ("ppt/_rels/presentation.xml.rels", &rels("slide", "slides/slide1.xml")),
-        ("ppt/slides/slide1.xml", &format!("<p:sld {NS}><p:cSld><p:spTree>{}</p:spTree></p:cSld></p:sld>", nested("p:grpSp", "", times))),
-    ])
+    [
+        ("[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>".to_owned()),
+        ("_rels/.rels", relation("officeDocument", "ppt/presentation.xml")),
+        (
+            "ppt/presentation.xml",
+            format!("<p:presentation {NS}><p:sldIdLst><p:sldId id=\"256\" r:id=\"r1\"/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>"),
+        ),
+        ("ppt/_rels/presentation.xml.rels", relation("slide", "slides/slide1.xml")),
+        ("ppt/slides/slide1.xml", format!("<p:sld {NS}><p:cSld><p:spTree>{shape}</p:spTree></p:cSld></p:sld>")),
+    ]
+    .map(|(name, text)| (name.to_owned(), text))
+    .into()
+}
+
+fn pptx(times: usize) -> Vec<u8> {
+    zip(&pptx_files(&nested("p:grpSp", "", times)).iter().map(|(n, t)| (n.as_str(), t.as_str())).collect::<Vec<_>>())
 }
 
 #[test]
@@ -164,4 +177,192 @@ fn pictures_that_refer_to_themselves() {
     }
     pdf.0.push("/DeviceRGB".to_owned());
     assert_text("chain", &pdf);
+}
+
+fn png(width: u32, height: u32) -> Vec<u8> {
+    let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
+    let mut chunk = |kind: &[u8], data: &[u8]| {
+        out.extend(u32::try_from(data.len()).expect("short").to_be_bytes());
+        let body = [kind, data].concat();
+        out.extend(&body);
+        out.extend(crc(&body).to_be_bytes());
+    };
+    let size = [&width.to_be_bytes()[..], &height.to_be_bytes(), &[8, 2, 0, 0, 0]].concat();
+    chunk(b"IHDR", &size);
+    // zlib: one stored block with the filter byte and one black pixel.
+    chunk(b"IDAT", &[0x78, 1, 1, 4, 0, 0xfb, 0xff, 0, 0, 0, 0, 0, 4, 0, 1]);
+    chunk(b"IEND", b"");
+    out
+}
+
+fn crc(bytes: &[u8]) -> u32 {
+    !bytes.iter().fold(!0, |crc, b| (0..8).fold(crc ^ u32::from(*b), |c, _| if c & 1 == 1 { c >> 1 ^ 0xedb8_8320 } else { c >> 1 }))
+}
+
+/// A GIF with one frame of `frame` (left, top, width, height).
+fn gif(width: u16, height: u16, frame: [u16; 4]) -> Vec<u8> {
+    let mut out = b"GIF89a".to_vec();
+    out.extend([width, height].iter().flat_map(|v| v.to_le_bytes()));
+    out.extend(b"\x80\0\0\0\0\0\xff\xff\xff,");
+    out.extend(frame.iter().flat_map(|v| v.to_le_bytes()));
+    out.extend(b"\0\x02\x02\x44\x01\0;");
+    out
+}
+
+fn bmp(bits: u16, side: u32, compression: u32) -> Vec<u8> {
+    let mut out = b"BM\0\0\0\0\0\0\0\0\x36\0\0\0\x28\0\0\0".to_vec();
+    out.extend([side, side].iter().flat_map(|v| v.to_le_bytes()));
+    out.extend([1, bits].iter().flat_map(|v: &u16| v.to_le_bytes()));
+    out.extend(compression.to_le_bytes());
+    out.extend([0; 40]);
+    out
+}
+
+/// 4 by 4 pixels of `samples` samples, one plane for each if `planar`.
+fn tiff(bits: u16, photometric: u16, samples: u16, planar: bool, colors: bool) -> Vec<u8> {
+    let plane = 2 * u32::from(bits);
+    let mut data = Vec::new();
+    let mut tags: Vec<(u16, u16, u32, u32)> = vec![(256, 3, 1, 4), (257, 3, 1, 4)];
+    // Tables follow the 11 or 12 entries.
+    let at = 8 + 2 + 12 * if colors { 12 } else { 11 } + 4;
+    let table = |data: &mut Vec<u8>, values: &[u32], wide: bool| {
+        let here = at + u32::try_from(data.len()).expect("short");
+        for v in values {
+            data.extend(&v.to_le_bytes()[..if wide { 4 } else { 2 }]);
+        }
+        here
+    };
+    let n = u32::from(samples);
+    tags.push((258, 3, n, if n > 2 { table(&mut data, &vec![u32::from(bits); usize::from(samples)], false) } else { u32::from(bits) }));
+    tags.extend([(259, 3, 1, 1), (262, 3, 1, u32::from(photometric))]);
+    let planes = if planar { n } else { 1 };
+    let pixels = at + 1000;
+    let offsets: Vec<u32> = (0..planes).map(|i| pixels + i * plane).collect();
+    let sizes = vec![plane * n / planes; planes as usize];
+    tags.push((273, 4, planes, if planes > 1 { table(&mut data, &offsets, true) } else { pixels }));
+    tags.extend([(277, 3, 1, n), (278, 3, 1, 4)]);
+    tags.push((279, 4, planes, if planes > 1 { table(&mut data, &sizes, true) } else { sizes[0] }));
+    tags.extend([(282, 3, 1, 1), (284, 3, 1, if planar { 2 } else { 1 })]);
+    if colors {
+        tags.push((320, 3, 48, table(&mut data, &[0; 48], false)));
+    }
+    let mut out = b"II*\0\x08\0\0\0".to_vec();
+    out.extend(u16::try_from(tags.len()).expect("few").to_le_bytes());
+    for (tag, kind, count, value) in tags {
+        out.extend([tag, kind].iter().flat_map(|v| v.to_le_bytes()));
+        out.extend([count, value].iter().flat_map(|v| v.to_le_bytes()));
+    }
+    out.extend([0; 4]);
+    out.extend(data);
+    out.resize(pixels as usize, 0);
+    out.resize((pixels + plane * n) as usize, 0x10);
+    out
+}
+
+/// What reads pictures from documents, slides and templates.
+fn read_picture(name: &str, bytes: &[u8]) -> bool {
+    use kinora_render::paint::ImageFormat;
+    let read = text_of(name, bytes).is_ok();
+    // Without an extension the kind is found by content, and every frame is read.
+    assert_eq!(text_of("upload", bytes).is_ok(), read, "{name}");
+    let copy = bytes.to_vec();
+    finishes(name, move || {
+        let _ = kinora_pptx::raster::decode(&copy);
+        for format in [ImageFormat::Png, ImageFormat::Gif, ImageFormat::Jpeg, ImageFormat::Webp] {
+            let _ = kinora_render::image::decode_pixels(&copy, format);
+        }
+    });
+    read
+}
+
+#[test]
+fn pictures_with_odd_sizes() {
+    assert!(read_picture("a.png", &png(1, 1)));
+    assert!(!read_picture("a.png", &png(100_000, 2_147_483_647)));
+    assert!(!read_picture("a.png", &png(60_000, 60_000)));
+    assert!(read_picture("a.gif", &gif(4, 4, [0, 0, 1, 1])));
+    for frame in [[60, 3, 1, 1], [3, 3, 9, 9], [0, 60, 1, 1], [0, 0, 0, 1]] {
+        let _ = read_picture("a.gif", &gif(4, 4, frame));
+    }
+    // ImageMagick takes the frame alone, but its page is as large as the picture.
+    assert!(text_of("a.gif", &gif(65_535, 65_535, [0, 0, 1, 1])).is_err());
+    assert!(text_of("upload", &gif(65_535, 65_535, [0, 0, 1, 1])).is_ok());
+    assert!(read_picture("a.bmp", &bmp(24, 1, 0)));
+    for bits in [0, 3, 5, 7, 65_535] {
+        assert!(!read_picture("a.bmp", &bmp(bits, 1, 0)), "{bits} bits");
+    }
+    assert!(!read_picture("a.bmp", &bmp(8, 16_384, 1)));
+    assert!(read_picture("a.tif", &tiff(8, 2, 3, false, false)));
+    assert!(read_picture("a.tif", &tiff(4, 3, 1, false, true)));
+    assert!(!read_picture("a.tif", &tiff(8, 2, 3, true, false)));
+    assert!(!read_picture("a.tif", &tiff(16, 3, 1, false, true)));
+}
+
+#[test]
+fn pages_of_any_size() {
+    for side in [14_400, 2_000_000, 200_000_000] {
+        let mut pdf = Pdf::new();
+        pdf.form(5, "");
+        pdf.font();
+        pdf.0[2] = pdf.0[2].replace("[0 0 200 200]", &format!("[0 0 {side} {side}]"));
+        assert_text("page", &pdf);
+        pdf.0[2] = pdf.0[2].replace(&format!(" {side}]"), " 200]");
+        assert_text("wide page", &pdf);
+    }
+}
+
+/// The slide of a template that has `shape`, and `files` besides.
+fn converted(shape: &str, files: &[(&str, &str)]) -> String {
+    let mut all = pptx_files(shape);
+    all.extend(files.iter().map(|(n, t)| ((*n).to_owned(), (*t).to_owned())));
+    let bytes = zip(&all.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect::<Vec<_>>());
+    finishes("template", move || {
+        let dir = tempfile::tempdir().expect("directory");
+        let file = dir.path().join("a.pptx");
+        std::fs::write(&file, &bytes).expect("file");
+        std::fs::read_to_string(kinora_pptx::reader::convert_file(&file, &dir.path().join("out")).expect("slides")).expect("JSON")
+    })
+}
+
+#[test]
+fn numbers_of_lists_and_charts() {
+    const PLACE: &str = "<a:off x=\"0\" y=\"0\"/><a:ext cx=\"3000000\" cy=\"3000000\"/>";
+    let list = |scheme: &str, start: &str| {
+        converted(
+            &format!(
+                "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"t\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm>{PLACE}</a:xfrm><a:prstGeom prst=\"rect\"/></p:spPr>\
+                 <p:txBody><a:bodyPr/>{}</p:txBody></p:sp>",
+                format!("<a:p><a:pPr><a:buAutoNum type=\"{scheme}\" startAt=\"{start}\"/></a:pPr><a:r><a:t>point</a:t></a:r></a:p>").repeat(2)
+            ),
+            &[],
+        )
+    };
+    assert!(list("romanUcPeriod", "4").contains("iv. point"));
+    assert!(list("romanUcPeriod", "9000000000000000").contains("point"));
+    for start in [i64::MIN, i64::MAX] {
+        assert!(list("alphaLcPeriod", &start.to_string()).contains("point"));
+    }
+    let chart = |count: u64| {
+        converted(
+            &format!(
+                "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"4\" name=\"c\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm>{PLACE}</p:xfrm><a:graphic>\
+                 <a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" r:id=\"r1\"/>\
+                 </a:graphicData></a:graphic></p:graphicFrame>"
+            ),
+            &[
+                ("ppt/slides/_rels/slide1.xml.rels", &relation("chart", "../charts/chart1.xml")),
+                (
+                    "ppt/charts/chart1.xml",
+                    &format!(
+                        "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart><c:plotArea><c:barChart><c:ser><c:cat><c:strRef><c:strCache>\
+                         <c:ptCount val=\"{count}\"/><c:pt idx=\"0\"><c:v>first category</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:numCache><c:ptCount val=\"2\"/>\
+                         <c:pt idx=\"0\"><c:v>1</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>"
+                    ),
+                ),
+            ],
+        )
+    };
+    for count in [2, 50_000_000, 9_000_000_000_000_000_000] {
+        assert!(chart(count).contains("first category"), "{count} points");
+    }
 }
