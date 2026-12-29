@@ -1,6 +1,6 @@
 # Contract goldens
 
-The HTTP behaviour of upstream Kinora (see `UPSTREAM`), recorded through its own
+The HTTP behaviour of upstream Presenton (see `UPSTREAM`), recorded through its own
 nginx front door from a fully offline stack. One JSON file per scenario in
 `parity/scenarios/`. A step records its method, path, status and its masked,
 redacted body.

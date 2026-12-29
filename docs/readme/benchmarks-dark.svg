@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 324" width="860" height="324" role="img" aria-label="Kinora compared with Presenton: image 263 against 1,539 MB; idle memory 26 against about 600 MB; export peak 108 against at least 729 MB; OCR peak 112 against about 530 MB">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px}.l{fill:#efefef}.v{fill:#efefef;font-weight:600;font-size:13px}.s{fill:#9c9c9c;font-size:13px}.d{fill:#9c9c9c;font-size:12.5px}.g{fill:#efefef;font-weight:600;font-size:15px}</style>
+<rect x="0" y="20" width="12" height="12" rx="3" fill="#9887ef"/><text x="20" y="30" class="l">Kinora</text><rect x="92" y="20" width="12" height="12" rx="3" fill="#6e7079"/><text x="112" y="30" class="l">Presenton (original)</text>
+<text x="0" y="78" class="g">Download size</text>
+<text x="0" y="105" class="l">Container image, compressed</text><text x="0" y="123" class="d">5.9× smaller</text>
+<path d="M290 92h73.3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-73.3z" fill="#9887ef"/><text x="375.3" y="104" class="v">263 MB</text>
+<path d="M290 108h448.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-448.1z" fill="#6e7079"/><text x="750.1" y="120" class="s">1,539 MB</text>
+<path d="M289.5 88V128" stroke="#3d4048"/>
+<text x="0" y="166" class="g">Memory in use</text>
+<text x="0" y="193" class="l">Idle</text><text x="0" y="211" class="d">≈ 23× less</text>
+<path d="M290 180h3.6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-3.6z" fill="#9887ef"/><text x="305.6" y="192" class="v">26 MB</text>
+<path d="M290 196h172.2a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-172.2z" fill="#6e7079"/><text x="474.2" y="208" class="s">≈ 600 MB</text>
+<text x="0" y="241" class="l">Peak while exporting a deck</text><text x="0" y="259" class="d">6.8× less</text>
+<path d="M290 228h27.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-27.7z" fill="#9887ef"/><text x="329.7" y="240" class="v">108 MB</text>
+<path d="M290 244h210.1a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-210.1z" fill="#6e7079"/><text x="512.1" y="256" class="s">729 MB or more</text>
+<text x="0" y="289" class="l">Peak while reading a scan (OCR)</text><text x="0" y="307" class="d">≈ 4.7× less</text>
+<path d="M290 276h28.9a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-28.9z" fill="#9887ef"/><text x="330.9" y="288" class="v">112 MB</text>
+<path d="M290 292h151.7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-151.7z" fill="#6e7079"/><text x="453.7" y="304" class="s">≈ 530 MB</text>
+<path d="M289.5 176V312" stroke="#3d4048"/>
+</svg>

@@ -85,7 +85,7 @@ on, put the models into the data volume and enable it:
 ```
 /app_data/fastembed_cache/   fastembed cache with BAAI/bge-small-en-v1.5 and Qdrant/bm25
                              (FASTEMBED_CACHE_PATH; e.g. copied from the old image's
-                             /root/.cache/kinora/fastembed)
+                             /root/.cache/presenton/fastembed)
 /app_data/spacy/en_core_web_sm/   the spaCy pipeline directory (KINORA_SPACY_MODEL_DIR;
                              e.g. site-packages/en_core_web_sm/en_core_web_sm-3.8.0)
 ```

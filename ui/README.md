@@ -16,7 +16,7 @@ Run it with `KINORA_UI_DIR=ui/dist` and `KINORA_NEXTJS_PUBLIC_DIR=<upstream>/ser
 ## Origin and licence
 
 From `servers/nextjs` of [presenton/presenton](https://github.com/presenton/presenton) at
-`0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83` (also in [`/UPSTREAM`](../UPSTREAM)). Copyright 2025 kinora,
+`0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83` (also in [`/UPSTREAM`](../UPSTREAM)). Copyright 2025 presenton,
 Apache License 2.0 ([`LICENSE`](../LICENSE), [`NOTICE`](../NOTICE)). The files were changed as described
 below; `tools/merge-upstream.sh` shows how to find each change. `app/fonts` holds Manrope and Syne
 converted to WOFF2, under the SIL Open Font License beside them. The licences of the bundled npm

@@ -1,4 +1,4 @@
--- Upstream Kinora schema at alembic head 026c0ba8b35c (SQLite), dumped from a
+-- Upstream Presenton schema at alembic head 026c0ba8b35c (SQLite), dumped from a
 -- database the old stack created. Keeping it identical lets the Rust server open
 -- existing installations and lets the old stack open databases this one creates.
 CREATE TABLE alembic_version (

@@ -3,7 +3,7 @@
     "active": true,
     "targets": ["deb", "appimage", "nsis", "dmg"],
     "category": "Productivity",
-    "copyright": "Kinora and Kinora contributors, Apache-2.0",
+    "copyright": "Kinora and Presenton contributors, Apache-2.0",
     "licenseFile": "../../LICENSE",
     "shortDescription": "Create presentations with AI",
     "resources": { "../../target/desktop-resources/": "resources/" },
