@@ -1,0 +1,7 @@
+# LF everywhere, also in Windows checkouts: scripts and the Dockerfile run in Linux containers.
+* text=auto eol=lf
+# Compared byte by byte.
+goldens/** -text
+parity/fixtures/** -text
+**/tests/fixtures/** -text
+tools/ui-suite/recordings/** -text

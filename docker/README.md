@@ -1,4 +1,4 @@
-# Presenton container image
+# Kinora container image
 
 One process, `presenton`, under `tini`: API, MCP, the web UI's static files and exports. It starts
 others only for their work: `tesseract` for OCR and, in the `with-chromium` image, the browser.
@@ -105,8 +105,9 @@ languages: mount `<lang>.traineddata` files and point `TESSDATA_PREFIX` at them.
 docker build -t presenton-rs:latest .
 ```
 
-The build fetches the upstream checkout pinned in `/UPSTREAM` (templates, static assets,
-the web UI's public files, the icon-search model) from GitHub (and, for `with-chromium`, `chrome-headless-shell`
+The build fetches the parts of upstream it uses (templates, static assets, the web UI's public
+files, the icon-search model) at the commit pinned in `/UPSTREAM` from GitHub, without history and
+without the rest of the repository (and, for `with-chromium`, `chrome-headless-shell`
 from `storage.googleapis.com`, pinned and sha256-checked); crates come from crates.io, npm packages from the npm registry.
 
 Every one of these stages can be replaced by a local directory, e.g. to build offline or

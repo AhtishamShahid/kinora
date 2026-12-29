@@ -11,7 +11,7 @@
 #
 # The default image exports everything without a browser. `--target with-chromium` adds one
 # for the few CSS and script features the native renderer does not have.
-# Behind a TLS-intercepting proxy: --secret id=ca,src=<proxy CA bundle> (cargo and npm trust it).
+# Behind a TLS-intercepting proxy: --secret id=ca,src=<proxy CA bundle> (git, cargo and npm trust it).
 
 ARG UBUNTU_IMAGE=ubuntu:24.04
 # Not the slim variant: it lacks make, which jemalloc is built with.
@@ -20,9 +20,24 @@ ARG NODE_IMAGE=node:22-bookworm-slim
 ARG BUSYBOX_IMAGE=busybox:1.37
 
 # ---- upstream sources ------------------------------------------------------------------
-FROM scratch AS upstream
+# Only this commit and only the directories used below. `ADD <repository>#<commit>` would download
+# the whole history.
+FROM ${RUST_IMAGE} AS upstream-fetch
 ARG UPSTREAM_COMMIT=0c983877a45c32d2f18e1aa55d58bbbdf7ea5d83
-ADD --keep-git-dir=false https://github.com/presenton/presenton.git#${UPSTREAM_COMMIT} /
+WORKDIR /upstream
+RUN --mount=type=secret,id=ca \
+    set -eu; \
+    if [ -f /run/secrets/ca ]; then export GIT_SSL_CAINFO=/run/secrets/ca; fi; \
+    git init -q; \
+    git remote add origin https://github.com/presenton/presenton.git; \
+    git sparse-checkout set --no-cone /templates/ /servers/fastapi/static/ /servers/nextjs/public/ \
+      /servers/fastapi/fastembed_cache/models--qdrant--all-MiniLM-L6-v2-onnx/; \
+    git fetch -q --depth 1 --filter=blob:none origin "$UPSTREAM_COMMIT"; \
+    git -c advice.detachedHead=false checkout -q FETCH_HEAD; \
+    rm -rf .git
+
+FROM scratch AS upstream
+COPY --from=upstream-fetch /upstream/ /
 
 # ---- Rust binary -------------------------------------------------------------------------
 FROM ${RUST_IMAGE} AS rust-build

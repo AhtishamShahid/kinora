@@ -19,11 +19,12 @@ exe=
 prefix=$work/installed
 
 fetch() { [ -d "$work/$1" ] || git -c advice.detachedHead=false clone -q --depth 1 --branch "$2" "https://github.com/$3" "$work/$1"; }
+# SW_BUILD: on Windows both would otherwise look for the package manager "sw".
 build() {
   local name=$1
   shift
   cmake -S "$work/$name" -B "$work/$name-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_PREFIX_PATH="$prefix" \
-    -DBUILD_SHARED_LIBS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_POLICY_DEFAULT_CMP0091=NEW "$@"
+    -DBUILD_SHARED_LIBS=OFF -DSW_BUILD=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_POLICY_DEFAULT_CMP0091=NEW "$@"
   cmake --build "$work/$name-build" --config Release --parallel 4 --target install
 }
 
