@@ -8,10 +8,20 @@ const main = (t) => t.page.getByRole("main").or(t.page.locator("body")).last();
 const part = (t, name) => t.page.getByRole("button", { name }).first().click();
 const reset = (t) => t.api.call("PUT", "/api/v1/admin/provider-settings", providerSettings(t.stack.mock));
 const saveIt = (t, name) => t.step(name, async () => { await btn(t, "Save Configuration").click(); await until(t, notices(t).first(), "a notice"); });
-/** The fields that a provider asks for: labels, kinds and placeholders. */
-const fields = (t) => t.page.evaluate(() => [...document.querySelectorAll("input, textarea")]
+const shown = (t) => t.page.evaluate(() => [...document.querySelectorAll("input, textarea")]
   .filter((e) => e.getBoundingClientRect().width > 0 && e.type !== "file")
   .map((e) => [e.type, e.getAttribute("aria-label") || e.labels?.[0]?.innerText || "", e.placeholder].filter(Boolean).join(" · ")));
+/** The fields that a provider asks for: labels, kinds and placeholders, once they stay the same for 300 ms. */
+async function fields(t) {
+  let last = await shown(t);
+  for (let same = 0; same < 3;) {
+    await new Promise((r) => setTimeout(r, 100));
+    const now = await shown(t);
+    same = `${now}` === `${last}` ? same + 1 : 0;
+    last = now;
+  }
+  return last;
+}
 
 test("overview", covers("RT-05", "SET-14", "SET-13"), async ({ t }) => {
   await reset(t);

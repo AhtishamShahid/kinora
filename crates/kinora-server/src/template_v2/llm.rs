@@ -206,6 +206,11 @@ pub fn resolve_app_path_to_filesystem(state: &AppState, owner: Owner, path_or_ur
     if trimmed.is_empty() {
         return None;
     }
+    if let Some(path) = crate::temp_files::file_url_path(trimmed)
+        && !["/app_data/", "/static/"].iter().any(|root| path.to_string_lossy().starts_with(root))
+    {
+        return if path.is_absolute() { crate::app_data::readable_file(&state.config, owner, &path) } else { None };
+    }
     let mut path = trimmed.to_owned();
     if path_or_url.starts_with("http") || path_or_url.starts_with("file:") {
         let rest = path_or_url.split_once("://").map_or(path_or_url, |(_, r)| r);

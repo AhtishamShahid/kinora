@@ -71,7 +71,9 @@ async fn render_print_snapshot_idle_and_recover() {
     let page = browser.new_page(Arc::new(Assets), (1280, 720)).await.expect("relaunch");
     let pid = browser.pid().await.expect("running again");
     drop(page);
-    std::process::Command::new("kill").arg("-9").arg(pid.to_string()).status().expect("kill");
+    let mut kill = std::process::Command::new(if cfg!(windows) { "taskkill" } else { "kill" });
+    kill.args(if cfg!(windows) { ["/F", "/PID"].as_slice() } else { &["-9"] }).arg(pid.to_string());
+    assert!(kill.status().expect("kill").success());
     tokio::time::sleep(Duration::from_millis(200)).await;
     let mut page = browser.new_page(Arc::new(Assets), (1280, 720)).await.expect("recovered");
     page.set_content("http://kinora.export/x", "<p>ok</p>".into()).await.expect("load after crash");

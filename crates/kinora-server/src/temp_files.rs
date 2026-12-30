@@ -30,6 +30,14 @@ pub fn canonicalize(p: impl AsRef<Path>) -> std::io::Result<PathBuf> {
     dunce::canonicalize(p)
 }
 
+/// The path in a `file://` address. On Windows `file:///C:/a` and `file://C:\a` are both `C:\a`.
+#[must_use]
+pub fn file_url_path(url: &str) -> Option<PathBuf> {
+    let rest = url.strip_prefix("file://")?.split(['?', '#']).next()?;
+    let rest = if cfg!(windows) { rest.trim_start_matches('/') } else { &rest[rest.find('/')?..] };
+    Some(PathBuf::from(percent_encoding::percent_decode_str(rest).decode_utf8_lossy().into_owned()))
+}
+
 /// Characters that end a path component: `/`; on Windows also `\` and the `:` of a drive, which
 /// make [`Path::join`] leave the directory it starts from.
 #[must_use]
@@ -100,6 +108,20 @@ pub fn resolve_existing(base: &Path, owner: Owner, paths: &[String]) -> ApiResul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn file_addresses() {
+        let path = |url: &str| file_url_path(url).map(|p| p.display().to_string());
+        assert_eq!(path("https://a/b"), None);
+        #[cfg(windows)]
+        for url in ["file:///C:/a%20b", "file://C:/a%20b?v=1", "file://C%3A/a%20b#x"] {
+            assert_eq!(path(url).as_deref(), Some("C:/a b"), "{url}");
+        }
+        #[cfg(not(windows))]
+        for url in ["file:///a%20b/c", "file://localhost/a%20b/c?v=1", "file:///a%20b/c#x"] {
+            assert_eq!(path(url).as_deref(), Some("/a b/c"), "{url}");
+        }
+    }
 
     #[test]
     fn stays_inside_the_owner_dir() {

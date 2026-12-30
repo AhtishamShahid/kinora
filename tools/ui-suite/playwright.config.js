@@ -23,6 +23,7 @@ export default defineConfig({
     trace: "off",
     screenshot: "only-on-failure",
     // Nothing leaves the machine: the harness aborts requests to other hosts, and Chromium cannot resolve them.
-    launchOptions: OPT.browser === "chromium" ? { args: ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] } : {},
+    // The pictures were recorded without font hinting: with it, text has other widths.
+    launchOptions: OPT.browser === "chromium" ? { args: ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] } : {},
   },
 });

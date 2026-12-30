@@ -317,11 +317,11 @@ async fn the_ai_provider_gets_no_foreign_files() {
     let (me, other) = (uuid::Uuid::new_v4(), uuid::Uuid::new_v4());
     let (mine, theirs) = (format!("images/users/{me}/a.png"), format!("images/users/{other}/a.png"));
     write(root.path(), &[(&format!("data/{mine}"), "picture"), (&format!("data/{theirs}"), "picture"), ("data/userConfig.json", "sk-secret")]);
-    let data = std::fs::canonicalize(root.path().join("data")).expect("path").display().to_string();
+    let data = kinora_server::temp_files::canonicalize(root.path().join("data")).expect("path").display().to_string();
     let is_read = async |owner, url: String| {
         let part = format!("{:?}", image_part(&state, Owner(owner), &url).await);
         // A picture that is not read stays an address.
-        !part.contains(&url)
+        !part.contains(format!("{url:?}").trim_matches('"'))
     };
     for start in ["/app_data", "http://localhost/app_data", data.as_str(), &format!("file://{data}")] {
         assert!(is_read(Some(me), format!("{start}/{mine}")).await, "{start}");

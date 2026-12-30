@@ -167,9 +167,7 @@ impl NativeResources {
 
     /// Template previews name uploaded fonts by file URL.
     fn file_url(&self, url: &str) -> Option<Vec<u8>> {
-        let raw = url.strip_prefix("file://")?;
-        let path = percent_encoding::percent_decode_str(raw.split(['?', '#']).next().unwrap_or("")).decode_utf8_lossy().into_owned();
-        std::fs::read(self.assets.file(Path::new(&path))?).ok()
+        std::fs::read(self.assets.file(&crate::temp_files::file_url_path(url)?)?).ok()
     }
 
     fn load(&self, url: &str) -> Option<Vec<u8>> {

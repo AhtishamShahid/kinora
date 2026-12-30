@@ -20,7 +20,7 @@ export class Names {
       .replace(/\b\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)?/g, "<time>")
       .replace(/\b1[6-9]\d{11}\b/g, "<ms>")
       .replace(/(<ms>|<id>)([-_])[a-z0-9]{4,13}\b/g, "$1$2<rnd>")
-      .replace(/\/tmp\/[^"'\s]*\/(appdata|tmp)\//g, "<$1>/");
+      .replace(/\/[^"'\s]*\/w\d+-[a-z0-9-]+\/(appdata|tmp)\//g, "<$1>/");
   }
 }
 

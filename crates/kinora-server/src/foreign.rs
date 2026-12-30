@@ -235,6 +235,7 @@ mod tests {
     }
 
     /// A server on `ip`: `/to?<url>` redirects with 307, `/slow` never answers, the rest is echoed.
+    #[cfg(target_os = "linux")]
     async fn listen(ip: &str) -> String {
         use axum::extract::RawQuery;
         use axum::routing::any;
