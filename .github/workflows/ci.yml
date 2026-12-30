@@ -112,6 +112,8 @@ jobs:
       - name: Playwright and its Chromium
         run: npm ci && npx playwright install --with-deps chromium
         working-directory: tools/ui-suite
+      - name: The fonts of the recordings
+        run: sudo cp tools/ui-suite/fonts/*.conf /etc/fonts/conf.d/ && fc-match sans-serif | grep Inter
       - name: The web UI's own tests in a browser
         run: npm run test:browser
         working-directory: ui
