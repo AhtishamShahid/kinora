@@ -181,8 +181,18 @@ The user downloads and installs it. The request says nothing about the user or t
 
 The address is fixed when the app is built (`KINORA_RELEASE_URL`). `desktop.yml` sets it only if the
 repository is public, because the app cannot see the releases of a private one. A build without the
-address never asks. To publish a version: raise `version` in `crates/kinora-desktop/Cargo.toml`, run
-`desktop.yml`, and attach its packages to a GitHub release with the tag of that version.
+address never asks.
+
+To publish a version:
+
+1. Raise `version` in `crates/kinora-desktop/Cargo.toml` (and in its `Cargo.lock`, with `cargo check` there), describe
+   the version in `CHANGELOG.md`, push, and wait until CI has passed.
+2. Start `release.yml` (on GitHub: Actions, Release, Run workflow). It builds and tests the packages on
+   every system and puts them, with their checksums, into a draft that only the repository's owners see.
+3. Look at the draft on the releases page, try a package, and press *Publish release*. That makes the
+   tag, and from then on the installed apps show the notice.
+
+Starting it again replaces the draft. A version that is published is never replaced.
 
 ## Decisions
 

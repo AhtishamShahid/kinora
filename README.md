@@ -209,8 +209,9 @@ AI assistants that speak the [Model Context Protocol](https://modelcontextprotoc
 ## Desktop app
 
 The same server in a native window, built with [Tauri](https://tauri.app), for Windows, macOS (Apple silicon) and Linux.
-There are no downloads yet. Installers for all three were last built, and the app started, automatically on 28 December 2026, but
-nobody has used it by hand on Windows or macOS. Building it, and what users see while the app is not signed, is described in [docs/desktop.md](docs/desktop.md).
+Installers are on the [releases page](https://github.com/AhtishamShahid/kinora/releases) once a version is published. They are
+built, tested and started automatically on all three systems, but nobody has used the app by hand on Windows or macOS yet. Building it,
+publishing a version, and what users see while the app is not signed, is described in [docs/desktop.md](docs/desktop.md).
 
 ## Limits to know about
 

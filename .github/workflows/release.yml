@@ -1,0 +1,83 @@
+name: Release
+
+# Builds the desktop app's packages and puts them into a draft release (docs/desktop.md, "New versions").
+# Nobody sees the draft, and no app announces it, until somebody presses "Publish release".
+#
+#   gh workflow run release.yml
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  # What can be wrong is found before the long build.
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          version=$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' crates/kinora-desktop/Cargo.toml)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || stop "No version like 1.2.3 in crates/kinora-desktop/Cargo.toml: '$version'"
+          [ "$GITHUB_REF" = refs/heads/main ] || stop "Releases are made from main."
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v$version" --jq '.[].ref')
+          ! grep -qx "refs/tags/v$version" <<< "$tags" || stop "Version $version is published already. Raise it in crates/kinora-desktop/Cargo.toml."
+          grep -qx "## $version" CHANGELOG.md || stop "CHANGELOG.md has no section '## $version'."
+          passed=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          [ "$passed" -gt 0 ] || stop "CI has not passed for this commit (yet)."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: version
+    uses: ./.github/workflows/desktop.yml
+
+  draft:
+    needs: [version, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: kinora-*
+          path: artifacts
+      - name: Collect
+        run: |
+          mkdir packages
+          find artifacts -type f -exec mv {} packages/ \;
+          cd packages
+          for name in x64-setup.exe aarch64.dmg amd64.deb arm64.deb amd64.AppImage aarch64.AppImage; do
+            [ -s "Kinora_${VERSION}_$name" ] || { echo "::error::Kinora_${VERSION}_$name is missing"; exit 1; }
+          done
+          [ "$(ls | wc -l)" = 6 ] || { echo "::error::unexpected files"; ls -l; exit 1; }
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Draft
+        run: |
+          awk -v title="## $VERSION" '/^## /{on = $0 == title; next} on' CHANGELOG.md > notes.md
+          sed "s/VERSION/$VERSION/g" .github/release-notes.md >> notes.md
+          # Drafts have no tag yet; they are found by name.
+          gh api "repos/$GH_REPO/releases" --paginate --jq ".[] | select(.draft and .tag_name == \"v$VERSION\") | .id" |
+            while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
+          gh release create "v$VERSION" packages/* --draft --target "$GITHUB_SHA" --title "Kinora $VERSION" --notes-file notes.md |
+            tee -a "$GITHUB_STEP_SUMMARY"
