@@ -213,6 +213,9 @@ Installers are on the [releases page](https://github.com/AhtishamShahid/kinora/r
 built, tested and started automatically on all three systems, but nobody has used the app by hand on Windows or macOS yet. Building it,
 publishing a version, and what users see while the app is not signed, is described in [docs/desktop.md](docs/desktop.md).
 
+On Linux, `KINORA_GPU=0` turns drawing with the graphics card off. That can save memory, but on some computers the window then stays
+black. Version 0.1.0 had it off by default: if its window is black, update, or start it with `KINORA_GPU=1`.
+
 ## Limits to know about
 
 - **Old Office files** (`.doc`, `.ppt`, `.xls`, `.rtf`) cannot be read. Save them in the current format or as PDF first.

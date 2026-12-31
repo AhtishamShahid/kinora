@@ -2,6 +2,14 @@
 
 One section per version of the desktop app; `release.yml` puts it into the release's description.
 
+## 0.1.1
+
+- Linux: the window no longer stays black on some computers with a real graphics card. Kinora now leaves it to the
+  system whether pages are drawn with the graphics card, which can take more memory. Starting it with `KINORA_GPU=0`
+  turns that off, as in 0.1.0. Thanks to [NIXKnight](https://github.com/NIXKnight) for finding and fixing it.
+
+Nothing has changed for Windows and macOS.
+
 ## 0.1.0
 
 The first version. Kinora makes presentations with AI on your own computer: a Rust rewrite of
