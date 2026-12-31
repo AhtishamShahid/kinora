@@ -101,12 +101,15 @@ therefore shown by WebKit on two of three systems: test the UI in WebKitGTK. The
 system's (WKWebView's comes with macOS). Exports do not depend on it. jemalloc is used on Linux
 only; Windows and macOS keep the system's allocator.
 
+On Linux, Kinora leaves WebKitGTK's hardware acceleration policy unchanged unless `KINORA_GPU` is exactly `0`. Setting `KINORA_GPU=1` has the same effect as leaving it unset: WebKitGTK decides whether to use the GPU. Kinora ignores invalid values.
+
+`KINORA_GPU=0` disables accelerated compositing. This saved memory under Xvfb, but the installed `.deb` showed a black window with compositing disabled on Debian 13 (KDE Wayland and XWayland, WebKitGTK 2.54.5, Intel i915). Kinora rendered normally with WebKitGTK's default policy on the same profile. If the window is black with `KINORA_GPU=0`, unset the variable and restart Kinora.
+
 ## Measurements
 
-Linux x86-64, 4 cores, Xvfb with software rendering, which makes WebKit's share larger than with
-a graphics card.
+These historical measurements used headless Xvfb with software rendering on Linux x86-64 (4 cores). The first table predates the change that disabled accelerated compositing by default.
 
-| | Prototype with Node | Now |
+| | Prototype with Node | Build without Node |
 |---|---|---|
 | Program | 41 MB | 41 MB |
 | .deb | 274 MB | 203 MB, and about 5 MB for OCR |
@@ -116,17 +119,14 @@ a graphics card.
 | Memory (PSS), start page | 566 MB: app 108, web view 360, Node 98 | 475 MB: app 113, web view 362 |
 | Memory (PSS), Smart deck open | 861 MB: app 109, web view 650, Node 102 | another deck of 8 slides: 1022 MB, of it web view 907 |
 
-On Linux the app turns WebKitGTK's accelerated compositing off (`window.rs`; `KINORA_GPU=1`
-keeps it on). Web view alone, PSS in MB, debug build, the 8-slide Smart deck, one or two runs each:
+Web view alone, PSS in MB, debug build, the 8-slide Smart deck, one or two runs each:
 
-| | Start page | Dashboard | Smart deck |
+| WebKitGTK policy | Start page | Dashboard | Smart deck |
 |---|---|---|---|
-| Accelerated (WebKitGTK's default) | 312 | 723 | 826 |
-| Off (the app's default) | 188–197 | 299–307 | 442–468 |
+| WebKitGTK default (no override) | 312 | 723 | 826 |
+| `Never` (now opt-in with `KINORA_GPU=0`) | 188–197 | 299–307 | 442–468 |
 
-This was measured in a virtual display without a graphics card, where the "accelerated" path is
-drawn by the processor too. With a real card the saving may be smaller and scrolling may differ;
-nobody has tried that yet. The table above it is from before this change.
+Both paths used the CPU under Xvfb. Memory savings and scrolling performance may differ on a desktop with hardware acceleration.
 
 Server-drawn pictures instead of live frames for the Smart slides' thumbnails were tried and
 dropped: they saved about 35 MB of the web view with compositing off, and in Chromium 16–25 MB
