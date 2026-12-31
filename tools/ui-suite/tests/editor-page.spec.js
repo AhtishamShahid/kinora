@@ -12,7 +12,10 @@ test("one slide fitted to the space", covers("ED-PAGE-01", "ED-LIST-01"), async 
   await expect(current(t)).toHaveCount(3);
   await t.shot("page", { of: "page" });
   for (const [w, h] of [[1920, 1080], [1300, 640]]) {
+    const before = (await t.slide.box()).width;
     await t.page.setViewportSize({ width: w, height: h });
+    // On a busy computer the slide stands still at its old size for a moment.
+    await expect.poll(async () => (await t.slide.box()).width).not.toBe(before);
     const b = await t.slide.box();
     t.record(`${w}x${h}`, { width: Math.round(b.width), height: Math.round(b.height) });
   }
