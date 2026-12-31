@@ -55,20 +55,18 @@ pub fn open(app: &App, server: &Server) -> Result<()> {
         })
         .build()?;
     #[cfg(target_os = "linux")]
-    draw_without_gpu(&window)?;
+    if std::env::var("KINORA_GPU").is_ok_and(|v| v == "0") {
+        disable_accelerated_compositing(&window)?;
+    }
     #[cfg(not(target_os = "linux"))]
     let _ = window;
     Ok(())
 }
 
-/// Without WebKitGTK's accelerated compositing the web view needs about half the memory
-/// (measured without a graphics card, docs/desktop.md). `KINORA_GPU=1` keeps it on.
+/// Opt-in only: this saved memory under Xvfb but left some Linux windows black (docs/desktop.md).
 #[cfg(target_os = "linux")]
-fn draw_without_gpu(window: &WebviewWindow) -> tauri::Result<()> {
+fn disable_accelerated_compositing(window: &WebviewWindow) -> tauri::Result<()> {
     use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebViewExt};
-    if std::env::var("KINORA_GPU").is_ok_and(|v| v == "1") {
-        return Ok(());
-    }
     window.with_webview(|view| {
         if let Some(settings) = view.inner().settings() {
             settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
